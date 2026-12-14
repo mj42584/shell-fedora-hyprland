@@ -29,7 +29,7 @@ La structure et le comportement de GNOME, des panneaux opaques, et rien d'autre 
 
 ## Aperçu
 
-> Le projet en est à la **conception** : il n'y a pas encore de code QML. La maquette fait foi.
+> La maquette est **validée** (14 déc. 2026) ; le code QML démarre avec `Theme.qml`. La maquette fait foi.
 > Maquette interactive : **[Shell Niri — proposition de design](https://claude.ai/artifact/TGtSowpXGjhxfunEod16j6)**
 
 <table>
@@ -72,7 +72,7 @@ Toutes les planches (OSD, types de notifications, animations, système visuel…
 |---|---|
 | **Barre complète** | 32 px. Espaces de travail en points à gauche, date + heure + témoin au centre, pilule Wi-Fi / son / batterie à droite. |
 | **Pastille** | Variante sans barre : l'heure, le témoin et le point de notification. Un clic la transforme en centre de contrôle. |
-| **Centre de contrôle** | 360 px. Tuiles Wi-Fi, Bluetooth, Thème, Ne pas déranger, Barre ; curseurs volume et luminosité ; batterie et profils d'énergie ; Verrouiller et Éteindre. Sous-menus dépliés comme GNOME. |
+| **Centre de contrôle** | Les réglages rapides de GNOME, à l'identique (400 px) : ligne système (batterie, Capture, Paramètres, Verrouiller, Éteindre), curseurs fins volume / micro / luminosité, grille de boutons pilule (Wi-Fi, Bluetooth, Mode d'alimentation, Éclairage nocturne, Style sombre, Ne pas déranger, Mode avion, Barre). Menus dépliés sous leur bouton. |
 | **Notifications** | Bulle 5 s puis point accent ; les non lues sont listées sous l'heure. Une urgente reste affichée tant que le problème n'est pas réglé. |
 | **Témoins de confidentialité** | Icône orange (micro, caméra, partage d'écran) à côté de l'heure. |
 | **Lanceur** | Panneau de 640 px, résultats Applications et Fichiers, aide clavier en pied. |
@@ -103,9 +103,9 @@ Ils vivront dans un singleton `Theme.qml`.
 |---|---|
 | Police | **Adwaita Sans** 400 et 600, **Adwaita Mono** |
 | Tailles | 120 · 28 · 18 · 15 · 13 · 12 |
-| Arrondis | 10 · 12 · 16 · 20 · pilule |
+| Arrondis | 10 · 12 · 16 · 20 · 24 (menus) · 28 (centre de contrôle) · pilule |
 | Espacements | grille de 4 px : 4 · 8 · 12 · 16 · 24 |
-| Hauteurs | barre et pastille 32 · tuile 64 · curseur 40 · bouton rond 36 |
+| Hauteurs | barre et pastille 32 · centre de contrôle : boutons pilule 48, boutons ronds 36, curseurs fins (piste 4, poignée 20) |
 | Fond d'écran | [la lune](design/fond-lune.jpg), couleur de repli `#3F6C7F` |
 
 ## Logiciels requis
@@ -114,8 +114,8 @@ Sur **Fedora Everything** avec Niri :
 
 | Rôle | Paquet |
 |---|---|
-| Shell | **Quickshell**, via le COPR [`errornointernet/quickshell`](https://copr.fedorainfracloud.org/coprs/errornointernet/quickshell) |
-| Toolkit | Qt 6 (tiré par Quickshell) |
+| Shell | **Quickshell** (dépôts Fedora officiels, pas besoin de COPR) |
+| Toolkit | Qt 6 (tiré par Quickshell ; depuis Qt 6.10 le support Wayland est dans qtbase) |
 | Son, témoins micro / caméra / écran | PipeWire + WirePlumber |
 | Réseau | NetworkManager |
 | Bluetooth | BlueZ |
@@ -124,22 +124,32 @@ Sur **Fedora Everything** avec Niri :
 | Authentification | polkit |
 | Portails | xdg-desktop-portal-gnome |
 | Polices | adwaita-fonts (Adwaita Sans et Mono) |
-| Icônes | papirus-icon-theme + papirus-folders, adwaita-icon-theme |
+| Icônes | papirus-icon-theme, adwaita-icon-theme ; papirus-folders depuis GitHub |
+| Couleurs du fond d'écran | matugen |
+| Inactivité (verrouillage à 5 min) | swayidle |
 
 ```bash
-sudo dnf copr enable errornointernet/quickshell
 sudo dnf install quickshell pipewire wireplumber NetworkManager bluez upower \
   power-profiles-daemon brightnessctl polkit xdg-desktop-portal-gnome \
-  adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme
+  adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme \
+  matugen swayidle
 ```
 
-> Les noms exacts des paquets de polices et de `papirus-folders` (script ou paquet selon la version) sont à vérifier sur la Fedora installée.
+Facultatif : `qt6-qtimageformats` (fonds d'écran WebP) et `qt6-qt5compat`.
 
-**À retirer**, car le shell les remplace : `waybar`, `fuzzel`, `mako` / `swaync`, `swaylock`.
+`papirus-folders` n'est pas dans les dépôts Fedora : c'est un script du projet
+[PapirusDevelopmentTeam/papirus-folders](https://github.com/PapirusDevelopmentTeam/papirus-folders), à installer en suivant son README,
+puis `papirus-folders -C red --theme Papirus-Dark` pour l'accent corail.
+
+**À retirer**, car le shell les remplace : `waybar`, `mako` / `swaync`, `swaylock`, `swayosd` (OSD), `rofi` (lanceur)
+et l'agent polkit de MATE (`mate-polkit`). Penser à retirer aussi leurs lignes `spawn-at-startup` et le raccourci `Mod+D` dans `config.kdl`,
+et à faire appeler le verrou du shell par swayidle au lieu de swaylock.
 
 ```bash
-sudo dnf remove waybar fuzzel mako swaync swaylock
+sudo dnf remove waybar mako swaync swaylock swayosd rofi mate-polkit
 ```
+
+> **Garder `fuzzel`** tant que l'historique du presse-papiers (`cliphist`, `Mod+Alt+V`) s'en sert.
 
 Démarrage dans `~/.config/niri/config.kdl` :
 
@@ -149,10 +159,10 @@ spawn-at-startup "qs"
 
 ## Feuille de route
 
-- [ ] **1. Figer le design** : relecture de la maquette, derniers ajustements.
+- [x] **1. Figer le design** : maquette validée le 14 déc. 2026.
 - [ ] **2. Base** : `Theme.qml` (tokens, trois thèmes) et lancement avec `qs`.
 - [ ] **3. Barre classique** : espaces de travail Niri (`niri msg --json event-stream`), horloge, témoin, pilule d'état.
-- [ ] **4. Centre de contrôle** : tuiles, curseurs, batterie, sous-menus (PipeWire, NetworkManager, BlueZ, UPower, power-profiles-daemon).
+- [ ] **4. Centre de contrôle** : réglages rapides façon GNOME (ligne système, curseurs, grille de boutons, menus) (PipeWire, NetworkManager, BlueZ, UPower, power-profiles-daemon).
 - [ ] **5. Notifications** : normale, urgente persistante, non lues.
 - [ ] **6. OSD et lanceur** : volume / luminosité, lanceur (`DesktopEntries`) sur un raccourci Niri.
 - [ ] **7. Pastille** : mode pastille, bascule et animation barre → pastille.
@@ -164,6 +174,7 @@ spawn-at-startup "qs"
 .
 ├── CLAUDE.md            # spécification complète de l'interface
 ├── README.md
+├── Theme.qml            # singleton des tokens (trois thèmes)
 └── design/
     ├── README.md        # comment lire la maquette exportée
     ├── fond-lune.jpg    # fond d'écran de référence
