@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Système visuel du shell</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.wall{background:#3f6c7f url(/_blob/d950f3ace4af3ca724c8f9be69282151) center / cover no-repeat}
+@font-face{font-family:'Adwaita Sans';font-weight:400;font-style:normal;font-display:swap;src:url(/_blob/ad737cae735aa22a02340ce2796aa6b3) format('woff2')}
+@font-face{font-family:'Adwaita Sans';font-weight:600;font-style:normal;font-display:swap;src:url(/_blob/ad48c66701de481e215339004ca1b0fa) format('woff2')}
+@font-face{font-family:'Adwaita Mono';font-weight:400;font-style:normal;font-display:swap;src:url(/_blob/3fc18df1ce67aa42e1e780c76a427274) format('woff2')}
+body{margin:0}
+a{color:#9cc3ff}a:hover{color:#cfe1ff}
+:focus-visible{outline:2px solid var(--accent,#bb4f4f);outline-offset:2px}
+</style>
+</helmet>
+<div style="--accent: {{accent}}; width: 1440px; height: 1300px; box-sizing: border-box; padding: 64px; background: #111216; color: rgba(255,255,255,0.92); font-family: 'Adwaita Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-size: 40px; font-weight: 600; letter-spacing: -0.02em">Système visuel</h1>
+    <p style="margin: 0; font-size: 16px; color: rgba(255,255,255,0.65)">Les tokens tels qu'ils sont dans la maquette. La structure de GNOME, des panneaux opaques, et rien d'autre que l'indispensable à l'écran.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <div style="grid-column: span 2; display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
+      <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Couleurs · shell sombre et mixte identiques, comme GNOME</div>
+      <div style="display: flex; gap: 12px"><div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; width: 76px"><span style="width: 64px; height: 64px; border-radius: 16px; background: #0b1216; border: 1px solid rgba(255,255,255,0.16)"></span>Barre<span style="color: rgba(255,255,255,0.55)">#0B1216</span></div><div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; width: 76px"><span style="width: 64px; height: 64px; border-radius: 16px; background: #18232b; border: 1px solid rgba(255,255,255,0.16)"></span>Panneau<span style="color: rgba(255,255,255,0.55)">#18232B</span></div><div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; width: 76px"><span style="width: 64px; height: 64px; border-radius: 16px; background: #000000; border: 1px solid rgba(255,255,255,0.16)"></span>Pastille<span style="color: rgba(255,255,255,0.55)">#000000</span></div><div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; width: 76px"><span style="width: 64px; height: 64px; border-radius: 16px; background: #f5f0e7"></span>Crème (clair)<span style="color: rgba(255,255,255,0.55)">#F5F0E7</span></div><div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; width: 76px"><span style="width: 64px; height: 64px; border-radius: 16px; background: #1b1c21; border: 1px solid rgba(255,255,255,0.16)"></span>Fenêtre<span style="color: rgba(255,255,255,0.55)">#1B1C21 / #15161A</span></div><div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; width: 76px"><span style="width: 64px; height: 64px; border-radius: 16px; background: #ffffff"></span>Fenêtre claire<span style="color: rgba(255,255,255,0.55)">#FFFFFF / #FAFAFB</span></div><div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; width: 76px"><span style="width: 64px; height: 64px; border-radius: 16px; background: {{accent}}"></span>Accent et urgent<span style="color: rgba(255,255,255,0.55)">#BB4F4F</span></div><div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; width: 76px"><span style="width: 64px; height: 64px; border-radius: 16px; background: #ffa348"></span>Témoin<span style="color: rgba(255,255,255,0.55)">#FFA348 / #C64600</span></div></div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">Texte blanc 92 %, secondaire 72 %, discret 60 %, fond inactif 8 % (en clair : noir 87 %, 60 %, 6 %). Bordures de panneau : blanc 10 % / noir 8 %. Erreur de mot de passe : #FF7B72 sur sombre, #C01C28 sur clair. Urgent = accent : pas de rouge à part.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
+      <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Typographie · Adwaita Sans, Adwaita Mono</div>
+      <div style="display: flex; align-items: baseline; gap: 12px"><span style="font-size: 28px; font-weight: 600; letter-spacing: -0.01em">15:48</span><span style="font-size: 12px; color: rgba(255,255,255,0.6)">28 semi-gras · 120 au verrouillage</span></div>
+      <div style="font-size: 18px; font-weight: 600">Titre de dialogue 18</div>
+      <div style="font-size: 15px; font-weight: 600">Libellé, en-tête 15</div>
+      <div style="font-size: 13px">Texte courant, barre 13</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.6)">Secondaire 12</div>
+      <div style="font-size: 13px; font-family: 'Adwaita Mono', ui-monospace, monospace; color: rgba(255,255,255,0.7)">~ ❯ Adwaita Mono 13</div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
+      <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Arrondis et espacements</div>
+      <div style="display: flex; gap: 12px; align-items: flex-end">
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px"><span style="width: 48px; height: 48px; border-radius: 10px; background: rgba(255,255,255,0.14)"></span>10</div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px"><span style="width: 48px; height: 48px; border-radius: 12px; background: rgba(255,255,255,0.14)"></span>12</div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px"><span style="width: 48px; height: 48px; border-radius: 16px; background: rgba(255,255,255,0.14)"></span>16</div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px"><span style="width: 48px; height: 48px; border-radius: 20px; background: rgba(255,255,255,0.14)"></span>20</div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px"><span style="width: 72px; height: 32px; border-radius: 16px; background: rgba(255,255,255,0.14)"></span>Pilule</div>
+      </div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">10 : lignes de menu, boutons de dialogue. 12 : fenêtres. 16 : tuiles, blocs. 20 : panneaux, bulles, dialogues. Pilule : barre d'état, pastille, champs, curseurs.<br>Grille de 4 px : 4, 8, 12, 16, 24. Hauteurs : barre et pastille 32, tuile 64, curseur 40, bouton rond 36.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
+      <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Mouvement</div>
+      <div style="font-size: 15px; font-weight: 600">Ouvrir 250 ms, fermer 150 ms</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">Fondu avec 8 px de déplacement au plus, ou échelle depuis 0,96. Les panneaux partent de l'élément cliqué.</div>
+      <div style="font-size: 15px; font-weight: 600">Pastille : ressort</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">Raideur 170, amortissement 20 : environ 2 % de dépassement, 700 ms. Sert à la largeur de la pastille, au point de notification et à la pastille qui devient centre de contrôle.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
+      <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Contour clavier</div>
+      <div style="display: flex; gap: 12px; align-items: center; padding: 4px">
+        <span style="height: 36px; padding: 0 16px; border-radius: 18px; background: rgba(255,255,255,0.1); display: flex; align-items: center; font-size: 13px; outline: 2px solid {accent}; outline-offset: 2px">Bouton au clavier</span>
+        <span style="height: 36px; padding: 0 16px; border-radius: 18px; background: rgba(255,255,255,0.1); display: flex; align-items: center; font-size: 13px">À la souris</span>
+      </div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">Anneau de 2 px couleur accent, décalé de 2 px, qui suit l'arrondi de l'élément. Seulement en navigation au clavier (:focus-visible), jamais au clic.</div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
+      <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Barre complète ou pastille</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">Les deux existent. On bascule avec la tuile Barre du centre de contrôle (plus tard aussi avec un raccourci Niri).<br>Barre complète : espaces de travail, heure, témoin, état du système.<br>Pastille : l'heure, le témoin et le point de notification. Un clic la transforme en centre de contrôle ; le centre de contrôle de droite est alors désactivé.</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
+      <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Notifications</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">Normale : bulle en haut à droite pendant 5 s, puis un point accent signale les non lues (dans la barre ou la pastille).<br>Urgente : bulle sur fond accent qui reste tant que le problème n'est pas réglé (batterie 5 % : jusqu'au branchement). Pas de bouton Ignorer.<br>Témoins micro, caméra, partage d'écran : icône orange entre l'heure et le point.</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
+      <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Plusieurs écrans</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">Une barre (ou une pastille) sur chaque écran. Un panneau s'ouvre sur l'écran où l'on a cliqué. Les bulles de notification et l'OSD s'affichent sur l'écran actif (celui qui a le focus dans Niri).</div>
+    </div>
+  </div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <div style="grid-column: span 2; display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
+      <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Thèmes · réglage « theme » de chaque planche, ou tuile Thème du centre de contrôle</div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div class="wall" style="position: relative; height: 112px; border-radius: 10px; overflow: hidden">
+            <div style="position: absolute; top: 0; left: 0; right: 0; height: 12px; background: #0b1216"></div>
+            <div style="position: absolute; top: 20px; left: 8px; width: 120px; bottom: 8px; border-radius: 6px; background: #1b1c21"></div>
+            <div style="position: absolute; top: 20px; right: 8px; width: 88px; height: 56px; border-radius: 10px; background: #18232b; border: 1px solid rgba(255,255,255,0.1)"></div>
+          </div>
+          <div style="font-size: 15px; font-weight: 600">Sombre</div>
+          <div style="font-size: 12px; color: rgba(255,255,255,0.6); line-height: 18px">Shell et fenêtres sombres. Barre #0B1216 opaque, panneaux #18232B, comme GNOME, teintés du bleu nuit du fond. Fenêtres #1B1C21, texte blanc 92 %.</div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div class="wall" style="position: relative; height: 112px; border-radius: 10px; overflow: hidden">
+            <div style="position: absolute; top: 0; left: 0; right: 0; height: 12px; background: #0b1216"></div>
+            <div style="position: absolute; top: 20px; left: 8px; width: 120px; bottom: 8px; border-radius: 6px; background: #ffffff; border: 1px solid rgba(0,0,0,0.08)"></div>
+            <div style="position: absolute; top: 20px; right: 8px; width: 88px; height: 56px; border-radius: 10px; background: #18232b; border: 1px solid rgba(255,255,255,0.1)"></div>
+          </div>
+          <div style="font-size: 15px; font-weight: 600">Mixte</div>
+          <div style="font-size: 12px; color: rgba(255,255,255,0.6); line-height: 18px">Shell sombre (barre, panneaux, notifications), fenêtres et fond clairs. Le shell est identique au thème sombre, comme dans GNOME : seules les fenêtres changent.</div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div class="wall" style="position: relative; height: 112px; border-radius: 10px; overflow: hidden">
+            <div style="position: absolute; top: 0; left: 0; right: 0; height: 12px; background: #f5f0e7; border-bottom: 1px solid rgba(0,0,0,0.08)"></div>
+            <div style="position: absolute; top: 20px; left: 8px; width: 120px; bottom: 8px; border-radius: 6px; background: #ffffff; border: 1px solid rgba(0,0,0,0.08)"></div>
+            <div style="position: absolute; top: 20px; right: 8px; width: 88px; height: 56px; border-radius: 10px; background: #f5f0e7; border: 1px solid rgba(0,0,0,0.08)"></div>
+          </div>
+          <div style="font-size: 15px; font-weight: 600">Clair</div>
+          <div style="font-size: 12px; color: rgba(255,255,255,0.6); line-height: 18px">Fenêtres #FFFFFF, barre et panneaux #F5F0E7 (crème de la lune) + bordure noire 8 %, texte noir 87 %, inactif noir 6 %.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
+      <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Icônes d'applis · Papirus</div>
+      <div style="display: flex; gap: 12px; align-items: center">
+        <img src="/_blob/5e28e3b727aec8b3a47e8b94b0f70ca7" alt="Firefox" style="width: 40px; height: 40px">
+        <img src="/_blob/32ba80bc70f095d8f356fc246db9f00a" alt="Fichiers" style="width: 40px; height: 40px">
+        <img src="/_blob/f143e0c42e006132ae3ee62cf2c4ef3c" alt="Console" style="width: 40px; height: 40px">
+        <img src="/_blob/779584869ae2fb372275fff9a4ae6318" alt="Signal" style="width: 40px; height: 40px">
+        <img src="/_blob/8645be9072b8ae378ed5f89179e7cfbe" alt="Dossier rouge" style="width: 40px; height: 40px">
+        <img src="/_blob/04383295ccac95078fe5b38abcf51730" alt="Fichier Markdown" style="width: 40px; height: 40px">
+      </div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.6); line-height: 18px">Lanceur 32 px, notifications 40 px, fichiers 24 px. Papirus-Dark en sombre et mixte, Papirus en clair (seules les icônes symboliques changent). Dossiers : papirus-folders, couleur de l'accent (rouge avec le corail).</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#bb4f4f","options":["#bb4f4f","#3f6c7f","#3584e4","#94652a"]},"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#bb4f4f' };
+  }
+}
+</script>
+</body>
+</html>

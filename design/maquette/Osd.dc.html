@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>OSD volume et luminosité</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Adwaita Sans';font-weight:400;font-style:normal;font-display:swap;src:url(/_blob/ad737cae735aa22a02340ce2796aa6b3) format('woff2')}
+@font-face{font-family:'Adwaita Sans';font-weight:600;font-style:normal;font-display:swap;src:url(/_blob/ad48c66701de481e215339004ca1b0fa) format('woff2')}
+@font-face{font-family:'Adwaita Mono';font-weight:400;font-style:normal;font-display:swap;src:url(/_blob/3fc18df1ce67aa42e1e780c76a427274) format('woff2')}
+body{margin:0}
+:focus-visible{outline:2px solid var(--accent,#bb4f4f);outline-offset:2px}
+</style>
+</helmet>
+<div role="status" aria-label="{{label}}" style="width: 320px; height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 16px; padding: 0 24px 0 16px; border-radius: 28px; background: {{t.glass}}; backdrop-filter: blur(30px) saturate(160%); border: 1px solid {{t.glassBorder}}; box-shadow: {{t.shadow}}; color: {{t.text}}; font-family: 'Adwaita Sans', system-ui, sans-serif">
+  <span style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+    <sc-if value="{{isVol}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg></sc-if>
+    <sc-if value="{{isMute}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5zM16 9l6 6M22 9l-6 6"></path></svg></sc-if>
+    <sc-if value="{{isLum}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+  </span>
+  <span style="flex: 1; height: 8px; border-radius: 4px; background: {{t.track}}; overflow: hidden">
+    <span style="display: block; height: 8px; border-radius: 4px; width: {{fillW}}; background: {{fill}}"></span>
+  </span>
+  <span style="width: 40px; text-align: right; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: {{t.sub}}">{{shown}}</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","default":"volume","options":["volume","muet","luminosite"]},"value":{"editor":"range","default":62,"min":0,"max":100,"step":1},"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"$preview":{"width":320,"height":56}}'>
+// OSD = élément du shell : sombre en thèmes sombre et mixte, clair en thème clair.
+const OSD = {
+  sombre: { glass: '#18232b', glassBorder: 'rgba(255,255,255,0.1)', shadow: '0 16px 40px rgba(0,0,0,0.4)', text: 'rgba(255,255,255,0.92)', sub: 'rgba(255,255,255,0.72)', track: 'rgba(255,255,255,0.1)', fill: 'rgba(255,255,255,0.9)' },
+  clair: { glass: '#f5f0e7', glassBorder: 'rgba(0,0,0,0.08)', shadow: '0 16px 40px rgba(0,0,0,0.16)', text: 'rgba(0,0,0,0.87)', sub: 'rgba(0,0,0,0.6)', track: 'rgba(0,0,0,0.1)', fill: 'rgba(0,0,0,0.78)' }
+};
+class Component extends DCLogic {
+  renderVals() {
+    const kind = this.props.kind ?? 'volume';
+    const v = Math.max(0, Math.min(100, Number(this.props.value ?? 62)));
+    const t = OSD[this.props.theme === 'clair' ? 'clair' : 'sombre'];
+    const mute = kind === 'muet';
+    return {
+      t, isVol: kind === 'volume', isMute: mute, isLum: kind === 'luminosite',
+      fillW: v + '%', fill: mute ? t.track : t.fill,
+      shown: mute ? 'Muet' : String(v),
+      label: (kind === 'luminosite' ? 'Luminosité ' : 'Volume ') + (mute ? 'coupé' : v + ' %')
+    };
+  }
+}
+</script>
+</body>
+</html>

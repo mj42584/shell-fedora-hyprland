@@ -1,0 +1,105 @@
+# Shell Quickshell pour Niri (Fedora)
+
+Maquette de référence (à jour, 14 déc. 2026) : https://claude.ai/artifact/TGtSowpXGjhxfunEod16j6
+Ce fichier décrit l'interface telle qu'elle est dessinée dans la maquette. En cas de doute, la maquette fait foi.
+
+Réponds toujours en français.
+
+## Stack
+- Fedora, compositeur **Niri**, shell en **Quickshell** (QML), lancé avec `qs`
+- Config : `~/.config/quickshell/` ; démarrage via `spawn-at-startup "qs"` dans `~/.config/niri/config.kdl`
+- Pas de module Niri natif dans Quickshell : lire `niri msg --json event-stream` avec `Process` + `SplitParser`
+  (événements utiles : `WorkspacesChanged`, `WorkspaceActivated`, focus de fenêtre/écran ; vérifier les champs avec `niri msg --json workspaces`)
+- Services : Pipewire (son, témoins micro/caméra/écran), NetworkManager, Bluetooth, UPower + power-profiles-daemon,
+  notifications freedesktop (avec le niveau d'urgence), verrouillage `WlSessionLock`, agent polkit (vérifier le module disponible dans la version installée de Quickshell)
+
+## Principe
+La structure et le comportement de GNOME, avec des panneaux **opaques** (pas de verre ni de flou).
+Quand un comportement n'est pas précisé ici : faire comme GNOME.
+
+## Thèmes
+Trois thèmes, choisis par la tuile Thème du centre de contrôle (Sombre → Mixte → Clair).
+- **Sombre** : shell sombre, fenêtres sombres.
+- **Mixte** : shell **identique** au sombre (aucune différence de noir, comme GNOME), fenêtres claires.
+- **Clair** : shell crème, fenêtres claires.
+
+## Tokens (singleton `Theme.qml`)
+| Token | Sombre et mixte | Clair |
+|---|---|---|
+| Barre | `#0B1216` | `#F5F0E7` + bordure noire 8 % |
+| Panneaux (centre de contrôle, calendrier, lanceur, dialogues, OSD) | `#18232B` + bordure blanche 10 % | `#F5F0E7` + bordure noire 8 % |
+| Pastille et bulles en mode pastille | `#000000` | `#FFFFFF` |
+| Fenêtres (maquette) | `#1B1C21` / `#15161A` (mixte : clair) | `#FFFFFF` / `#FAFAFB` |
+| Texte | blanc 92 % ; secondaire 72 % ; discret 60 % | noir 87 % ; secondaire 60 % |
+| Inactif (tuiles, pistes) | blanc 8 % | noir 6 % |
+| Accent (un seul) | `#BB4F4F` corail ; options `#3F6C7F`, `#3584E4`, `#94652A` | idem |
+| Urgent | **= accent** (pas de rouge à part) | idem |
+| Témoins de confidentialité | `#FFA348` sur fond orange 18 % | `#C64600` sur fond orange 14 % |
+| Erreur mot de passe | `#FF7B72` | `#C01C28` |
+| Ombre panneau | `0 20 50 noir 45 %` | `0 20 50 noir 18 %` |
+
+- Police : **Adwaita Sans** (400 et 600), **Adwaita Mono** pour le terminal. Tailles : 120 (heure du verrouillage), 28 (titre/heure), 18 (titre de dialogue), 15 (libellé), 13 (courant, barre), 12 (secondaire).
+- Arrondis : 10 (lignes de menu, boutons de dialogue), 12 (fenêtres), 16 (tuiles, blocs), 20 (panneaux, bulles, dialogues), pilule (pilule d'état, pastille, champs, curseurs).
+- Espacements : grille de 4 px (4, 8, 12, 16, 24). Hauteurs : barre et pastille 32, tuile 64, curseur 40, bouton rond 36.
+- Fond d'écran : la lune (fichier de la maquette), couleur de repli `#3F6C7F`.
+
+## Éléments
+1. **Barre complète** (32 px, opaque) : à gauche les espaces de travail en points (l'actif s'étire en pilule 22×8) ;
+   au centre date + heure, puis le témoin de confidentialité ; à droite une pilule Wi-Fi / son / batterie avec le pourcentage (clic → centre de contrôle).
+   Clic sur l'heure → notifications non lues + calendrier.
+2. **Mode pastille** (variante) : pas de barre. Une pastille centrée en haut (8 px du bord) qui ne montre que l'heure,
+   le témoin de confidentialité et le point de notification ; sa largeur s'adapte (64 px, +21 pour le témoin, +24 pour le point).
+   Un clic **transforme la pastille en centre de contrôle** (même boîte, 360 px, ressort). En mode pastille, le centre de contrôle de droite est désactivé.
+   Pas d'espaces de travail ni de batterie dans la pastille (la batterie est dans le centre de contrôle).
+3. **Bascule barre / pastille** : tuile « Barre » du centre de contrôle (Complète / Pastille) ; plus tard aussi un raccourci Niri.
+   L'animation barre → pastille garde un écart constant et les fenêtres suivent (voir planche « Animation : barre complète → pastille »).
+4. **Centre de contrôle** (360 px, en haut à droite, opaque) :
+   - Tuiles en 2 colonnes : Wi-Fi et Bluetooth (bouton bascule + flèche qui ouvre le sous-menu), Thème, Ne pas déranger, Barre. Tuile active = fond accent.
+   - Curseurs pilule 40 px : volume (avec flèche → sortie son), luminosité.
+   - Bloc Batterie : niveau et autonomie, profils power-profiles-daemon (Économie / Équilibré / Performance), « Limiter la charge à 80 % ».
+   - Boutons Verrouiller et Éteindre (flèche → menu d'extinction).
+   - **Sous-menus comme GNOME** : un seul ouvert à la fois, déplié sous la ligne qui l'a ouvert ; en-tête icône accent + titre,
+     liste avec coche sur l'élément actif, séparateur, lien vers les paramètres. Wi-Fi (réseaux), Bluetooth (appareils), Sortie son, Éteindre
+     (Mettre en veille, Redémarrer…, Éteindre…, Se déconnecter…).
+5. **Dialogue d'extinction** (comme GNOME) : écran assombri à 50 %, dialogue centré 400 px. « Éteindre » / « Le système va s'éteindre
+   automatiquement dans 60 secondes. » avec Annuler et Éteindre (accent). Même dialogue pour Redémarrer.
+6. **Lanceur** : panneau centré 640 px, champ 64 px. Champ vide : seulement le champ. Avec une requête : résultats groupés
+   (Applications, Fichiers), défilants (360 px max, barre de défilement), ligne active = accent, aide clavier en pied.
+7. **Notifications** :
+   - Normale : bulle 360 px en haut à droite pendant 5 s, puis elle part et un point accent apparaît (barre ou pastille).
+     Les non lues sont gardées et listées dans le panneau sous l'heure (défilement).
+   - **Urgente** (ex. batterie 5 %) : bulle sur fond accent en haut à droite, qui **reste tant que le problème n'est pas réglé**
+     (jusqu'au branchement du chargeur), en barre complète comme en pastille. Pas de bouton Ignorer ; action « Activer l'économie d'énergie ».
+   - Musique : pas pour l'instant.
+8. **Témoins de confidentialité** (comme GNOME) : icône orange (micro, caméra ou partage d'écran) entre l'heure et le point de notification.
+9. **OSD** volume / luminosité : pilule 320×56 en bas au centre, icône + jauge, même couleur que les panneaux.
+10. **Verrouillage** (`WlSessionLock`) : date, heure 120 px, avatar, champ mot de passe en pilule avec bouton accent, message d'erreur,
+    en bas : nombre de notifications, clavier, Wi-Fi, batterie, éteindre.
+11. **Mot de passe administrateur** (agent polkit) : même base que le verrouillage dans un dialogue modal (comme GNOME) :
+    « Authentification requise », message de l'appli, avatar + nom, champ mot de passe, erreur, Détails (action, programme), Annuler / Authentifier.
+
+Pas de dock, pas d'icônes d'applis dans la barre, pas de widgets de bureau. Niri fournit déjà la vue d'ensemble.
+
+## Mouvement
+- Ouvrir : 250 ms ; fermer : 150 ms. Fondu avec 8 px de déplacement au plus, ou échelle depuis 0,96. Les panneaux partent de l'élément cliqué.
+- Pastille (largeur, point, pastille → centre de contrôle) : ressort raideur 170, amortissement 20 (≈ 2 % de dépassement, ~700 ms).
+- Bulle normale : entre à droite, puis le point apparaît dans la pastille après son départ.
+
+## Clavier et écrans
+- Contour clavier : anneau 2 px couleur accent, décalé de 2 px, uniquement en navigation clavier (jamais au clic).
+- Plusieurs écrans : une barre (ou une pastille) par écran ; un panneau s'ouvre sur l'écran où l'on a cliqué ;
+  bulles et OSD sur l'écran actif (focus Niri).
+
+## Icônes
+- Shell : symboliques monochromes couleur du texte, un seul jeu embarqué dans le dossier du shell.
+- Applications (lanceur 32 px, notifications 40 px, fichiers 24 px) : **Papirus-Dark** en sombre et mixte, Papirus en clair
+  (`sudo dnf install papirus-icon-theme`), via `IconImage` de `Quickshell.Widgets`.
+- Dossiers : couleur de l'accent avec `papirus-folders` (rouge avec le corail).
+
+## Prochaines étapes
+1. `Theme.qml` (tokens ci-dessus, trois thèmes)
+2. Barre complète (espaces Niri, horloge `SystemClock`, témoin, pilule d'état) puis mode pastille et bascule
+3. Centre de contrôle et sous-menus (Pipewire, NetworkManager, Bluetooth, UPower, power-profiles-daemon)
+4. Notifications (`Quickshell.Services.Notifications`) : normale, urgente persistante, non lues
+5. Lanceur (`DesktopEntries`) déclenché par un raccourci Niri
+6. OSD, verrouillage (`WlSessionLock`), dialogue d'extinction, agent polkit
