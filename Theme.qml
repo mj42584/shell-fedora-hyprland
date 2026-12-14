@@ -2,16 +2,18 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // Tokens du shell (voir CLAUDE.md, section Tokens).
-// Valeurs par défaut quand matugen n'a pas généré de palette.
+// Valeurs par défaut quand matugen n'a pas généré de couleurs
+// (sinon : ~/.config/shell-fedora-niri/couleurs.json, voir matugen/).
 Singleton {
     id: root
 
-    // "sombre", "mixte" ou "clair".
+    // "sombre", "mixte" ou "clair", enregistré dans la config du shell.
     // Le bouton « Style sombre » du centre de contrôle passe de Sombre à Mixte ;
-    // Clair se choisit dans les paramètres (comme GNOME).
-    property string mode: "sombre"
+    // Clair se choisit dans les paramètres (comme GNOME) : "theme" dans config.json.
+    readonly property string mode: ["sombre", "mixte", "clair"].includes(Config.theme) ? Config.theme : "sombre"
 
     // Le mixte a un shell identique au sombre ; seules les fenêtres sont claires.
     readonly property bool shellClair: mode === "clair"
@@ -20,19 +22,22 @@ Singleton {
     // Bouton « Style sombre » : coché = Sombre, décoché = Mixte
     readonly property bool styleSombre: mode === "sombre"
     function basculerStyleSombre() {
-        mode = mode === "sombre" ? "mixte" : "sombre";
+        Config.theme = mode === "sombre" ? "mixte" : "sombre";
     }
 
     // Accent (un seul) ; l'urgent est l'accent
     readonly property var accents: ["#BB4F4F", "#3F6C7F", "#3584E4", "#94652A"]
-    property color accent: accents[0]
+    readonly property color accent: couleurs?.accent ?? Config.accent
     readonly property color urgent: accent
-    readonly property color surAccent: "#FFFFFF"
+    readonly property color surAccent: couleurs?.surAccent ?? "#FFFFFF"
+    // Partie flèche d'un bouton coché, un peu plus claire (85 % accent + 15 % blanc)
+    readonly property color accentClair: Qt.tint(accent, Qt.rgba(1, 1, 1, 0.15))
 
     // Surfaces
-    readonly property color barre: shellClair ? "#F5F0E7" : "#0B1216"
+    readonly property var _surfaces: shellClair ? couleurs?.clair : couleurs?.sombre
+    readonly property color barre: _surfaces?.barre ?? (shellClair ? "#F5F0E7" : "#0B1216")
     readonly property color barreBordure: shellClair ? Qt.rgba(0, 0, 0, 0.08) : "transparent"
-    readonly property color panneau: shellClair ? "#F5F0E7" : "#18232B"
+    readonly property color panneau: _surfaces?.panneau ?? (shellClair ? "#F5F0E7" : "#18232B")
     readonly property color panneauBordure: shellClair ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.10)
     readonly property color pastille: shellClair ? "#FFFFFF" : "#000000"
     readonly property color fenetre: fenetresClaires ? "#FFFFFF" : "#1B1C21"
@@ -45,6 +50,16 @@ Singleton {
 
     // Inactif (boutons décochés, pistes)
     readonly property color inactif: shellClair ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.08)
+
+    // Détails du centre de contrôle (maquette « Centre-controle »)
+    readonly property color bouton: shellClair ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.10)
+    readonly property color boutonSurvol: shellClair ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.15)
+    readonly property color fleche: shellClair ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.15)
+    readonly property color separateurInactif: shellClair ? Qt.rgba(0, 0, 0, 0.20) : Qt.rgba(1, 1, 1, 0.25)
+    readonly property color carte: shellClair ? "#FFFFFF" : Qt.rgba(1, 1, 1, 0.08)
+    readonly property color separateur: shellClair ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.10)
+    readonly property color piste: shellClair ? Qt.rgba(0, 0, 0, 0.15) : Qt.rgba(1, 1, 1, 0.15)
+    readonly property color survol: shellClair ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.06)
 
     // Témoins de confidentialité
     readonly property color temoin: shellClair ? "#C64600" : "#FFA348"
@@ -119,6 +134,38 @@ Singleton {
     readonly property real ressortRaideur: 170
     readonly property real ressortAmortissement: 20
 
+    // Même couleur, opacité multipliée
+    function alpha(c, a) {
+        return Qt.rgba(c.r, c.g, c.b, c.a * a);
+    }
+
     // Fond d'écran
     readonly property color fondRepli: "#3F6C7F"
+    readonly property string fondEcran: Config.fondEcran || Quickshell.shellPath("design/fond-lune.jpg")
+
+    // Les fenêtres suivent : sombre = prefer-dark ; mixte et clair = fenêtres claires (comme GNOME)
+    onFenetresClairesChanged: appliquerFenetres()
+    Component.onCompleted: appliquerFenetres()
+    function appliquerFenetres() {
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", fenetresClaires ? "default" : "prefer-dark"]);
+    }
+
+    // Palette produite par matugen (null tant qu'aucune n'est générée)
+    property var couleurs: null
+
+    FileView {
+        path: Config.dossier + "/couleurs.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                root.couleurs = JSON.parse(text());
+            } catch (e) {
+                console.warn("couleurs.json illisible :", e);
+                root.couleurs = null;
+            }
+        }
+        onLoadFailed: root.couleurs = null
+    }
 }
