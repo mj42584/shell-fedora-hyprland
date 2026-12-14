@@ -23,8 +23,8 @@ button{font-family:inherit}
   <div style="position: absolute; top: 48px; left: 572px; width: 720px; height: 836px; border-radius: 12px; background: {{t.win}}; border: 1px solid {{t.winBorder}}"></div>
   <div style="position: absolute; top: 48px; left: 1308px; width: 600px; height: 836px; border-radius: 12px; background: {{t.winAlt}}; border: 1px solid {{t.winBorder}}"></div>
 
-  <!-- La pastille. Fermée : l'heure, le témoin de confidentialité, le point. Ouverte : elle devient le centre de contrôle (même boîte, qui s'agrandit avec un ressort). -->
-  <div style="position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: {{pillW}}; height: {{pillH}}; border-radius: {{pillR}}; overflow: hidden; background: {{t.pill}}; color: {{t.text}}; box-shadow: {{t.shadow}}; transition: width 700ms {{sp}} {{pillDelay}}, height 700ms {{sp}}, border-radius 400ms ease">
+  <!-- La pastille. Fermée : l'heure, le témoin de confidentialité, le point. Un clic la transforme en centre de contrôle (les réglages rapides de GNOME, même composant que la barre complète), avec un ressort. -->
+  <div style="position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: {{pillW}}; max-height: {{pillMax}}; border-radius: {{pillR}}; overflow: hidden; background: {{t.pill}}; color: {{t.text}}; box-shadow: {{t.shadow}}; transition: width 700ms {{sp}} {{pillDelay}}, max-height 700ms {{sp}}, border-radius 400ms ease">
 
     <button onClick="{{toggle}}" aria-expanded="{{open}}" aria-label="15:48{{privAria}}{{dotLabel}}, ouvrir le centre de contrôle" style="position: absolute; top: 0; left: 0; right: 0; height: 32px; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; color: inherit; font-size: 13px; font-weight: 600; cursor: pointer; opacity: {{closedOp}}; pointer-events: {{closedPe}}; transition: opacity {{faceDur}} ease">
       15:48
@@ -32,26 +32,12 @@ button{font-family:inherit}
       <span aria-hidden="true" style="display: inline-block; height: 8px; border-radius: 4px; background: {{accent}}; width: {{dotW}}; margin-left: {{dotM}}; opacity: {{dotOp}}; transform: scale({{dotOp}}); transition: width 700ms {{sp}} {{pillDelay}}, margin-left 700ms {{sp}} {{pillDelay}}, transform 500ms {{sp}} {{dotDelay}}, opacity 150ms ease {{dotDelay}}"></span>
     </button>
 
-    <div aria-hidden="{{closed}}" style="width: 360px; box-sizing: border-box; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; opacity: {{openOp}}; pointer-events: {{openPe}}; transition: opacity {{faceDur}} ease {{openDelay}}">
-      <button onClick="{{toggle}}" aria-label="Fermer le centre de contrôle" style="height: 32px; border: 0; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; background: transparent; color: inherit; font-size: 13px; font-weight: 600; cursor: pointer">15:48 · lun. 14 déc.
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg>
-      </button>
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-        <sc-for list="{{tiles}}" as="k" hint-placeholder-count="4">
-          <button onClick="{{k.tap}}" aria-pressed="{{k.on}}" style="height: 64px; border: 0; border-radius: 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 16px; text-align: left; cursor: pointer; background: {{k.bg}}; color: {{k.fg}}">
-            <span style="font-size: 13px; font-weight: 600">{{k.name}}</span><span style="font-size: 12px; opacity: 0.8">{{k.sub}}</span>
-          </button>
-        </sc-for>
+    <div aria-hidden="{{closed}}" style="width: 400px; padding-top: 8px; opacity: {{openOp}}; pointer-events: {{openPe}}; transition: opacity {{faceDur}} ease {{openDelay}}">
+      <div style="display: flex; align-items: center; justify-content: center; gap: 4px; height: 32px">
+        <span style="font-size: 13px; font-weight: 600">15:48 · lun. 14 déc.</span>
+        <button onClick="{{toggle}}" aria-label="Fermer le centre de contrôle" style="width: 32px; height: 32px; border: 0; border-radius: 16px; background: transparent; color: inherit; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg></button>
       </div>
-      <div style="height: 40px; border-radius: 20px; background: {{volTrack}}" role="img" aria-label="Volume 62 %"></div>
-      <div style="height: 40px; border-radius: 20px; background: {{lumTrack}}" role="img" aria-label="Luminosité 80 %"></div>
-      <div style="display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 12px; border-radius: 16px; background: {{t.off}}; font-size: 13px">
-        <span style="font-weight: 600">Batterie 78 %</span><span style="font-size: 12px; color: {{t.sub}}">Équilibré · 4 h 10</span>
-      </div>
-      <div style="display: flex; justify-content: flex-end; gap: 6px">
-        <button aria-label="Verrouiller" style="width: 36px; height: 36px; border: 0; border-radius: 18px; background: {{t.off}}; color: inherit; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></button>
-        <a href="Eteindre.dc.html" aria-label="Éteindre" style="width: 36px; height: 36px; border-radius: 18px; background: {{t.off}}; color: inherit; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18.4 6.6a9 9 0 1 1-12.8 0M12 2v10"></path></svg></a>
-      </div>
+      <dc-import name="Centre-controle" theme="{{theme}}" accent="{{accent}}" temoin="{{temoinCc}}" barre="pastille" hint-size="400px,472px"></dc-import>
     </div>
   </div>
 
@@ -85,7 +71,7 @@ button{font-family:inherit}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#bb4f4f","options":["#bb4f4f","#3f6c7f","#3584e4","#94652a"]},"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"etat":{"editor":"enum","default":"repos","options":["repos","bulle","nonlue","urgente"]},"temoin":{"editor":"boolean","default":true},"ouvert":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
-// Mode pastille : pas de barre, et pas de centre de contrôle à droite. Un clic sur la pastille la transforme en centre de contrôle.
+// Mode pastille : pas de barre, et pas de centre de contrôle à droite. Un clic sur la pastille la transforme en centre de contrôle (composant Centre-controle).
 const SHELL = {
   sombre: { pill: '#000000', text: 'rgba(255,255,255,0.92)', sub: 'rgba(255,255,255,0.72)', off: 'rgba(255,255,255,0.1)', track: 'rgba(255,255,255,0.1)', fill: 'rgba(255,255,255,0.9)', shadow: '0 8px 24px rgba(0,0,0,0.35)' },
   clair: { pill: '#ffffff', text: 'rgba(0,0,0,0.87)', sub: 'rgba(0,0,0,0.6)', off: 'rgba(0,0,0,0.06)', track: 'rgba(0,0,0,0.1)', fill: 'rgba(0,0,0,0.78)', shadow: '0 8px 24px rgba(0,0,0,0.18)' }
@@ -100,7 +86,7 @@ const SP = 'linear(0, 0.037, 0.1268, 0.2442, 0.371, 0.4952, 0.6091, 0.7086, 0.79
 const ORDER = ['repos', 'bulle', 'nonlue', 'urgente'];
 const LABEL = { repos: 'repos', bulle: 'bulle', nonlue: 'non lue', urgente: 'batterie 5 %' };
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { etat: null, open: null, saver: false, wifi: true, bt: true }; }
+  constructor(p) { super(p); this.state = { etat: null, open: null, saver: false }; }
   renderVals() {
     const s = this.state, theme = this.props.theme ?? 'sombre';
     const t = Object.assign({}, SHELL[theme === 'clair' ? 'clair' : 'sombre'], APPS[theme === 'sombre' ? 'sombre' : 'clair']);
@@ -109,13 +95,11 @@ class Component extends DCLogic {
     const open = s.open ?? !!this.props.ouvert;
     const priv = this.props.temoin ?? true;
     const dot = e === 'nonlue' || e === 'urgente';
-    const tile = (name, sub, on, tap) => ({ name, sub, on, tap, bg: on ? accent : t.off, fg: on ? '#ffffff' : t.text });
-    const track = (v) => 'linear-gradient(to right, ' + t.fill + ' ' + v + '%, ' + t.track + ' ' + v + '%)';
     return {
-      t, accent, sp: SP, open, closed: !open,
-      // Fermée : 64 px, plus 21 px pour le témoin, plus 24 px pour le point. Ouverte : 360 × 412.
-      pillW: open ? '360px' : (64 + (priv ? 21 : 0) + (dot ? 24 : 0)) + 'px',
-      pillH: open ? '412px' : '32px', pillR: open ? '20px' : '16px',
+      t, accent, sp: SP, theme, open, closed: !open, temoinCc: priv ? 'micro' : 'aucun',
+      // Fermée : 64 px, plus 21 px pour le témoin, plus 24 px pour le point. Ouverte : 400 px de large, hauteur selon le contenu.
+      pillW: open ? '400px' : (64 + (priv ? 21 : 0) + (dot ? 24 : 0)) + 'px',
+      pillMax: open ? '880px' : '32px', pillR: open ? '28px' : '16px',
       closedOp: open ? 0 : 1, closedPe: open ? 'none' : 'auto', openOp: open ? 1 : 0, openPe: open ? 'auto' : 'none',
       faceDur: open ? '250ms' : '150ms', openDelay: open ? '150ms' : '0ms',
       toggle: () => this.setState({ open: !open }),
@@ -129,13 +113,6 @@ class Component extends DCLogic {
       showUrgent: e === 'urgente', saver: s.saver,
       saverLabel: s.saver ? 'Économie d’énergie activée' : 'Activer l’économie d’énergie',
       tSaver: () => this.setState({ saver: !s.saver }),
-      tiles: [
-        tile('Wi-Fi', s.wifi ? 'Maison-5G' : 'Désactivé', s.wifi, () => this.setState({ wifi: !s.wifi })),
-        tile('Bluetooth', s.bt ? 'Casque' : 'Désactivé', s.bt, () => this.setState({ bt: !s.bt })),
-        tile('Thème', { sombre: 'Sombre', mixte: 'Mixte', clair: 'Clair' }[theme] || 'Sombre', false, () => {}),
-        tile('Barre', 'Pastille', true, () => {})
-      ],
-      volTrack: track(62), lumTrack: track(80),
       etatLabel: LABEL[e],
       next: () => this.setState({ etat: ORDER[(ORDER.indexOf(e) + 1) % ORDER.length], saver: false })
     };

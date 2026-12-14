@@ -12,6 +12,7 @@ C'est elle qui fait foi ; ce dossier en garde une copie dans le dépôt.
 | Planche | Fichier |
 |---|---|
 | Bureau + centre de contrôle · sombre | `Main` |
+| Centre de contrôle (composant, comme GNOME) | `Centre-controle` (pas encore de capture) |
 | Lanceur + notification · sombre | `Lanceur` |
 | Système visuel | `Styles` |
 | Bureau + centre de contrôle · mixte / clair | `Bureau-mixte`, `Bureau-clair` |

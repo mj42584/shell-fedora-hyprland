@@ -27,7 +27,7 @@ La structure et le comportement de GNOME, avec des panneaux **opaques** (pas de 
 Quand un comportement n'est pas précisé ici : faire comme GNOME.
 
 ## Thèmes
-Trois thèmes, choisis par la tuile Thème du centre de contrôle (Sombre → Mixte → Clair).
+Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Sombre à Mixte ; Clair se choisit dans les paramètres (comme GNOME).
 - **Sombre** : shell sombre, fenêtres sombres.
 - **Mixte** : shell **identique** au sombre (aucune différence de noir, comme GNOME), fenêtres claires.
 - **Clair** : shell crème, fenêtres claires.
@@ -48,8 +48,8 @@ Trois thèmes, choisis par la tuile Thème du centre de contrôle (Sombre → Mi
 | Ombre panneau | `0 20 50 noir 45 %` | `0 20 50 noir 18 %` |
 
 - Police : **Adwaita Sans** (400 et 600), **Adwaita Mono** pour le terminal. Tailles : 120 (heure du verrouillage), 28 (titre/heure), 18 (titre de dialogue), 15 (libellé), 13 (courant, barre), 12 (secondaire).
-- Arrondis : 10 (lignes de menu, boutons de dialogue), 12 (fenêtres), 16 (tuiles, blocs), 20 (panneaux, bulles, dialogues), pilule (pilule d'état, pastille, champs, curseurs).
-- Espacements : grille de 4 px (4, 8, 12, 16, 24). Hauteurs : barre et pastille 32, tuile 64, curseur 40, bouton rond 36.
+- Arrondis : 10 (lignes de menu, boutons de dialogue), 12 (fenêtres), 16 (blocs, sous-menus), 20 (panneaux, bulles, dialogues), pilule (boutons du centre de contrôle, pilule d'état, pastille, champs).
+- Espacements : grille de 4 px (4, 8, 12, 16, 24). Hauteurs : barre et pastille 32 ; centre de contrôle : voir plus bas.
 - Fond d'écran : la lune (fichier de la maquette), couleur de repli `#3F6C7F`.
 
 ## Éléments
@@ -58,18 +58,23 @@ Trois thèmes, choisis par la tuile Thème du centre de contrôle (Sombre → Mi
    Clic sur l'heure → notifications non lues + calendrier.
 2. **Mode pastille** (variante) : pas de barre. Une pastille centrée en haut (8 px du bord) qui ne montre que l'heure,
    le témoin de confidentialité et le point de notification ; sa largeur s'adapte (64 px, +21 pour le témoin, +24 pour le point).
-   Un clic **transforme la pastille en centre de contrôle** (même boîte, 360 px, ressort). En mode pastille, le centre de contrôle de droite est désactivé.
+   Un clic **transforme la pastille en centre de contrôle** (même boîte, 400 px de large, ressort). En mode pastille, le centre de contrôle de droite est désactivé.
    Pas d'espaces de travail ni de batterie dans la pastille (la batterie est dans le centre de contrôle).
 3. **Bascule barre / pastille** : tuile « Barre » du centre de contrôle (Complète / Pastille) ; plus tard aussi un raccourci Niri.
    L'animation barre → pastille garde un écart constant et les fenêtres suivent (voir planche « Animation : barre complète → pastille »).
-4. **Centre de contrôle** (360 px, en haut à droite, opaque) :
-   - Tuiles en 2 colonnes : Wi-Fi et Bluetooth (bouton bascule + flèche qui ouvre le sous-menu), Thème, Ne pas déranger, Barre. Tuile active = fond accent.
-   - Curseurs pilule 40 px : volume (avec flèche → sortie son), luminosité.
-   - Bloc Batterie : niveau et autonomie, profils power-profiles-daemon (Économie / Équilibré / Performance), « Limiter la charge à 80 % ».
-   - Boutons Verrouiller et Éteindre (flèche → menu d'extinction).
-   - **Sous-menus comme GNOME** : un seul ouvert à la fois, déplié sous la ligne qui l'a ouvert ; en-tête icône accent + titre,
-     liste avec coche sur l'élément actif, séparateur, lien vers les paramètres. Wi-Fi (réseaux), Bluetooth (appareils), Sortie son, Éteindre
-     (Mettre en veille, Redémarrer…, Éteindre…, Se déconnecter…).
+4. **Centre de contrôle = réglages rapides de GNOME, à l'identique** (gnome-shell `panel.js`, `quickSettings.js`, `status/system.js`, `_quick-settings.scss`) :
+   - Panneau 400 px, marge 18, arrondi 28, en haut à droite. Ordre : ligne système, curseurs, grille de boutons.
+   - Ligne système : à gauche la batterie (« 78 % », vers les paramètres d'alimentation) ; à droite Capture d'écran, Paramètres, Verrouiller, Éteindre (boutons ronds 36 px).
+     Éteindre ouvre le menu : Mettre en veille, Redémarrer…, Éteindre…, Se déconnecter….
+   - Curseurs fins (piste 4 px remplie en accent, poignée ronde 20 px) : volume (bouton muet à gauche, flèche → menu Sortie son à droite),
+     micro (seulement quand une appli l'utilise), luminosité.
+   - Grille 2 colonnes, écart 12, boutons pilule 48 px (icône 16, titre en gras, sous-titre) ; coché = fond accent, partie flèche un peu plus claire, séparateur 1 px.
+     Dans l'ordre : Wi-Fi (menu des réseaux), Bluetooth (menu des appareils), Mode d'alimentation (menu Performance / Équilibré / Économie d'énergie,
+     coché hors Équilibré), Éclairage nocturne, Style sombre (coché = Sombre, décoché = Mixte ; Clair se choisit dans les paramètres, comme GNOME),
+     Ne pas déranger, Mode avion, et **Barre** (Complète / Pastille), seul ajout propre à ce shell.
+   - Un menu se déplie sous la ligne de son bouton, sur les 2 colonnes, et pousse le reste : carte arrondie 24, en-tête icône ronde (accent si actif) +
+     titre 20 px, lignes de 36 px avec coche, séparateur, lien « Paramètres … ».
+   - La limite de charge à 80 % n'est pas dans le centre de contrôle (elle est dans les paramètres d'alimentation, comme GNOME).
 5. **Dialogue d'extinction** (comme GNOME) : écran assombri à 50 %, dialogue centré 400 px. « Éteindre » / « Le système va s'éteindre
    automatiquement dans 60 secondes. » avec Annuler et Éteindre (accent). Même dialogue pour Redémarrer.
 6. **Lanceur** : panneau centré 640 px, champ 64 px. Champ vide : seulement le champ. Avec une requête : résultats groupés
