@@ -1,0 +1,152 @@
+import QtQuick
+import Quickshell
+import Quickshell.Widgets
+import qs
+import qs.composants
+
+// Carte d'une notification (bulle ou panneau des non lues).
+// Urgente : fond accent, texte blanc, pas de bouton Ignorer.
+Rectangle {
+    id: root
+
+    property string icone          // icône d'appli (thème Papirus) ou chemin d'image
+    property string iconeShell     // à défaut, icône symbolique du shell
+    property string appli
+    property string quand
+    property string titre
+    property string corps
+    property bool urgente: false
+    property bool fermable: !urgente
+    // [{ texte, invoquer: function }]
+    property var actions: []
+    property bool bulle: false
+
+    signal fermer
+    signal activer
+
+    readonly property color avantPlan: urgente ? Theme.surAccent : Theme.texte
+    readonly property color avantPlanDiscret: urgente ? Theme.alpha(Theme.surAccent, 0.85) : Theme.texteDiscret
+
+    implicitHeight: contenu.implicitHeight + 2 * Theme.espace.m + 2
+    radius: bulle ? Theme.arrondi.panneau : Theme.arrondi.bloc
+    color: urgente ? Theme.urgent : bulle ? Theme.panneau : Theme.carte
+    border.width: bulle && !urgente ? 1 : 0
+    border.color: Theme.panneauBordure
+
+    HoverHandler {
+        id: survol
+    }
+    TapHandler {
+        onTapped: root.activer()
+    }
+
+    Row {
+        id: contenu
+        x: Theme.espace.m
+        y: Theme.espace.m + 1
+        width: parent.width - 2 * Theme.espace.m
+        spacing: Theme.espace.m
+
+        // Icône : appli (Papirus) en 32, ou symbole du shell dans un rond
+        Item {
+            width: 32
+            height: 32
+            Rectangle {
+                anchors.fill: parent
+                radius: 16
+                visible: root.iconeShell !== ""
+                color: root.urgente ? Qt.rgba(1, 1, 1, 0.2) : Theme.bouton
+                Icone {
+                    anchors.centerIn: parent
+                    nom: root.iconeShell
+                    couleur: root.avantPlan
+                }
+            }
+            IconImage {
+                anchors.fill: parent
+                visible: root.iconeShell === ""
+                source: root.icone.startsWith("/") || root.icone.startsWith("file:") || root.icone.startsWith("image:") ? root.icone : Quickshell.iconPath(root.icone || "dialog-information", "dialog-information")
+                asynchronous: true
+            }
+        }
+
+        Column {
+            width: parent.width - 32 - Theme.espace.m - (root.fermable ? 28 : 0)
+            spacing: 2
+
+            Row {
+                width: parent.width
+                spacing: 6
+                Texte {
+                    text: root.appli
+                    font.pixelSize: Theme.taille.secondaire
+                    color: root.avantPlanDiscret
+                    width: Math.min(implicitWidth, parent.width - quandTexte.width - 12)
+                }
+                Texte {
+                    id: quandTexte
+                    text: root.quand !== "" ? "·  " + root.quand : ""
+                    font.pixelSize: Theme.taille.secondaire
+                    color: root.avantPlanDiscret
+                }
+            }
+            Texte {
+                width: parent.width
+                text: root.titre
+                font.weight: Theme.poidsFort
+                color: root.avantPlan
+            }
+            Text {
+                width: parent.width
+                visible: text !== ""
+                text: root.corps
+                textFormat: Text.StyledText
+                wrapMode: Text.Wrap
+                maximumLineCount: root.bulle ? 3 : 4
+                elide: Text.ElideRight
+                color: root.avantPlan
+                linkColor: root.avantPlan
+                font.family: Theme.police
+                font.pixelSize: Theme.taille.courant
+                onLinkActivated: lien => Qt.openUrlExternally(lien)
+            }
+            Flow {
+                visible: root.actions.length > 0
+                width: parent.width
+                spacing: Theme.espace.s
+                topPadding: Theme.espace.s
+                Repeater {
+                    model: root.actions
+                    Bouton {
+                        required property var modelData
+                        height: 32
+                        leftPadding: Theme.espace.l
+                        rightPadding: Theme.espace.l
+                        fond: root.urgente ? "#FFFFFF" : Theme.bouton
+                        fondSurvol: root.urgente ? Qt.rgba(0, 0, 0, 0.06) : Theme.survol
+                        onClicked: modelData.invoquer()
+                        contentItem: Texte {
+                            text: modelData.texte
+                            font.weight: Theme.poidsFort
+                            color: root.urgente ? Theme.urgent : Theme.texte
+                            horizontalAlignment: Text.AlignHCenter
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    BoutonRond {
+        visible: root.fermable && (survol.hovered || !root.bulle)
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: Theme.espace.s + 2
+        implicitWidth: 24
+        implicitHeight: 24
+        tailleIcone: 12
+        icone: "fermer"
+        Accessible.name: "Fermer la notification"
+        onClicked: root.fermer()
+    }
+}
