@@ -13,6 +13,15 @@ Réponds toujours en français.
 - Services : Pipewire (son, témoins micro/caméra/écran), NetworkManager, Bluetooth, UPower + power-profiles-daemon,
   notifications freedesktop (avec le niveau d'urgence), verrouillage `WlSessionLock`, agent polkit (vérifier le module disponible dans la version installée de Quickshell)
 
+## Décisions (14 déc. 2026)
+- **On repart de zéro** : aucune reprise de l'ancien dépôt monshell.
+- **Remplacement direct** de l'ancien shell (waybar, fuzzel…), sans période de transition.
+- **Barre ou pastille** : le choix est enregistré dans un fichier de config du shell ; on bascule avec la tuile « Barre » du centre de contrôle.
+- **Raccourcis Niri** : `Super+D` ouvre le lanceur. Le centre de contrôle s'ouvre à la souris. Pas de raccourci pour la bascule barre / pastille ni pour le verrouillage pour l'instant.
+- **Verrouillage automatique** après 5 minutes d'inactivité.
+- **Couleurs du fond d'écran** : le shell suit les couleurs produites par l'outil qui recolore depuis le fond d'écran (matugen dans la config actuelle).
+  Les tokens ci-dessous sont les valeurs par défaut quand aucune palette n'est générée.
+
 ## Principe
 La structure et le comportement de GNOME, avec des panneaux **opaques** (pas de verre ni de flou).
 Quand un comportement n'est pas précisé ici : faire comme GNOME.
