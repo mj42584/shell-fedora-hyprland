@@ -9,7 +9,7 @@ La structure et le comportement de GNOME, des panneaux opaques, et rien d'autre 
 ![Fedora](https://img.shields.io/badge/Fedora-Everything-51A2DA?logo=fedora&logoColor=white)
 ![Niri](https://img.shields.io/badge/compositeur-Niri-3F6C7F)
 ![Quickshell](https://img.shields.io/badge/Quickshell-QML%20%2F%20Qt%206-41CD52?logo=qt&logoColor=white)
-![État](https://img.shields.io/badge/%C3%A9tat-conception-BB4F4F)
+![État](https://img.shields.io/badge/%C3%A9tat-premiers%20tests-BB4F4F)
 
 ![Bureau sombre avec le centre de contrôle ouvert](design/captures/Main.png)
 
@@ -29,7 +29,8 @@ La structure et le comportement de GNOME, des panneaux opaques, et rien d'autre 
 
 ## Aperçu
 
-> La maquette est **validée** (14 déc. 2026) ; le code QML démarre avec `Theme.qml`. La maquette fait foi.
+> La maquette est **validée** (14 déc. 2026) et tout le shell est codé (étapes 3 à 8) ; il reste à le tester sur le PC.
+> La maquette fait foi. Installation : [`docs/niri.md`](docs/niri.md) ; tests : [`docs/tests.md`](docs/tests.md).
 > Maquette interactive : **[Shell Niri — proposition de design](https://claude.ai/artifact/TGtSowpXGjhxfunEod16j6)**
 
 <table>
@@ -127,12 +128,14 @@ Sur **Fedora Everything** avec Niri :
 | Icônes | papirus-icon-theme, adwaita-icon-theme ; papirus-folders depuis GitHub |
 | Couleurs du fond d'écran | matugen |
 | Inactivité (verrouillage à 5 min) | swayidle |
+| Éclairage nocturne | gammastep |
+| Agent polkit (petit script Python) | python3-gobject, polkit-libs |
 
 ```bash
 sudo dnf install quickshell pipewire wireplumber NetworkManager bluez upower \
   power-profiles-daemon brightnessctl polkit xdg-desktop-portal-gnome \
   adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme \
-  matugen swayidle
+  matugen swayidle gammastep python3-gobject
 ```
 
 Facultatif : `qt6-qtimageformats` (fonds d'écran WebP) et `qt6-qt5compat`.
@@ -151,22 +154,27 @@ sudo dnf remove waybar mako swaync swaylock swayosd rofi mate-polkit
 
 > **Garder `fuzzel`** tant que l'historique du presse-papiers (`cliphist`, `Mod+Alt+V`) s'en sert.
 
-Démarrage dans `~/.config/niri/config.kdl` :
+Installation : cloner le dépôt dans `~/.config/quickshell/shell-fedora-niri`, puis suivre [`docs/niri.md`](docs/niri.md)
+(démarrage, lanceur sur `Super+D`, touches volume / luminosité, verrouillage par swayidle).
 
 ```kdl
-spawn-at-startup "qs"
+spawn-at-startup "qs" "-c" "shell-fedora-niri"
 ```
+
+Couleurs du fond d'écran : voir [`matugen/README.md`](matugen/README.md).
+Réglages persistés (barre ou pastille, thème, commandes des paramètres…) : `~/.config/shell-fedora-niri/config.json`.
 
 ## Feuille de route
 
 - [x] **1. Figer le design** : maquette validée le 14 déc. 2026.
-- [ ] **2. Base** : `Theme.qml` (tokens, trois thèmes) et lancement avec `qs`.
-- [ ] **3. Barre classique** : espaces de travail Niri (`niri msg --json event-stream`), horloge, témoin, pilule d'état.
-- [ ] **4. Centre de contrôle** : réglages rapides façon GNOME (ligne système, curseurs, grille de boutons, menus) (PipeWire, NetworkManager, BlueZ, UPower, power-profiles-daemon).
-- [ ] **5. Notifications** : normale, urgente persistante, non lues.
-- [ ] **6. OSD et lanceur** : volume / luminosité, lanceur (`DesktopEntries`) sur un raccourci Niri.
-- [ ] **7. Pastille** : mode pastille, bascule et animation barre → pastille.
-- [ ] **8. Finitions** : verrouillage, mot de passe administrateur, témoins de confidentialité, multi-écrans, navigation clavier.
+- [x] **2. Base** : `Theme.qml` (tokens, trois thèmes) et lancement avec `qs`.
+- [x] **3. Barre classique** : espaces de travail Niri (`niri msg --json event-stream`), horloge, témoin, pilule d'état.
+- [x] **4. Centre de contrôle** : réglages rapides façon GNOME (ligne système, curseurs, grille de boutons, menus) (PipeWire, NetworkManager, BlueZ, UPower, power-profiles-daemon).
+- [x] **5. Notifications** : normale, urgente persistante, non lues.
+- [x] **6. OSD et lanceur** : volume / luminosité, lanceur (`DesktopEntries`) sur un raccourci Niri.
+- [x] **7. Pastille** : mode pastille, bascule et animation barre → pastille.
+- [x] **8. Finitions** : verrouillage, mot de passe administrateur, témoins de confidentialité, multi-écrans, navigation clavier.
+- [ ] **9. Tests sur le PC** : [`docs/tests.md`](docs/tests.md).
 
 ## Organisation du dépôt
 
@@ -174,7 +182,21 @@ spawn-at-startup "qs"
 .
 ├── CLAUDE.md            # spécification complète de l'interface
 ├── README.md
-├── Theme.qml            # singleton des tokens (trois thèmes)
+├── shell.qml            # point d'entrée (qs -c shell-fedora-niri)
+├── Theme.qml            # singleton des tokens (trois thèmes, couleurs matugen)
+├── Config.qml           # réglages persistés (~/.config/shell-fedora-niri/config.json)
+├── services/            # Niri, son, réseau, Bluetooth, énergie, notifications, état de l'interface…
+├── composants/          # icônes, boutons, curseur, panneau, champ mot de passe…
+├── modules/
+│   ├── barre/           # barre complète et pastille (Haut.qml), espaces, pilule d'état
+│   ├── centre/          # centre de contrôle (réglages rapides) et ses menus
+│   ├── notifs/          # bulles, non lues, calendrier
+│   ├── osd/  lanceur/  verrou/
+│   └── dialogues/       # extinction, mot de passe administrateur (polkit)
+├── outils/agent-polkit.py
+├── pam/                 # PAM du verrouillage
+├── matugen/             # modèle de couleurs
+├── docs/                # niri.md (installation), tests.md (checklist)
 └── design/
     ├── README.md        # comment lire la maquette exportée
     ├── fond-lune.jpg    # fond d'écran de référence
