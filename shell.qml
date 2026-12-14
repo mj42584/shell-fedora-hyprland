@@ -1,0 +1,29 @@
+//@ pragma IconTheme Papirus-Dark
+//@ pragma ShellId shell-fedora-niri
+
+import QtQuick
+import Quickshell
+import qs.modules.barre
+import qs.modules.notifs
+import qs.modules.osd
+import qs.modules.lanceur
+import qs.modules.verrou
+import qs.modules.dialogues
+
+// Shell Quickshell pour Niri (voir CLAUDE.md). Lancement : qs -c shell-fedora-niri
+ShellRoot {
+    // Une barre (ou une pastille) par écran ; ses panneaux s'ouvrent sur cet écran
+    Variants {
+        model: Quickshell.screens
+        Haut {}
+    }
+
+    // Sur l'écran actif (focus Niri)
+    Bulles {}
+    Osd {}
+    Lanceur {}
+
+    Verrou {}
+    Extinction {}
+    Polkit {}
+}
