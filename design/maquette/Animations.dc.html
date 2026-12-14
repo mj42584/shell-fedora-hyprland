@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Animations du shell</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.wall{background:#3f6c7f url(/_blob/d950f3ace4af3ca724c8f9be69282151) center / cover no-repeat}
+@font-face{font-family:'Adwaita Sans';font-weight:400;font-style:normal;font-display:swap;src:url(/_blob/ad737cae735aa22a02340ce2796aa6b3) format('woff2')}
+@font-face{font-family:'Adwaita Sans';font-weight:600;font-style:normal;font-display:swap;src:url(/_blob/ad48c66701de481e215339004ca1b0fa) format('woff2')}
+body{margin:0}
+.out{transition:opacity 250ms cubic-bezier(.33,1,.68,1),transform 250ms cubic-bezier(.33,1,.68,1)}
+.fast{transition:opacity 150ms ease,transform 150ms ease,background-color 150ms ease}
+.slow{transition:opacity 400ms cubic-bezier(.33,1,.68,1),transform 400ms cubic-bezier(.33,1,.68,1),filter 400ms ease}
+.w{transition:width 250ms cubic-bezier(.33,1,.68,1),background-color 250ms ease}
+.fill{transition:width 120ms linear}
+@media (prefers-reduced-motion: reduce){.out,.fast,.slow,.w,.fill{transition:opacity 150ms ease}}
+:focus-visible{outline:2px solid var(--accent,#bb4f4f);outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 24px; background: #111216; color: rgba(255,255,255,0.92); font-family: 'Adwaita Sans', system-ui, sans-serif">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-size: 28px; font-weight: 600">Animations</h1>
+    <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.65)">Une seule règle : fondu + petit déplacement (8 px max) ou petite échelle (0,96 min), depuis l'élément cliqué. 250 ms à l'ouverture, 150 ms à la fermeture. Seule la pastille a droit au ressort.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div class="wall" style="position: relative; height: 200px; border-radius: 20px; overflow: hidden">
+        <div style="position: absolute; top: 12px; right: 12px; width: 56px; height: 16px; border-radius: 8px; background: #0b1216"></div>
+        <div class="out" style="position: absolute; top: 36px; right: 12px; width: 150px; height: 140px; border-radius: 16px; background: #18232b; transform-origin: top right; opacity: {{op}}; transform: scale({{sc96}})">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 10px">
+            <span style="height: 28px; border-radius: 8px; background: #bb4f4f"></span><span style="height: 28px; border-radius: 8px; background: #bb4f4f"></span>
+            <span style="height: 28px; border-radius: 8px; background: rgba(255,255,255,0.08)"></span><span style="height: 28px; border-radius: 8px; background: rgba(255,255,255,0.08)"></span>
+          </div>
+          <div style="margin: 0 10px; height: 14px; border-radius: 7px; background: rgba(255,255,255,0.15)"></div>
+        </div>
+      </div>
+      <div style="font-size: 15px; font-weight: 600">Centre de contrôle</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.65); line-height: 18px">Grandit depuis la pilule d'état (coin haut droit) : échelle 0,96 → 1 et fondu, 250 ms.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div class="wall" style="position: relative; height: 200px; border-radius: 20px; overflow: hidden">
+        <div class="out" style="position: absolute; inset: 0; background: rgba(8,9,12,0.45); opacity: {{op}}"></div>
+        <div class="out" style="position: absolute; top: 48px; left: 50%; width: 200px; margin-left: -100px; border-radius: 14px; background: #18232b; overflow: hidden; opacity: {{op}}; transform: scale({{sc98}})">
+          <div style="height: 28px; display: flex; align-items: center; padding: 0 10px; font-size: 11px; color: rgba(255,255,255,0.6)">Rechercher…</div>
+        </div>
+      </div>
+      <div style="font-size: 15px; font-weight: 600">Lanceur</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.65); line-height: 18px">Le voile et le champ apparaissent ensemble : échelle 0,98 → 1 et fondu, 200 ms. Les résultats glissent de 4 px en apparaissant.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div class="wall" style="position: relative; height: 200px; border-radius: 20px; overflow: hidden">
+        <div class="out" style="position: absolute; top: 12px; right: 12px; width: 170px; height: 48px; border-radius: 14px; background: #18232b; display: flex; align-items: center; gap: 8px; padding: 0 10px; box-sizing: border-box; opacity: {{op}}; transform: translateX({{slideX}})">
+          <img src="/_blob/779584869ae2fb372275fff9a4ae6318" alt="" style="width: 24px; height: 24px">
+          <span style="display: flex; flex-direction: column; gap: 4px; flex: 1"><span style="height: 6px; width: 60%; border-radius: 3px; background: rgba(255,255,255,0.7)"></span><span style="height: 6px; width: 85%; border-radius: 3px; background: rgba(255,255,255,0.3)"></span></span>
+        </div>
+      </div>
+      <div style="font-size: 15px; font-weight: 600">Bulle de notification</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.65); line-height: 18px">Entre par la droite (8 px) en fondu, 250 ms. Sort en fondu seul, 150 ms, puis le point apparaît dans la pastille.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div class="wall" style="position: relative; height: 200px; border-radius: 20px; overflow: hidden">
+        <div class="out" style="position: absolute; bottom: 20px; left: 50%; width: 160px; margin-left: -80px; height: 32px; border-radius: 16px; background: #18232b; display: flex; align-items: center; gap: 8px; padding: 0 12px; box-sizing: border-box; opacity: {{op}}; transform: translateY({{riseY}})">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+          <span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.12); overflow: hidden"><span class="fill" style="display: block; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.9); width: {{vol}}"></span></span>
+        </div>
+      </div>
+      <div style="font-size: 15px; font-weight: 600">OSD volume</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.65); line-height: 18px">Monte de 8 px en fondu. La jauge suit la touche sans courbe (120 ms, linéaire) pour rester réactive.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div class="wall" style="position: relative; height: 200px; border-radius: 20px; overflow: hidden; display: flex; align-items: center; justify-content: center">
+        <div style="height: 32px; padding: 0 14px; border-radius: 16px; background: #0b1216; display: flex; align-items: center; gap: 6px">
+          <span class="w" style="height: 8px; border-radius: 4px; width: {{ws1W}}; background: {{ws1C}}"></span>
+          <span class="w" style="height: 8px; border-radius: 4px; width: {{ws2W}}; background: {{ws2C}}"></span>
+          <span style="height: 8px; width: 8px; border-radius: 4px; background: rgba(255,255,255,0.35)"></span>
+        </div>
+      </div>
+      <div style="font-size: 15px; font-weight: 600">Espaces de travail</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.65); line-height: 18px">Le point actif s'étire en pilule (8 → 22 px) pendant que l'ancien se rétracte, 250 ms. Rien d'autre ne bouge.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div class="wall" style="position: relative; height: 200px; border-radius: 20px; overflow: hidden">
+        <div style="position: absolute; top: 12px; left: 50%; width: 56px; margin-left: -28px; height: 16px; border-radius: 8px; background: #0b1216"></div>
+        <div class="out" style="position: absolute; top: 36px; left: 50%; width: 220px; margin-left: -110px; height: 140px; border-radius: 16px; background: #18232b; transform-origin: top center; display: flex; gap: 8px; padding: 10px; box-sizing: border-box; opacity: {{op}}; transform: translateY({{dropY}})">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span style="height: 28px; border-radius: 8px; background: rgba(255,255,255,0.08)"></span><span style="height: 28px; border-radius: 8px; background: rgba(255,255,255,0.08)"></span></span>
+          <span style="width: 80px; border-radius: 8px; background: rgba(255,255,255,0.05)"></span>
+        </div>
+      </div>
+      <div style="font-size: 15px; font-weight: 600">Notifications + calendrier</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.65); line-height: 18px">Descend de 8 px depuis l'heure, en fondu, 250 ms. Une carte effacée glisse de 8 px vers la droite puis la liste se referme.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="position: relative; height: 200px; border-radius: 20px; overflow: hidden">
+        <div class="wall slow" style="position: absolute; inset: -12px; filter: blur({{lockBlur}})"></div>
+        <div class="slow" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; opacity: {{lockOp}}; transform: scale({{lockSc}})">
+          <span style="font-size: 40px; font-weight: 600; letter-spacing: -0.04em">15:48</span>
+          <span style="width: 120px; height: 20px; border-radius: 10px; background: rgba(24,35,43,0.85)"></span>
+        </div>
+      </div>
+      <div style="font-size: 15px; font-weight: 600">Déverrouillage</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.65); line-height: 18px">L'heure et le champ s'effacent en grossissant à peine (1,04), le fond se défloute, 400 ms. Le bureau est déjà là dessous.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div class="wall" style="position: relative; height: 200px; border-radius: 20px; overflow: hidden; display: flex; align-items: center; justify-content: center">
+        <div class="fast" style="width: 140px; height: 56px; border-radius: 16px; display: flex; align-items: center; gap: 8px; padding: 0 12px; box-sizing: border-box; background: {{tileBg}}; transform: scale({{press}})">
+          <span style="width: 28px; height: 28px; border-radius: 14px; background: rgba(255,255,255,0.18)"></span>
+          <span style="font-size: 12px; font-weight: 600">Wi-Fi</span>
+        </div>
+      </div>
+      <div style="font-size: 15px; font-weight: 600">Tuiles et boutons</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.65); line-height: 18px">À l'appui : 0,97, 100 ms. La couleur d'état passe en fondu, 150 ms. Pas de rebond.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+// Toutes les démos tournent ensemble : ouvert 1,6 s, fermé 1 s.
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { on: false, press: false }; }
+  componentDidMount() {
+    const loop = () => {
+      const on = !this.state.on;
+      this.setState({ on, press: on });
+      this.t2 = setTimeout(() => this.setState({ press: false }), 110);
+      this.t1 = setTimeout(loop, on ? 1600 : 1000);
+    };
+    this.t1 = setTimeout(loop, 400);
+  }
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); }
+  renderVals() {
+    const on = this.state.on;
+    return {
+      op: on ? 1 : 0, sc96: on ? 1 : 0.96, sc98: on ? 1 : 0.98,
+      slideX: on ? '0px' : '8px', riseY: on ? '0px' : '8px', dropY: on ? '0px' : '-8px',
+      vol: on ? '72%' : '40%',
+      ws1W: on ? '8px' : '22px', ws1C: on ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.92)',
+      ws2W: on ? '22px' : '8px', ws2C: on ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.35)',
+      lockBlur: on ? '0px' : '12px', lockOp: on ? 0 : 1, lockSc: on ? 1.04 : 1,
+      tileBg: on ? '#bb4f4f' : 'rgba(11,18,22,0.85)', press: this.state.press ? 0.97 : 1
+    };
+  }
+}
+</script>
+</body>
+</html>

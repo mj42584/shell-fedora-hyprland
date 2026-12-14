@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Types de notifications</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.wall{background:#3f6c7f url(/_blob/d950f3ace4af3ca724c8f9be69282151) center / cover no-repeat}
+@font-face{font-family:'Adwaita Sans';font-weight:400;font-style:normal;font-display:swap;src:url(/_blob/ad737cae735aa22a02340ce2796aa6b3) format('woff2')}
+@font-face{font-family:'Adwaita Sans';font-weight:600;font-style:normal;font-display:swap;src:url(/_blob/ad48c66701de481e215339004ca1b0fa) format('woff2')}
+body{margin:0}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent,#bb4f4f);outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1240px; height: 640px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 24px; background: #111216; color: rgba(255,255,255,0.92); font-family: 'Adwaita Sans', system-ui, sans-serif">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-size: 28px; font-weight: 600">Deux types de notifications</h1>
+    <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.65)">Basé sur l'urgence freedesktop que les applis envoient déjà : normale (et basse) ou critique. Le shell n'a rien à deviner.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div class="wall" style="height: 200px; border-radius: 20px; display: flex; align-items: center; justify-content: center">
+        <div style="width: 360px; box-sizing: border-box; padding: 16px; display: flex; gap: 12px; border-radius: 20px; background: {{t.glass}}; border: 1px solid {{t.glassBorder}}; box-shadow: 0 16px 40px rgba(0,0,0,0.35); color: {{t.text}}">
+          <img src="/_blob/779584869ae2fb372275fff9a4ae6318" alt="" style="width: 40px; height: 40px; flex-shrink: 0">
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: {{t.sub}}"><span>Signal</span><span>maintenant</span></div>
+            <div style="font-size: 13px; font-weight: 600">Camille</div>
+            <div style="font-size: 13px; color: {{t.sub}}">On se retrouve à 18 h ?</div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size: 15px; font-weight: 600">Normale</div>
+      <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.72); line-height: 20px">
+        <li>Bulle en haut à droite, disparaît seule après 5 s, puis rangée dans le panneau des non lues.</li>
+        <li>Silencieuse en « Ne pas déranger » : directement rangée, sans bulle.</li>
+        <li>Point couleur accent à côté de l'heure.</li>
+      </ul>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div class="wall" style="height: 200px; border-radius: 20px; display: flex; align-items: center; justify-content: center">
+        <div role="alert" style="width: 360px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 20px; background: #bb4f4f; box-shadow: 0 16px 40px rgba(0,0,0,0.35); color: #ffffff">
+          <div style="display: flex; gap: 12px">
+            <span style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="1" y="6" width="20" height="12" rx="3"></rect><rect x="4" y="9" width="2" height="6" rx="1" fill="currentColor" stroke="none"></rect><path d="M24 11v2"></path></svg></span>
+            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1">
+              <div style="display: flex; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,0.85)"><span>Système · Urgent</span><span>maintenant</span></div>
+              <div style="font-size: 13px; font-weight: 600">Batterie très faible</div>
+              <div style="font-size: 13px; color: rgba(255,255,255,0.85)">5 % restants. Branchez le chargeur.</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; padding-left: 52px">
+            <button style="height: 32px; padding: 0 16px; border: 0; border-radius: 16px; background: #ffffff; color: #bb4f4f; font-size: 13px; font-weight: 600; cursor: pointer">Économie d'énergie</button>
+          </div>
+        </div>
+      </div>
+      <div style="font-size: 15px; font-weight: 600">Urgente</div>
+      <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.72); line-height: 20px">
+        <li>Fond plein couleur accent, avec une action. Elle reste à l'écran tant que le problème n'est pas réglé (ici : jusqu'au branchement du chargeur), en barre comme en pastille.</li>
+        <li>Passe outre « Ne pas déranger », avec un son.</li>
+        <li>Épinglée en tête du panneau ; « Tout effacer » ne la retire pas. Le point à côté de l'heure reste allumé.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"$preview":{"width":1240,"height":640}}'>
+const P = {
+  sombre: { glass: '#18232b', glassBorder: 'rgba(255,255,255,0.1)', text: 'rgba(255,255,255,0.92)', sub: 'rgba(255,255,255,0.72)' },
+  clair: { glass: '#f5f0e7', glassBorder: 'rgba(0,0,0,0.08)', text: 'rgba(0,0,0,0.87)', sub: 'rgba(0,0,0,0.6)' }
+};
+class Component extends DCLogic {
+  renderVals() {
+    return { t: P[this.props.theme === 'clair' ? 'clair' : 'sombre'] };
+  }
+}
+</script>
+</body>
+</html>
