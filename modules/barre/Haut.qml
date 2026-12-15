@@ -30,6 +30,13 @@ PanelWindow {
     // Plein écran (Super+Z) : barre et pastille cachées ; la souris au bord haut les fait revenir
     property bool bordSurvole: false
     readonly property bool cache: Etat.pleinEcran && !bordSurvole && !panneauIci
+    // En plein écran, la barre part et revient au rythme des fenêtres : Niri les déplace avec son ressort
+    // par défaut (raideur 800, amortissement 1 : ~250 ms, sans dépassement), approché par 250 ms OutCubic.
+    // La pastille et son panneau gardent leur ressort à dépassement.
+    property bool commeNiri: false
+    onCacheChanged: commeNiri = true
+    onPastilleChanged: commeNiri = false
+    onPastilleOuverteChanged: commeNiri = false
 
     // ---- Survol : ouvre après 400 ms ; ouvert au survol, se referme 300 ms après la sortie ----
     readonly property string zoneSurvolee: pastille ? (survolFond.hovered ? "pastille" : "") : boutonHeure.hovered ? "notifs" : pilule.hovered ? "centre" : ""
@@ -152,19 +159,34 @@ PanelWindow {
             clip: true
 
             Behavior on x {
-                Ressort {}
+                Ressort {
+                    duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
+                    easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
+                }
             }
             Behavior on y {
-                Ressort {}
+                Ressort {
+                    duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
+                    easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
+                }
             }
             Behavior on width {
-                Ressort {}
+                Ressort {
+                    duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
+                    easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
+                }
             }
             Behavior on height {
-                Ressort {}
+                Ressort {
+                    duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
+                    easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
+                }
             }
             Behavior on radius {
-                Ressort {}
+                Ressort {
+                    duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
+                    easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
+                }
             }
             Behavior on color {
                 ColorAnimation {
