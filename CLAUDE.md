@@ -79,6 +79,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
    fait revenir la barre (ou la pastille), qui repousse les fenêtres, puis repart 400 ms après la sortie. Bulles et OSD restent visibles.
    Un second `Super+Z` sort du mode. Non enregistré (planche « Mode plein écran »). La barre part et revient au rythme des fenêtres
    de Niri (250 ms sans rebond, comme son ressort par défaut), pas avec le ressort de la pastille.
+   Au démarrage de la session, la barre (ou la pastille) descend depuis le haut de la même façon, et les fenêtres descendent avec elle.
 4. **Centre de contrôle = réglages rapides de GNOME, à l'identique** (gnome-shell `panel.js`, `quickSettings.js`, `status/system.js`, `_quick-settings.scss`) :
    - Panneau 400 px, marge 18, arrondi 28, en haut à droite. Ordre : ligne système, curseurs, grille de boutons.
    - Ligne système : à gauche la batterie (« 78 % », vers les paramètres d'alimentation) ; à droite Capture d'écran, Paramètres, Verrouiller, Éteindre (boutons ronds 36 px).

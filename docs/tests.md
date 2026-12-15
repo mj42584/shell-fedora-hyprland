@@ -11,6 +11,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 
 ## 1. Barre complète
 - [ ] Barre de 28 px en haut de chaque écran ; 8 px entre la barre et les fenêtres.
+- [ ] Au lancement du shell, la barre descend depuis le haut (plus d’apparition de gauche à droite).
 - [ ] Points des espaces de travail à gauche : l'ancienne pilule rétrécit pendant que la nouvelle s'étire, pendant le changement d'espace ; un clic change d'espace.
 - [ ] Date et heure au centre, à l'heure, en français (« lun. 14 déc. 15:48 »).
 - [ ] Pilule Wi-Fi / son / batterie à droite, avec le pourcentage juste.
