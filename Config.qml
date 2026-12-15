@@ -76,7 +76,7 @@ Singleton {
             property bool nePasDeranger: false
             property bool eclairageNocturne: false
             property string fondEcran: ""
-            property list<string> dossiersFonds: ["~/Images/Fonds d'écran", "~/Images/Wallpapers", "~/Images/Wallpaper", "~/Pictures/Wallpapers", "~/Pictures/Wallpaper", "~/Wallpapers", "~/.local/share/backgrounds", "/usr/share/backgrounds"]
+            property list<string> dossiersFonds: ["~/Images/Wallpapers", "~/Images/Fonds d'écran", "~/Images/Wallpaper", "~/Pictures/Wallpapers", "~/Pictures/Wallpaper", "~/Wallpapers", "~/.local/share/backgrounds", "/usr/share/backgrounds"]
             property list<string> commandeCouleurs: ["matugen", "image"]
             property list<string> commandeParametres: ["gnome-control-center"]
             property list<string> commandeParametresWifi: ["gnome-control-center", "wifi"]
