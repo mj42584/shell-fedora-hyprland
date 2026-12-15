@@ -5,12 +5,11 @@
 **Un shell de bureau pour [Niri](https://github.com/YaLTeR/niri) sur Fedora, écrit en [Quickshell](https://quickshell.org) (QML).**
 La structure et le comportement de GNOME, en panneaux opaques, sans rien d'autre à l'écran.
 
-![Bureau sombre avec le centre de contrôle ouvert](design/captures/Main.png)
+![Bureau avec le centre de contrôle ouvert](docs/captures/centre.png)
 
 </div>
 
-> **État : tout est codé, les tests sur un vrai PC commencent.** Les images viennent de la
-> [maquette](https://claude.ai/artifact/TGtSowpXGjhxfunEod16j6), qui sert de référence au code.
+> **État : jeune, tourne depuis peu sur le PC de l'auteur.** Captures prises sur Fedora, accent tiré du fond d'écran par matugen.
 
 ## Ce qu'il y a dedans
 
@@ -26,20 +25,20 @@ La structure et le comportement de GNOME, en panneaux opaques, sans rien d'autre
 
 <table>
   <tr>
-    <td width="50%"><img src="design/captures/Lanceur.png" alt="Lanceur"><br><sub>Lanceur et notification</sub></td>
-    <td width="50%"><img src="design/captures/Notifications.png" alt="Notifications et calendrier"><br><sub>Notifications non lues et calendrier</sub></td>
+    <td width="50%"><img src="docs/captures/pastille-ouverte.png" alt="Pastille ouverte sur les réglages"><br><sub>Mode pastille : elle s'étire en panneau (Notifications / Réglages)</sub></td>
+    <td width="50%"><img src="docs/captures/notifications.png" alt="Notifications et calendrier"><br><sub>Notifications non lues et calendrier, au clic sur l'heure</sub></td>
   </tr>
   <tr>
-    <td><img src="design/captures/FondEcran.png" alt="Choix du fond d'écran"><br><sub>Fond d'écran depuis le lanceur</sub></td>
-    <td><img src="design/captures/Verrouillage.png" alt="Écran de verrouillage"><br><sub>Verrouillage</sub></td>
+    <td><img src="docs/captures/fond.png" alt="Choix du fond d'écran dans le lanceur"><br><sub>« wallpaper » dans le lanceur, <code>Ctrl+W</code> pour l'appliquer</sub></td>
+    <td><img src="docs/captures/lanceur.png" alt="Lanceur"><br><sub>Lanceur (<code>Super+D</code>)</sub></td>
   </tr>
   <tr>
-    <td><img src="design/captures/Bureau-mixte.png" alt="Thème mixte"><br><sub>Thème mixte : shell sombre, fenêtres claires</sub></td>
-    <td><img src="design/captures/Bureau-clair.png" alt="Thème clair"><br><sub>Thème clair</sub></td>
+    <td><img src="docs/captures/bulle.png" alt="Bulle de notification"><br><sub>Bulle de notification</sub></td>
+    <td><img src="docs/captures/pleinecran.png" alt="Plein écran"><br><sub>Plein écran (<code>Super+Z</code>)</sub></td>
   </tr>
 </table>
 
-Les autres planches (pastille, plein écran, OSD, polkit, extinction, animations, système visuel) sont dans [`design/captures/`](design/captures/).
+Toutes les captures sont dans [`docs/captures/`](docs/captures/). La maquette d'origine (thèmes clair et mixte, verrouillage, polkit, extinction…) est dans [`design/`](design/).
 
 ## Installation
 
@@ -67,4 +66,4 @@ Pour tout faire à la main : [`docs/niri.md`](docs/niri.md). Raccourcis et déma
 - [`CLAUDE.md`](CLAUDE.md) : la spécification complète (mesures, couleurs, comportements).
 - [`docs/tests.md`](docs/tests.md) : la checklist de test.
 - [`matugen/README.md`](matugen/README.md) : les couleurs du fond d'écran.
-- [`design/`](design/) : la maquette et ses captures.
+- [`design/`](design/) : la maquette de référence et ses planches.
