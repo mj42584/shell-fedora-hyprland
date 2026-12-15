@@ -3,7 +3,7 @@ import qs
 import qs.services
 import qs.composants
 
-// Pilule d'état : Wi-Fi, son, batterie + pourcentage. Survol 400 ms ou clic → centre de contrôle.
+// Pilule d'état : Wi-Fi, son, batterie + pourcentage. Survol 400 ms → centre de contrôle (pas de clic).
 Bouton {
     id: root
     property bool ouvert: false

@@ -59,15 +59,18 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
    au centre date + heure, le témoin de confidentialité, puis le point de notification (ou la cloche barrée en Ne pas déranger) ;
    à droite une pilule Wi-Fi / son / batterie avec le pourcentage.
    Chaque zone (espaces, heure, pilule) prend un fond en pilule au survol, comme GNOME, et le garde tant que son panneau est ouvert.
-   Survol 400 ms de la pilule → centre de contrôle ; de l'heure → notifications non lues + calendrier. Ouvert au survol, le panneau
-   se referme 300 ms après la sortie de la souris (zone + panneau) ; ouvert au clic (pilule), il reste. Clic sur l'heure → pastille.
+   Survol 400 ms de la pilule → centre de contrôle ; de l'heure → notifications non lues + calendrier. Le panneau
+   se referme 300 ms après la sortie de la souris (zone + panneau). **Aucun panneau ne s'ouvre ni ne se ferme au clic** (15 déc.).
+   Clic sur l'heure → pastille : un panneau ouvert se ferme d'abord, puis la barre change ; rien ne se rouvre tant que la souris
+   n'a pas quitté la zone.
 2. **Mode pastille** (variante) : pas de barre. Une pastille centrée en haut (8 px du bord, 8 px jusqu'aux fenêtres) qui ne montre que l'heure,
    le témoin de confidentialité et le point de notification (ou la cloche barrée en Ne pas déranger) ;
    sa largeur s'adapte (64 px, +21 pour le témoin, +24 pour le point, +22 pour la cloche).
    Survol 400 ms : la pastille **s'étire en panneau** (même boîte, 400 px, ressort), l'heure reste visible en haut ;
    deux onglets segmentés « Notifications » (non lues + calendrier) et « Réglages » (centre de contrôle) ; par défaut Notifications
    s'il y a des non lues, sinon Réglages ; changement au clic ou avec ← / → ; le contenu glisse et la hauteur suit.
-   Elle se referme 300 ms après la sortie de la souris. Clic sur la pastille fermée → retour à la barre complète.
+   Elle se referme 300 ms après la sortie de la souris. Clic sur la pastille fermée → retour à la barre complète
+   (même règle : le panneau se ferme d'abord, et rien ne se rouvre avant que la souris sorte).
    En mode pastille, le centre de contrôle de droite est désactivé.
    Pas d'espaces de travail ni de batterie dans la pastille (la batterie est dans le centre de contrôle).
 3. **Bascule barre / pastille** : clic sur l'heure (barre) ou sur la pastille ; plus tard aussi un raccourci Niri.
