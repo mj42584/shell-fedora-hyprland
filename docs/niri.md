@@ -53,9 +53,20 @@ binds {
 }
 ```
 
-Ne pas ajouter de `layer-rule` avec `place-within-backdrop` pour le fond du shell : Niri le mettrait dans l'arrière-plan
-de la vue d'ensemble, et le fond gris des espaces de travail le recouvrirait (écran gris).
-Pour l'avoir aussi en vue d'ensemble, il faudrait en plus `layout { background-color "transparent" }` (le fond resterait alors fixe entre espaces).
+Le fond d'écran du shell aussi dans la vue d'ensemble : les deux réglages vont **ensemble**
+(la règle seule met le fond derrière les espaces de travail, qui le recouvrent de leur gris).
+
+```kdl
+layer-rule {
+    match namespace="^shell-fedora-niri-fond$"
+    place-within-backdrop true
+}
+// Dans le bloc layout existant (un seul bloc layout) : espaces de travail transparents.
+// Le fond reste alors fixe quand on change d'espace de travail.
+layout {
+    background-color "transparent"
+}
+```
 
 
 Si `binds { … }` existe déjà, n'y ajouter que les lignes (un seul bloc `binds` dans le fichier).
