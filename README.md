@@ -162,9 +162,8 @@ spawn-at-startup "qs" "-c" "shell-fedora-niri"
 ```
 
 Couleurs du fond d'écran : voir [`matugen/README.md`](matugen/README.md).
-Fond d'écran : dessiné par le shell (plus de swaybg), choisi dans le lanceur en tapant « fond d'écran » (ou `Super+Maj+W`)
-parmi les images de `~/Images/Wallpapers`, `~/Images/Fonds d'écran`…
-(dossiers dans `dossiersFonds` de `config.json`).
+Fond d'écran : dessiné par le shell (plus de swaybg). Dans le lanceur, « fond d'écran » ou « wallpaper » liste `~/Pictures/Wallpapers`
+(rubrique Wallpaper) et `Ctrl+W` applique la ligne active (dossier : `dossierFonds` dans `config.json`).
 Réglages persistés (barre ou pastille, thème, fond, commandes des paramètres…) : `~/.config/shell-fedora-niri/config.json`.
 
 ## Feuille de route
@@ -194,7 +193,7 @@ Réglages persistés (barre ou pastille, thème, fond, commandes des paramètres
 │   ├── barre/           # barre complète et pastille (Haut.qml), espaces, pilule d'état
 │   ├── centre/          # centre de contrôle (réglages rapides) et ses menus
 │   ├── notifs/          # bulles, non lues, calendrier
-│   ├── fond/            # fond d'écran (un par écran) et vignettes du lanceur
+│   ├── fond/            # fond d'écran (un par écran)
 │   ├── osd/  lanceur/  verrou/
 │   └── dialogues/       # extinction, mot de passe administrateur (polkit)
 ├── outils/agent-polkit.py
