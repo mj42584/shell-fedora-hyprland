@@ -71,8 +71,8 @@ Toutes les planches (OSD, types de notifications, animations, système visuel…
 
 | Élément | En bref |
 |---|---|
-| **Barre complète** | 28 px. Espaces de travail en points à gauche, date + heure + témoin au centre (clic : pastille), pilule Wi-Fi / son / batterie à droite. Survol 400 ms : le panneau s'ouvre. |
-| **Pastille** | Variante sans barre : l'heure, le témoin et le point de notification. Au survol, elle s'étire en panneau à deux onglets ; un clic revient à la barre. |
+| **Barre complète** | 28 px. Espaces de travail en points à gauche, date + heure + témoin au centre, pilule Wi-Fi / son / batterie à droite. Clic : le panneau s'ouvre ; clic droit sur l'heure : pastille ; clic du milieu : plein écran. |
+| **Pastille** | Variante sans barre : l'heure, le témoin et le point de notification. Au clic, elle s'étire en panneau à deux onglets ; clic droit : retour à la barre ; clic du milieu : plein écran. |
 | **Centre de contrôle** | Les réglages rapides de GNOME, à l'identique (400 px) : ligne système (batterie, Capture, Paramètres, Verrouiller, Éteindre), curseurs fins volume / micro / luminosité, grille de boutons pilule (Wi-Fi, Bluetooth, Énergie, Éclairage nocturne, Style sombre, Ne pas déranger, Mode avion). Les flèches ouvrent des sous-pages qui remplacent le panneau. |
 | **Notifications** | Bulle 5 s puis point accent ; les non lues sont listées sous l'heure. Une urgente reste affichée tant que le problème n'est pas réglé. |
 | **Témoins de confidentialité** | Icône orange (micro, caméra, partage d'écran) à côté de l'heure. |

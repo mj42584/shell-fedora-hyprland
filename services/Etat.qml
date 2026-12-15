@@ -17,8 +17,6 @@ Singleton {
     // "" | "eteindre" | "redemarrer"
     property string extinction: ""
     property bool verrouille: false
-    // Panneau ouvert au survol : il se referme quand la souris s'en va (ouvert par IPC, il reste)
-    property bool parSurvol: false
     // Sous-page du centre de contrôle : "" | "wifi" | "bluetooth" | "energie" | "son" | "eteindre"
     property string page: ""
     onPanneauChanged: page = ""
@@ -31,19 +29,17 @@ Singleton {
         if (panneau === nom && ecranPanneau === ecran)
             fermer();
         else
-            ouvrir(nom, ecran, false);
+            ouvrir(nom, ecran);
     }
 
-    function ouvrir(nom, ecran, survol) {
+    function ouvrir(nom, ecran) {
         lanceurOuvert = false;
-        parSurvol = survol;
         ecranPanneau = ecran;
         panneau = nom;
     }
 
     function fermer() {
         panneau = "";
-        parSurvol = false;
     }
 
     // Échap : d'abord la sous-page, puis le panneau
@@ -55,12 +51,7 @@ Singleton {
     }
 
     // Bascule barre ↔ pastille : un panneau ouvert se ferme d'abord, puis la barre change.
-    // Le survol ne rouvre rien tant que la souris n'a pas quitté la zone (survolBloque, remis à faux par Haut).
-    property bool survolBloque: false
-    property string ecranBloque: ""
-    function basculerBarre(ecran) {
-        survolBloque = true;
-        ecranBloque = ecran ?? Niri.ecranActif;
+    function basculerBarre() {
         if (panneau !== "") {
             fermer();
             apresFermeture.restart();
@@ -123,7 +114,7 @@ Singleton {
         }
         // Sous-page du centre de contrôle : wifi, bluetooth, energie, son, eteindre
         function page(nom: string): void {
-            root.ouvrir("centre", Niri.ecranActif, false);
+            root.ouvrir("centre", Niri.ecranActif);
             root.page = nom;
         }
     }
