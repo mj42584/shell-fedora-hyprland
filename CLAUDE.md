@@ -85,7 +85,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
    de Niri (250 ms sans rebond, comme son ressort par défaut), pas avec le ressort de la pastille.
    Au démarrage de la session, la barre (ou la pastille) descend depuis le haut de la même façon, et les fenêtres descendent avec elle.
 4. **Centre de contrôle = réglages rapides de GNOME, à l'identique** (gnome-shell `panel.js`, `quickSettings.js`, `status/system.js`, `_quick-settings.scss`) :
-   - Panneau 400 px, marge 18, arrondi 20 (comme les autres panneaux ; 15 déc., au lieu des 28 de GNOME), en haut à droite. Ordre : ligne système, curseurs, grille de boutons.
+   - Panneau 400 px, marge 18, arrondi 16 = coin des fenêtres + anneau de Niri (15 déc. ; il se pose au même retrait que l’anneau, qui sinon dépasse du coin), en haut à droite. Ordre : ligne système, curseurs, grille de boutons.
    - Ligne système : à gauche la batterie (« 78 % », vers les paramètres d'alimentation) ; à droite Capture d'écran, Paramètres, Verrouiller, Éteindre (boutons ronds 36 px).
      Éteindre ouvre la sous-page : Mettre en veille, Redémarrer…, Éteindre…, Se déconnecter….
    - Curseurs fins (piste 4 px remplie en accent, poignée ronde 20 px) : volume (bouton muet à gauche, flèche → sous-page Sortie son à droite),
