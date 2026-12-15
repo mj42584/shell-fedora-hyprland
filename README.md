@@ -140,9 +140,19 @@ sudo dnf install quickshell pipewire wireplumber NetworkManager bluez upower \
 
 Facultatif : `qt6-qtimageformats` (fonds d'écran WebP) et `qt6-qt5compat`.
 
-`papirus-folders` n'est pas dans les dépôts Fedora : c'est un script du projet
-[PapirusDevelopmentTeam/papirus-folders](https://github.com/PapirusDevelopmentTeam/papirus-folders), à installer en suivant son README,
-puis `papirus-folders -C red --theme Papirus-Dark` pour l'accent corail.
+**Dossiers à la couleur d'accent.** Le shell lance `outils/dossiers-accent.py` à chaque changement d'accent : il choisit
+la teinte de `papirus-folders` la plus proche (la palette est fixe : rouge pour le corail) et l'applique à Papirus et Papirus-Dark.
+Pour éviter sudo, il ne travaille que sur une copie perso du thème, et ne fait rien sans elle :
+
+```sh
+mkdir -p ~/.local/bin ~/.local/share/icons
+curl -Lo ~/.local/bin/papirus-folders https://raw.githubusercontent.com/PapirusDevelopmentTeam/papirus-folders/master/papirus-folders
+chmod +x ~/.local/bin/papirus-folders
+cp -a /usr/share/icons/Papirus /usr/share/icons/Papirus-Dark ~/.local/share/icons/
+```
+
+La copie ne suit plus les mises à jour du paquet : la refaire après une mise à jour de `papirus-icon-theme`
+(puis supprimer `~/.cache/shell-fedora-niri/dossiers` pour que la couleur soit réappliquée).
 
 **À retirer**, car le shell les remplace : `waybar`, `mako` / `swaync`, `swaylock`, `swayosd` (OSD), `rofi` (lanceur)
 et l'agent polkit de MATE (`mate-polkit`). Penser à retirer aussi leurs lignes `spawn-at-startup` et le raccourci `Mod+D` dans `config.kdl`,

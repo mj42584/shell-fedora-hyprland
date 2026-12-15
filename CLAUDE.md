@@ -133,7 +133,8 @@ Pas de dock, pas d'icônes d'applis dans la barre, pas de widgets de bureau. Nir
   (composant `Icone`, noms courts du shell traduits en noms Papirus).
 - Applications (lanceur 32 px, notifications 40 px, fichiers 24 px) : **Papirus-Dark** en sombre et mixte, Papirus en clair
   (`sudo dnf install papirus-icon-theme`), via `IconImage` de `Quickshell.Widgets`.
-- Dossiers : couleur de l'accent avec `papirus-folders` (rouge avec le corail).
+- Dossiers : couleur de l'accent avec `papirus-folders` (rouge avec le corail), appliquée par `outils/dossiers-accent.py` à chaque changement d'accent
+  (teinte Papirus la plus proche ; copie perso de Papirus dans `~/.local/share/icons`, sans sudo ; voir le README).
 
 ## Code (état au 15 déc. 2026)
 Tout est codé, pas encore testé sur le PC (checklist : `docs/tests.md`, config Niri : `docs/niri.md`).

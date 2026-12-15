@@ -166,6 +166,16 @@ Singleton {
     Component.onCompleted: {
         appliquerFenetres();
         ecrireNiriAccent();
+        dossiersAccent.restart();
+    }
+
+    // Dossiers de Papirus (Nautilus, lanceur) à la teinte la plus proche de l'accent (outils/dossiers-accent.py).
+    // Attente de 2 s : au démarrage, l'accent par défaut précède celui de la palette matugen.
+    onAccentChanged: dossiersAccent.restart()
+    Timer {
+        id: dossiersAccent
+        interval: 2000
+        onTriggered: Quickshell.execDetached(["python3", Quickshell.shellPath("outils/dossiers-accent.py"), root.accent.toString()])
     }
     function appliquerFenetres() {
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", fenetresClaires ? "default" : "prefer-dark"]);
