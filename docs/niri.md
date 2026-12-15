@@ -70,7 +70,7 @@ Avec Niri 26.04 ou plus, `include optional=true "../shell-fedora-niri/niri-accen
 ## 4. Facultatif
 
 - Les `gaps` de `layout` peuvent rester à leur valeur : le shell les lit dans `config.kdl` et réserve
-  juste ce qu'il faut pour garder 8 px entre la barre (ou la pastille) et les fenêtres.
+  juste ce qu’il faut pour garder 8 px de fond d’écran entre la barre (ou la pastille) et l’anneau de focus (sa largeur est lue aussi).
 - Plus tard, une bascule barre / pastille au clavier :
   `Mod+B { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "barre" "basculer"; }`.
 

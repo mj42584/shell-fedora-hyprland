@@ -36,6 +36,15 @@ Singleton {
         const m = kdl.text().match(/^\s*gaps\s+([\d.]+)/m);
         return m ? parseFloat(m[1]) : 16; // 16 : valeur par défaut de Niri
     }
+    // L'anneau de focus de Niri est dessiné hors de la fenêtre, dans les gaps : on le compte aussi,
+    // pour que l'écart visible (fond d'écran) soit de 8 px jusqu'à l'anneau.
+    readonly property real anneauNiri: {
+        const bloc = kdl.text().match(/focus-ring\s*\{([^}]*)\}/)?.[1] ?? "";
+        if (/^\s*off\s*$/m.test(bloc))
+            return 0;
+        const m = bloc.match(/^\s*width\s+([\d.]+)/m);
+        return m ? parseFloat(m[1]) : 4; // 4 : valeur par défaut de Niri
+    }
     FileView {
         id: kdl
         path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/niri/config.kdl"
