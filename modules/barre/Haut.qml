@@ -84,7 +84,7 @@ PanelWindow {
 
     // Hors panneau, seule la barre (ou la pastille, ou le bord en plein écran) reçoit la souris
     mask: Region {
-        item: fenetre.panneauIci ? plein : Etat.pleinEcran ? bord : fond
+        item: fenetre.panneauIci ? plein : Etat.pleinEcran ? (fenetre.cache ? bordFin : bord) : fond
     }
 
     FocusScope {
@@ -103,11 +103,19 @@ PanelWindow {
             onClicked: Etat.fermer()
         }
 
-        // Plein écran : bande au bord haut ; la barre revient au survol et repart 400 ms après la sortie
+        // Plein écran : bande de 4 px au bord haut ; la barre revient au survol et repart 400 ms après la sortie.
+        // Deux bandes de taille fixe, échangées dans le masque : la région de saisie ne suit pas
+        // toujours un changement de taille, et la barre revenue restait alors impossible à cliquer.
+        // Le survol est suivi par `bord` seul (il couvre aussi la bande fine).
+        Item {
+            id: bordFin
+            width: parent.width
+            height: 4
+        }
         Item {
             id: bord
             width: parent.width
-            height: fenetre.cache ? 4 : fenetre.pastille ? 48 : 40
+            height: fenetre.pastille ? 48 : 40
             HoverHandler {
                 onHoveredChanged: hovered ? (sortieBord.stop(), fenetre.bordSurvole = true) : sortieBord.restart()
             }
