@@ -23,21 +23,62 @@ button{font-family:inherit}
   <div style="position: absolute; top: 48px; left: 572px; width: 720px; height: 836px; border-radius: 12px; background: {{t.win}}; border: 1px solid {{t.winBorder}}"></div>
   <div style="position: absolute; top: 48px; left: 1308px; width: 600px; height: 836px; border-radius: 12px; background: {{t.winAlt}}; border: 1px solid {{t.winBorder}}"></div>
 
-  <!-- La pastille. Fermée : l'heure, le témoin de confidentialité, le point. Un clic la transforme en centre de contrôle (les réglages rapides de GNOME, même composant que la barre complète), avec un ressort. -->
-  <div style="position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: {{pillW}}; max-height: {{pillMax}}; border-radius: {{pillR}}; overflow: hidden; background: {{t.pill}}; color: {{t.text}}; box-shadow: {{t.shadow}}; transition: width 700ms {{sp}} {{pillDelay}}, max-height 700ms {{sp}}, border-radius 400ms ease">
+  <!-- La pastille. Fermée : l'heure, le témoin, le point (ou la cloche barrée en Ne pas déranger).
+       Survol 400 ms : elle s'étire en panneau (ressort) et garde l'heure en haut ; deux onglets, Notifications (non lues + calendrier) et Réglages (centre de contrôle).
+       Elle se referme 300 ms après la sortie de la souris. Clic sur la pastille fermée : retour à la barre complète. -->
+  <div onMouseEnter="{{hoverIn}}" onMouseLeave="{{hoverOut}}" style="position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: {{pillW}}; height: {{pillH}}; border-radius: {{pillR}}; overflow: hidden; background: {{t.pill}}; color: {{t.text}}; box-shadow: {{t.shadow}}; transition: width 700ms {{sp}} {{pillDelay}}, height 700ms {{sp}}, border-radius 400ms ease">
 
-    <button onClick="{{toggle}}" aria-expanded="{{open}}" aria-label="15:48{{privAria}}{{dotLabel}}, ouvrir le centre de contrôle" style="position: absolute; top: 0; left: 0; right: 0; height: 32px; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; color: inherit; font-size: 13px; font-weight: 600; cursor: pointer; opacity: {{closedOp}}; pointer-events: {{closedPe}}; transition: opacity {{faceDur}} ease">
+    <a href="Main.dc.html" aria-label="15:48{{privAria}}{{dotLabel}}. Survol : notifications et réglages ; clic : revenir à la barre complète" style="position: absolute; top: 0; left: 0; right: 0; height: 32px; display: flex; align-items: center; justify-content: center; color: inherit; text-decoration: none; font-size: 13px; font-weight: 600; pointer-events: {{closedPe}}">
       15:48
-      <sc-if value="{{privOn}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" style="margin-left: 8px; color: {{privColor}}" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></sc-if>
+      <sc-if value="{{privOn}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" style="margin-left: 8px; color: {{privColor}}" width="13" height="13" viewBox="0 0 16 16"><path d="{{ic.audio_input_microphone.d}}" fill="currentColor"></path></svg></sc-if>
+      <sc-if value="{{dndBell}}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="Ne pas déranger" style="margin-left: 8px" width="14" height="14" viewBox="0 0 16 16"><path d="{{ic.notifications_disabled.f}}" fill="currentColor"></path></svg></sc-if>
       <span aria-hidden="true" style="display: inline-block; height: 8px; border-radius: 4px; background: {{accent}}; width: {{dotW}}; margin-left: {{dotM}}; opacity: {{dotOp}}; transform: scale({{dotOp}}); transition: width 700ms {{sp}} {{pillDelay}}, margin-left 700ms {{sp}} {{pillDelay}}, transform 500ms {{sp}} {{dotDelay}}, opacity 150ms ease {{dotDelay}}"></span>
-    </button>
+    </a>
 
-    <div aria-hidden="{{closed}}" style="width: 400px; padding-top: 8px; opacity: {{openOp}}; pointer-events: {{openPe}}; transition: opacity {{faceDur}} ease {{openDelay}}">
-      <div style="display: flex; align-items: center; justify-content: center; gap: 4px; height: 32px">
-        <span style="font-size: 13px; font-weight: 600">15:48 · lun. 14 déc.</span>
-        <button onClick="{{toggle}}" aria-label="Fermer le centre de contrôle" style="width: 32px; height: 32px; border: 0; border-radius: 16px; background: transparent; color: inherit; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg></button>
+    <div aria-hidden="{{closed}}" style="position: absolute; top: 40px; left: 0; width: 400px; opacity: {{openOp}}; pointer-events: {{openPe}}; transition: opacity {{faceDur}} ease {{openDelay}}">
+      <div role="tablist" aria-label="Panneau" style="margin: 0 18px; height: 36px; padding: 3px; box-sizing: border-box; border-radius: 18px; display: flex; background: {{t.off}}">
+        <sc-for list="{{tabs}}" as="o" hint-placeholder-count="2">
+          <button role="tab" aria-selected="{{o.on}}" onClick="{{o.pick}}" style="flex: 1; border: 0; border-radius: 15px; display: flex; align-items: center; justify-content: center; gap: 6px; background: {{o.bg}}; color: {{o.fg}}; font-size: 13px; font-weight: 600; cursor: pointer">{{o.label}}<sc-if value="{{o.hasCount}}" hint-placeholder-val="{{ false }}"><span style="min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: {{accent}}; color: #ffffff; font-size: 11px">{{o.count}}</span></sc-if></button>
+        </sc-for>
       </div>
-      <dc-import name="Centre-controle" theme="{{theme}}" accent="{{accent}}" temoin="{{temoinCc}}" barre="pastille" hint-size="400px,472px"></dc-import>
+
+      <div style="width: 800px; display: flex; align-items: flex-start; transform: translateX({{tabX}}); transition: transform 250ms cubic-bezier(.33,1,.68,1)">
+
+        <section aria-label="Notifications" aria-hidden="{{notifHidden}}" style="width: 400px; box-sizing: border-box; padding: 12px 18px 18px; display: flex; flex-direction: column; gap: 8px">
+          <div style="height: 32px; display: flex; align-items: center; justify-content: space-between; padding-left: 4px">
+            <span style="font-size: 15px; font-weight: 600">Notifications <span style="font-weight: 400; color: {{t.sub}}">· {{countText}}</span></span>
+            <sc-if value="{{hasNotifs}}" hint-placeholder-val="{{ true }}"><button onClick="{{clearAll}}" style="height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: {{t.off}}; color: inherit; font-size: 13px; cursor: pointer">Tout effacer</button></sc-if>
+          </div>
+          <div tabindex="0" aria-label="Liste des notifications" style="height: 208px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: {{t.scroll}} transparent; margin-right: -10px; padding-right: 4px; display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{notifs}}" as="n" hint-placeholder-count="3">
+              <div style="position: relative; flex-shrink: 0; display: flex; gap: 12px; padding: 12px 40px 12px 12px; border-radius: 16px; background: {{t.card}}">
+                <img src="{{n.icon}}" alt="" style="width: 32px; height: 32px; flex-shrink: 0">
+                <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1">
+                  <div style="display: flex; gap: 8px; font-size: 12px; color: {{t.sub}}"><span>{{n.app}}</span><span>·</span><span>{{n.time}}</span></div>
+                  <div style="font-size: 13px; font-weight: 600">{{n.title}}</div>
+                  <div style="font-size: 13px; color: {{t.sub}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{n.body}}</div>
+                </div>
+                <button aria-label="Effacer la notification {{n.title}}" onClick="{{n.dismiss}}" style="position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border: 0; border-radius: 12px; background: {{t.off}}; color: {{t.sub}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.window_close.d}}" fill="currentColor"></path></svg></button>
+              </div>
+            </sc-for>
+            <sc-if value="{{noNotifs}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: {{t.sub}}"><svg width="32" height="32" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.notifications.d}}" fill="currentColor"></path></svg><span>Aucune notification</span></div>
+            </sc-if>
+          </div>
+          <div style="height: 1px; margin: 4px 0; background: {{t.sep}}"></div>
+          <div style="height: 28px; display: flex; align-items: center; padding-left: 4px; font-size: 13px; font-weight: 600">Décembre 2026</div>
+          <div role="grid" aria-label="Décembre 2026" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 12px; font-variant-numeric: tabular-nums">
+            <sc-for list="{{weekdays}}" as="w" hint-placeholder-count="7"><span style="height: 24px; line-height: 24px; font-weight: 600; color: {{t.sub}}">{{w}}</span></sc-for>
+            <sc-for list="{{days}}" as="d" hint-placeholder-count="35">
+              <span style="height: 30px; display: flex; align-items: center; justify-content: center"><span style="width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: {{d.bg}}; color: {{d.color}}; font-weight: {{d.weight}}">{{d.label}}</span></span>
+            </sc-for>
+          </div>
+        </section>
+
+        <section aria-label="Réglages" aria-hidden="{{ccHidden}}" style="width: 400px">
+          <dc-import name="Centre-controle" theme="{{theme}}" accent="{{accent}}" temoin="{{temoinCc}}" dnd="{{dnd}}" on-dnd="{{setDnd}}" hint-size="400px,474px"></dc-import>
+        </section>
+      </div>
     </div>
   </div>
 
@@ -70,11 +111,11 @@ button{font-family:inherit}
   <button onClick="{{next}}" style="position: absolute; left: 16px; bottom: 16px; height: 32px; padding: 0 16px; border: 0; border-radius: 16px; background: rgba(0,0,0,0.6); color: #ffffff; font-size: 12px; cursor: pointer">Démo · {{etatLabel}} · état suivant ›</button>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#bb4f4f","options":["#bb4f4f","#3f6c7f","#3584e4","#94652a"]},"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"etat":{"editor":"enum","default":"repos","options":["repos","bulle","nonlue","urgente"]},"temoin":{"editor":"boolean","default":true},"ouvert":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
-// Mode pastille : pas de barre, et pas de centre de contrôle à droite. Un clic sur la pastille la transforme en centre de contrôle (composant Centre-controle).
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#bb4f4f","options":["#bb4f4f","#3f6c7f","#3584e4","#94652a"]},"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"etat":{"editor":"enum","default":"repos","options":["repos","bulle","nonlue","urgente"]},"temoin":{"editor":"boolean","default":true},"ouvert":{"editor":"boolean","default":false},"onglet":{"editor":"enum","default":"notifs","options":["notifs","reglages"]},"$preview":{"width":1440,"height":900}}'>
+// Mode pastille : pas de barre, et pas de centre de contrôle à droite. Au survol, la pastille devient un panneau à deux onglets (Notifications, Réglages).
 const SHELL = {
-  sombre: { pill: '#000000', text: 'rgba(255,255,255,0.92)', sub: 'rgba(255,255,255,0.72)', off: 'rgba(255,255,255,0.1)', track: 'rgba(255,255,255,0.1)', fill: 'rgba(255,255,255,0.9)', shadow: '0 8px 24px rgba(0,0,0,0.35)' },
-  clair: { pill: '#ffffff', text: 'rgba(0,0,0,0.87)', sub: 'rgba(0,0,0,0.6)', off: 'rgba(0,0,0,0.06)', track: 'rgba(0,0,0,0.1)', fill: 'rgba(0,0,0,0.78)', shadow: '0 8px 24px rgba(0,0,0,0.18)' }
+  sombre: { pill: '#000000', text: 'rgba(255,255,255,0.92)', sub: 'rgba(255,255,255,0.72)', off: 'rgba(255,255,255,0.1)', track: 'rgba(255,255,255,0.1)', fill: 'rgba(255,255,255,0.9)', shadow: '0 8px 24px rgba(0,0,0,0.35)', card: 'rgba(255,255,255,0.08)', sep: 'rgba(255,255,255,0.1)', scroll: 'rgba(255,255,255,0.3)', tabOn: 'rgba(255,255,255,0.16)' },
+  clair: { pill: '#ffffff', text: 'rgba(0,0,0,0.87)', sub: 'rgba(0,0,0,0.6)', off: 'rgba(0,0,0,0.06)', track: 'rgba(0,0,0,0.1)', fill: 'rgba(0,0,0,0.78)', shadow: '0 8px 24px rgba(0,0,0,0.18)', card: 'rgba(0,0,0,0.04)', sep: 'rgba(0,0,0,0.08)', scroll: 'rgba(0,0,0,0.3)', tabOn: '#ffffff' }
 };
 const APPS = {
   sombre: { win: '#1b1c21', winAlt: '#15161a', winBorder: 'rgba(255,255,255,0.06)' },
@@ -85,8 +126,22 @@ const SP = 'linear(0, 0.037, 0.1268, 0.2442, 0.371, 0.4952, 0.6091, 0.7086, 0.79
 // Parcours de démo : repos, bulle à droite (5 s), point dans la pastille, alerte urgente qui reste, puis chargeur branché (retour au repos).
 const ORDER = ['repos', 'bulle', 'nonlue', 'urgente'];
 const LABEL = { repos: 'repos', bulle: 'bulle', nonlue: 'non lue', urgente: 'batterie 5 %' };
+// Icônes symboliques Papirus (16 px, tracés repris tels quels ; f = partie à 35 %).
+const PI = {
+  audio_input_microphone: { d: 'M 8,0 C 6.34,0 5,1.34 5,3 V 8 C 5,9.66 6.34,11 8,11 9.66,11 11,9.66 11,8 V 3 C 11,1.34 9.66,0 8,0 Z M 2,7 V 8 C 2,10.97 4.16,13.43 7,13.91 V 16 H 9 V 13.91 C 11.84,13.43 14,10.97 14,8 V 7 H 12 V 8 C 12,10.23 10.23,12 8,12 5.77,12 4,10.23 4,8 V 7 Z', f: '', tr: '' },
+  notifications_disabled: { d: '', f: 'm8 1c-0.55 0-1 0.45-1 1 0 0.03-2.344e-4 0.0696094 0.0097656 0.0996094-0.4968 0.0998-0.959125 0.2854312-1.390625 0.5195312l7.3808594 7.3808594v-1-2c0-2.43-1.719966-4.4403906-4.0097656-4.9003906 0.01-0.03 0.0097656-0.0696094 0.0097656-0.0996094 0-0.55-0.45-1-1-1zm-5.5 0.5-1.5 1.5 2.3066406 2.3066406c-0.1940181 0.5282706-0.3066406 1.0952531-0.3066406 1.6933594v4.5l-2 2v0.5h2 9l1.5 1.5 1.5-1.5-12.5-12.5zm3.7695312 13.5c0.3600001 0.62 1.0204688 1 1.7304688 1s1.3704688-0.38 1.7304688-1h-3.4609376z', tr: '' },
+  notifications: { d: 'm8 1c0.55 0 1 0.45 1 1 0 0.03 0 0.07-0.01 0.1 2.29 0.46 4.01 2.47 4.01 4.9v4.5l2 2v0.5h-14v-0.5l2-2v-4.5c0-2.43 1.72-4.44 4.01-4.9-0.01-0.03-0.01-0.07-0.01-0.1 0-0.55 0.45-1 1-1zm1.73 14c-0.36 0.62-1.02 1-1.73 1s-1.37-0.38-1.73-1z', f: '', tr: '' },
+  window_close: { d: 'M 5,4 C 4.4477,4 4,4.4477 4,5 4,5.2652 4.1055,5.5195 4.293,5.707 L 10.293,11.707 C 10.48,11.895 10.735,12 11,12 11.552,12 12,11.552 12,11 12,10.735 11.895,10.48 11.707,10.293 L 5.707,4.293 C 5.5195,4.1055 5.2652,4 5,4 Z M 5,12 C 4.4477,12 4,11.552 4,11 4,10.735 4.1055,10.48 4.293,10.293 L 10.293,4.293 C 10.48,4.105 10.735,4 11,4 11.552,4 12,4.448 12,5 12,5.265 11.895,5.52 11.707,5.707 L 5.707,11.707 C 5.5195,11.895 5.2652,12 5,12 Z', f: '', tr: '' }
+};
+const NOTIFS = [
+  { id: 1, app: 'Signal', time: 'maintenant', title: 'Camille', body: 'On se retrouve à 18 h ?', icon: '/_blob/779584869ae2fb372275fff9a4ae6318' },
+  { id: 2, app: 'Signal', time: 'il y a 12 min', title: 'Léo', body: 'Je t’ai envoyé les fichiers de la maquette', icon: '/_blob/779584869ae2fb372275fff9a4ae6318' },
+  { id: 3, app: 'Firefox', time: 'il y a 1 h', title: 'Téléchargement terminé', body: 'papirus-icon-theme.tar.gz', icon: '/_blob/5e28e3b727aec8b3a47e8b94b0f70ca7' },
+  { id: 4, app: 'Console', time: 'il y a 2 h', title: 'Mises à jour disponibles', body: '12 paquets à mettre à jour avec dnf', icon: '/_blob/f143e0c42e006132ae3ee62cf2c4ef3c' }
+];
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { etat: null, open: null, saver: false }; }
+  constructor(p) { super(p); this.state = { etat: null, open: null, saver: false, tab: null, gone: [], dndOn: null }; }
+  componentWillUnmount() { clearTimeout(this.tIn); clearTimeout(this.tOut); }
   renderVals() {
     const s = this.state, theme = this.props.theme ?? 'sombre';
     const t = Object.assign({}, SHELL[theme === 'clair' ? 'clair' : 'sombre'], APPS[theme === 'sombre' ? 'sombre' : 'clair']);
@@ -94,12 +149,33 @@ class Component extends DCLogic {
     const accent = this.props.accent ?? '#bb4f4f';
     const open = s.open ?? !!this.props.ouvert;
     const priv = this.props.temoin ?? true;
-    const dot = e === 'nonlue' || e === 'urgente';
+    const dnd = s.dndOn ?? false;
+    const dot = (e === 'nonlue' && !dnd) || e === 'urgente';
+    const tab = s.tab ?? (this.props.onglet === 'reglages' ? 'reglages' : 'notifs');
+    const live = NOTIFS.filter((n) => !s.gone.includes(n.id)).map((n) => Object.assign({}, n, { dismiss: () => this.setState({ gone: s.gone.concat(n.id) }) }));
+    // Décembre 2026 : la case 0 est le lundi 30 novembre.
+    const days = [];
+    for (let i = 0; i < 35; i++) {
+      const inMonth = i >= 1 && i <= 31, today = i === 14;
+      days.push({ label: inMonth ? String(i) : (i === 0 ? '30' : String(i - 31)), bg: today ? accent : 'transparent', color: today ? '#ffffff' : (inMonth ? t.text : t.sub), weight: today ? 600 : 400 });
+    }
     return {
       t, accent, sp: SP, theme, open, closed: !open, temoinCc: priv ? 'micro' : 'aucun',
       // Fermée : 64 px, plus 21 px pour le témoin, plus 24 px pour le point. Ouverte : 400 px de large, hauteur selon le contenu.
-      pillW: open ? '400px' : (64 + (priv ? 21 : 0) + (dot ? 24 : 0)) + 'px',
-      pillMax: open ? '880px' : '32px', pillR: open ? '28px' : '16px',
+      pillW: open ? '400px' : (64 + (priv ? 21 : 0) + (dnd && e !== 'urgente' ? 22 : 0) + (dot ? 24 : 0)) + 'px',
+      // Hauteur explicite pour que le ressort joue aussi au changement d'onglet : 40 (heure) + 36 (onglets) + contenu.
+      pillH: open ? (tab === 'notifs' ? 589 : (priv ? 550 : 502)) + 'px' : '32px', pillR: open ? '28px' : '16px',
+      ic: PI, tabX: tab === 'notifs' ? '0px' : '-400px', notifHidden: tab !== 'notifs', ccHidden: tab === 'notifs',
+      tabs: [['notifs', 'Notifications', live.length], ['reglages', 'Réglages', 0]].map(([id, label, c]) => ({ label, on: tab === id, hasCount: c > 0, count: c,
+        bg: tab === id ? t.tabOn : 'transparent', fg: tab === id ? t.text : t.sub, pick: () => this.setState({ tab: id }) })),
+      notifs: live, hasNotifs: live.length > 0, noNotifs: live.length === 0,
+      countText: live.length ? live.length + (live.length > 1 ? ' non lues' : ' non lue') : 'aucune',
+      clearAll: () => this.setState({ gone: s.gone.concat(live.map((x) => x.id)) }),
+      weekdays: ['L', 'M', 'M', 'J', 'V', 'S', 'D'], days,
+      dnd, setDnd: (v) => this.setState({ dndOn: v }), dndBell: dnd && e !== 'urgente',
+      // Survol : ouverture après 400 ms, fermeture 300 ms après la sortie. Onglet par défaut : Notifications s'il y a des non lues, sinon Réglages.
+      hoverIn: () => { clearTimeout(this.tOut); if (!open) this.tIn = setTimeout(() => this.setState({ open: true, tab: dot ? 'notifs' : 'reglages' }), 400); },
+      hoverOut: () => { clearTimeout(this.tIn); this.tOut = setTimeout(() => this.setState({ open: false }), 300); },
       closedOp: open ? 0 : 1, closedPe: open ? 'none' : 'auto', openOp: open ? 1 : 0, openPe: open ? 'auto' : 'none',
       faceDur: open ? '250ms' : '150ms', openDelay: open ? '150ms' : '0ms',
       toggle: () => this.setState({ open: !open }),

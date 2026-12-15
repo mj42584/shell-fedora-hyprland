@@ -1,6 +1,8 @@
 # Changements à faire dans `~/.config/niri/config.kdl`
 
-À appliquer à la main (rien n'a été modifié sur la machine). Après modification : `niri validate`, puis les
+`install.sh`, à la racine du dépôt, fait tout cela d'un coup : il ajoute à la fin de `config.kdl`
+`include "../quickshell/shell-fedora-niri/niri/shell-fedora-niri.kdl"` (démarrage et raccourcis ci-dessous)
+et l'include de l'accent. Cette page sert à le faire à la main. Après modification : `niri validate`, puis les
 changements sont pris en compte à chaud (sauf `spawn-at-startup`, au prochain démarrage de la session).
 
 ## 1. Installer le shell
