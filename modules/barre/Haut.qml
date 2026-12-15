@@ -171,7 +171,7 @@ PanelWindow {
             y: Math.round(yAnim)
             width: Math.min(parent.width, 2 * Math.round(largeurAnim / 2))
             height: Math.round(hauteurAnim)
-            radius: !fenetre.pastille ? 0 : fenetre.pastilleOuverte ? Theme.centre.arrondi : Theme.hauteurPastille / 2
+            radius: !fenetre.pastille ? 0 : fenetre.pastilleOuverte ? Theme.arrondi.panneau : Theme.hauteurPastille / 2
             color: !fenetre.pastille ? Theme.barre : fenetre.pastilleOuverte ? Theme.panneau : Theme.pastille
             border.width: fenetre.pastille ? 1 : 0
             border.color: Theme.panneauBordure
