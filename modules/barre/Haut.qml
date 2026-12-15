@@ -30,11 +30,19 @@ PanelWindow {
     // Plein écran (Super+Z) : barre et pastille cachées ; la souris au bord haut les fait revenir
     property bool bordSurvole: false
     readonly property bool cache: Etat.pleinEcran && !bordSurvole && !panneauIci
+    // Au démarrage de la session, la barre (ou la pastille) descend depuis le haut, comme au retour du plein écran
+    property bool demarre: false
+    readonly property bool masque: cache || !demarre
+    Timer {
+        running: true
+        interval: 300
+        onTriggered: fenetre.demarre = true
+    }
     // En plein écran, la barre part et revient au rythme des fenêtres : Niri les déplace avec son ressort
     // par défaut (raideur 800, amortissement 1 : ~250 ms, sans dépassement), approché par 250 ms OutCubic.
     // La pastille et son panneau gardent leur ressort à dépassement.
-    property bool commeNiri: false
-    onCacheChanged: commeNiri = true
+    property bool commeNiri: true
+    onMasqueChanged: commeNiri = true
     onPastilleChanged: commeNiri = false
     onPastilleOuverteChanged: commeNiri = false
 
@@ -84,7 +92,7 @@ PanelWindow {
     color: "transparent"
     // 8 px de fond d'écran entre la barre (ou la pastille) et l'anneau de focus : Niri ajoute ses gaps sous la zone réservée,
     // et dessine l'anneau dans ces gaps
-    exclusiveZone: cache ? 0 : Math.max(0, (pastille ? Theme.ecartHaut + Theme.hauteurPastille : Theme.hauteurBarre) + Theme.ecartHaut + Config.anneauNiri - Config.gapsNiri)
+    exclusiveZone: masque ? 0 : Math.max(0, (pastille ? Theme.ecartHaut + Theme.hauteurPastille : Theme.hauteurBarre) + Theme.ecartHaut + Config.anneauNiri - Config.gapsNiri)
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "shell-fedora-niri-haut"
     // Ouvert au survol, le panneau ne prend pas le clavier à la fenêtre (il le prend au premier clic)
@@ -133,7 +141,7 @@ PanelWindow {
             offset.y: fenetre.pastilleOuverte ? Theme.ombreY : 4
             blur: fenetre.pastilleOuverte ? Theme.ombreFlou : 12
             color: fenetre.pastilleOuverte ? Theme.ombre : Theme.alpha(Theme.ombre, 0.6)
-            opacity: fenetre.cache ? 0 : 1
+            opacity: fenetre.masque ? 0 : 1
             Behavior on opacity {
                 Anim {}
             }
@@ -145,20 +153,23 @@ PanelWindow {
 
             readonly property real largeurPastille: 64 + (Audio.temoin !== "" ? 21 : 0) + (fenetre.deranger ? 22 : Notifs.point ? 24 : 0)
             // Calculée à part pour que x et largeur visent la même cible (centre fixe pendant le ressort)
-            readonly property real largeurCible: !fenetre.pastille ? parent.width : fenetre.pastilleOuverte ? Theme.centre.largeur : fenetre.cache ? 32 : largeurPastille
+            readonly property real largeurCible: !fenetre.pastille ? parent.width : fenetre.pastilleOuverte ? Theme.centre.largeur : fenetre.masque ? 32 : largeurPastille
             readonly property real hauteurOnglet: Etat.panneau === "notifs" ? notifsPastille.implicitHeight : centrePastille.implicitHeight
 
             x: fenetre.pastille ? Math.round((parent.width - largeurCible) / 2) : 0
-            y: !fenetre.pastille ? 0 : fenetre.cache ? -44 : Theme.ecartHaut
+            // Cachée : la barre glisse au-dessus de l'écran, la pastille aussi
+            y: !fenetre.pastille ? (fenetre.masque ? -Theme.hauteurBarre - 4 : 0) : fenetre.masque ? -44 : Theme.ecartHaut
             width: largeurCible
-            height: !fenetre.pastille ? (fenetre.cache ? 0 : Theme.hauteurBarre) : fenetre.pastilleOuverte ? onglets.y + onglets.height + hauteurOnglet : Theme.hauteurPastille
+            height: !fenetre.pastille ? Theme.hauteurBarre : fenetre.pastilleOuverte ? onglets.y + onglets.height + hauteurOnglet : Theme.hauteurPastille
             radius: !fenetre.pastille ? 0 : fenetre.pastilleOuverte ? Theme.centre.arrondi : Theme.hauteurPastille / 2
             color: !fenetre.pastille ? Theme.barre : fenetre.pastilleOuverte ? Theme.panneau : Theme.pastille
             border.width: fenetre.pastilleOuverte || (fenetre.pastille && Theme.shellClair) ? 1 : 0
             border.color: Theme.panneauBordure
             clip: true
 
+            // Pas d'animation tant que la fenêtre prend sa taille (sinon la barre pousse de gauche à droite)
             Behavior on x {
+                enabled: fenetre.demarre
                 Ressort {
                     duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
                     easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
@@ -171,6 +182,7 @@ PanelWindow {
                 }
             }
             Behavior on width {
+                enabled: fenetre.demarre
                 Ressort {
                     duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
                     easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
@@ -212,10 +224,11 @@ PanelWindow {
             Item {
                 id: barre
                 x: -fond.x
-                y: -fond.y
+                // Fixée à l'écran pendant la transformation en pastille ; glisse avec le fond quand elle se cache
+                y: -fond.y + (fenetre.pastille ? 0 : Math.min(0, fond.y))
                 width: fenetre.width
                 height: Theme.hauteurBarre
-                opacity: fenetre.pastille || fenetre.cache ? 0 : 1
+                opacity: fenetre.pastille ? 0 : 1
                 visible: opacity > 0
                 Behavior on opacity {
                     Anim {
@@ -283,7 +296,7 @@ PanelWindow {
                 height: Theme.hauteurPastille
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: opacity > 0
-                opacity: fenetre.pastille && !fenetre.cache ? 1 : 0
+                opacity: fenetre.pastille && !fenetre.masque ? 1 : 0
                 enabled: !fenetre.pastilleOuverte
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
