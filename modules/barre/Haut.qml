@@ -106,7 +106,11 @@ PanelWindow {
         // Plein écran : bande de 4 px au bord haut ; la barre revient au survol et repart 400 ms après la sortie.
         // Deux bandes de taille fixe, échangées dans le masque : la région de saisie ne suit pas
         // toujours un changement de taille, et la barre revenue restait alors impossible à cliquer.
-        // Le survol est suivi par `bord` seul (il couvre aussi la bande fine).
+        // Le survol est suivi par toute la surface : le masque la limite déjà à la bande, et un parent garde
+        // le survol quand la souris passe sur un bouton de la barre (une bande sœur le perdait, ou le volait aux boutons).
+        HoverHandler {
+            onHoveredChanged: hovered ? (sortieBord.stop(), fenetre.bordSurvole = true) : sortieBord.restart()
+        }
         Item {
             id: bordFin
             width: parent.width
@@ -114,14 +118,8 @@ PanelWindow {
         }
         Item {
             id: bord
-            // Au-dessus de la barre : sinon ses boutons prennent le survol, la bande croit la souris partie
-            // et la barre se recache avant le clic (la bande ne prend pas les clics, ils passent aux boutons).
-            z: 1
             width: parent.width
             height: fenetre.pastille ? 48 : 40
-            HoverHandler {
-                onHoveredChanged: hovered ? (sortieBord.stop(), fenetre.bordSurvole = true) : sortieBord.restart()
-            }
             Timer {
                 id: sortieBord
                 interval: 400
