@@ -1,0 +1,114 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Services.Notifications
+import qs
+
+// Serveur de notifications freedesktop.
+// - Normale : bulle 5 s, puis rangée dans les non lues (point accent).
+// - Critique : bulle accent qui reste jusqu'à sa fermeture par l'appli ; passe outre « Ne pas déranger ».
+// - Batterie critique : alerte interne, tant que le chargeur n'est pas branché.
+Singleton {
+    id: root
+
+    readonly property bool nePasDeranger: Config.nePasDeranger
+    function basculerNePasDeranger() {
+        Config.nePasDeranger = !Config.nePasDeranger;
+    }
+
+    // Non lues (les plus récentes d'abord)
+    readonly property var liste: serveur.trackedNotifications.values.slice().reverse()
+    // Bulles affichées (ids)
+    property var bulles: []
+    // Heure de réception, par id
+    property var recues: ({})
+    // Dernière ouverture du panneau des non lues : le point s'éteint
+    property real vuesA: 0
+
+    // Gardés (en JSON) quand le shell se recharge ; les notifications aussi (keepOnReload)
+    PersistentProperties {
+        id: persistant
+        reloadableId: "notifs"
+        property string etat: ""
+        onReloaded: {
+            const e = JSON.parse(etat || "{}");
+            root.bulles = e.bulles ?? [];
+            root.recues = e.recues ?? {};
+            root.vuesA = e.vuesA ?? 0;
+        }
+    }
+    function sauver() {
+        persistant.etat = JSON.stringify({ bulles: bulles, recues: recues, vuesA: vuesA });
+    }
+    onBullesChanged: sauver()
+    onRecuesChanged: sauver()
+    onVuesAChanged: sauver()
+
+    readonly property bool point: Energie.critique || liste.some(n => (recues[n.id] ?? 0) > vuesA && !bulles.includes(n.id))
+
+    function critique(n) {
+        return n.urgency === NotificationUrgency.Critical;
+    }
+
+    function marquerVues() {
+        vuesA = Date.now();
+    }
+
+    function retirerBulle(id) {
+        bulles = bulles.filter(b => b !== id);
+    }
+
+    function toutEffacer() {
+        for (const n of liste.slice())
+            if (!critique(n))
+                n.dismiss();
+    }
+
+    function ilYA(id) {
+        const t = recues[id];
+        if (!t)
+            return "";
+        const min = Math.floor((Date.now() - t) / 60000);
+        if (min < 1)
+            return "maintenant";
+        if (min < 60)
+            return "il y a " + min + " min";
+        const h = Math.floor(min / 60);
+        if (h < 24)
+            return "il y a " + h + " h";
+        return Qt.formatDate(new Date(t), "d MMM");
+    }
+
+    NotificationServer {
+        id: serveur
+        keepOnReload: true
+        persistenceSupported: true
+        bodySupported: true
+        bodyMarkupSupported: true
+        actionsSupported: true
+        imageSupported: true
+
+        onNotification: n => {
+            n.tracked = true;
+            n.closed.connect(() => root.retirerBulle(n.id));
+            // Après un rechargement du shell, les notifications gardées sont renvoyées : pas de nouvelle bulle
+            if (n.lastGeneration)
+                return;
+            const r = Object.assign({}, root.recues);
+            r[n.id] = Date.now();
+            root.recues = r;
+            if (!root.nePasDeranger || root.critique(n))
+                root.bulles = [n.id].concat(root.bulles.filter(b => b !== n.id));
+        }
+    }
+
+    // Garde « il y a … » à jour
+    property int minute: 0
+    Timer {
+        interval: 60000
+        running: true
+        repeat: true
+        onTriggered: root.minute++
+    }
+}

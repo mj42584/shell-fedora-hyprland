@@ -1,0 +1,2 @@
+# PAM du verrouillage du shell (mot de passe local, comme swaylock)
+auth required pam_unix.so

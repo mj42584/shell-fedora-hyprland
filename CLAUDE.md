@@ -110,10 +110,12 @@ Pas de dock, pas d'icônes d'applis dans la barre, pas de widgets de bureau. Nir
   (`sudo dnf install papirus-icon-theme`), via `IconImage` de `Quickshell.Widgets`.
 - Dossiers : couleur de l'accent avec `papirus-folders` (rouge avec le corail).
 
-## Prochaines étapes
-1. `Theme.qml` (tokens ci-dessus, trois thèmes)
-2. Barre complète (espaces Niri, horloge `SystemClock`, témoin, pilule d'état) puis mode pastille et bascule
-3. Centre de contrôle et sous-menus (Pipewire, NetworkManager, Bluetooth, UPower, power-profiles-daemon)
-4. Notifications (`Quickshell.Services.Notifications`) : normale, urgente persistante, non lues
-5. Lanceur (`DesktopEntries`) déclenché par un raccourci Niri
-6. OSD, verrouillage (`WlSessionLock`), dialogue d'extinction, agent polkit
+## Code (état au 15 déc. 2026)
+Tout est codé, pas encore testé sur le PC (checklist : `docs/tests.md`, config Niri : `docs/niri.md`).
+- Cible : **Quickshell 0.2.1** (dépôts Fedora) et Qt 6.12. Imports `qs.*` ; services en singletons dans `services/`.
+- Une surface par écran pour le haut (`modules/barre/Haut.qml`) : barre, pastille et panneaux, avec un masque de saisie ;
+  c'est ce qui permet la transformation barre → pastille → centre de contrôle.
+- Quickshell 0.2 n'a ni module réseau ni polkit : réseau par `nmcli` (+ `nmcli monitor`), polkit par `outils/agent-polkit.py`
+  (JSON par ligne avec le shell). À remplacer par `Quickshell.Networking` / `Quickshell.Services.Polkit` quand Fedora passera en 0.3.
+- Commandes externes (paramètres, éclairage nocturne, terminal) réglables dans `~/.config/shell-fedora-niri/config.json`.
+- Commandes IPC : `qs -c shell-fedora-niri ipc show`.

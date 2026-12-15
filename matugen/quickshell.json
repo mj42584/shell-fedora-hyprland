@@ -1,0 +1,12 @@
+{
+    "accent": "{{colors.primary.light.hex}}",
+    "surAccent": "{{colors.on_primary.light.hex}}",
+    "sombre": {
+        "barre": "{{colors.surface_container_lowest.dark.hex}}",
+        "panneau": "{{colors.surface_container.dark.hex}}"
+    },
+    "clair": {
+        "barre": "{{colors.surface_container_low.light.hex}}",
+        "panneau": "{{colors.surface_container.light.hex}}"
+    }
+}

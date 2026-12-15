@@ -1,0 +1,52 @@
+import QtQuick
+import qs
+import qs.services
+import qs.composants
+
+// Pilule d'état : Wi-Fi, son, batterie + pourcentage. Clic → centre de contrôle.
+Bouton {
+    id: root
+    property bool ouvert: false
+
+    height: 24
+    leftPadding: Theme.espace.m
+    rightPadding: Theme.espace.m
+    fond: ouvert ? Theme.inactif : "transparent"
+    fondSurvol: Theme.inactif
+    focusPolicy: Qt.NoFocus
+
+    contentItem: Row {
+        spacing: Theme.espace.s + 2
+        Icone {
+            anchors.verticalCenter: parent.verticalCenter
+            nom: Reseau.icone
+            taille: 14
+            visible: Reseau.wifiActive || Reseau.filaire
+        }
+        Icone {
+            anchors.verticalCenter: parent.verticalCenter
+            nom: "avion"
+            taille: 14
+            visible: Reseau.avion
+        }
+        Icone {
+            anchors.verticalCenter: parent.verticalCenter
+            nom: Audio.icone
+            taille: 14
+        }
+        Row {
+            visible: Energie.presente
+            spacing: 5
+            anchors.verticalCenter: parent.verticalCenter
+            IconeBatterie {
+                anchors.verticalCenter: parent.verticalCenter
+                niveau: Energie.niveau
+                enCharge: Energie.enCharge
+            }
+            Texte {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Energie.pourcent + " %"
+            }
+        }
+    }
+}
