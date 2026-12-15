@@ -33,6 +33,7 @@ Singleton {
     FileView {
         path: root.dossier + "/config.json"
         watchChanges: true
+        printErrors: false // fichier absent au premier lancement : on le crée ci-dessous
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()
         onLoadFailed: erreur => {
