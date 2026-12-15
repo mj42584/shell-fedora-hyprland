@@ -169,7 +169,6 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 nom: "droite"
                                 taille: 12
-                                trait: 2.4
                                 rotation: root.details ? 90 : 0
                                 couleur: Theme.texteSecondaire
                             }

@@ -2,37 +2,59 @@ import QtQuick
 import qs
 import qs.composants
 
-// Ligne de menu de 36 px : nom, indice discret, coche si sélectionnée
+// Ligne de sous-page (40 px) : icône, nom (gras si actif) + état, cadenas, coche accent
 Bouton {
     id: root
     property string texte
-    property string indice
+    property string icone
+    property string etat
+    property bool protege: false
     property bool coche: false
 
-    implicitHeight: Theme.centre.menuLigne
-    arrondi: 12
+    implicitHeight: 40
+    arrondi: Theme.arrondi.menu
+    fond: coche ? Theme.carte : "transparent"
     leftPadding: 12
     rightPadding: 12
+    Accessible.checkable: true
+    Accessible.checked: coche
     contentItem: Row {
         spacing: 12
-        Texte {
+        Icone {
+            id: ic
+            visible: root.icone !== ""
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - indiceTexte.width - coche.width - 24
-            text: root.texte
+            nom: root.icone
         }
-        Texte {
-            id: indiceTexte
+        Column {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.indice
-            font.pixelSize: Theme.taille.secondaire
-            color: Theme.texteDiscret
+            width: parent.width - (ic.visible ? 28 : 0) - (cadenas.visible ? 28 : 0) - (cocheIcone.visible ? 28 : 0)
+            Texte {
+                width: parent.width
+                text: root.texte
+                elide: Text.ElideRight
+                font.weight: root.coche ? Theme.poidsFort : Font.Normal
+            }
+            Texte {
+                visible: root.etat !== ""
+                text: root.etat
+                font.pixelSize: Theme.taille.secondaire
+                color: Theme.texteSecondaire
+            }
         }
         Icone {
-            id: coche
+            id: cadenas
+            visible: root.protege
+            anchors.verticalCenter: parent.verticalCenter
+            nom: "protege"
+            couleur: Theme.texteSecondaire
+        }
+        Icone {
+            id: cocheIcone
+            visible: root.coche
             anchors.verticalCenter: parent.verticalCenter
             nom: "coche"
-            trait: 2.4
-            opacity: root.coche ? 1 : 0
+            couleur: Theme.accent
         }
     }
 }

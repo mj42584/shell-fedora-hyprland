@@ -16,8 +16,8 @@ Réponds toujours en français.
 ## Décisions (14 déc. 2026)
 - **On repart de zéro** : aucune reprise de l'ancien dépôt monshell.
 - **Remplacement direct** de l'ancien shell (waybar, fuzzel…), sans période de transition.
-- **Barre ou pastille** : le choix est enregistré dans un fichier de config du shell ; on bascule avec la tuile « Barre » du centre de contrôle.
-- **Raccourcis Niri** : `Super+D` ouvre le lanceur. Le centre de contrôle s'ouvre à la souris. Pas de raccourci pour la bascule barre / pastille ni pour le verrouillage pour l'instant.
+- **Barre ou pastille** : le choix est enregistré dans un fichier de config du shell ; un clic sur l'heure de la barre passe en pastille, un clic sur la pastille revient à la barre (15 déc. : la tuile « Barre » est retirée).
+- **Raccourcis Niri** : `Super+D` ouvre le lanceur, `Super+Z` bascule le mode plein écran. Le centre de contrôle s'ouvre à la souris. Pas de raccourci pour la bascule barre / pastille ni pour le verrouillage pour l'instant.
 - **Verrouillage automatique** après 5 minutes d'inactivité.
 - **Couleurs du fond d'écran** : le shell suit les couleurs produites par l'outil qui recolore depuis le fond d'écran (matugen dans la config actuelle).
   Les tokens ci-dessous sont les valeurs par défaut quand aucune palette n'est générée.
@@ -36,6 +36,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 | Token | Sombre et mixte | Clair |
 |---|---|---|
 | Barre | `#0B1216` | `#F5F0E7` + bordure noire 8 % |
+| Zones de la barre (survol / panneau ouvert) | blanc 10 % / 16 % | noir 6 % / 8 % |
 | Panneaux (centre de contrôle, calendrier, lanceur, dialogues, OSD) | `#18232B` + bordure blanche 10 % | `#F5F0E7` + bordure noire 8 % |
 | Pastille et bulles en mode pastille | `#000000` | `#FFFFFF` |
 | Fenêtres (maquette) | `#1B1C21` / `#15161A` (mixte : clair) | `#FFFFFF` / `#FAFAFB` |
@@ -49,31 +50,45 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 
 - Police : **Adwaita Sans** (400 et 600), **Adwaita Mono** pour le terminal. Tailles : 120 (heure du verrouillage), 28 (titre/heure), 18 (titre de dialogue), 15 (libellé), 13 (courant, barre), 12 (secondaire).
 - Arrondis : 10 (lignes de menu, boutons de dialogue), 12 (fenêtres), 16 (blocs, sous-menus), 20 (panneaux, bulles, dialogues), pilule (boutons du centre de contrôle, pilule d'état, pastille, champs).
-- Espacements : grille de 4 px (4, 8, 12, 16, 24). Hauteurs : barre et pastille 32 ; centre de contrôle : voir plus bas.
+- Espacements : grille de 4 px (4, 8, 12, 16, 24). Hauteurs : barre 28, pastille 32 ; 8 px entre la barre (ou la pastille) et les fenêtres, 8 px au-dessus de la pastille ; centre de contrôle : voir plus bas.
 - Fond d'écran : la lune (fichier de la maquette), couleur de repli `#3F6C7F`.
 
 ## Éléments
-1. **Barre complète** (32 px, opaque) : à gauche les espaces de travail en points (l'actif s'étire en pilule 22×8) ;
-   au centre date + heure, puis le témoin de confidentialité ; à droite une pilule Wi-Fi / son / batterie avec le pourcentage (clic → centre de contrôle).
-   Clic sur l'heure → notifications non lues + calendrier.
-2. **Mode pastille** (variante) : pas de barre. Une pastille centrée en haut (8 px du bord) qui ne montre que l'heure,
-   le témoin de confidentialité et le point de notification ; sa largeur s'adapte (64 px, +21 pour le témoin, +24 pour le point).
-   Un clic **transforme la pastille en centre de contrôle** (même boîte, 400 px de large, ressort). En mode pastille, le centre de contrôle de droite est désactivé.
+1. **Barre complète** (28 px, opaque) : à gauche les espaces de travail en points (l'actif s'étire en pilule 22×8 ;
+   au changement d'espace, l'ancienne pilule rétrécit pendant que la nouvelle s'étire, pendant l'animation de Niri) ;
+   au centre date + heure, le témoin de confidentialité, puis le point de notification (ou la cloche barrée en Ne pas déranger) ;
+   à droite une pilule Wi-Fi / son / batterie avec le pourcentage.
+   Chaque zone (espaces, heure, pilule) prend un fond en pilule au survol, comme GNOME, et le garde tant que son panneau est ouvert.
+   Survol 400 ms de la pilule → centre de contrôle ; de l'heure → notifications non lues + calendrier. Ouvert au survol, le panneau
+   se referme 300 ms après la sortie de la souris (zone + panneau) ; ouvert au clic (pilule), il reste. Clic sur l'heure → pastille.
+2. **Mode pastille** (variante) : pas de barre. Une pastille centrée en haut (8 px du bord, 8 px jusqu'aux fenêtres) qui ne montre que l'heure,
+   le témoin de confidentialité et le point de notification (ou la cloche barrée en Ne pas déranger) ;
+   sa largeur s'adapte (64 px, +21 pour le témoin, +24 pour le point, +22 pour la cloche).
+   Survol 400 ms : la pastille **s'étire en panneau** (même boîte, 400 px, ressort), l'heure reste visible en haut ;
+   deux onglets segmentés « Notifications » (non lues + calendrier) et « Réglages » (centre de contrôle) ; par défaut Notifications
+   s'il y a des non lues, sinon Réglages ; changement au clic ou avec ← / → ; le contenu glisse et la hauteur suit.
+   Elle se referme 300 ms après la sortie de la souris. Clic sur la pastille fermée → retour à la barre complète.
+   En mode pastille, le centre de contrôle de droite est désactivé.
    Pas d'espaces de travail ni de batterie dans la pastille (la batterie est dans le centre de contrôle).
-3. **Bascule barre / pastille** : tuile « Barre » du centre de contrôle (Complète / Pastille) ; plus tard aussi un raccourci Niri.
+3. **Bascule barre / pastille** : clic sur l'heure (barre) ou sur la pastille ; plus tard aussi un raccourci Niri.
    L'animation barre → pastille garde un écart constant et les fenêtres suivent (voir planche « Animation : barre complète → pastille »).
+   **Plein écran** (`Super+Z`) : ni barre ni pastille, les fenêtres prennent la place (16 px du bord, les gaps de Niri) ; la souris au bord haut
+   fait revenir la barre (ou la pastille), qui repousse les fenêtres, puis repart 400 ms après la sortie. Bulles et OSD restent visibles.
+   Un second `Super+Z` sort du mode. Non enregistré (planche « Mode plein écran »).
 4. **Centre de contrôle = réglages rapides de GNOME, à l'identique** (gnome-shell `panel.js`, `quickSettings.js`, `status/system.js`, `_quick-settings.scss`) :
    - Panneau 400 px, marge 18, arrondi 28, en haut à droite. Ordre : ligne système, curseurs, grille de boutons.
    - Ligne système : à gauche la batterie (« 78 % », vers les paramètres d'alimentation) ; à droite Capture d'écran, Paramètres, Verrouiller, Éteindre (boutons ronds 36 px).
-     Éteindre ouvre le menu : Mettre en veille, Redémarrer…, Éteindre…, Se déconnecter….
-   - Curseurs fins (piste 4 px remplie en accent, poignée ronde 20 px) : volume (bouton muet à gauche, flèche → menu Sortie son à droite),
+     Éteindre ouvre la sous-page : Mettre en veille, Redémarrer…, Éteindre…, Se déconnecter….
+   - Curseurs fins (piste 4 px remplie en accent, poignée ronde 20 px) : volume (bouton muet à gauche, flèche → sous-page Sortie son à droite),
      micro (seulement quand une appli l'utilise), luminosité.
    - Grille 2 colonnes, écart 12, boutons pilule 48 px (icône 16, titre en gras, sous-titre) ; coché = fond accent, partie flèche un peu plus claire, séparateur 1 px.
-     Dans l'ordre : Wi-Fi (menu des réseaux), Bluetooth (menu des appareils), Mode d'alimentation (menu Performance / Équilibré / Économie d'énergie,
-     coché hors Équilibré), Éclairage nocturne, Style sombre (coché = Sombre, décoché = Mixte ; Clair se choisit dans les paramètres, comme GNOME),
-     Ne pas déranger, Mode avion, et **Barre** (Complète / Pastille), seul ajout propre à ce shell.
-   - Un menu se déplie sous la ligne de son bouton, sur les 2 colonnes, et pousse le reste : carte arrondie 24, en-tête icône ronde (accent si actif) +
-     titre 20 px, lignes de 36 px avec coche, séparateur, lien « Paramètres … ».
+     Dans l'ordre (7 tuiles) : Wi-Fi, Bluetooth, **Énergie** (sous-titre Performance / Équilibré / Économie, coché hors Équilibré),
+     Éclairage nocturne, Style sombre (coché = Sombre, décoché = Mixte ; Clair se choisit dans les paramètres, comme GNOME),
+     Ne pas déranger, Mode avion.
+   - **Sous-pages (écart assumé avec GNOME, façon Windows 11)** : la flèche de Wi-Fi, Bluetooth, Énergie, Sortie son, et le bouton Éteindre
+     ouvrent une sous-page qui remplace tout le contenu du panneau (glissement latéral 250 ms) ; le panneau garde la hauteur de la vue principale.
+     En-tête : retour ‹ + titre 20 px + interrupteur (si la tuile en a un) ; liste défilante (lignes 40 px, l'élément actif en tête, coché,
+     barre de défilement) ; en pied, séparateur + « Paramètres … ». Retour par ‹ ou Échap. Pareil dans l'onglet Réglages de la pastille.
    - La limite de charge à 80 % n'est pas dans le centre de contrôle (elle est dans les paramètres d'alimentation, comme GNOME).
 5. **Dialogue d'extinction** (comme GNOME) : écran assombri à 50 %, dialogue centré 400 px. « Éteindre » / « Le système va s'éteindre
    automatiquement dans 60 secondes. » avec Annuler et Éteindre (accent). Même dialogue pour Redémarrer.
@@ -105,7 +120,8 @@ Pas de dock, pas d'icônes d'applis dans la barre, pas de widgets de bureau. Nir
   bulles et OSD sur l'écran actif (focus Niri).
 
 ## Icônes
-- Shell : symboliques monochromes couleur du texte, un seul jeu embarqué dans le dossier du shell.
+- Shell : **toutes en Papirus symboliques** (Papirus-Dark en sombre et mixte, Papirus en clair), recolorées dans la couleur du texte
+  (composant `Icone`, noms courts du shell traduits en noms Papirus).
 - Applications (lanceur 32 px, notifications 40 px, fichiers 24 px) : **Papirus-Dark** en sombre et mixte, Papirus en clair
   (`sudo dnf install papirus-icon-theme`), via `IconImage` de `Quickshell.Widgets`.
 - Dossiers : couleur de l'accent avec `papirus-folders` (rouge avec le corail).
@@ -119,3 +135,6 @@ Tout est codé, pas encore testé sur le PC (checklist : `docs/tests.md`, config
   (JSON par ligne avec le shell). À remplacer par `Quickshell.Networking` / `Quickshell.Services.Polkit` quand Fedora passera en 0.3.
 - Commandes externes (paramètres, éclairage nocturne, terminal) réglables dans `~/.config/shell-fedora-niri/config.json`.
 - Commandes IPC : `qs -c shell-fedora-niri ipc show`.
+- Retouches du 15 déc. (12 points + plein écran) : barre 28, zones au survol, ouverture au survol, sous-pages, pastille à onglets,
+  icônes Papirus. Les gaps de Niri sont lus dans `config.kdl` pour l'écart de 8 px ; le shell écrit `niri-accent.kdl`
+  (focus-ring à l'accent), inclus par `config.kdl` (voir `docs/niri.md`).

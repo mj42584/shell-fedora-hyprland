@@ -13,7 +13,6 @@ Item {
     property string sousTitre
     property bool coche: false
     property bool aMenu: false
-    property bool menuOuvert: false
 
     signal clicked
     signal ouvrirMenu
@@ -104,7 +103,7 @@ Item {
         focusPolicy: Qt.TabFocus
         onClicked: root.ouvrirMenu()
         Keys.onReturnPressed: clicked()
-        Accessible.name: "Menu " + root.titre
+        Accessible.name: "Ouvrir " + root.titre
 
         background: Rectangle {
             topRightRadius: height / 2
@@ -121,9 +120,7 @@ Item {
         contentItem: Item {
             Icone {
                 anchors.centerIn: parent
-                nom: root.menuOuvert ? "bas" : "droite"
-                taille: 14
-                trait: 2.4
+                nom: "droite"
                 couleur: root.avantPlan
             }
         }

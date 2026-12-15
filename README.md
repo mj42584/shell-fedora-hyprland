@@ -60,7 +60,7 @@ Toutes les planches (OSD, types de notifications, animations, système visuel…
 - **L'indispensable seulement.** Pas de dock, pas d'icônes d'applis dans la barre, pas de widgets de bureau. Niri fournit déjà la vue d'ensemble.
 - **Un seul accent.** Le corail `#BB4F4F` sert aussi pour l'urgent : pas de rouge à part.
 - **Trois thèmes.** Sombre, mixte (shell identique au sombre, fenêtres claires, comme GNOME) et clair (shell crème).
-- **Deux formes de barre.** Barre complète de 32 px, ou une pastille centrée qui se transforme en centre de contrôle.
+- **Deux formes de barre.** Barre complète de 28 px, ou une pastille centrée qui s'étire en panneau (Notifications / Réglages). Mode plein écran avec `Super+Z`.
 - **Mouvement mesuré.** Ouvrir en 250 ms, fermer en 150 ms ; la pastille suit un ressort (raideur 170, amortissement 20).
 - **Clavier d'abord.** Anneau d'accent de 2 px en navigation clavier, jamais au clic.
 - **Multi-écrans.** Une barre par écran ; bulles et OSD sur l'écran qui a le focus Niri.
@@ -71,9 +71,9 @@ Toutes les planches (OSD, types de notifications, animations, système visuel…
 
 | Élément | En bref |
 |---|---|
-| **Barre complète** | 32 px. Espaces de travail en points à gauche, date + heure + témoin au centre, pilule Wi-Fi / son / batterie à droite. |
-| **Pastille** | Variante sans barre : l'heure, le témoin et le point de notification. Un clic la transforme en centre de contrôle. |
-| **Centre de contrôle** | Les réglages rapides de GNOME, à l'identique (400 px) : ligne système (batterie, Capture, Paramètres, Verrouiller, Éteindre), curseurs fins volume / micro / luminosité, grille de boutons pilule (Wi-Fi, Bluetooth, Mode d'alimentation, Éclairage nocturne, Style sombre, Ne pas déranger, Mode avion, Barre). Menus dépliés sous leur bouton. |
+| **Barre complète** | 28 px. Espaces de travail en points à gauche, date + heure + témoin au centre (clic : pastille), pilule Wi-Fi / son / batterie à droite. Survol 400 ms : le panneau s'ouvre. |
+| **Pastille** | Variante sans barre : l'heure, le témoin et le point de notification. Au survol, elle s'étire en panneau à deux onglets ; un clic revient à la barre. |
+| **Centre de contrôle** | Les réglages rapides de GNOME, à l'identique (400 px) : ligne système (batterie, Capture, Paramètres, Verrouiller, Éteindre), curseurs fins volume / micro / luminosité, grille de boutons pilule (Wi-Fi, Bluetooth, Énergie, Éclairage nocturne, Style sombre, Ne pas déranger, Mode avion). Les flèches ouvrent des sous-pages qui remplacent le panneau. |
 | **Notifications** | Bulle 5 s puis point accent ; les non lues sont listées sous l'heure. Une urgente reste affichée tant que le problème n'est pas réglé. |
 | **Témoins de confidentialité** | Icône orange (micro, caméra, partage d'écran) à côté de l'heure. |
 | **Lanceur** | Panneau de 640 px, résultats Applications et Fichiers, aide clavier en pied. |

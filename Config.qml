@@ -11,7 +11,7 @@ Singleton {
 
     readonly property string dossier: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/shell-fedora-niri"
 
-    // "complete" ou "pastille" (tuile « Barre » du centre de contrôle)
+    // "complete" ou "pastille" (clic sur l'heure, ou sur la pastille)
     property alias barre: json.barre
     // "sombre", "mixte" ou "clair"
     property alias theme: json.theme
@@ -29,6 +29,20 @@ Singleton {
     property alias commandeParametresEnergie: json.commandeParametresEnergie
     property alias commandeEclairageNocturne: json.commandeEclairageNocturne
     property alias terminal: json.terminal
+
+    // Les « gaps » de Niri (layout { gaps N }) s'ajoutent sous la zone réservée par la barre :
+    // on les lit dans config.kdl pour garder 8 px entre la barre (ou la pastille) et les fenêtres.
+    readonly property real gapsNiri: {
+        const m = kdl.text().match(/^\s*gaps\s+([\d.]+)/m);
+        return m ? parseFloat(m[1]) : 16; // 16 : valeur par défaut de Niri
+    }
+    FileView {
+        id: kdl
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/niri/config.kdl"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+    }
 
     FileView {
         path: root.dossier + "/config.json"

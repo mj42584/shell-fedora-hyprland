@@ -34,9 +34,9 @@ Singleton {
         PowerProfiles.profile = p;
     }
     readonly property var profils: [
-        { valeur: PowerProfile.Performance, nom: "Performance" },
-        { valeur: PowerProfile.Balanced, nom: "Équilibré" },
-        { valeur: PowerProfile.PowerSaver, nom: "Économie d’énergie" }
+        { valeur: PowerProfile.Performance, nom: "Performance", court: "Performance", icone: "power-profile-performance" },
+        { valeur: PowerProfile.Balanced, nom: "Équilibré", court: "Équilibré", icone: "power-profile-balanced" },
+        { valeur: PowerProfile.PowerSaver, nom: "Économie d’énergie", court: "Économie", icone: "power-profile-power-saver" }
     ].filter(p => p.valeur !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
-    readonly property string nomProfil: profils.find(p => p.valeur === profil)?.nom ?? "Équilibré"
+    readonly property var profilActuel: profils.find(p => p.valeur === profil) ?? profils.find(p => p.valeur === PowerProfile.Balanced)
 }

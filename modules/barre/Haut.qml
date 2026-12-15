@@ -11,7 +11,7 @@ import qs.modules.notifs
 // Le haut d'un écran : barre complète ou pastille, et les panneaux qui s'ouvrent depuis elles
 // (centre de contrôle, notifications + calendrier). Une seule surface par écran, transparente
 // hors de la barre (masque de saisie), pour que la barre puisse se transformer en pastille
-// et la pastille en centre de contrôle.
+// et la pastille en panneau.
 PanelWindow {
     id: fenetre
 
@@ -23,8 +23,39 @@ PanelWindow {
     readonly property bool panneauIci: Etat.panneau !== "" && Etat.ecranPanneau === sortie
     readonly property bool centreIci: panneauIci && Etat.panneau === "centre"
     readonly property bool notifsIci: panneauIci && Etat.panneau === "notifs"
-    // En mode pastille, la pastille elle-même devient le centre de contrôle
-    readonly property bool pastilleOuverte: pastille && centreIci
+    // En mode pastille, la pastille elle-même devient le panneau (onglets Notifications / Réglages)
+    readonly property bool pastilleOuverte: pastille && panneauIci
+    readonly property bool deranger: Notifs.nePasDeranger
+
+    // Plein écran (Super+Z) : barre et pastille cachées ; la souris au bord haut les fait revenir
+    property bool bordSurvole: false
+    readonly property bool cache: Etat.pleinEcran && !bordSurvole && !panneauIci
+
+    // ---- Survol : ouvre après 400 ms ; ouvert au survol, se referme 300 ms après la sortie ----
+    readonly property string zoneSurvolee: pastille ? (survolFond.hovered ? "pastille" : "") : boutonHeure.hovered ? "notifs" : pilule.hovered ? "centre" : ""
+    readonly property bool survole: zoneSurvolee !== "" || survolCentre.hovered || survolNotifs.hovered
+    onZoneSurvoleeChanged: zoneSurvolee !== "" ? ouvrirAuSurvol.restart() : ouvrirAuSurvol.stop()
+
+    Timer {
+        id: ouvrirAuSurvol
+        interval: 400
+        onTriggered: {
+            const z = fenetre.zoneSurvolee;
+            if (z === "" || (Etat.panneau !== "" && !Etat.parSurvol))
+                return;
+            if (z === "pastille") {
+                if (!fenetre.panneauIci)
+                    Etat.ouvrir(Notifs.point ? "notifs" : "centre", fenetre.sortie, true);
+            } else if (!(fenetre.panneauIci && Etat.panneau === z)) {
+                Etat.ouvrir(z, fenetre.sortie, true);
+            }
+        }
+    }
+    Timer {
+        interval: 300
+        running: fenetre.panneauIci && Etat.parSurvol && !fenetre.survole
+        onTriggered: Etat.fermer()
+    }
 
     anchors {
         top: true
@@ -33,28 +64,47 @@ PanelWindow {
     }
     implicitHeight: modelData.height
     color: "transparent"
-    // Écart constant : en pastille, les fenêtres descendent de 8 px avec elle
-    exclusiveZone: pastille ? 8 + Theme.hauteurBarre : Theme.hauteurBarre
+    // 8 px entre la barre (ou la pastille) et les fenêtres : Niri ajoute ses gaps sous la zone réservée
+    exclusiveZone: cache ? 0 : Math.max(0, (pastille ? Theme.ecartHaut + Theme.hauteurPastille : Theme.hauteurBarre) + Theme.ecartHaut - Config.gapsNiri)
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "shell-fedora-niri-haut"
-    WlrLayershell.keyboardFocus: panneauIci ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    // Ouvert au survol, le panneau ne prend pas le clavier à la fenêtre (il le prend au premier clic)
+    WlrLayershell.keyboardFocus: !panneauIci ? WlrKeyboardFocus.None : Etat.parSurvol ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
 
-    // Hors panneau, seule la barre (ou la pastille) reçoit les clics
+    // Hors panneau, seule la barre (ou la pastille, ou le bord en plein écran) reçoit la souris
     mask: Region {
-        item: fenetre.panneauIci ? plein : fond
+        item: fenetre.panneauIci ? plein : Etat.pleinEcran ? bord : fond
     }
 
     FocusScope {
         id: plein
         anchors.fill: parent
         focus: true
-        Keys.onEscapePressed: Etat.fermer()
+        Keys.onEscapePressed: Etat.retour()
+        // Onglets de la pastille au clavier
+        Keys.onLeftPressed: if (fenetre.pastilleOuverte && Etat.page === "") Etat.panneau = "notifs"
+        Keys.onRightPressed: if (fenetre.pastilleOuverte && Etat.page === "") Etat.panneau = "centre"
 
         // Clic à côté d'un panneau : il se ferme
         MouseArea {
             anchors.fill: parent
             enabled: fenetre.panneauIci
             onClicked: Etat.fermer()
+        }
+
+        // Plein écran : bande au bord haut ; la barre revient au survol et repart 400 ms après la sortie
+        Item {
+            id: bord
+            width: parent.width
+            height: fenetre.cache ? 4 : fenetre.pastille ? 48 : 40
+            HoverHandler {
+                onHoveredChanged: hovered ? (sortieBord.stop(), fenetre.bordSurvole = true) : sortieBord.restart()
+            }
+            Timer {
+                id: sortieBord
+                interval: 400
+                onTriggered: fenetre.bordSurvole = false
+            }
         }
 
         RectangularShadow {
@@ -64,21 +114,26 @@ PanelWindow {
             offset.y: fenetre.pastilleOuverte ? Theme.ombreY : 4
             blur: fenetre.pastilleOuverte ? Theme.ombreFlou : 12
             color: fenetre.pastilleOuverte ? Theme.ombre : Theme.alpha(Theme.ombre, 0.6)
+            opacity: fenetre.cache ? 0 : 1
+            Behavior on opacity {
+                Anim {}
+            }
         }
 
-        // Le fond qui se transforme : barre → pastille → centre de contrôle
+        // Le fond qui se transforme : barre → pastille → panneau
         Rectangle {
             id: fond
 
-            readonly property real largeurPastille: 64 + (Audio.temoin !== "" ? 21 : 0) + (Notifs.point ? 24 : 0)
+            readonly property real largeurPastille: 64 + (Audio.temoin !== "" ? 21 : 0) + (fenetre.deranger ? 22 : Notifs.point ? 24 : 0)
             // Calculée à part pour que x et largeur visent la même cible (centre fixe pendant le ressort)
-            readonly property real largeurCible: !fenetre.pastille ? parent.width : fenetre.pastilleOuverte ? Theme.centre.largeur : largeurPastille
+            readonly property real largeurCible: !fenetre.pastille ? parent.width : fenetre.pastilleOuverte ? Theme.centre.largeur : fenetre.cache ? 32 : largeurPastille
+            readonly property real hauteurOnglet: Etat.panneau === "notifs" ? notifsPastille.implicitHeight : centrePastille.implicitHeight
 
             x: fenetre.pastille ? Math.round((parent.width - largeurCible) / 2) : 0
-            y: fenetre.pastille ? 8 : 0
+            y: !fenetre.pastille ? 0 : fenetre.cache ? -44 : Theme.ecartHaut
             width: largeurCible
-            height: fenetre.pastilleOuverte ? centrePastille.implicitHeight : Theme.hauteurBarre
-            radius: !fenetre.pastille ? 0 : fenetre.pastilleOuverte ? Theme.centre.arrondi : Theme.hauteurBarre / 2
+            height: !fenetre.pastille ? (fenetre.cache ? 0 : Theme.hauteurBarre) : fenetre.pastilleOuverte ? onglets.y + onglets.height + hauteurOnglet : Theme.hauteurPastille
+            radius: !fenetre.pastille ? 0 : fenetre.pastilleOuverte ? Theme.centre.arrondi : Theme.hauteurPastille / 2
             color: !fenetre.pastille ? Theme.barre : fenetre.pastilleOuverte ? Theme.panneau : Theme.pastille
             border.width: fenetre.pastilleOuverte || (fenetre.pastille && Theme.shellClair) ? 1 : 0
             border.color: Theme.panneauBordure
@@ -105,6 +160,10 @@ PanelWindow {
                 }
             }
 
+            HoverHandler {
+                id: survolFond
+            }
+
             // Bordure basse de la barre claire
             Rectangle {
                 anchors.bottom: parent.bottom
@@ -122,32 +181,34 @@ PanelWindow {
                 y: -fond.y
                 width: fenetre.width
                 height: Theme.hauteurBarre
-                opacity: fenetre.pastille ? 0 : 1
+                opacity: fenetre.pastille || fenetre.cache ? 0 : 1
                 visible: opacity > 0
                 Behavior on opacity {
                     Anim {
-                        ouverture: !fenetre.pastille
+                        ouverture: barre.opacity < 0.5
                     }
                 }
 
                 Espaces {
                     anchors.left: parent.left
-                    anchors.leftMargin: Theme.espace.m
+                    anchors.leftMargin: Theme.espace.s
                     anchors.verticalCenter: parent.verticalCenter
                     sortie: fenetre.sortie
                 }
 
-                // Date + heure, puis le témoin et le point : ouvre les notifications et le calendrier
+                // Date + heure, le témoin, puis le point (ou la cloche en Ne pas déranger).
+                // Survol : notifications et calendrier ; clic : passer en pastille.
                 Bouton {
                     id: boutonHeure
                     anchors.centerIn: parent
-                    height: 24
-                    leftPadding: Theme.espace.m
-                    rightPadding: Theme.espace.m
-                    fond: fenetre.notifsIci ? Theme.inactif : "transparent"
-                    fondSurvol: Theme.inactif
+                    height: 22
+                    leftPadding: 10
+                    rightPadding: 10
+                    fond: fenetre.notifsIci ? Theme.zoneOuverte : "transparent"
+                    fondSurvol: Theme.zoneSurvol
                     focusPolicy: Qt.NoFocus
-                    onClicked: Etat.basculer("notifs", fenetre.sortie)
+                    Accessible.name: Horloge.dateCourte + " " + Horloge.heure + ". Clic : passer en pastille"
+                    onClicked: Etat.basculerBarre()
                     contentItem: Row {
                         spacing: Theme.espace.s
                         Texte {
@@ -158,14 +219,22 @@ PanelWindow {
                         Temoin {
                             anchors.verticalCenter: parent.verticalCenter
                         }
+                        Icone {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: fenetre.deranger
+                            nom: "deranger"
+                            taille: 14
+                            Accessible.name: "Ne pas déranger"
+                        }
                         PointNotif {
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: Notifs.point
+                            visible: Notifs.point && !fenetre.deranger
                         }
                     }
                 }
 
                 PiluleEtat {
+                    id: pilule
                     anchors.right: parent.right
                     anchors.rightMargin: Theme.espace.s
                     anchors.verticalCenter: parent.verticalCenter
@@ -174,16 +243,19 @@ PanelWindow {
                 }
             }
 
-            // ---- Pastille : l'heure, le témoin, le point ----
+            // ---- Pastille : l'heure, le témoin, le point (ou la cloche). Reste visible en haut du panneau. ----
             MouseArea {
                 id: contenuPastille
-                width: fond.largeurPastille
-                height: Theme.hauteurBarre
+                width: Math.max(fond.largeurPastille, 64)
+                height: Theme.hauteurPastille
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: opacity > 0
-                opacity: fenetre.pastille && !fenetre.pastilleOuverte ? 1 : 0
+                opacity: fenetre.pastille && !fenetre.cache ? 1 : 0
+                enabled: !fenetre.pastilleOuverte
                 cursorShape: Qt.PointingHandCursor
-                onClicked: Etat.basculer("centre", fenetre.sortie)
+                Accessible.role: Accessible.Button
+                Accessible.name: Horloge.heure + ". Clic : revenir à la barre complète"
+                onClicked: Etat.basculerBarre()
                 Behavior on opacity {
                     Anim {
                         ouverture: contenuPastille.opacity < 0.5
@@ -213,7 +285,20 @@ PanelWindow {
                         }
                     }
                     Item {
-                        visible: Notifs.point
+                        visible: fenetre.deranger
+                        width: 22
+                        height: 21
+                        anchors.verticalCenter: parent.verticalCenter
+                        Icone {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            nom: "deranger"
+                            taille: 14
+                            couleur: Theme.shellClair ? Theme.texte : "#FFFFFF"
+                        }
+                    }
+                    Item {
+                        visible: Notifs.point && !fenetre.deranger
                         width: 24
                         height: 21
                         anchors.verticalCenter: parent.verticalCenter
@@ -226,18 +311,104 @@ PanelWindow {
                 }
             }
 
-            // ---- Pastille ouverte : le centre de contrôle dans la même boîte ----
-            CentreControle {
-                id: centrePastille
-                width: Theme.centre.largeur
-                anchors.horizontalCenter: parent.horizontalCenter
-                actif: fenetre.pastilleOuverte
-                ecran: fenetre.sortie
+            // ---- Pastille ouverte : onglets Notifications / Réglages ----
+            Rectangle {
+                id: onglets
+                x: Theme.centre.marge
+                y: 40
+                width: Theme.centre.largeur - 2 * Theme.centre.marge
+                height: 36
+                radius: height / 2
+                color: Theme.inactif
                 opacity: fenetre.pastilleOuverte ? 1 : 0
                 visible: opacity > 0
                 Behavior on opacity {
                     Anim {
                         ouverture: fenetre.pastilleOuverte
+                    }
+                }
+
+                Row {
+                    anchors.fill: parent
+                    anchors.margins: 3
+                    Repeater {
+                        model: [
+                            { id: "notifs", nom: "Notifications", nombre: Notifs.liste.length },
+                            { id: "centre", nom: "Réglages", nombre: 0 }
+                        ]
+                        Bouton {
+                            required property var modelData
+                            readonly property bool choisi: Etat.panneau === modelData.id
+                            width: parent.width / 2
+                            height: parent.height
+                            arrondi: 15
+                            fond: choisi ? (Theme.shellClair ? "#FFFFFF" : Theme.zoneOuverte) : "transparent"
+                            Accessible.role: Accessible.PageTab
+                            Accessible.name: modelData.nom
+                            onClicked: Etat.panneau = modelData.id
+                            contentItem: Item {
+                                Row {
+                                    anchors.centerIn: parent
+                                    spacing: 6
+                                    Texte {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: modelData.nom
+                                        font.weight: Theme.poidsFort
+                                        color: choisi ? Theme.texte : Theme.texteSecondaire
+                                    }
+                                    Rectangle {
+                                        visible: modelData.nombre > 0
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: Math.max(18, compte.implicitWidth + 10)
+                                        height: 18
+                                        radius: 9
+                                        color: Theme.accent
+                                        Texte {
+                                            id: compte
+                                            anchors.centerIn: parent
+                                            text: modelData.nombre
+                                            font.pixelSize: 11
+                                            color: Theme.surAccent
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Les deux onglets côte à côte ; le contenu glisse d'un onglet à l'autre
+            Item {
+                y: onglets.y + onglets.height
+                width: Theme.centre.largeur
+                height: fond.hauteurOnglet
+                anchors.horizontalCenter: parent.horizontalCenter
+                clip: true
+                opacity: fenetre.pastilleOuverte ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity {
+                    Anim {
+                        ouverture: fenetre.pastilleOuverte
+                    }
+                }
+
+                Row {
+                    x: Etat.panneau === "centre" ? -Theme.centre.largeur : 0
+                    Behavior on x {
+                        Anim {}
+                    }
+                    PanneauNotifs {
+                        id: notifsPastille
+                        compact: true
+                        width: Theme.centre.largeur
+                        actif: fenetre.pastilleOuverte && Etat.panneau === "notifs"
+                    }
+                    CentreControle {
+                        id: centrePastille
+                        width: Theme.centre.largeur
+                        actif: fenetre.pastilleOuverte && Etat.panneau === "centre"
+                        ecran: fenetre.sortie
                     }
                 }
             }
@@ -249,26 +420,32 @@ PanelWindow {
             ouvert: fenetre.centreIci && !fenetre.pastille
             origine: Item.TopRight
             anchors.top: parent.top
-            anchors.topMargin: Theme.hauteurBarre + Theme.espace.m
+            anchors.topMargin: Theme.hauteurBarre + Theme.ecartHaut
             anchors.right: parent.right
-            anchors.rightMargin: Theme.espace.m
+            anchors.rightMargin: Theme.ecartHaut
             arrondi: Theme.centre.arrondi
             CentreControle {
                 width: Theme.centre.largeur
                 actif: panneauCentre.ouvert
                 ecran: fenetre.sortie
             }
+            HoverHandler {
+                id: survolCentre
+            }
         }
 
         Panneau {
             id: panneauNotifs
-            ouvert: fenetre.notifsIci
+            ouvert: fenetre.notifsIci && !fenetre.pastille
             origine: Item.Top
             anchors.top: parent.top
-            anchors.topMargin: (fenetre.pastille ? 8 : 0) + Theme.hauteurBarre + Theme.espace.m
+            anchors.topMargin: Theme.hauteurBarre + Theme.ecartHaut
             anchors.horizontalCenter: parent.horizontalCenter
             PanneauNotifs {
                 actif: panneauNotifs.ouvert
+            }
+            HoverHandler {
+                id: survolNotifs
             }
         }
     }

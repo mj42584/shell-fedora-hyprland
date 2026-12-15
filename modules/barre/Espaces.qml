@@ -1,43 +1,66 @@
 import QtQuick
+import Quickshell
 import qs
 import qs.services
 import qs.composants
 
 // Espaces de travail Niri de cet écran, en points ; l'actif s'étire en pilule 22×8.
-Row {
+// Le modèle ne contient que les identifiants : les points restent en place quand l'espace actif change,
+// si bien que l'ancienne pilule rétrécit pendant que la nouvelle s'étire, au moment où Niri change d'espace.
+Rectangle {
     id: root
     property string sortie
-    spacing: 6
 
-    Repeater {
-        model: Niri.espacesDe(root.sortie)
+    implicitWidth: rangee.implicitWidth + 20
+    implicitHeight: 22
+    radius: height / 2
+    color: survol.hovered ? Theme.zoneSurvol : "transparent"
+    Behavior on color {
+        ColorAnimation {
+            duration: 150
+        }
+    }
+    HoverHandler {
+        id: survol
+    }
 
-        Rectangle {
-            id: point
-            required property var modelData
-            readonly property bool actif: modelData.is_active
-            anchors.verticalCenter: parent.verticalCenter
-            width: actif ? 22 : 8
-            height: 8
-            radius: 4
-            color: actif ? Theme.texte : zone.containsMouse ? Theme.texteSecondaire : Theme.alpha(Theme.texte, 0.35)
+    Row {
+        id: rangee
+        anchors.centerIn: parent
+        spacing: 6
 
-            Behavior on width {
-                Anim {}
+        Repeater {
+            model: ScriptModel {
+                values: Niri.espacesDe(root.sortie).map(e => e.id)
             }
-            Behavior on color {
-                ColorAnimation {
-                    duration: 150
+
+            Rectangle {
+                id: point
+                required property int modelData
+                readonly property bool actif: Niri.espaces.find(e => e.id === modelData)?.is_active ?? false
+                anchors.verticalCenter: parent.verticalCenter
+                width: actif ? 22 : 8
+                height: 8
+                radius: 4
+                color: actif ? Theme.texte : zone.containsMouse ? Theme.texteSecondaire : Theme.alpha(Theme.texte, 0.35)
+
+                Behavior on width {
+                    Anim {}
                 }
-            }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 150
+                    }
+                }
 
-            MouseArea {
-                id: zone
-                anchors.fill: parent
-                anchors.margins: -6
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: Niri.allerA(point.modelData.id)
+                MouseArea {
+                    id: zone
+                    anchors.fill: parent
+                    anchors.margins: -6
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Niri.allerA(point.modelData)
+                }
             }
         }
     }

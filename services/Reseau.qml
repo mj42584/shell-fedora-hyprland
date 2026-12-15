@@ -15,7 +15,10 @@ Singleton {
     // [{ ssid, signal, securise, actif }] trié par signal
     property var reseaux: []
     readonly property var connecte: reseaux.find(r => r.actif) ?? null
-    readonly property string icone: filaire && !connecte ? "filaire" : wifiActive ? "wifi" : "wifi-off"
+    readonly property string icone: filaire && !connecte ? "network-wired" : !wifiActive ? "network-wireless-offline" : !connecte ? "network-wireless-signal-none" : iconeSignal(connecte.signal)
+    function iconeSignal(signal) {
+        return "network-wireless-signal-" + (signal >= 75 ? "excellent" : signal >= 50 ? "good" : signal >= 25 ? "ok" : "weak");
+    }
 
     property bool avion: false
 

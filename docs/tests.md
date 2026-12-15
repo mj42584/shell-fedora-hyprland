@@ -10,28 +10,32 @@ Le shell se recharge tout seul quand un fichier `.qml` change.
 revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 
 ## 1. Barre complète
-- [ ] Barre de 32 px en haut de chaque écran ; les fenêtres commencent dessous.
-- [ ] Points des espaces de travail à gauche : l'actif s'étire en pilule ; un clic change d'espace.
+- [ ] Barre de 28 px en haut de chaque écran ; 8 px entre la barre et les fenêtres.
+- [ ] Points des espaces de travail à gauche : l'ancienne pilule rétrécit pendant que la nouvelle s'étire, pendant le changement d'espace ; un clic change d'espace.
 - [ ] Date et heure au centre, à l'heure, en français (« lun. 14 déc. 15:48 »).
 - [ ] Pilule Wi-Fi / son / batterie à droite, avec le pourcentage juste.
+- [ ] Survol de chaque zone (espaces, heure, pilule) : fond en pilule ; il reste allumé tant que son panneau est ouvert.
+- [ ] Ne pas déranger : cloche barrée à côté de l'heure, à la place du point.
+- [ ] Toutes les icônes sont celles de Papirus (Papirus-Dark en sombre et mixte, Papirus en clair).
+- [ ] Bordure de la fenêtre active à la couleur de l'accent (voir niri.md, include).
 
-## 2. Centre de contrôle (clic sur la pilule)
-- [ ] S'ouvre en haut à droite sur l'écran cliqué ; Échap ou un clic à côté le ferme.
+## 2. Centre de contrôle (survol ou clic sur la pilule)
+- [ ] Survol 400 ms : il s'ouvre ; la souris sort de la pilule et du panneau : il se ferme 300 ms après.
+- [ ] Ouvert au clic, il reste ; Échap ou un clic à côté le ferme.
 - [ ] Batterie à gauche ; Capture, Paramètres, Verrouiller, Éteindre à droite.
-- [ ] Curseur de volume (et muet), menu Sortie son : changer de sortie marche.
+- [ ] Curseur de volume (et muet) ; flèche → sous-page Sortie son : changer de sortie marche.
 - [ ] Curseur du micro visible seulement quand une appli l'utilise.
 - [ ] Curseur de luminosité (portable uniquement).
-- [ ] Wi-Fi : bascule, menu des réseaux, connexion à un réseau connu.
-- [ ] Bluetooth : bascule, menu des appareils, connexion du casque.
-- [ ] Mode d'alimentation : menu Performance / Équilibré / Économie d'énergie.
-- [ ] Éclairage nocturne (gammastep), Style sombre (fenêtres GTK sombres ↔ claires), Ne pas déranger, Mode avion.
-- [ ] Barre → Pastille, puis retour ; le choix reste après `qs` relancé (`~/.config/shell-fedora-niri/config.json`).
-- [ ] Menu Éteindre : Mettre en veille, Redémarrer…, Éteindre… (dialogue + compte à rebours, Annuler), Se déconnecter….
+- [ ] 7 tuiles : Wi-Fi, Bluetooth, Énergie (sous-titre Performance / Équilibré / Économie), Éclairage nocturne, Style sombre, Ne pas déranger, Mode avion.
+- [ ] Flèche de Wi-Fi, Bluetooth, Énergie, bouton Éteindre : sous-page qui glisse et remplace le panneau (même hauteur) ;
+      retour par ‹ ou Échap ; interrupteur Wi-Fi / Bluetooth ; liste défilante, l'élément actif en tête et coché ; lien « Paramètres … ».
+- [ ] Wi-Fi : connexion à un réseau connu ; Bluetooth : connexion du casque.
+- [ ] Éteindre : Mettre en veille, Redémarrer…, Éteindre… (dialogue + compte à rebours, Annuler), Se déconnecter….
 - [ ] Navigation au clavier (Tab) : anneau accent seulement au clavier, jamais au clic.
 
 ## 3. Notifications
 - [ ] `notify-send "Test" "Bonjour"` : bulle en haut à droite 5 s, puis un point accent près de l'heure.
-- [ ] Clic sur l'heure : non lues + calendrier ; le point s'éteint ; Tout effacer ; croix d'une notification.
+- [ ] Survol de l'heure 400 ms : non lues + calendrier ; le point s'éteint ; Tout effacer ; croix d'une notification.
 - [ ] `notify-send -u critical "Urgent" "Reste affichée"` : bulle accent qui reste.
 - [ ] Ne pas déranger : plus de bulle normale, l'urgente passe quand même.
 - [ ] Batterie ≤ 5 % sur batterie : bulle « Batterie très faible » qui part au branchement du chargeur.
@@ -41,10 +45,15 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Touches luminosité : idem.
 - [ ] `Super+D` : champ seul ; taper « fi » : Applications puis Fichiers ; ↑↓, Entrée, Échap.
 
-## 5. Pastille
-- [ ] Bascule animée barre → pastille ; les fenêtres suivent (écart constant).
-- [ ] La pastille montre l'heure, le témoin, le point ; sa largeur s'adapte.
-- [ ] Un clic la transforme en centre de contrôle (ressort) ; Échap la referme.
+## 5. Pastille et plein écran
+- [ ] Clic sur l'heure de la barre : bascule animée barre → pastille ; les fenêtres suivent. Clic sur la pastille : retour à la barre.
+- [ ] Le choix reste après `qs` relancé (`~/.config/shell-fedora-niri/config.json`).
+- [ ] Pastille : 8 px au-dessus et 8 px au-dessous jusqu'aux fenêtres.
+- [ ] Elle montre l'heure, le témoin, le point (ou la cloche) ; sa largeur s'adapte.
+- [ ] Survol 400 ms : elle s'étire en panneau (ressort), l'heure reste en haut ; onglet Notifications s'il y a des non lues, sinon Réglages.
+- [ ] Onglets au clic ou avec ← → ; le contenu glisse et la hauteur suit ; sous-pages aussi dans Réglages ; Échap.
+- [ ] `Super+Z` : la barre (ou la pastille) part et les fenêtres montent ; souris au bord haut : elle revient et repousse les fenêtres,
+      puis repart 400 ms après la sortie ; bulles et OSD toujours visibles ; second `Super+Z` : retour normal.
 
 ## 6. Finitions
 - [ ] Verrouillage : bouton Verrouiller, puis mot de passe faux (message rouge) puis juste.
