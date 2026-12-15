@@ -20,7 +20,8 @@ T.AbstractButton {
 
     background: Rectangle {
         radius: root.arrondi
-        color: root.hovered || root.down ? Qt.tint(root.fond, root.fondSurvol) : root.fond
+        // Sur un fond transparent, Qt.tint teinte du noir transparent (gris foncé à peine visible) : on prend fondSurvol tel quel
+        color: !(root.hovered || root.down) ? root.fond : root.fond.a === 0 ? root.fondSurvol : Qt.tint(root.fond, root.fondSurvol)
         Behavior on color {
             ColorAnimation {
                 duration: 120
