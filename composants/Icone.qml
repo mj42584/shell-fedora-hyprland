@@ -51,7 +51,7 @@ Item {
         "bulle": "notifications",
         "filaire": "network-wired",
         "protege": "network-wireless-encrypted",
-        "dossier": "folder-open"
+        "dossier": "folder-new"
     })
     readonly property string theme: (noms[nom] ?? nom).replace(/-symbolic$/, "") + "-symbolic"
 

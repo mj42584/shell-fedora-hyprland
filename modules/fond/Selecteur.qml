@@ -245,8 +245,11 @@ PanelWindow {
                 height: 1
                 color: Theme.separateur
             }
-            Row {
+            Item {
+                width: parent.width
                 height: 40
+            Row {
+                height: parent.height
                 leftPadding: 22
                 spacing: 18
                 Repeater {
@@ -267,6 +270,16 @@ PanelWindow {
                         }
                     }
                 }
+            }
+            Texte {
+                visible: Config.commandeCouleurs.length > 0
+                anchors.right: parent.right
+                anchors.rightMargin: 22
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Les couleurs suivent le fond"
+                font.pixelSize: Theme.taille.secondaire
+                color: Theme.texteSecondaire
+            }
             }
         }
     }
