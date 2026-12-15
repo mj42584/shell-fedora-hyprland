@@ -21,7 +21,7 @@ Singleton {
     property alias eclairageNocturne: json.eclairageNocturne
     // Fond d'écran (bureau et verrouillage) ; vide = la lune du dépôt
     property alias fondEcran: json.fondEcran
-    // Dossiers proposés dans le sélecteur de fond d'écran (Super+Maj+W)
+    // Dossiers des fonds proposés dans le lanceur (« fond d'écran », Super+Maj+W) ; le premier reçoit les ajouts
     property alias dossiersFonds: json.dossiersFonds
     // Lancée avec le chemin de l'image à chaque changement de fond ; [] pour ne pas recolorer
     property alias commandeCouleurs: json.commandeCouleurs
@@ -76,7 +76,7 @@ Singleton {
             property bool nePasDeranger: false
             property bool eclairageNocturne: false
             property string fondEcran: ""
-            property list<string> dossiersFonds: ["~/Images/Fonds d'écran", "~/Pictures/Wallpapers", "~/.local/share/backgrounds", "/usr/share/backgrounds"]
+            property list<string> dossiersFonds: ["~/Images/Fonds d'écran", "~/Images/Wallpapers", "~/Images/Wallpaper", "~/Pictures/Wallpapers", "~/Pictures/Wallpaper", "~/Wallpapers", "~/.local/share/backgrounds", "/usr/share/backgrounds"]
             property list<string> commandeCouleurs: ["matugen", "image"]
             property list<string> commandeParametres: ["gnome-control-center"]
             property list<string> commandeParametresWifi: ["gnome-control-center", "wifi"]

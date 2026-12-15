@@ -14,6 +14,13 @@ Singleton {
     // Nom de l'écran (sortie) où le panneau a été ouvert
     property string ecranPanneau: ""
     property bool lanceurOuvert: false
+    // Texte à mettre dans le lanceur à son ouverture (Super+Maj+W : « Fond d'écran »)
+    property string requeteLanceur: ""
+    function ouvrirLanceur(requete) {
+        fermer();
+        requeteLanceur = requete;
+        lanceurOuvert = true;
+    }
     // "" | "eteindre" | "redemarrer"
     property string extinction: ""
     property bool verrouille: false

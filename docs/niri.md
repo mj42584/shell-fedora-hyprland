@@ -38,7 +38,7 @@ binds {
     // Lanceur
     Mod+D hotkey-overlay-title="Lanceur" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "lanceur" "basculer"; }
 
-    // Fond d'écran : sélecteur (vignettes) ; le choix est enregistré et matugen recolore le shell
+    // Fond d'écran : le lanceur ouvert sur « Fond d'écran » (vignettes) ; matugen recolore le shell
     Mod+Shift+W hotkey-overlay-title="Fond d'écran" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "fond" "basculer"; }
 
     // Plein écran : ni barre ni pastille ; un second Super+Z les remet

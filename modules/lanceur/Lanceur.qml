@@ -7,6 +7,7 @@ import Quickshell.Widgets
 import qs
 import qs.services
 import qs.composants
+import qs.modules.fond
 
 // Lanceur (Super+D) : panneau centré 640 px, champ 64 px.
 // Champ vide : seulement le champ. Avec une requête : Applications puis Fichiers, ligne active en accent.
@@ -31,7 +32,9 @@ PanelWindow {
 
     onOuvertChanged: {
         if (ouvert) {
-            champ.text = "";
+            Fonds.actualiser();
+            champ.text = Etat.requeteLanceur;
+            Etat.requeteLanceur = "";
             champ.forceActiveFocus();
         }
     }
@@ -40,8 +43,17 @@ PanelWindow {
         target: "lanceur"
         function basculer(): void {
             Etat.fermer();
-            Fonds.selecteurOuvert = false;
             Etat.lanceurOuvert = !Etat.lanceurOuvert;
+        }
+    }
+    // Déjà ouvert : Super+Maj+W remplace la requête
+    Connections {
+        target: Etat
+        function onRequeteLanceurChanged() {
+            if (fenetre.ouvert && Etat.requeteLanceur !== "") {
+                champ.text = Etat.requeteLanceur;
+                Etat.requeteLanceur = "";
+            }
         }
     }
 
@@ -70,15 +82,44 @@ PanelWindow {
         return r.sort((a, b) => b.score - a.score || a.entree.name.localeCompare(b.entree.name)).slice(0, 8).map(x => x.entree);
     }
     property var fichiers: []
+    // « fond d'écran » : une ligne de vignettes en tête des résultats
+    readonly property var fonds: Fonds.chercher(champ.text)
+    property int choixFond: 0
+    onFondsChanged: choixFond = Math.max(fonds.indexOf(Fonds.actuel), 0)
+    readonly property int colonnesFonds: 4
 
     // Liste à plat pour le clavier : [{ type, ... }]
-    readonly property var resultats: applis.map(e => ({ type: "appli", entree: e })).concat(fichiers.map(f => ({ type: "fichier", fichier: f })))
+    // Après les vignettes, une ligne pour ajouter des images au dossier des fonds
+    readonly property var resultats: (fonds.length > 0 ? [{ type: "fonds" }, { type: "dossierFonds" }] : []).concat(applis.map(e => ({ type: "appli", entree: e })), fichiers.map(f => ({ type: "fichier", fichier: f })))
     property int choix: 0
     onResultatsChanged: choix = 0
+    readonly property bool surFonds: resultats[choix]?.type === "fonds"
+
+    // Dans les vignettes, ←→ changent de fond et ↑↓ de rangée avant de passer aux autres résultats
+    function deplacer(pas) {
+        if (surFonds) {
+            const i = choixFond + pas;
+            if (Math.abs(pas) === 1 || (i >= 0 && i < fonds.length)) {
+                choixFond = Math.max(0, Math.min(i, fonds.length - 1));
+                return;
+            }
+        }
+        choix = Math.max(0, Math.min(choix + Math.sign(pas), resultats.length - 1));
+    }
 
     function ouvrir(r) {
         if (!r)
             return;
+        if (r.type === "fonds") {
+            // Appliqué tout de suite, le lanceur reste ouvert pour comparer (Échap pour fermer)
+            Fonds.choisir(fonds[choixFond]);
+            return;
+        }
+        if (r.type === "dossierFonds") {
+            Fonds.ouvrirDossier();
+            fermer();
+            return;
+        }
         if (r.type === "appli") {
             if (r.entree.runInTerminal)
                 Quickshell.execDetached({ command: Config.terminal.concat(r.entree.command), workingDirectory: r.entree.workingDirectory || Quickshell.env("HOME") });
@@ -186,9 +227,22 @@ PanelWindow {
                     font.family: Theme.police
                     font.pixelSize: 20
                     Keys.onEscapePressed: fenetre.fermer()
-                    Keys.onDownPressed: fenetre.choix = Math.min(fenetre.choix + 1, fenetre.resultats.length - 1)
-                    Keys.onUpPressed: fenetre.choix = Math.max(fenetre.choix - 1, 0)
+                    Keys.onDownPressed: fenetre.deplacer(fenetre.colonnesFonds)
+                    Keys.onUpPressed: fenetre.deplacer(-fenetre.colonnesFonds)
                     Keys.onTabPressed: fenetre.choix = Math.min(fenetre.choix + 1, fenetre.resultats.length - 1)
+                    // ←→ restent au texte sauf sur les vignettes
+                    Keys.onLeftPressed: evenement => {
+                        if (fenetre.surFonds)
+                            fenetre.deplacer(-1);
+                        else
+                            evenement.accepted = false;
+                    }
+                    Keys.onRightPressed: evenement => {
+                        if (fenetre.surFonds)
+                            fenetre.deplacer(1);
+                        else
+                            evenement.accepted = false;
+                    }
                     onAccepted: fenetre.ouvrir(fenetre.resultats[fenetre.choix])
 
                     // Les gabarits (Templates) ne dessinent pas le texte indicatif
@@ -232,24 +286,58 @@ PanelWindow {
                         width: liste.width - 10
                         // En-tête de groupe au premier résultat de chaque type
                         Texte {
-                            visible: ligne.index === 0 || fenetre.resultats[ligne.index - 1].type !== ligne.modelData.type
+                            visible: ligne.modelData.type !== "dossierFonds" && (ligne.index === 0 || fenetre.resultats[ligne.index - 1].type !== ligne.modelData.type)
                             x: 14
                             height: visible ? 30 : 0
                             verticalAlignment: Text.AlignBottom
                             bottomPadding: 6
-                            text: ligne.modelData.type === "appli" ? "Applications" : "Fichiers"
+                            text: ({ fonds: "Fonds d'écran", appli: "Applications", fichier: "Fichiers" })[ligne.modelData.type]
                             font.pixelSize: Theme.taille.secondaire
                             font.weight: Theme.poidsFort
                             color: Theme.texteSecondaire
                         }
+                        // Fonds d'écran : vignettes à la forme de l'écran, 4 par rangée
+                        Grid {
+                            id: vignettes
+                            visible: ligne.modelData.type === "fonds"
+                            readonly property real largeur: (parent.width - 2 * Theme.espace.s - (fenetre.colonnesFonds - 1) * Theme.espace.s) / fenetre.colonnesFonds
+                            x: Theme.espace.s
+                            topPadding: Theme.espace.xs
+                            bottomPadding: Theme.espace.s
+                            columns: fenetre.colonnesFonds
+                            spacing: Theme.espace.s
+                            Repeater {
+                                model: vignettes.visible ? fenetre.fonds : []
+                                Vignette {
+                                    required property string modelData
+                                    required property int index
+                                    width: vignettes.largeur
+                                    height: Math.round(width * fenetre.height / Math.max(fenetre.width, 1))
+                                    image: modelData
+                                    // Arrondi concentrique : panneau (20) − marges jusqu'à la vignette (8 + 8)
+                                    arrondi: Theme.interieur(Theme.arrondi.panneau, 16)
+                                    // Ici l'anneau marque la vignette active au clavier, comme la ligne accent
+                                    anneau: fenetre.surFonds && fenetre.choixFond === index
+                                    onBouge: {
+                                        fenetre.choix = ligne.index;
+                                        fenetre.choixFond = index;
+                                    }
+                                    onClique: {
+                                        fenetre.choixFond = index;
+                                        fenetre.ouvrir(ligne.modelData);
+                                    }
+                                }
+                            }
+                        }
                         LigneResultat {
+                            visible: ligne.modelData.type !== "fonds"
                             readonly property var r: ligne.modelData
                             width: parent.width
                             actif: ligne.index === fenetre.choix
-                            icone: r.type === "appli" ? (r.entree.icon || "application-x-executable") : r.fichier.icone
+                            icone: r.type === "appli" ? (r.entree.icon || "application-x-executable") : r.type === "dossierFonds" ? "folder-pictures" : r.fichier.icone
                             tailleIcone: r.type === "appli" ? 32 : 24
-                            titre: r.type === "appli" ? r.entree.name : r.fichier.nom
-                            sousTitre: r.type === "appli" ? (r.entree.genericName || r.entree.comment) : r.fichier.dossier
+                            titre: r.type === "appli" ? r.entree.name : r.type === "dossierFonds" ? "Ajouter des fonds d'écran…" : r.fichier.nom
+                            sousTitre: r.type === "appli" ? (r.entree.genericName || r.entree.comment) : r.type === "dossierFonds" ? Fonds.dossier.replace(Quickshell.env("HOME"), "~") : r.fichier.dossier
                             onClicked: fenetre.ouvrir(r)
                             onSurvole: fenetre.choix = ligne.index
                         }
@@ -271,28 +359,41 @@ PanelWindow {
                 height: visible ? 1 : 0
                 color: Theme.separateur
             }
-            Row {
+            Item {
                 visible: fenetre.requete !== ""
+                width: parent.width
                 height: visible ? 40 : 0
-                leftPadding: 22
-                spacing: 18
-                Repeater {
-                    model: [["↑↓", "Naviguer"], ["↵", "Ouvrir"], ["Échap", "Fermer"]]
-                    Row {
-                        required property var modelData
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 5
-                        Texte {
-                            text: modelData[0]
-                            font.pixelSize: Theme.taille.secondaire
-                            font.weight: Theme.poidsFort
-                        }
-                        Texte {
-                            text: modelData[1]
-                            font.pixelSize: Theme.taille.secondaire
-                            color: Theme.texteSecondaire
+                Row {
+                    height: parent.height
+                    leftPadding: 22
+                    spacing: 18
+                    Repeater {
+                        model: fenetre.surFonds ? [["←→↑↓", "Naviguer"], ["↵", "Appliquer"], ["Échap", "Fermer"]] : [["↑↓", "Naviguer"], ["↵", "Ouvrir"], ["Échap", "Fermer"]]
+                        Row {
+                            required property var modelData
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 5
+                            Texte {
+                                text: modelData[0]
+                                font.pixelSize: Theme.taille.secondaire
+                                font.weight: Theme.poidsFort
+                            }
+                            Texte {
+                                text: modelData[1]
+                                font.pixelSize: Theme.taille.secondaire
+                                color: Theme.texteSecondaire
+                            }
                         }
                     }
+                }
+                Texte {
+                    visible: fenetre.surFonds && Config.commandeCouleurs.length > 0
+                    anchors.right: parent.right
+                    anchors.rightMargin: 22
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Les couleurs suivent le fond"
+                    font.pixelSize: Theme.taille.secondaire
+                    color: Theme.texteSecondaire
                 }
             }
         }

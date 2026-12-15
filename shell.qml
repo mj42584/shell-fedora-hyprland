@@ -29,7 +29,6 @@ ShellRoot {
     Bulles {}
     Osd {}
     Lanceur {}
-    Selecteur {}
 
     Verrou {}
     Extinction {}
