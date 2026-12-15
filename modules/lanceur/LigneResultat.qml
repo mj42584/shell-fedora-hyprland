@@ -13,6 +13,8 @@ MouseArea {
     property int tailleIcone: 32
     property string titre
     property string sousTitre
+    // Chemin d'une image à montrer en miniature (rubrique Wallpaper) au lieu de l'icône
+    property string miniature
     signal survole
 
     height: 44
@@ -29,11 +31,30 @@ MouseArea {
 
     IconImage {
         id: image
+        visible: root.miniature === ""
         x: 14 + (32 - root.tailleIcone) / 2
         anchors.verticalCenter: parent.verticalCenter
         implicitSize: root.tailleIcone
         source: root.icone.startsWith("/") ? root.icone : Quickshell.iconPath(root.icone, "application-x-executable")
         asynchronous: true
+    }
+
+    // Miniature recadrée au carré ; arrondi concentrique : ligne (12) − 6 de marge
+    ClippingRectangle {
+        visible: root.miniature !== ""
+        x: 14
+        anchors.verticalCenter: parent.verticalCenter
+        width: 32
+        height: 32
+        radius: Theme.interieur(Theme.interieur(Theme.arrondi.panneau, 8), 6)
+        color: Theme.inactif
+        Image {
+            anchors.fill: parent
+            source: root.miniature ? "file://" + root.miniature : ""
+            sourceSize: Qt.size(64, 64)
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+        }
     }
 
     Column {

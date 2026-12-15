@@ -11,7 +11,9 @@ input_path = '~/.config/quickshell/shell-fedora-niri/matugen/quickshell.json'
 output_path = '~/.config/shell-fedora-niri/couleurs.json'
 ```
 
-Puis relancer matugen comme d'habitude (par exemple `matugen image ~/Images/fond.jpg`).
+Le choix d'un fond dans le lanceur (rubrique Wallpaper, `Ctrl+W`) lance lui-même `matugen image <fond>` à chaque changement
+(commande réglable : `commandeCouleurs` dans `config.json`, `[]` pour ne rien lancer).
+Le shell dessine le fond : si la config matugen pose aussi le fond (`[config.wallpaper]`, swww, swaybg), retirer cette partie.
 
 Ce que le modèle remplace :
 

@@ -9,9 +9,16 @@ import qs.modules.osd
 import qs.modules.lanceur
 import qs.modules.verrou
 import qs.modules.dialogues
+import qs.modules.fond
 
 // Shell Quickshell pour Niri (voir CLAUDE.md). Lancement : qs -c shell-fedora-niri
 ShellRoot {
+    // Fond d'écran, sous tout le reste (remplace swaybg)
+    Variants {
+        model: Quickshell.screens
+        Fond {}
+    }
+
     // Une barre (ou une pastille) par écran ; ses panneaux s'ouvrent sur cet écran
     Variants {
         model: Quickshell.screens

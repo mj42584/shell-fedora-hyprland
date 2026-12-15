@@ -9,7 +9,8 @@ import qs.services
 import qs.composants
 
 // Lanceur (Super+D) : panneau centré 640 px, champ 64 px.
-// Champ vide : seulement le champ. Avec une requête : Applications puis Fichiers, ligne active en accent.
+// Champ vide : seulement le champ. Avec une requête : Applications puis Fichiers, ligne active en accent ;
+// « fond d'écran » ou « wallpaper » ajoute la rubrique Wallpaper (tout le dossier), Ctrl+W en fait le fond d'écran.
 PanelWindow {
     id: fenetre
 
@@ -31,6 +32,7 @@ PanelWindow {
 
     onOuvertChanged: {
         if (ouvert) {
+            Fonds.actualiser();
             champ.text = "";
             champ.forceActiveFocus();
         }
@@ -70,10 +72,19 @@ PanelWindow {
     }
     property var fichiers: []
 
+    readonly property var fonds: Fonds.demande(champ.text) ? Fonds.images : []
+
     // Liste à plat pour le clavier : [{ type, ... }]
-    readonly property var resultats: applis.map(e => ({ type: "appli", entree: e })).concat(fichiers.map(f => ({ type: "fichier", fichier: f })))
+    readonly property var resultats: applis.map(e => ({ type: "appli", entree: e })).concat(fichiers.map(f => ({ type: "fichier", fichier: f })), fonds.map(c => ({ type: "fond", fichier: fenetre.decrire(c, "f") })))
     property int choix: 0
     onResultatsChanged: choix = 0
+    readonly property bool surFond: resultats[choix]?.type === "fond"
+
+    // Ctrl+W : la ligne Wallpaper active devient le fond d'écran ; le lanceur reste ouvert pour comparer
+    function appliquerFond() {
+        if (surFond)
+            Fonds.choisir(resultats[choix].fichier.chemin);
+    }
 
     function ouvrir(r) {
         if (!r)
@@ -108,19 +119,22 @@ PanelWindow {
         id: recherche
         stdout: StdioCollector {
             onStreamFinished: {
-                const maison = Quickshell.env("HOME");
                 fenetre.fichiers = text.split("\n").filter(l => l).map(l => {
                     const [type, chemin] = l.split("\t");
-                    const i = chemin.lastIndexOf("/");
-                    return {
-                        chemin: chemin,
-                        nom: chemin.slice(i + 1),
-                        dossier: chemin.slice(0, i).replace(maison, "~"),
-                        icone: type === "d" ? "folder" : fenetre.iconeFichier(chemin)
-                    };
+                    return fenetre.decrire(chemin, type);
                 });
             }
         }
+    }
+
+    function decrire(chemin, type) {
+        const i = chemin.lastIndexOf("/");
+        return {
+            chemin: chemin,
+            nom: chemin.slice(i + 1),
+            dossier: chemin.slice(0, i).replace(Quickshell.env("HOME"), "~"),
+            icone: type === "d" ? "folder" : fenetre.iconeFichier(chemin)
+        };
     }
 
     function iconeFichier(chemin) {
@@ -185,6 +199,12 @@ PanelWindow {
                     font.family: Theme.police
                     font.pixelSize: 20
                     Keys.onEscapePressed: fenetre.fermer()
+                    Keys.onPressed: evenement => {
+                        if (evenement.key === Qt.Key_W && (evenement.modifiers & Qt.ControlModifier) && fenetre.surFond) {
+                            fenetre.appliquerFond();
+                            evenement.accepted = true;
+                        }
+                    }
                     Keys.onDownPressed: fenetre.choix = Math.min(fenetre.choix + 1, fenetre.resultats.length - 1)
                     Keys.onUpPressed: fenetre.choix = Math.max(fenetre.choix - 1, 0)
                     Keys.onTabPressed: fenetre.choix = Math.min(fenetre.choix + 1, fenetre.resultats.length - 1)
@@ -236,7 +256,7 @@ PanelWindow {
                             height: visible ? 30 : 0
                             verticalAlignment: Text.AlignBottom
                             bottomPadding: 6
-                            text: ligne.modelData.type === "appli" ? "Applications" : "Fichiers"
+                            text: ({ appli: "Applications", fichier: "Fichiers", fond: "Wallpaper" })[ligne.modelData.type]
                             font.pixelSize: Theme.taille.secondaire
                             font.weight: Theme.poidsFort
                             color: Theme.texteSecondaire
@@ -245,10 +265,12 @@ PanelWindow {
                             readonly property var r: ligne.modelData
                             width: parent.width
                             actif: ligne.index === fenetre.choix
+                            // Wallpaper : une miniature de l'image à la place de l'icône
                             icone: r.type === "appli" ? (r.entree.icon || "application-x-executable") : r.fichier.icone
+                            miniature: r.type === "fond" ? r.fichier.chemin : ""
                             tailleIcone: r.type === "appli" ? 32 : 24
                             titre: r.type === "appli" ? r.entree.name : r.fichier.nom
-                            sousTitre: r.type === "appli" ? (r.entree.genericName || r.entree.comment) : r.fichier.dossier
+                            sousTitre: r.type === "appli" ? (r.entree.genericName || r.entree.comment) : r.type === "fond" && r.fichier.chemin === Fonds.actuel ? "Fond d'écran actuel" : r.fichier.dossier
                             onClicked: fenetre.ouvrir(r)
                             onSurvole: fenetre.choix = ligne.index
                         }
@@ -276,7 +298,7 @@ PanelWindow {
                 leftPadding: 22
                 spacing: 18
                 Repeater {
-                    model: [["↑↓", "Naviguer"], ["↵", "Ouvrir"], ["Échap", "Fermer"]]
+                    model: [["↑↓", "Naviguer"], ["↵", "Ouvrir"], ["Échap", "Fermer"]].concat(fenetre.surFond ? [["Ctrl+W", "Définir comme fond d'écran"]] : [])
                     Row {
                         required property var modelData
                         anchors.verticalCenter: parent.verticalCenter

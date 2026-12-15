@@ -156,7 +156,10 @@ Singleton {
 
     // Fond d'écran
     readonly property color fondRepli: "#3F6C7F"
-    readonly property string fondEcran: Config.fondEcran || Quickshell.shellPath("design/fond-lune.jpg")
+    readonly property string fondEcran: Config.fondEcran || Quickshell.shellPath("design/fond-lune.jpg").toString().replace(/^file:\/\//, "")
+    function source(chemin) {
+        return chemin ? "file://" + chemin : "";
+    }
 
     // Les fenêtres suivent : sombre = prefer-dark ; mixte et clair = fenêtres claires (comme GNOME)
     onFenetresClairesChanged: appliquerFenetres()

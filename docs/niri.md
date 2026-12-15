@@ -18,6 +18,8 @@ Supprimer (ou commenter avec `//`) les lignes qui lancent ou appellent :
   `/usr/libexec/polkit-mate-authentication-agent-1`, un ancien `swayidle`) ;
 - le raccourci `Mod+D` vers fuzzel ou rofi (garder `Mod+Alt+V` et fuzzel pour cliphist) ;
 - un raccourci vers `swaylock` (pas de raccourci de verrouillage pour l'instant, voir CLAUDE.md) ;
+- `spawn-at-startup "swaybg" …` : le shell dessine maintenant le fond d'écran lui-même ;
+- l'ancien sélecteur de fond sur `Mod+Shift+W` (le fond se choisit dans le lanceur : « wallpaper », puis Ctrl+W) ;
 - les touches volume / luminosité qui appellent `swayosd-client` (remplacées ci-dessous).
 
 ## 3. Ajouter
@@ -50,6 +52,22 @@ binds {
     XF86MonBrightnessDown allow-when-locked=true { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "luminosite" "baisser"; }
 }
 ```
+
+Le fond d'écran du shell aussi dans la vue d'ensemble : les deux réglages vont **ensemble**
+(la règle seule met le fond derrière les espaces de travail, qui le recouvrent de leur gris).
+
+```kdl
+layer-rule {
+    match namespace="^shell-fedora-niri-fond$"
+    place-within-backdrop true
+}
+// Dans le bloc layout existant (un seul bloc layout) : espaces de travail transparents.
+// Le fond reste alors fixe quand on change d'espace de travail.
+layout {
+    background-color "transparent"
+}
+```
+
 
 Si `binds { … }` existe déjà, n'y ajouter que les lignes (un seul bloc `binds` dans le fichier).
 Si `Mod+Z` est déjà pris dans `binds`, retirer l'ancienne ligne.
@@ -86,4 +104,6 @@ qs -c shell-fedora-niri ipc call pleinecran basculer
 qs -c shell-fedora-niri ipc call verrou verrouiller
 qs -c shell-fedora-niri ipc call luminosite monter | baisser
 qs -c shell-fedora-niri ipc call extinction eteindre | redemarrer
+qs -c shell-fedora-niri ipc call fond suivant | precedent | actuel
+qs -c shell-fedora-niri ipc call fond choisir ~/Pictures/Wallpapers/mer.jpg
 ```
