@@ -49,7 +49,11 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 | Ombre panneau | `0 20 50 noir 45 %` | `0 20 50 noir 18 %` |
 
 - Police : **Adwaita Sans** (400 et 600), **Adwaita Mono** pour le terminal. Tailles : 120 (heure du verrouillage), 28 (titre/heure), 18 (titre de dialogue), 15 (libellé), 13 (courant, barre), 12 (secondaire).
-- Arrondis : 10 (lignes de menu, boutons de dialogue), 12 (fenêtres), 16 (blocs, sous-menus), 20 (panneaux, bulles, dialogues), pilule (boutons du centre de contrôle, pilule d'état, pastille, champs).
+- Arrondis : 12 (fenêtres), 16 (blocs, sous-menus), 20 (panneaux dont le centre de contrôle et la pastille ouverte, bulles, dialogues),
+  pilule (boutons du centre de contrôle, pilule d'état, pastille, champs, curseurs, interrupteurs, points).
+  **Concentriques, à la Apple** : un élément posé dans un autre a pour rayon celui du contenant moins la marge qui les sépare
+  (`Theme.interieur(exterieur, marge)`, 4 au minimum) : lignes des sous-pages, du lanceur et des menus, cartes et blocs dans les panneaux,
+  boutons des dialogues. Aucun rayon écrit en dur : tout passe par `Theme.arrondi` ou une demi-hauteur.
 - Espacements : grille de 4 px (4, 8, 12, 16, 24). Hauteurs : barre 28, pastille 32 ; 8 px entre la barre (ou la pastille) et les fenêtres, 8 px au-dessus de la pastille ; centre de contrôle : voir plus bas.
 - Fond d'écran : la lune (fichier de la maquette), couleur de repli `#3F6C7F`.
 
@@ -81,7 +85,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
    de Niri (250 ms sans rebond, comme son ressort par défaut), pas avec le ressort de la pastille.
    Au démarrage de la session, la barre (ou la pastille) descend depuis le haut de la même façon, et les fenêtres descendent avec elle.
 4. **Centre de contrôle = réglages rapides de GNOME, à l'identique** (gnome-shell `panel.js`, `quickSettings.js`, `status/system.js`, `_quick-settings.scss`) :
-   - Panneau 400 px, marge 18, arrondi 28, en haut à droite. Ordre : ligne système, curseurs, grille de boutons.
+   - Panneau 400 px, marge 18, arrondi 20 (comme les autres panneaux ; 15 déc., au lieu des 28 de GNOME), en haut à droite. Ordre : ligne système, curseurs, grille de boutons.
    - Ligne système : à gauche la batterie (« 78 % », vers les paramètres d'alimentation) ; à droite Capture d'écran, Paramètres, Verrouiller, Éteindre (boutons ronds 36 px).
      Éteindre ouvre la sous-page : Mettre en veille, Redémarrer…, Éteindre…, Se déconnecter….
    - Curseurs fins (piste 4 px remplie en accent, poignée ronde 20 px) : volume (bouton muet à gauche, flèche → sous-page Sortie son à droite),

@@ -41,7 +41,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: actif ? 22 : 8
                 height: 8
-                radius: 4
+                radius: height / 2
                 color: actif ? Theme.texte : zone.containsMouse ? Theme.texteSecondaire : Theme.alpha(Theme.texte, 0.35)
 
                 Behavior on width {

@@ -114,7 +114,7 @@ Column {
         visible: !root.compact
         width: parent.width
         height: 56
-        radius: Theme.arrondi.bloc
+        radius: Theme.interieur(Theme.arrondi.panneau, Theme.espace.l)
         color: Theme.carte
         Column {
             anchors.left: parent.left

@@ -33,12 +33,12 @@ T.Slider {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: Theme.centre.piste
-            radius: 2
+            radius: height / 2
             color: Theme.piste
             Rectangle {
                 width: root.visualPosition * parent.width
                 height: parent.height
-                radius: 2
+                radius: height / 2
                 color: Theme.accent
             }
         }

@@ -6,7 +6,7 @@ import qs.services
 Rectangle {
     width: 6
     height: 6
-    radius: 3
+    radius: height / 2
     color: Theme.accent
     scale: Notifs.point ? 1 : 0
     visible: scale > 0

@@ -98,6 +98,11 @@ Singleton {
         readonly property int panneau: 20
         readonly property int pilule: 9999    // boutons du centre de contrôle, pilule d'état, pastille, champs
     }
+    // Arrondis concentriques (à la Apple) : un élément posé dans un autre suit sa courbe,
+    // rayon intérieur = rayon extérieur − marge qui les sépare (4 au minimum).
+    function interieur(exterieur, marge) {
+        return Math.max(exterieur - marge, 4);
+    }
 
     // Espacements (grille de 4 px)
     readonly property QtObject espace: QtObject {
@@ -118,7 +123,7 @@ Singleton {
     readonly property QtObject centre: QtObject {
         readonly property int largeur: 400
         readonly property int marge: 18
-        readonly property int arrondi: 28
+        readonly property int arrondi: root.arrondi.panneau
         readonly property int boutonRond: 36      // ligne système
         readonly property int colonnes: 2
         readonly property int ecart: 12

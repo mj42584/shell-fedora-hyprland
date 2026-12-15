@@ -66,7 +66,7 @@ Item {
         ListView {
             id: liste
             width: parent.width
-            height: root.compact ? 208 : Math.min(contentHeight, 470)
+            height: root.compact ? 208 : count === 0 ? 120 : Math.min(contentHeight, 470)
             clip: true
             spacing: Theme.espace.s
             boundsBehavior: Flickable.StopAtBounds
