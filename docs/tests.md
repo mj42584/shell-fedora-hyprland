@@ -35,6 +35,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 
 ## 3. Notifications
 - [ ] `notify-send "Test" "Bonjour"` : bulle en haut à droite 5 s, puis un point accent près de l'heure.
+- [ ] En pastille et en plein écran, la bulle monte de la hauteur de la barre (16 px sous le bord de l’écran).
 - [ ] Survol de l'heure 400 ms : non lues + calendrier ; le point s'éteint ; Tout effacer ; croix d'une notification.
 - [ ] `notify-send -u critical "Urgent" "Reste affichée"` : bulle accent qui reste.
 - [ ] Ne pas déranger : plus de bulle normale, l'urgente passe quand même.

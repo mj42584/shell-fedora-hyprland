@@ -98,7 +98,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 6. **Lanceur** : panneau centré 640 px, champ 64 px. Champ vide : seulement le champ. Avec une requête : résultats groupés
    (Applications, Fichiers), défilants (360 px max, barre de défilement), ligne active = accent, aide clavier en pied.
 7. **Notifications** :
-   - Normale : bulle 360 px en haut à droite pendant 5 s, puis elle part et un point accent apparaît (barre ou pastille).
+   - Normale : bulle 360 px en haut à droite (16 px sous la barre ; 16 px sous le bord en pastille et en plein écran) pendant 5 s, puis elle part et un point accent apparaît (barre ou pastille).
      Les non lues sont gardées et listées dans le panneau sous l'heure (défilement).
    - **Urgente** (ex. batterie 5 %) : bulle sur fond accent en haut à droite, qui **reste tant que le problème n'est pas réglé**
      (jusqu'au branchement du chargeur), en barre complète comme en pastille. Pas de bouton Ignorer ; action « Activer l'économie d'énergie ».
