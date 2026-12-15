@@ -35,7 +35,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 ## Tokens (singleton `Theme.qml`)
 | Token | Sombre et mixte | Clair |
 |---|---|---|
-| Barre | `#0B1216` | `#F5F0E7` + bordure noire 8 % |
+| Barre | = panneaux (`#18232B` ; 15 déc., au lieu de `#0B1216`) | `#F5F0E7` + bordure noire 8 % |
 | Zones de la barre (survol / panneau ouvert) | blanc 10 % / 16 % | noir 6 % / 8 % |
 | Panneaux (centre de contrôle, calendrier, lanceur, dialogues, OSD) | `#18232B` + bordure blanche 10 % | `#F5F0E7` + bordure noire 8 % |
 | Pastille | = panneaux, avec leur bordure (15 déc. : plus de noir, l’ouverture ne change que la forme) | idem |
