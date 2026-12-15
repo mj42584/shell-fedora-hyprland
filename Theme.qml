@@ -35,7 +35,8 @@ Singleton {
 
     // Surfaces
     readonly property var _surfaces: shellClair ? couleurs?.clair : couleurs?.sombre
-    readonly property color barre: _surfaces?.barre ?? (shellClair ? "#F5F0E7" : "#0B1216")
+    // Même couleur que les panneaux (15 déc.) : un seul fond pour tout le shell
+    readonly property color barre: panneau
     readonly property color barreBordure: shellClair ? Qt.rgba(0, 0, 0, 0.08) : "transparent"
     readonly property color panneau: _surfaces?.panneau ?? (shellClair ? "#F5F0E7" : "#18232B")
     readonly property color panneauBordure: shellClair ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.10)

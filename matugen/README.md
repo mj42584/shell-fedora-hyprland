@@ -19,9 +19,7 @@ Ce que le modèle remplace :
 |---|---|
 | Accent (et urgent) | `primary` du schéma clair, assez foncé pour du texte blanc |
 | Texte sur l'accent | `on_primary` du schéma clair |
-| Barre, sombre et mixte | `surface_container_lowest` du schéma sombre |
-| Panneaux, sombre et mixte | `surface_container` du schéma sombre |
-| Barre, clair | `surface_container_low` du schéma clair |
-| Panneaux, clair | `surface_container` du schéma clair |
+| Panneaux, barre et pastille, sombre et mixte | `surface_container` du schéma sombre |
+| Panneaux, barre et pastille, clair | `surface_container` du schéma clair |
 
 Le texte, les témoins, l'erreur et la pastille restent ceux de `Theme.qml`.
