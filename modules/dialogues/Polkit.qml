@@ -55,7 +55,8 @@ Scope {
                 } else if (m.type === "fini" && root.demande?.cookie === m.cookie) {
                     root.attente = false;
                     root.demande = null;
-                } else if (m.type === "echec") {
+                } else if (m.type === "echec" && !root.echecSignale) {
+                    root.echecSignale = true; // une seule fois : on réessaie toutes les 30 s
                     console.warn("Agent polkit non enregistré :", m.message);
                 }
             }
@@ -70,6 +71,8 @@ Scope {
     }
 
     // Un autre agent tient la place (mate-polkit…) ou l'agent a planté : on réessaie plus tard
+    property bool echecSignale: false
+
     Timer {
         id: relance
         interval: 30000
