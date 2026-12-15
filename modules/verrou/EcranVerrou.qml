@@ -87,7 +87,7 @@ Item {
         anchors.margins: 24
         width: ligneNotifs.implicitWidth + 32
         height: 32
-        radius: 16
+        radius: height / 2
         color: Qt.rgba(0.09, 0.14, 0.17, 0.75)
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.1)
@@ -176,7 +176,7 @@ Item {
                     required property var modelData
                     width: colonneMenu.width
                     height: 36
-                    arrondi: Theme.arrondi.menu
+                    arrondi: Theme.interieur(Theme.arrondi.bloc, 8)
                     leftPadding: 12
                     onClicked: {
                         menuEteindre.visible = false;

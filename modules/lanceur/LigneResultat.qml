@@ -23,7 +23,7 @@ MouseArea {
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.arrondi.menu
+        radius: Theme.interieur(Theme.arrondi.panneau, 8)
         color: root.actif ? Theme.accent : "transparent"
     }
 

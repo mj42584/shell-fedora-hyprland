@@ -73,7 +73,7 @@ PanelWindow {
         y: fenetre.marge + (fenetre.montre ? 0 : Theme.decalageMax)
         width: 320
         height: 56
-        radius: 28
+        radius: height / 2
         color: Theme.panneau
         border.width: 1
         border.color: Theme.panneauBordure
@@ -107,12 +107,12 @@ PanelWindow {
             anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
             height: 6
-            radius: 3
+            radius: height / 2
             color: Theme.piste
             Rectangle {
                 width: parent.width * Math.max(0, Math.min(1, fenetre.valeur))
                 height: parent.height
-                radius: 3
+                radius: height / 2
                 color: fenetre.muet ? Theme.texteDiscret : Theme.texte
                 opacity: fenetre.muet ? 0.5 : 1
                 Behavior on width {

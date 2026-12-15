@@ -7,7 +7,7 @@ Bouton {
     property string texte
     property bool principal: false
     implicitHeight: 40
-    arrondi: Theme.arrondi.menu
+    arrondi: Theme.interieur(Theme.arrondi.panneau, Theme.espace.xl)
     fond: principal ? Theme.accent : Theme.bouton
     fondSurvol: principal ? Qt.rgba(1, 1, 1, 0.1) : Theme.survol
     contentItem: Texte {

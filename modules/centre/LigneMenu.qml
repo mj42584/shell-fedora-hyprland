@@ -12,7 +12,7 @@ Bouton {
     property bool coche: false
 
     implicitHeight: 40
-    arrondi: Theme.arrondi.menu
+    arrondi: Theme.interieur(Theme.arrondi.panneau, Theme.centre.marge)
     fond: coche ? Theme.carte : "transparent"
     leftPadding: 12
     rightPadding: 12

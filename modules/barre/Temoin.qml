@@ -8,7 +8,7 @@ Rectangle {
     visible: Audio.temoin !== ""
     width: 21
     height: 21
-    radius: 10.5
+    radius: height / 2
     color: Theme.temoinFond
     Icone {
         anchors.centerIn: parent

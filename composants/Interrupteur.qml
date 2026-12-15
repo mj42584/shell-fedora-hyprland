@@ -11,7 +11,7 @@ T.Switch {
     indicator: Rectangle {
         width: 44
         height: 24
-        radius: 12
+        radius: height / 2
         color: root.checked ? Theme.accent : Theme.piste
         Behavior on color {
             ColorAnimation {
@@ -23,7 +23,7 @@ T.Switch {
             y: 3
             width: 18
             height: 18
-            radius: 9
+            radius: height / 2
             color: "#FFFFFF"
             Behavior on x {
                 NumberAnimation {

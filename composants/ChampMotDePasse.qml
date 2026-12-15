@@ -60,7 +60,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: 36
         height: 36
-        radius: 18
+        radius: height / 2
         color: zone.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent
         opacity: root.occupe ? 0.6 : 1
         Icone {

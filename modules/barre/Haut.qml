@@ -398,7 +398,7 @@ PanelWindow {
                             readonly property bool choisi: Etat.panneau === modelData.id
                             width: parent.width / 2
                             height: parent.height
-                            arrondi: 15
+                            arrondi: height / 2
                             fond: choisi ? (Theme.shellClair ? "#FFFFFF" : Theme.zoneOuverte) : "transparent"
                             Accessible.role: Accessible.PageTab
                             Accessible.name: modelData.nom
@@ -418,7 +418,7 @@ PanelWindow {
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: Math.max(18, compte.implicitWidth + 10)
                                         height: 18
-                                        radius: 9
+                                        radius: height / 2
                                         color: Theme.accent
                                         Texte {
                                             id: compte
