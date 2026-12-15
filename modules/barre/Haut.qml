@@ -114,6 +114,9 @@ PanelWindow {
         }
         Item {
             id: bord
+            // Au-dessus de la barre : sinon ses boutons prennent le survol, la bande croit la souris partie
+            // et la barre se recache avant le clic (la bande ne prend pas les clics, ils passent aux boutons).
+            z: 1
             width: parent.width
             height: fenetre.pastille ? 48 : 40
             HoverHandler {
