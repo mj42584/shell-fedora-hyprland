@@ -41,10 +41,21 @@ PanelWindow {
     // En plein écran, la barre part et revient au rythme des fenêtres : Niri les déplace avec son ressort
     // par défaut (raideur 800, amortissement 1 : ~250 ms, sans dépassement), approché par 250 ms OutCubic.
     // La pastille et son panneau gardent leur ressort à dépassement.
+    // Le visuel suit `masque` par une copie posée APRÈS le choix de l'animation : sinon les Behavior
+    // peuvent démarrer avant le changement de commeNiri et garder le ressort lent de la pastille.
     property bool commeNiri: true
-    onMasqueChanged: commeNiri = true
-    onPastilleChanged: commeNiri = false
-    onPastilleOuverteChanged: commeNiri = false
+    property bool masqueVisuel: true
+    onMasqueChanged: {
+        commeNiri = true;
+        masqueVisuel = masque;
+        retourRessort.restart();
+    }
+    // Une fois la barre posée, la pastille retrouve son ressort (bascule, panneau)
+    Timer {
+        id: retourRessort
+        interval: Theme.dureeOuvrir + 50
+        onTriggered: fenetre.commeNiri = false
+    }
 
     // ---- Survol : ouvre après 400 ms ; ouvert au survol, se referme 300 ms après la sortie ----
     readonly property string zoneSurvolee: pastille ? (survolFond.hovered ? "pastille" : "") : boutonHeure.hovered ? "notifs" : pilule.hovered ? "centre" : ""
@@ -141,7 +152,7 @@ PanelWindow {
             offset.y: fenetre.pastilleOuverte ? Theme.ombreY : 4
             blur: fenetre.pastilleOuverte ? Theme.ombreFlou : 12
             color: fenetre.pastilleOuverte ? Theme.ombre : Theme.alpha(Theme.ombre, 0.6)
-            opacity: fenetre.masque ? 0 : 1
+            opacity: fenetre.masqueVisuel ? 0 : 1
             Behavior on opacity {
                 Anim {}
             }
@@ -153,12 +164,12 @@ PanelWindow {
 
             readonly property real largeurPastille: 64 + (Audio.temoin !== "" ? 21 : 0) + (fenetre.deranger ? 22 : Notifs.point ? 24 : 0)
             // Calculée à part pour que x et largeur visent la même cible (centre fixe pendant le ressort)
-            readonly property real largeurCible: !fenetre.pastille ? parent.width : fenetre.pastilleOuverte ? Theme.centre.largeur : fenetre.masque ? 32 : largeurPastille
+            readonly property real largeurCible: !fenetre.pastille ? parent.width : fenetre.pastilleOuverte ? Theme.centre.largeur : fenetre.masqueVisuel ? 32 : largeurPastille
             readonly property real hauteurOnglet: Etat.panneau === "notifs" ? notifsPastille.implicitHeight : centrePastille.implicitHeight
 
             x: fenetre.pastille ? Math.round((parent.width - largeurCible) / 2) : 0
             // Cachée : la barre glisse au-dessus de l'écran, la pastille aussi
-            y: !fenetre.pastille ? (fenetre.masque ? -Theme.hauteurBarre - 4 : 0) : fenetre.masque ? -44 : Theme.ecartHaut
+            y: !fenetre.pastille ? (fenetre.masqueVisuel ? -Theme.hauteurBarre - 4 : 0) : fenetre.masqueVisuel ? -44 : Theme.ecartHaut
             width: largeurCible
             height: !fenetre.pastille ? Theme.hauteurBarre : fenetre.pastilleOuverte ? onglets.y + onglets.height + hauteurOnglet : Theme.hauteurPastille
             radius: !fenetre.pastille ? 0 : fenetre.pastilleOuverte ? Theme.centre.arrondi : Theme.hauteurPastille / 2
@@ -296,7 +307,7 @@ PanelWindow {
                 height: Theme.hauteurPastille
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: opacity > 0
-                opacity: fenetre.pastille && !fenetre.masque ? 1 : 0
+                opacity: fenetre.pastille && !fenetre.masqueVisuel ? 1 : 0
                 enabled: !fenetre.pastilleOuverte
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
