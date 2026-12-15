@@ -248,38 +248,38 @@ PanelWindow {
             Item {
                 width: parent.width
                 height: 40
-            Row {
-                height: parent.height
-                leftPadding: 22
-                spacing: 18
-                Repeater {
-                    model: [["←→↑↓", "Naviguer"], ["↵", "Choisir"], ["Échap", "Fermer"]]
-                    Row {
-                        required property var modelData
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 5
-                        Texte {
-                            text: modelData[0]
-                            font.pixelSize: Theme.taille.secondaire
-                            font.weight: Theme.poidsFort
-                        }
-                        Texte {
-                            text: modelData[1]
-                            font.pixelSize: Theme.taille.secondaire
-                            color: Theme.texteSecondaire
+                Row {
+                    height: parent.height
+                    leftPadding: 22
+                    spacing: 18
+                    Repeater {
+                        model: [["←→↑↓", "Naviguer"], ["↵", "Choisir"], ["Échap", "Fermer"]]
+                        Row {
+                            required property var modelData
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 5
+                            Texte {
+                                text: modelData[0]
+                                font.pixelSize: Theme.taille.secondaire
+                                font.weight: Theme.poidsFort
+                            }
+                            Texte {
+                                text: modelData[1]
+                                font.pixelSize: Theme.taille.secondaire
+                                color: Theme.texteSecondaire
+                            }
                         }
                     }
                 }
-            }
-            Texte {
-                visible: Config.commandeCouleurs.length > 0
-                anchors.right: parent.right
-                anchors.rightMargin: 22
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Les couleurs suivent le fond"
-                font.pixelSize: Theme.taille.secondaire
-                color: Theme.texteSecondaire
-            }
+                Texte {
+                    visible: Config.commandeCouleurs.length > 0
+                    anchors.right: parent.right
+                    anchors.rightMargin: 22
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Les couleurs suivent le fond"
+                    font.pixelSize: Theme.taille.secondaire
+                    color: Theme.texteSecondaire
+                }
             }
         }
     }
