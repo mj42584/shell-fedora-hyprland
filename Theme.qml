@@ -39,7 +39,8 @@ Singleton {
     readonly property color barreBordure: shellClair ? Qt.rgba(0, 0, 0, 0.08) : "transparent"
     readonly property color panneau: _surfaces?.panneau ?? (shellClair ? "#F5F0E7" : "#18232B")
     readonly property color panneauBordure: shellClair ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.10)
-    readonly property color pastille: shellClair ? "#FFFFFF" : "#000000"
+    // Même couleur que les panneaux : la pastille ne change pas de teinte en s’ouvrant (15 déc.)
+    readonly property color pastille: panneau
     readonly property color fenetre: fenetresClaires ? "#FFFFFF" : "#1B1C21"
     readonly property color fenetreSecondaire: fenetresClaires ? "#FAFAFB" : "#15161A"
 

@@ -38,7 +38,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 | Barre | `#0B1216` | `#F5F0E7` + bordure noire 8 % |
 | Zones de la barre (survol / panneau ouvert) | blanc 10 % / 16 % | noir 6 % / 8 % |
 | Panneaux (centre de contrôle, calendrier, lanceur, dialogues, OSD) | `#18232B` + bordure blanche 10 % | `#F5F0E7` + bordure noire 8 % |
-| Pastille et bulles en mode pastille | `#000000` | `#FFFFFF` |
+| Pastille | = panneaux, avec leur bordure (15 déc. : plus de noir, l’ouverture ne change que la forme) | idem |
 | Fenêtres (maquette) | `#1B1C21` / `#15161A` (mixte : clair) | `#FFFFFF` / `#FAFAFB` |
 | Texte | blanc 92 % ; secondaire 72 % ; discret 60 % | noir 87 % ; secondaire 60 % |
 | Inactif (tuiles, pistes) | blanc 8 % | noir 6 % |
