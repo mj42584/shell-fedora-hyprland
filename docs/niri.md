@@ -53,21 +53,10 @@ binds {
 }
 ```
 
-Le fond d'écran du shell aussi dans la vue d'ensemble : les deux réglages vont **ensemble**
-(la règle seule met le fond derrière les espaces de travail, qui le recouvrent de leur gris).
-
-```kdl
-layer-rule {
-    match namespace="^shell-fedora-niri-fond$"
-    place-within-backdrop true
-}
-// Dans le bloc layout existant (un seul bloc layout) : espaces de travail transparents.
-// Le fond reste alors fixe quand on change d'espace de travail.
-layout {
-    background-color "transparent"
-}
-```
-
+Pas de fond transparent pour les espaces de travail (15 déc.) : avec `layout { background-color "transparent" }`
+et la règle `place-within-backdrop` sur `shell-fedora-niri-fond`, le fond restait fixe et apparaissait dans la vue d'ensemble,
+mais l'ombre des fenêtres, coupée net au bord des espaces pendant leur glissement, laissait une bande grise.
+Le fond d'écran est donc dessiné sur chaque espace et glisse avec eux ; la vue d'ensemble garde le gris de Niri.
 
 Si `binds { … }` existe déjà, n'y ajouter que les lignes (un seul bloc `binds` dans le fichier).
 Si `Mod+Z` est déjà pris dans `binds`, retirer l'ancienne ligne.
