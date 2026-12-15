@@ -77,7 +77,8 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
    L'animation barre → pastille garde un écart constant et les fenêtres suivent (voir planche « Animation : barre complète → pastille »).
    **Plein écran** (`Super+Z`) : ni barre ni pastille, les fenêtres prennent la place (16 px du bord, les gaps de Niri) ; la souris au bord haut
    fait revenir la barre (ou la pastille), qui repousse les fenêtres, puis repart 400 ms après la sortie. Bulles et OSD restent visibles.
-   Un second `Super+Z` sort du mode. Non enregistré (planche « Mode plein écran »).
+   Un second `Super+Z` sort du mode. Non enregistré (planche « Mode plein écran »). La barre part et revient au rythme des fenêtres
+   de Niri (250 ms sans rebond, comme son ressort par défaut), pas avec le ressort de la pastille.
 4. **Centre de contrôle = réglages rapides de GNOME, à l'identique** (gnome-shell `panel.js`, `quickSettings.js`, `status/system.js`, `_quick-settings.scss`) :
    - Panneau 400 px, marge 18, arrondi 28, en haut à droite. Ordre : ligne système, curseurs, grille de boutons.
    - Ligne système : à gauche la batterie (« 78 % », vers les paramètres d'alimentation) ; à droite Capture d'écran, Paramètres, Verrouiller, Éteindre (boutons ronds 36 px).
