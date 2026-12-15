@@ -163,43 +163,41 @@ PanelWindow {
             id: fond
 
             readonly property real largeurPastille: 64 + (Audio.temoin !== "" ? 21 : 0) + (fenetre.deranger ? 22 : Notifs.point ? 24 : 0)
-            // Calculée à part pour que x et largeur visent la même cible (centre fixe pendant le ressort)
             readonly property real largeurCible: !fenetre.pastille ? parent.width : fenetre.pastilleOuverte ? Theme.centre.largeur : fenetre.masqueVisuel ? 32 : largeurPastille
             readonly property real hauteurOnglet: Etat.panneau === "notifs" ? notifsPastille.implicitHeight : centrePastille.implicitHeight
 
-            x: fenetre.pastille ? Math.round((parent.width - largeurCible) / 2) : 0
-            // Cachée : la barre glisse au-dessus de l'écran, la pastille aussi
-            y: !fenetre.pastille ? (fenetre.masqueVisuel ? -Theme.hauteurBarre - 4 : 0) : fenetre.masqueVisuel ? -44 : Theme.ecartHaut
-            width: largeurCible
-            height: !fenetre.pastille ? Theme.hauteurBarre : fenetre.pastilleOuverte ? onglets.y + onglets.height + hauteurOnglet : Theme.hauteurPastille
+            // Centrée ; cachée, la barre glisse au-dessus de l'écran, la pastille aussi
+            x: Math.round((parent.width - width) / 2)
+            y: Math.round(yAnim)
+            width: Math.min(parent.width, 2 * Math.round(largeurAnim / 2))
+            height: Math.round(hauteurAnim)
             radius: !fenetre.pastille ? 0 : fenetre.pastilleOuverte ? Theme.centre.arrondi : Theme.hauteurPastille / 2
             color: !fenetre.pastille ? Theme.barre : fenetre.pastilleOuverte ? Theme.panneau : Theme.pastille
             border.width: fenetre.pastilleOuverte || (fenetre.pastille && Theme.shellClair) ? 1 : 0
             border.color: Theme.panneauBordure
             clip: true
 
+            // Les valeurs animées restent fractionnaires ; le fond, lui, est posé au pixel près
+            // (largeur paire, centre fixe) : sinon ses bords et son contenu tremblent d'un demi-pixel,
+            // surtout sur un écran à l'échelle 1.
+            property real largeurAnim: largeurCible
+            property real hauteurAnim: !fenetre.pastille ? Theme.hauteurBarre : fenetre.pastilleOuverte ? onglets.y + onglets.height + hauteurOnglet : Theme.hauteurPastille
+            property real yAnim: !fenetre.pastille ? (fenetre.masqueVisuel ? -Theme.hauteurBarre - 4 : 0) : fenetre.masqueVisuel ? -44 : Theme.ecartHaut
             // Pas d'animation tant que la fenêtre prend sa taille (sinon la barre pousse de gauche à droite)
-            Behavior on x {
+            Behavior on largeurAnim {
                 enabled: fenetre.demarre
                 Ressort {
                     duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
                     easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
                 }
             }
-            Behavior on y {
+            Behavior on yAnim {
                 Ressort {
                     duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
                     easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
                 }
             }
-            Behavior on width {
-                enabled: fenetre.demarre
-                Ressort {
-                    duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
-                    easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
-                }
-            }
-            Behavior on height {
+            Behavior on hauteurAnim {
                 Ressort {
                     duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
                     easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
@@ -305,7 +303,7 @@ PanelWindow {
                 id: contenuPastille
                 width: Math.max(fond.largeurPastille, 64)
                 height: Theme.hauteurPastille
-                anchors.horizontalCenter: parent.horizontalCenter
+                x: Math.round((fond.width - width) / 2)
                 visible: opacity > 0
                 opacity: fenetre.pastille && !fenetre.masqueVisuel ? 1 : 0
                 enabled: !fenetre.pastilleOuverte
@@ -440,7 +438,7 @@ PanelWindow {
                 y: onglets.y + onglets.height
                 width: Theme.centre.largeur
                 height: fond.hauteurOnglet
-                anchors.horizontalCenter: parent.horizontalCenter
+                x: Math.round((fond.width - width) / 2)
                 clip: true
                 opacity: fenetre.pastilleOuverte ? 1 : 0
                 visible: opacity > 0
