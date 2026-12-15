@@ -144,6 +144,9 @@ Tout est codé, pas encore testé sur le PC (checklist : `docs/tests.md`, config
   (JSON par ligne avec le shell). À remplacer par `Quickshell.Networking` / `Quickshell.Services.Polkit` quand Fedora passera en 0.3.
 - Commandes externes (paramètres, éclairage nocturne, terminal) réglables dans `~/.config/shell-fedora-niri/config.json`.
 - Commandes IPC : `qs -c shell-fedora-niri ipc show`.
+- Fond d'écran (15 déc.) : dessiné par le shell sur la couche du fond (`modules/fond/Fond.qml`, fondu au changement), à la place de swaybg.
+  Sélecteur `Super+Maj+W` (`modules/fond/Selecteur.qml`) : panneau centré 640 px, vignettes 3 colonnes à la forme de l'écran,
+  fond actuel coché, un clic applique (comme GNOME) puis `matugen image` recolore. Dossiers et commande dans `config.json`.
 - Retouches du 15 déc. (12 points + plein écran) : barre 28, zones au survol, ouverture au survol, sous-pages, pastille à onglets,
   icônes Papirus. Les gaps de Niri sont lus dans `config.kdl` pour l'écart de 8 px ; le shell écrit `niri-accent.kdl`
   (focus-ring à l'accent), inclus par `config.kdl` (voir `docs/niri.md`).

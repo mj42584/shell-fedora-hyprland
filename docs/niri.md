@@ -18,6 +18,8 @@ Supprimer (ou commenter avec `//`) les lignes qui lancent ou appellent :
   `/usr/libexec/polkit-mate-authentication-agent-1`, un ancien `swayidle`) ;
 - le raccourci `Mod+D` vers fuzzel ou rofi (garder `Mod+Alt+V` et fuzzel pour cliphist) ;
 - un raccourci vers `swaylock` (pas de raccourci de verrouillage pour l'instant, voir CLAUDE.md) ;
+- `spawn-at-startup "swaybg" …` : le shell dessine maintenant le fond d'écran lui-même ;
+- l'ancien sélecteur de fond sur `Mod+Shift+W` (remplacé ci-dessous) ;
 - les touches volume / luminosité qui appellent `swayosd-client` (remplacées ci-dessous).
 
 ## 3. Ajouter
@@ -36,6 +38,9 @@ binds {
     // Lanceur
     Mod+D hotkey-overlay-title="Lanceur" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "lanceur" "basculer"; }
 
+    // Fond d'écran : sélecteur (vignettes) ; le choix est enregistré et matugen recolore le shell
+    Mod+Shift+W hotkey-overlay-title="Fond d'écran" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "fond" "basculer"; }
+
     // Plein écran : ni barre ni pastille ; un second Super+Z les remet
     Mod+Z hotkey-overlay-title="Plein écran" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "pleinecran" "basculer"; }
 
@@ -48,6 +53,14 @@ binds {
     // Luminosité : le shell règle (brightnessctl) et affiche l'OSD
     XF86MonBrightnessUp   allow-when-locked=true { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "luminosite" "monter"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "luminosite" "baisser"; }
+}
+```
+
+```kdl
+// Le fond d'écran du shell sert aussi de fond à la vue d'ensemble de Niri (25.05 ou plus)
+layer-rule {
+    match namespace="^shell-fedora-niri-fond$"
+    place-within-backdrop true
 }
 ```
 
@@ -86,4 +99,6 @@ qs -c shell-fedora-niri ipc call pleinecran basculer
 qs -c shell-fedora-niri ipc call verrou verrouiller
 qs -c shell-fedora-niri ipc call luminosite monter | baisser
 qs -c shell-fedora-niri ipc call extinction eteindre | redemarrer
+qs -c shell-fedora-niri ipc call fond basculer | suivant | precedent | actuel
+qs -c shell-fedora-niri ipc call fond choisir ~/Images/Fonds\ d\'écran/mer.jpg
 ```

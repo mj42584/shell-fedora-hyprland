@@ -40,6 +40,7 @@ PanelWindow {
         target: "lanceur"
         function basculer(): void {
             Etat.fermer();
+            Fonds.selecteurOuvert = false;
             Etat.lanceurOuvert = !Etat.lanceurOuvert;
         }
     }

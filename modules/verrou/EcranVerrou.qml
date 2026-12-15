@@ -12,7 +12,7 @@ Item {
 
     Image {
         anchors.fill: parent
-        source: Theme.fondEcran.startsWith("/") ? "file://" + Theme.fondEcran : Theme.fondEcran
+        source: Theme.source(Theme.fondEcran)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
     }

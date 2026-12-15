@@ -50,7 +50,8 @@ Item {
         "souris": "input-mouse",
         "bulle": "notifications",
         "filaire": "network-wired",
-        "protege": "network-wireless-encrypted"
+        "protege": "network-wireless-encrypted",
+        "dossier": "folder-open"
     })
     readonly property string theme: (noms[nom] ?? nom).replace(/-symbolic$/, "") + "-symbolic"
 

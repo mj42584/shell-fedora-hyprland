@@ -64,6 +64,9 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] `pkexec true` : dialogue « Authentification requise », Détails, Annuler / Authentifier.
 - [ ] Témoins : orange près de l'heure pendant un appel micro, la caméra, un partage d'écran.
 - [ ] Deux écrans : une barre chacun ; bulles, OSD et lanceur sur l'écran qui a le focus.
+- [ ] Fond d'écran : au démarrage la lune (ou le fond choisi) apparaît en fondu, swaybg n'est plus lancé ;
+      `Super+Maj+W` ouvre les vignettes (fond actuel coché) ; un clic change le fond en fondu, puis l'accent suit (matugen) ;
+      flèches + Entrée, Échap ; bouton dossier ; le fond suit aussi au verrouillage et dans la vue d'ensemble de Niri.
 - [ ] matugen : générer `couleurs.json` (voir `matugen/README.md`) ; l'accent et les fonds suivent.
 
 ## À me signaler
