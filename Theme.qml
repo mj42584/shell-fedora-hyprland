@@ -165,7 +165,7 @@ Singleton {
     onFenetresClairesChanged: appliquerFenetres()
     Component.onCompleted: {
         appliquerFenetres();
-        ecrireNiriAccent();
+        niriAccentPlusTard.restart();
         dossiersAccent.restart();
     }
 
@@ -209,7 +209,14 @@ Singleton {
         blockLoading: true
     }
     readonly property string texteNiriAccent: 'layout {\n    focus-ring {\n        active-color "' + accent.toString().toUpperCase() + '"\n    }\n    border {\n        active-color "' + accent.toString().toUpperCase() + '"\n    }\n}\n'
-    onTexteNiriAccentChanged: ecrireNiriAccent()
+    // Écrit un peu plus tard : au rechargement, écrire tout de suite le défaut pouvait croiser le chargement
+    // de couleurs.json et des fichiers, et le bon accent n'était plus réécrit.
+    onTexteNiriAccentChanged: niriAccentPlusTard.restart()
+    Timer {
+        id: niriAccentPlusTard
+        interval: 500
+        onTriggered: root.ecrireNiriAccent()
+    }
     function ecrireNiriAccent() {
         if (niriAccent.text() !== texteNiriAccent)
             niriAccent.setText(texteNiriAccent);
