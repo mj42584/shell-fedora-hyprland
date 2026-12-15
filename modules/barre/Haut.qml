@@ -173,7 +173,7 @@ PanelWindow {
             height: Math.round(hauteurAnim)
             radius: !fenetre.pastille ? 0 : fenetre.pastilleOuverte ? Theme.centre.arrondi : Theme.hauteurPastille / 2
             color: !fenetre.pastille ? Theme.barre : fenetre.pastilleOuverte ? Theme.panneau : Theme.pastille
-            border.width: fenetre.pastilleOuverte || (fenetre.pastille && Theme.shellClair) ? 1 : 0
+            border.width: fenetre.pastille ? 1 : 0
             border.color: Theme.panneauBordure
             clip: true
 
@@ -324,7 +324,7 @@ PanelWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         text: Horloge.heure
                         font.weight: Theme.poidsFort
-                        color: Theme.shellClair ? Theme.texte : "#FFFFFF"
+                        color: Theme.texte
                     }
                     Item {
                         visible: Audio.temoin !== ""
@@ -349,7 +349,7 @@ PanelWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             nom: "deranger"
                             taille: 14
-                            couleur: Theme.shellClair ? Theme.texte : "#FFFFFF"
+                            couleur: Theme.texte
                         }
                     }
                     Item {
