@@ -20,9 +20,9 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Toutes les icônes sont celles de Papirus (Papirus-Dark en sombre et mixte, Papirus en clair).
 - [ ] Bordure de la fenêtre active à la couleur de l'accent (voir niri.md, include).
 
-## 2. Centre de contrôle (survol de la pilule)
-- [ ] Survol 400 ms : il s'ouvre ; la souris sort de la pilule et du panneau : il se ferme 300 ms après.
-- [ ] Un clic sur la pilule ne fait rien ; Échap ou un clic à côté le ferme.
+## 2. Centre de contrôle (clic sur la pilule)
+- [ ] Clic : il s'ouvre ; le survol seul n'ouvre rien.
+- [ ] Un second clic sur la pilule, Échap ou un clic à côté le ferme.
 - [ ] Batterie à gauche ; Capture, Paramètres, Verrouiller, Éteindre à droite.
 - [ ] Curseur de volume (et muet) ; flèche → sous-page Sortie son : changer de sortie marche.
 - [ ] Curseur du micro visible seulement quand une appli l'utilise.
@@ -37,7 +37,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 ## 3. Notifications
 - [ ] `notify-send "Test" "Bonjour"` : bulle en haut à droite 5 s, puis un point accent près de l'heure.
 - [ ] En pastille et en plein écran, la bulle monte de la hauteur de la barre (16 px sous le bord de l’écran).
-- [ ] Survol de l'heure 400 ms : non lues + calendrier ; le point s'éteint ; Tout effacer ; croix d'une notification.
+- [ ] Clic sur l'heure : non lues + calendrier ; le point s'éteint ; Tout effacer ; croix d'une notification.
 - [ ] `notify-send -u critical "Urgent" "Reste affichée"` : bulle accent qui reste.
 - [ ] Ne pas déranger : plus de bulle normale, l'urgente passe quand même.
 - [ ] Batterie ≤ 5 % sur batterie : bulle « Batterie très faible » qui part au branchement du chargeur.
@@ -48,12 +48,13 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] `Super+D` : champ seul ; taper « fi » : Applications puis Fichiers ; ↑↓, Entrée, Échap.
 
 ## 5. Pastille et plein écran
-- [ ] Clic sur l'heure de la barre : bascule animée barre → pastille ; les fenêtres suivent. Clic sur la pastille : retour à la barre.
+- [ ] Clic droit sur l'heure de la barre : bascule animée barre → pastille ; les fenêtres suivent. Clic droit sur la pastille : retour à la barre.
+- [ ] Clic du milieu (ou tap à trois doigts) sur l'heure ou la pastille : plein écran ; pareil pour en sortir quand la barre est revenue.
 - [ ] Panneau ouvert pendant la bascule : il se ferme d'abord, puis la barre change ; il ne se rouvre pas tant que la souris ne sort pas.
 - [ ] Le choix reste après `qs` relancé (`~/.config/shell-fedora-niri/config.json`).
 - [ ] Pastille : 8 px au-dessus et 8 px au-dessous jusqu'aux fenêtres.
 - [ ] Elle montre l'heure, le témoin, le point (ou la cloche) ; sa largeur s'adapte.
-- [ ] Survol 400 ms : elle s'étire en panneau (ressort), l'heure reste en haut ; onglet Notifications s'il y a des non lues, sinon Réglages.
+- [ ] Clic gauche : elle s'étire en panneau (ressort), l'heure reste en haut ; onglet Notifications s'il y a des non lues, sinon Réglages.
 - [ ] Onglets au clic ou avec ← → ; le contenu glisse et la hauteur suit ; sous-pages aussi dans Réglages ; Échap.
 - [ ] `Super+Z` : la barre (ou la pastille) part et les fenêtres montent ; souris au bord haut : elle revient et repousse les fenêtres,
       puis repart 400 ms après la sortie ; bulles et OSD toujours visibles ; second `Super+Z` : retour normal.

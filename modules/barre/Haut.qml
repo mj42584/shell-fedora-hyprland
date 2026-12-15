@@ -57,41 +57,15 @@ PanelWindow {
         onTriggered: fenetre.commeNiri = false
     }
 
-    // ---- Survol : ouvre après 400 ms ; ouvert au survol, se referme 300 ms après la sortie ----
-    readonly property string zoneSurvolee: pastille ? (survolFond.hovered ? "pastille" : "") : boutonHeure.hovered ? "notifs" : pilule.hovered ? "centre" : ""
-    readonly property bool survole: zoneSurvolee !== "" || survolCentre.hovered || survolNotifs.hovered
-    onZoneSurvoleeChanged: zoneSurvolee !== "" ? ouvrirAuSurvol.restart() : ouvrirAuSurvol.stop()
-
-    // Après une bascule barre ↔ pastille, rien ne se rouvre tant que la souris n'est pas sortie de la zone
-    // (on attend la fin du ressort, pendant lequel la zone change de forme sous la souris)
-    Timer {
-        interval: 100
-        repeat: true
-        running: Etat.survolBloque && Etat.ecranBloque === fenetre.sortie
-        property real debut: 0
-        onRunningChanged: debut = Date.now()
-        onTriggered: if (fenetre.zoneSurvolee === "" && Date.now() - debut > 800) Etat.survolBloque = false
-    }
-
-    Timer {
-        id: ouvrirAuSurvol
-        interval: 400
-        onTriggered: {
-            const z = fenetre.zoneSurvolee;
-            if (z === "" || Etat.survolBloque || (Etat.panneau !== "" && !Etat.parSurvol))
-                return;
-            if (z === "pastille") {
-                if (!fenetre.panneauIci)
-                    Etat.ouvrir(Notifs.point ? "notifs" : "centre", fenetre.sortie, true);
-            } else if (!(fenetre.panneauIci && Etat.panneau === z)) {
-                Etat.ouvrir(z, fenetre.sortie, true);
-            }
-        }
-    }
-    Timer {
-        interval: 300
-        running: fenetre.panneauIci && Etat.parSurvol && !fenetre.survole
-        onTriggered: Etat.fermer()
+    // ---- Clics (15 déc., le survol n'ouvre plus rien) : gauche = panneau, droit = barre ↔ pastille,
+    // milieu (ou tap à trois doigts sur le pavé tactile) = plein écran ----
+    function cliquer(bouton, nom) {
+        if (bouton === Qt.RightButton)
+            Etat.basculerBarre();
+        else if (bouton === Qt.MiddleButton)
+            Etat.pleinEcran = !Etat.pleinEcran;
+        else
+            Etat.basculer(nom, fenetre.sortie);
     }
 
     anchors {
@@ -106,8 +80,7 @@ PanelWindow {
     exclusiveZone: masque ? 0 : Math.max(0, (pastille ? Theme.ecartHaut + Theme.hauteurPastille : Theme.hauteurBarre) + Theme.ecartHaut + Config.anneauNiri - Config.gapsNiri)
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "shell-fedora-niri-haut"
-    // Ouvert au survol, le panneau ne prend pas le clavier à la fenêtre (il le prend au premier clic)
-    WlrLayershell.keyboardFocus: !panneauIci ? WlrKeyboardFocus.None : Etat.parSurvol ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: panneauIci ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     // Hors panneau, seule la barre (ou la pastille, ou le bord en plein écran) reçoit la souris
     mask: Region {
@@ -215,10 +188,6 @@ PanelWindow {
                 }
             }
 
-            HoverHandler {
-                id: survolFond
-            }
-
             // Bordure basse de la barre claire
             Rectangle {
                 anchors.bottom: parent.bottom
@@ -253,7 +222,7 @@ PanelWindow {
                 }
 
                 // Date + heure, le témoin, puis le point (ou la cloche en Ne pas déranger).
-                // Survol : notifications et calendrier ; clic : passer en pastille.
+                // Clic : notifications et calendrier ; clic droit : pastille ; clic du milieu : plein écran.
                 Bouton {
                     id: boutonHeure
                     anchors.centerIn: parent
@@ -263,8 +232,12 @@ PanelWindow {
                     fond: fenetre.notifsIci ? Theme.zoneOuverte : "transparent"
                     fondSurvol: Theme.zoneSurvol
                     focusPolicy: Qt.NoFocus
-                    Accessible.name: Horloge.dateCourte + " " + Horloge.heure + ". Clic : passer en pastille"
-                    onClicked: Etat.basculerBarre(fenetre.sortie)
+                    Accessible.name: Horloge.dateCourte + " " + Horloge.heure + ". Notifications et calendrier"
+                    onClicked: fenetre.cliquer(Qt.LeftButton, "notifs")
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton | Qt.MiddleButton
+                        onTapped: (point, bouton) => fenetre.cliquer(bouton, "notifs")
+                    }
                     contentItem: Row {
                         spacing: Theme.espace.s
                         Texte {
@@ -295,6 +268,7 @@ PanelWindow {
                     anchors.rightMargin: Theme.espace.s
                     anchors.verticalCenter: parent.verticalCenter
                     ouvert: fenetre.centreIci
+                    onClicked: fenetre.cliquer(Qt.LeftButton, "centre")
                 }
             }
 
@@ -306,11 +280,12 @@ PanelWindow {
                 x: Math.round((fond.width - width) / 2)
                 visible: opacity > 0
                 opacity: fenetre.pastille && !fenetre.masqueVisuel ? 1 : 0
-                enabled: !fenetre.pastilleOuverte
+                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
-                Accessible.name: Horloge.heure + ". Clic : revenir à la barre complète"
-                onClicked: Etat.basculerBarre(fenetre.sortie)
+                Accessible.name: Horloge.heure + ". Notifications et réglages"
+                // Ouverte : un clic gauche sur l'heure la referme ; fermée : onglet Notifications s'il y a des non lues
+                onClicked: mouse => fenetre.cliquer(mouse.button, fenetre.pastilleOuverte ? Etat.panneau : Notifs.point ? "notifs" : "centre")
                 Behavior on opacity {
                     Anim {
                         ouverture: contenuPastille.opacity < 0.5
@@ -484,9 +459,6 @@ PanelWindow {
                 actif: panneauCentre.ouvert
                 ecran: fenetre.sortie
             }
-            HoverHandler {
-                id: survolCentre
-            }
         }
 
         Panneau {
@@ -498,9 +470,6 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             PanneauNotifs {
                 actif: panneauNotifs.ouvert
-            }
-            HoverHandler {
-                id: survolNotifs
             }
         }
     }
