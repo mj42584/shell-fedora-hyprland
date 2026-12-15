@@ -17,7 +17,7 @@ Singleton {
     // "" | "eteindre" | "redemarrer"
     property string extinction: ""
     property bool verrouille: false
-    // Panneau ouvert au survol : il se referme quand la souris s'en va (ouvert au clic, il reste)
+    // Panneau ouvert au survol : il se referme quand la souris s'en va (ouvert par IPC, il reste)
     property bool parSurvol: false
     // Sous-page du centre de contrôle : "" | "wifi" | "bluetooth" | "energie" | "son" | "eteindre"
     property string page: ""
@@ -54,9 +54,27 @@ Singleton {
             fermer();
     }
 
-    function basculerBarre() {
-        fermer();
+    // Bascule barre ↔ pastille : un panneau ouvert se ferme d'abord, puis la barre change.
+    // Le survol ne rouvre rien tant que la souris n'a pas quitté la zone (survolBloque, remis à faux par Haut).
+    property bool survolBloque: false
+    property string ecranBloque: ""
+    function basculerBarre(ecran) {
+        survolBloque = true;
+        ecranBloque = ecran ?? Niri.ecranActif;
+        if (panneau !== "") {
+            fermer();
+            apresFermeture.restart();
+        } else {
+            changerBarre();
+        }
+    }
+    function changerBarre() {
         Config.barre = pastille ? "complete" : "pastille";
+    }
+    Timer {
+        id: apresFermeture
+        interval: Theme.dureeFermer
+        onTriggered: root.changerBarre()
     }
 
     // Écran actif (focus Niri) ; repli sur le premier écran

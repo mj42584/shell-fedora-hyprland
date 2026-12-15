@@ -36,12 +36,23 @@ PanelWindow {
     readonly property bool survole: zoneSurvolee !== "" || survolCentre.hovered || survolNotifs.hovered
     onZoneSurvoleeChanged: zoneSurvolee !== "" ? ouvrirAuSurvol.restart() : ouvrirAuSurvol.stop()
 
+    // Après une bascule barre ↔ pastille, rien ne se rouvre tant que la souris n'est pas sortie de la zone
+    // (on attend la fin du ressort, pendant lequel la zone change de forme sous la souris)
+    Timer {
+        interval: 100
+        repeat: true
+        running: Etat.survolBloque && Etat.ecranBloque === fenetre.sortie
+        property real debut: 0
+        onRunningChanged: debut = Date.now()
+        onTriggered: if (fenetre.zoneSurvolee === "" && Date.now() - debut > 800) Etat.survolBloque = false
+    }
+
     Timer {
         id: ouvrirAuSurvol
         interval: 400
         onTriggered: {
             const z = fenetre.zoneSurvolee;
-            if (z === "" || (Etat.panneau !== "" && !Etat.parSurvol))
+            if (z === "" || Etat.survolBloque || (Etat.panneau !== "" && !Etat.parSurvol))
                 return;
             if (z === "pastille") {
                 if (!fenetre.panneauIci)
@@ -209,7 +220,7 @@ PanelWindow {
                     fondSurvol: Theme.zoneSurvol
                     focusPolicy: Qt.NoFocus
                     Accessible.name: Horloge.dateCourte + " " + Horloge.heure + ". Clic : passer en pastille"
-                    onClicked: Etat.basculerBarre()
+                    onClicked: Etat.basculerBarre(fenetre.sortie)
                     contentItem: Row {
                         spacing: Theme.espace.s
                         Texte {
@@ -240,7 +251,6 @@ PanelWindow {
                     anchors.rightMargin: Theme.espace.s
                     anchors.verticalCenter: parent.verticalCenter
                     ouvert: fenetre.centreIci
-                    onClicked: Etat.basculer("centre", fenetre.sortie)
                 }
             }
 
@@ -256,7 +266,7 @@ PanelWindow {
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
                 Accessible.name: Horloge.heure + ". Clic : revenir à la barre complète"
-                onClicked: Etat.basculerBarre()
+                onClicked: Etat.basculerBarre(fenetre.sortie)
                 Behavior on opacity {
                     Anim {
                         ouverture: contenuPastille.opacity < 0.5

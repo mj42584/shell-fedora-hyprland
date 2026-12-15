@@ -19,9 +19,9 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Toutes les icônes sont celles de Papirus (Papirus-Dark en sombre et mixte, Papirus en clair).
 - [ ] Bordure de la fenêtre active à la couleur de l'accent (voir niri.md, include).
 
-## 2. Centre de contrôle (survol ou clic sur la pilule)
+## 2. Centre de contrôle (survol de la pilule)
 - [ ] Survol 400 ms : il s'ouvre ; la souris sort de la pilule et du panneau : il se ferme 300 ms après.
-- [ ] Ouvert au clic, il reste ; Échap ou un clic à côté le ferme.
+- [ ] Un clic sur la pilule ne fait rien ; Échap ou un clic à côté le ferme.
 - [ ] Batterie à gauche ; Capture, Paramètres, Verrouiller, Éteindre à droite.
 - [ ] Curseur de volume (et muet) ; flèche → sous-page Sortie son : changer de sortie marche.
 - [ ] Curseur du micro visible seulement quand une appli l'utilise.
@@ -47,6 +47,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 
 ## 5. Pastille et plein écran
 - [ ] Clic sur l'heure de la barre : bascule animée barre → pastille ; les fenêtres suivent. Clic sur la pastille : retour à la barre.
+- [ ] Panneau ouvert pendant la bascule : il se ferme d'abord, puis la barre change ; il ne se rouvre pas tant que la souris ne sort pas.
 - [ ] Le choix reste après `qs` relancé (`~/.config/shell-fedora-niri/config.json`).
 - [ ] Pastille : 8 px au-dessus et 8 px au-dessous jusqu'aux fenêtres.
 - [ ] Elle montre l'heure, le témoin, le point (ou la cloche) ; sa largeur s'adapte.
