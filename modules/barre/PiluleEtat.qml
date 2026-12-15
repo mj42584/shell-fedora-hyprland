@@ -3,16 +3,17 @@ import qs
 import qs.services
 import qs.composants
 
-// Pilule d'état : Wi-Fi, son, batterie + pourcentage. Clic → centre de contrôle.
+// Pilule d'état : Wi-Fi, son, batterie + pourcentage. Survol 400 ms ou clic → centre de contrôle.
 Bouton {
     id: root
     property bool ouvert: false
 
-    height: 24
-    leftPadding: Theme.espace.m
-    rightPadding: Theme.espace.m
-    fond: ouvert ? Theme.inactif : "transparent"
-    fondSurvol: Theme.inactif
+    height: 22
+    leftPadding: 10
+    rightPadding: 10
+    fond: ouvert ? Theme.zoneOuverte : "transparent"
+    fondSurvol: Theme.zoneSurvol
+    Accessible.name: "Centre de contrôle"
     focusPolicy: Qt.NoFocus
 
     contentItem: Row {

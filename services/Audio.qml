@@ -16,7 +16,7 @@ Singleton {
     readonly property real volumeMicro: entree?.audio?.volume ?? 0
     readonly property bool microMuet: entree?.audio?.muted ?? false
 
-    readonly property string icone: muet || volume <= 0 ? "muet" : volume < 0.5 ? "son-faible" : "son"
+    readonly property string icone: muet || volume <= 0 ? "audio-volume-muted" : volume < 0.34 ? "audio-volume-low" : volume < 0.67 ? "audio-volume-medium" : "audio-volume-high"
 
     function regler(v) {
         if (!sortie?.audio)

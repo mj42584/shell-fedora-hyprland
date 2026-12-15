@@ -60,6 +60,9 @@ Singleton {
     readonly property color separateur: shellClair ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.10)
     readonly property color piste: shellClair ? Qt.rgba(0, 0, 0, 0.15) : Qt.rgba(1, 1, 1, 0.15)
     readonly property color survol: shellClair ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.06)
+    // Zones de la barre (espaces, heure, pilule d'état) : survol, puis panneau ouvert
+    readonly property color zoneSurvol: shellClair ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.1)
+    readonly property color zoneOuverte: shellClair ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.16)
 
     // Témoins de confidentialité
     readonly property color temoin: shellClair ? "#C64600" : "#FFA348"
@@ -106,7 +109,10 @@ Singleton {
     }
 
     // Hauteurs
-    readonly property int hauteurBarre: 32
+    readonly property int hauteurBarre: 28
+    readonly property int hauteurPastille: 32
+    // Écart entre la barre (ou la pastille) et les fenêtres, et entre le bord et la pastille
+    readonly property int ecartHaut: 8
 
     // Centre de contrôle = réglages rapides de GNOME
     readonly property QtObject centre: QtObject {
@@ -120,9 +126,7 @@ Singleton {
         readonly property int icone: 16
         readonly property int piste: 4            // curseurs fins
         readonly property int poignee: 20
-        readonly property int menuArrondi: 24
         readonly property int menuTitre: 20
-        readonly property int menuLigne: 36
         readonly property int separateur: 1
     }
 
@@ -145,7 +149,10 @@ Singleton {
 
     // Les fenêtres suivent : sombre = prefer-dark ; mixte et clair = fenêtres claires (comme GNOME)
     onFenetresClairesChanged: appliquerFenetres()
-    Component.onCompleted: appliquerFenetres()
+    Component.onCompleted: {
+        appliquerFenetres();
+        ecrireNiriAccent();
+    }
     function appliquerFenetres() {
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", fenetresClaires ? "default" : "prefer-dark"]);
     }
@@ -167,5 +174,20 @@ Singleton {
             }
         }
         onLoadFailed: root.couleurs = null
+    }
+
+    // Bordure de la fenêtre active (focus-ring de Niri) à la couleur de l'accent :
+    // fichier inclus par config.kdl (include "../shell-fedora-niri/niri-accent.kdl"), rechargé à chaud par Niri.
+    FileView {
+        id: niriAccent
+        path: Config.dossier + "/niri-accent.kdl"
+        printErrors: false
+        blockLoading: true
+    }
+    readonly property string texteNiriAccent: 'layout {\n    focus-ring {\n        active-color "' + accent.toString().toUpperCase() + '"\n    }\n    border {\n        active-color "' + accent.toString().toUpperCase() + '"\n    }\n}\n'
+    onTexteNiriAccentChanged: ecrireNiriAccent()
+    function ecrireNiriAccent() {
+        if (niriAccent.text() !== texteNiriAccent)
+            niriAccent.setText(texteNiriAccent);
     }
 }

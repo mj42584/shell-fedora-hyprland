@@ -26,6 +26,10 @@ Column {
         return r;
     }
 
+    // Compact : dans l'onglet Notifications de la pastille (cases plus basses, sans le bloc « Aujourd'hui »)
+    property bool compact: false
+    readonly property real largeurCase: width / 7
+
     width: 7 * 37.5
     spacing: Theme.espace.s
 
@@ -49,7 +53,7 @@ Column {
                 implicitWidth: 32
                 implicitHeight: 32
                 fond: "transparent"
-                icone: "gauche"
+                icone: "pan-start"
                 tailleIcone: 14
                 Accessible.name: "Mois précédent"
                 onClicked: root.decaler(-1)
@@ -72,8 +76,8 @@ Column {
             model: ["L", "M", "M", "J", "V", "S", "D"]
             Texte {
                 required property string modelData
-                width: 37.5
-                height: 32
+                width: root.largeurCase
+                height: root.compact ? 24 : 32
                 horizontalAlignment: Text.AlignHCenter
                 text: modelData
                 font.pixelSize: Theme.taille.secondaire
@@ -87,13 +91,13 @@ Column {
                 required property date modelData
                 readonly property bool aujourdhui: modelData.toDateString() === Horloge.maintenant.toDateString()
                 readonly property bool horsMois: modelData.getMonth() !== root.mois.getMonth()
-                width: 37.5
-                height: 38
+                width: root.largeurCase
+                height: root.compact ? 30 : 38
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 32
-                    height: 32
-                    radius: 16
+                    width: root.compact ? 28 : 32
+                    height: width
+                    radius: width / 2
                     color: parent.aujourdhui ? Theme.accent : "transparent"
                 }
                 Texte {
@@ -107,6 +111,7 @@ Column {
     }
 
     Rectangle {
+        visible: !root.compact
         width: parent.width
         height: 56
         radius: Theme.arrondi.bloc

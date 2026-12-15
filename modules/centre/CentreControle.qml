@@ -6,20 +6,19 @@ import qs.services
 import qs.composants
 
 // Centre de contrôle = réglages rapides de GNOME (panel.js, quickSettings.js, status/system.js).
-// Ordre : ligne système, curseurs, grille de boutons. Un menu se déplie sous la ligne de son bouton.
+// Ordre : ligne système, curseurs, grille de boutons.
+// Écart voulu avec GNOME : une flèche ouvre une sous-page qui remplace tout le contenu (façon Windows 11),
+// glissement latéral ; le panneau garde la hauteur de la vue principale.
 // Contenu seul (400 px) : le cadre vient du panneau (barre complète) ou de la pastille.
 Item {
     id: root
 
     property bool actif: false
     property string ecran
-    // "" | "eteindre" | "son" | "wifi" | "bluetooth" | "energie"
-    property string menu: ""
+    readonly property string page: actif ? Etat.page : ""
 
-    onActifChanged: if (!actif) menu = ""
-
-    function basculerMenu(m) {
-        menu = menu === m ? "" : m;
+    function ouvrirPage(p) {
+        Etat.page = p;
     }
     function lancer(cmd) {
         Etat.fermer();
@@ -28,13 +27,22 @@ Item {
 
     implicitWidth: Theme.centre.largeur
     implicitHeight: colonne.implicitHeight + 2 * Theme.centre.marge
+    clip: true
 
     Column {
         id: colonne
-        x: Theme.centre.marge
+        x: Theme.centre.marge + (root.page !== "" ? -24 : 0)
         y: Theme.centre.marge
         width: parent.width - 2 * Theme.centre.marge
         spacing: Theme.centre.ecart
+        opacity: root.page !== "" ? 0 : 1
+        visible: opacity > 0
+        Behavior on x {
+            Anim {}
+        }
+        Behavior on opacity {
+            Anim {}
+        }
 
         // ---- Ligne système ----
         Item {
@@ -91,23 +99,9 @@ Item {
                 BoutonRond {
                     icone: "eteindre"
                     Accessible.name: "Menu Éteindre"
-                    fond: root.menu === "eteindre" ? Theme.boutonSurvol : Theme.bouton
-                    onClicked: root.basculerMenu("eteindre")
+                    onClicked: root.ouvrirPage("eteindre")
                 }
             }
-        }
-
-        MenuRapide {
-            visible: root.menu === "eteindre"
-            width: parent.width
-            icone: "eteindre"
-            titre: "Éteindre"
-            elements: [
-                { nom: "Mettre en veille", choisir: () => root.lancer(["systemctl", "suspend"]) },
-                { nom: "Redémarrer…", choisir: () => { Etat.fermer(); Etat.extinction = "redemarrer"; } },
-                { nom: "Éteindre…", choisir: () => { Etat.fermer(); Etat.extinction = "eteindre"; } },
-                { nom: "Se déconnecter…", choisir: () => { Etat.fermer(); Niri.action("Quit", { skip_confirmation: false }); } }
-            ]
         }
 
         // ---- Curseurs ----
@@ -128,25 +122,10 @@ Item {
                 Accessible.name: "Volume"
             }
             BoutonRond {
-                icone: root.menu === "son" ? "bas" : "droite"
-                tailleIcone: 14
+                icone: "droite"
                 Accessible.name: "Sortie son"
-                onClicked: root.basculerMenu("son")
+                onClicked: root.ouvrirPage("son")
             }
-        }
-
-        MenuRapide {
-            visible: root.menu === "son"
-            width: parent.width
-            icone: "casque"
-            titre: "Sortie son"
-            elements: Audio.sorties.map(n => ({
-                nom: Audio.nomNoeud(n),
-                coche: n === Audio.sortie,
-                choisir: () => Audio.choisirSortie(n)
-            }))
-            parametres: "Paramètres son"
-            onOuvrirParametres: root.lancer(Config.commandeParametresSon)
         }
 
         // Comme GNOME : le micro n'apparaît que lorsqu'une appli l'utilise
@@ -191,50 +170,99 @@ Item {
         }
 
         // ---- Grille de boutons, 2 colonnes, dans l'ordre de panel.js ----
-        Repeater {
-            model: [[0, 1], [2, 3], [4, 5], [6, 7]]
-
-            Column {
-                id: rangee
-                required property var modelData
-                readonly property var boutons: modelData.map(i => grille.boutons[i])
-                readonly property var menuIci: boutons.find(b => b.id === root.menu && b.menu) ?? null
-                width: colonne.width
-                spacing: Theme.centre.ecart
-
-                Row {
-                    spacing: Theme.centre.ecart
-                    Repeater {
-                        model: rangee.boutons
-                        BoutonRapide {
-                            required property var modelData
-                            width: (colonne.width - Theme.centre.ecart) / 2
-                            icone: modelData.icone
-                            titre: modelData.titre
-                            sousTitre: modelData.sousTitre ?? ""
-                            coche: modelData.coche
-                            aMenu: !!modelData.menu
-                            menuOuvert: root.menu === modelData.id
-                            onClicked: modelData.basculer()
-                            onOuvrirMenu: root.basculerMenu(modelData.id)
-                        }
-                    }
-                }
-
-                MenuRapide {
-                    visible: rangee.menuIci !== null
-                    width: colonne.width
-                    icone: rangee.menuIci?.icone ?? ""
-                    titre: rangee.menuIci?.titre ?? ""
-                    sousTitre: rangee.menuIci?.sousTitre ?? ""
-                    actif: rangee.menuIci?.coche ?? false
-                    elements: rangee.menuIci?.menu ?? []
-                    vide: rangee.menuIci?.vide ?? ""
-                    parametres: rangee.menuIci?.parametres ?? ""
-                    onOuvrirParametres: root.lancer(rangee.menuIci.commandeParametres)
+        Grid {
+            columns: 2
+            spacing: Theme.centre.ecart
+            Repeater {
+                model: grille.boutons
+                BoutonRapide {
+                    required property var modelData
+                    width: (colonne.width - Theme.centre.ecart) / 2
+                    icone: modelData.icone
+                    titre: modelData.titre
+                    sousTitre: modelData.sousTitre ?? ""
+                    coche: modelData.coche
+                    aMenu: !!modelData.page
+                    onClicked: modelData.basculer()
+                    onOuvrirMenu: root.ouvrirPage(modelData.id)
                 }
             }
         }
+    }
+
+    // ---- Sous-page ----
+    SousPage {
+        id: sousPage
+        readonly property var p: sousPages[root.page] ?? null
+        width: parent.width
+        height: parent.height
+        x: root.page !== "" ? 0 : 24
+        opacity: root.page !== "" ? 1 : 0
+        visible: opacity > 0
+        Behavior on x {
+            Anim {}
+        }
+        Behavior on opacity {
+            Anim {}
+        }
+        titre: p?.titre ?? ""
+        aInterrupteur: !!p?.basculer
+        active: p?.active ?? false
+        elements: p?.elements ?? []
+        vide: p?.vide ?? ""
+        parametres: p?.parametres ?? ""
+        onRetour: root.ouvrirPage("")
+        onBasculer: p.basculer()
+        onOuvrirParametres: root.lancer(p.commandeParametres)
+
+        readonly property var sousPages: ({
+            wifi: {
+                titre: "Wi-Fi", active: Reseau.wifiActive, basculer: Reseau.basculerWifi,
+                elements: Reseau.wifiActive ? Reseau.reseaux.map(r => ({
+                    nom: r.ssid, icone: Reseau.iconeSignal(r.signal), protege: r.securise,
+                    coche: r.actif, etat: r.actif ? "Connecté" : "",
+                    choisir: () => Reseau.connecter(r.ssid)
+                })) : [],
+                vide: Reseau.wifiActive ? "Aucun réseau" : "Wi-Fi désactivé",
+                parametres: "Paramètres Wi-Fi", commandeParametres: Config.commandeParametresWifi
+            },
+            bluetooth: {
+                titre: "Bluetooth", active: Bt.actif, basculer: Bt.basculer,
+                elements: Bt.actif ? Bt.appareils.map(d => ({
+                    nom: d.name, icone: (d.icon || "bluetooth-active"),
+                    coche: d.connected, etat: d.connected ? "Connecté" : "",
+                    choisir: () => Bt.basculerAppareil(d)
+                })) : [],
+                vide: !Bt.disponible ? "Pas d’adaptateur Bluetooth" : Bt.actif ? "Aucun appareil appairé" : "Bluetooth désactivé",
+                parametres: "Paramètres Bluetooth", commandeParametres: Config.commandeParametresBluetooth
+            },
+            energie: {
+                titre: "Mode d’alimentation",
+                elements: Energie.profils.map(p => ({
+                    nom: p.nom, icone: p.icone, coche: Energie.profil === p.valeur,
+                    choisir: () => Energie.choisirProfil(p.valeur)
+                })),
+                parametres: "Paramètres d’alimentation", commandeParametres: Config.commandeParametresEnergie
+            },
+            son: {
+                titre: "Sortie son",
+                elements: Audio.sorties.slice().sort((a, b) => (b === Audio.sortie) - (a === Audio.sortie)).map(n => ({
+                    nom: Audio.nomNoeud(n), icone: (n.name ?? "").startsWith("bluez") ? "casque" : "haut-parleurs",
+                    coche: n === Audio.sortie, choisir: () => Audio.choisirSortie(n)
+                })),
+                vide: "Aucune sortie",
+                parametres: "Paramètres son", commandeParametres: Config.commandeParametresSon
+            },
+            eteindre: {
+                titre: "Éteindre",
+                elements: [
+                    { nom: "Mettre en veille", icone: "veille", choisir: () => root.lancer(["systemctl", "suspend"]) },
+                    { nom: "Redémarrer…", icone: "redemarrer", choisir: () => { Etat.fermer(); Etat.extinction = "redemarrer"; } },
+                    { nom: "Éteindre…", icone: "eteindre", choisir: () => { Etat.fermer(); Etat.extinction = "eteindre"; } },
+                    { nom: "Se déconnecter…", icone: "deconnecter", choisir: () => { Etat.fermer(); Niri.action("Quit", { skip_confirmation: false }); } }
+                ]
+            }
+        })
     }
 
     QtObject {
@@ -243,33 +271,17 @@ Item {
             {
                 id: "wifi", icone: Reseau.icone, titre: "Wi-Fi",
                 sousTitre: Reseau.connecte?.ssid ?? "",
-                coche: Reseau.wifiActive, basculer: Reseau.basculerWifi,
-                menu: Reseau.reseaux.slice(0, 8).map(r => ({
-                    nom: r.ssid, indice: r.securise && !r.actif ? "protégé" : "", coche: r.actif,
-                    choisir: () => Reseau.connecter(r.ssid)
-                })),
-                vide: Reseau.wifiActive ? "Aucun réseau" : "Wi-Fi désactivé",
-                parametres: "Paramètres Wi-Fi", commandeParametres: Config.commandeParametresWifi
+                coche: Reseau.wifiActive, basculer: Reseau.basculerWifi, page: true
             },
             {
                 id: "bluetooth", icone: "bluetooth", titre: "Bluetooth",
                 sousTitre: Bt.connecte?.name ?? "",
-                coche: Bt.actif, basculer: Bt.basculer,
-                menu: Bt.appareils.map(d => ({
-                    nom: d.name, indice: d.connected ? "connecté" : "", coche: d.connected,
-                    choisir: () => Bt.basculerAppareil(d)
-                })),
-                vide: Bt.disponible ? "Aucun appareil appairé" : "Pas d’adaptateur Bluetooth",
-                parametres: "Paramètres Bluetooth", commandeParametres: Config.commandeParametresBluetooth
+                coche: Bt.actif, basculer: Bt.basculer, page: true
             },
             {
-                id: "energie", icone: "energie", titre: "Mode d’alimentation",
-                sousTitre: Energie.nomProfil,
-                coche: Energie.profil !== PowerProfile.Balanced, basculer: () => root.basculerMenu("energie"),
-                menu: Energie.profils.map(p => ({
-                    nom: p.nom, coche: Energie.profil === p.valeur, choisir: () => Energie.choisirProfil(p.valeur)
-                })),
-                parametres: "Paramètres d’alimentation", commandeParametres: Config.commandeParametresEnergie
+                id: "energie", icone: Energie.profilActuel.icone, titre: "Énergie",
+                sousTitre: Energie.profilActuel.court,
+                coche: Energie.profil !== PowerProfile.Balanced, basculer: () => root.ouvrirPage("energie"), page: true
             },
             {
                 id: "nuit", icone: "nuit", titre: "Éclairage nocturne",
@@ -286,11 +298,6 @@ Item {
             {
                 id: "avion", icone: "avion", titre: "Mode avion",
                 coche: Reseau.avion, basculer: Reseau.basculerAvion
-            },
-            {
-                id: "barre", icone: "barre", titre: "Barre",
-                sousTitre: Etat.pastille ? "Pastille" : "Complète",
-                coche: Etat.pastille, basculer: Etat.basculerBarre
             }
         ]
     }

@@ -6,10 +6,12 @@ import qs.composants
 
 // Sous l'heure : notifications non lues (défilantes) + calendrier.
 // L'ouvrir éteint le point de notification.
+// Compact (onglet Notifications de la pastille, 400 px) : la liste puis le calendrier, l'un sous l'autre.
 Item {
     id: root
 
     property bool actif: false
+    property bool compact: false
     onActifChanged: {
         if (actif) {
             Notifs.marquerVues();
@@ -17,15 +19,15 @@ Item {
         }
     }
 
-    implicitWidth: 720
-    implicitHeight: Math.max(colonneNotifs.implicitHeight, calendrier.implicitHeight) + 2 * Theme.espace.l
+    implicitWidth: compact ? Theme.centre.largeur : 720
+    implicitHeight: compact ? calendrier.y + calendrier.implicitHeight + Theme.centre.marge : Math.max(colonneNotifs.implicitHeight, calendrier.implicitHeight) + 2 * Theme.espace.l
 
     // ---- Non lues ----
     Column {
         id: colonneNotifs
-        x: Theme.espace.l
-        y: Theme.espace.l
-        width: 391
+        x: root.compact ? Theme.centre.marge : Theme.espace.l
+        y: root.compact ? Theme.espace.m : Theme.espace.l
+        width: root.compact ? root.width - 2 * Theme.centre.marge : 391
         spacing: Theme.espace.s
 
         Item {
@@ -64,7 +66,7 @@ Item {
         ListView {
             id: liste
             width: parent.width
-            height: Math.min(contentHeight, 470)
+            height: root.compact ? 208 : Math.min(contentHeight, 470)
             clip: true
             spacing: Theme.espace.s
             boundsBehavior: Flickable.StopAtBounds
@@ -90,6 +92,7 @@ Item {
         }
 
         Item {
+            visible: !root.compact
             width: parent.width
             height: 40
             Texte {
@@ -108,17 +111,19 @@ Item {
     }
 
     Rectangle {
-        x: colonneNotifs.x + colonneNotifs.width + Theme.espace.l
-        y: Theme.espace.l
-        width: 1
-        height: parent.height - 2 * Theme.espace.l
+        x: root.compact ? colonneNotifs.x : colonneNotifs.x + colonneNotifs.width + Theme.espace.l
+        y: root.compact ? colonneNotifs.y + colonneNotifs.height + Theme.espace.xs : Theme.espace.l
+        width: root.compact ? colonneNotifs.width : 1
+        height: root.compact ? 1 : parent.height - 2 * Theme.espace.l
         color: Theme.separateur
     }
 
     Calendrier {
         id: calendrier
-        x: parent.width - width - Theme.espace.l
-        y: Theme.espace.l
+        compact: root.compact
+        width: root.compact ? colonneNotifs.width : 7 * 37.5
+        x: root.compact ? colonneNotifs.x : parent.width - width - Theme.espace.l
+        y: root.compact ? colonneNotifs.y + colonneNotifs.height + Theme.espace.s + 1 : Theme.espace.l
     }
 
     Component {

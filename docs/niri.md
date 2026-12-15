@@ -36,6 +36,9 @@ binds {
     // Lanceur
     Mod+D hotkey-overlay-title="Lanceur" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "lanceur" "basculer"; }
 
+    // Plein écran : ni barre ni pastille ; un second Super+Z les remet
+    Mod+Z hotkey-overlay-title="Plein écran" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "pleinecran" "basculer"; }
+
     // Volume : wpctl règle Pipewire, l'OSD du shell suit tout seul
     XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
@@ -49,10 +52,25 @@ binds {
 ```
 
 Si `binds { … }` existe déjà, n'y ajouter que les lignes (un seul bloc `binds` dans le fichier).
+Si `Mod+Z` est déjà pris dans `binds`, retirer l'ancienne ligne.
+
+### Bordure de la fenêtre active à la couleur de l'accent
+
+Le shell écrit `~/.config/shell-fedora-niri/niri-accent.kdl` (couleur active du focus-ring et de la bordure)
+et le réécrit quand l'accent change (matugen ou `accent` dans `config.json`). Niri (25.11 ou plus) l'inclut et le recharge à chaud.
+Ajouter **à la fin** de `config.kdl` (un include remplace ce qui est écrit avant lui) :
+
+```kdl
+include "../shell-fedora-niri/niri-accent.kdl"
+```
+
+Le fichier doit exister avant que Niri lise la config : lancer le shell une fois avant d'ajouter la ligne.
+Avec Niri 26.04 ou plus, `include optional=true "../shell-fedora-niri/niri-accent.kdl"` évite l'erreur s'il manque.
 
 ## 4. Facultatif
 
-- Écart de 16 px entre la barre et les fenêtres, comme sur la maquette : `layout { gaps 16 }`.
+- Les `gaps` de `layout` peuvent rester à leur valeur : le shell les lit dans `config.kdl` et réserve
+  juste ce qu'il faut pour garder 8 px entre la barre (ou la pastille) et les fenêtres.
 - Plus tard, une bascule barre / pastille au clavier :
   `Mod+B { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "barre" "basculer"; }`.
 
@@ -62,7 +80,9 @@ Si `binds { … }` existe déjà, n'y ajouter que les lignes (un seul bloc `bind
 qs -c shell-fedora-niri ipc show     # liste complète
 qs -c shell-fedora-niri ipc call lanceur basculer
 qs -c shell-fedora-niri ipc call panneau centre | notifications | fermer
+qs -c shell-fedora-niri ipc call panneau page wifi | bluetooth | energie | son | eteindre
 qs -c shell-fedora-niri ipc call barre basculer
+qs -c shell-fedora-niri ipc call pleinecran basculer
 qs -c shell-fedora-niri ipc call verrou verrouiller
 qs -c shell-fedora-niri ipc call luminosite monter | baisser
 qs -c shell-fedora-niri ipc call extinction eteindre | redemarrer
