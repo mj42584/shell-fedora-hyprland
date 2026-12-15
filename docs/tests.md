@@ -67,7 +67,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Fond d'écran : au démarrage la lune (ou le fond choisi) apparaît en fondu, swaybg n'est plus lancé ;
       dans le lanceur, « fond d'écran » ou « wallpaper » : rubrique Wallpaper sous Fichiers, tout `~/Pictures/Wallpapers` avec miniatures ;
       survol ou flèches ; en pied « Ctrl+W Définir comme fond d'écran » ; Ctrl+W change le fond en fondu, le lanceur reste ouvert,
-      puis l'accent suit (matugen) ; ↵ ouvre l'image ; le fond suit au verrouillage et dans la vue d'ensemble de Niri.
+      puis l'accent suit (matugen) ; ↵ ouvre l'image ; le fond suit au verrouillage.
 - [ ] matugen : générer `couleurs.json` (voir `matugen/README.md`) ; l'accent et les fonds suivent.
 
 ## À me signaler

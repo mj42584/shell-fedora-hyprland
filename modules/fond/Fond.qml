@@ -20,7 +20,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: Theme.fondRepli
     WlrLayershell.layer: WlrLayer.Background
-    // Niri : layer-rule « place-within-backdrop » sur ce nom pour le voir aussi dans la vue d'ensemble (docs/niri.md)
+    // Pas de « place-within-backdrop » côté Niri : les espaces de travail le recouvriraient (docs/niri.md)
     WlrLayershell.namespace: "shell-fedora-niri-fond"
 
     // Deux images qui alternent : « dessus » reçoit le nouveau fond et apparaît en fondu

@@ -53,13 +53,10 @@ binds {
 }
 ```
 
-```kdl
-// Le fond d'écran du shell sert aussi de fond à la vue d'ensemble de Niri (25.05 ou plus)
-layer-rule {
-    match namespace="^shell-fedora-niri-fond$"
-    place-within-backdrop true
-}
-```
+Ne pas ajouter de `layer-rule` avec `place-within-backdrop` pour le fond du shell : Niri le mettrait dans l'arrière-plan
+de la vue d'ensemble, et le fond gris des espaces de travail le recouvrirait (écran gris).
+Pour l'avoir aussi en vue d'ensemble, il faudrait en plus `layout { background-color "transparent" }` (le fond resterait alors fixe entre espaces).
+
 
 Si `binds { … }` existe déjà, n'y ajouter que les lignes (un seul bloc `binds` dans le fichier).
 Si `Mod+Z` est déjà pris dans `binds`, retirer l'ancienne ligne.
