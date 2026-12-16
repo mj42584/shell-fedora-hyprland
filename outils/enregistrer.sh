@@ -1,10 +1,13 @@
 #!/bin/sh
-# Enregistrement d'écran pour l'outil de capture : enregistrer.sh FICHIER SON [options de wf-recorder…]
+# Enregistrement d'écran pour l'outil de capture : enregistrer.sh SON [options de wf-recorder…]
+# Fichier dans Vidéos › Screencasts (dossier du système) ; à la fin, une notification dont le clic ouvre la vidéo.
 # SON : aucun | micro | systeme | les-deux. « les-deux » mélange le micro et le son du PC dans une sortie
 # virtuelle le temps de l'enregistrement. SIGTERM (bouton Arrêter) termine le fichier proprement.
-f=$1
-son=$2
-shift 2
+son=$1
+shift
+d=$(xdg-user-dir VIDEOS 2>/dev/null)
+[ -n "$d" ] && [ "$d" != "$HOME" ] || d=$HOME/Videos
+f="$d/Screencasts/Enregistrement d’écran du $(date '+%Y-%m-%d %H-%M-%S').mp4"
 mkdir -p "${f%/*}" || exit 1
 
 modules=""
@@ -32,3 +35,10 @@ trap 'kill -INT "$pid"' TERM INT
 wait "$pid"
 # wait rend la main dès le signal : attendre que wf-recorder ait fini d'écrire
 wait "$pid"
+code=$?
+[ -s "$f" ] || exit 1
+(
+    a=$(notify-send -a "Capture d’écran" -i camera-video -A default=Ouvrir "Enregistrement d’écran effectué" "Enregistré dans ${d##*/} › Screencasts")
+    [ "$a" = default ] && xdg-open "$f"
+) >/dev/null 2>&1 &
+exit "$code"

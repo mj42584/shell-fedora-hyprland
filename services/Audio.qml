@@ -57,7 +57,7 @@ Singleton {
         return nom.includes("niri") || nom.includes("screen") || nom.includes("xdpw");
     }
     // Un seul témoin à la fois, par ordre d'importance (comme GNOME)
-    readonly property string temoin: ecranPartage ? "ecran" : cameraUtilisee ? "camera" : microUtilise ? "micro" : ""
+    readonly property string temoin: ecranPartage || Etat.enregistrementEcran ? "ecran" : cameraUtilisee ? "camera" : microUtilise ? "micro" : ""
 
     PwObjectTracker {
         objects: [root.sortie, root.entree]

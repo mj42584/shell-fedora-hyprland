@@ -115,7 +115,6 @@ Scope {
         id: declencher
         interval: Theme.dureeFermer + 100
         onTriggered: {
-            const home = Quickshell.env("HOME");
             if (root.ocr) {
                 capture.command = ["sh", "-c",
                     't=$(grim "$@" - | tesseract stdin stdout -l fra+eng 2>/dev/null); '
@@ -125,18 +124,16 @@ Scope {
                     "sh"].concat(root.cible());
                 capture.running = true;
             } else if (root.type === "video") {
-                enregistreur.fichier = home + "/Videos/Screencasts/Enregistrement d’écran du " + root.horodatage() + ".mp4";
                 const son = root.micro && root.sonSysteme ? "les-deux" : root.micro ? "micro" : root.sonSysteme ? "systeme" : "aucun";
-                enregistreur.command = ["sh", Quickshell.shellPath("outils/enregistrer.sh"), enregistreur.fichier, son].concat(root.cible());
+                enregistreur.command = ["sh", Quickshell.shellPath("outils/enregistrer.sh"), son].concat(root.cible());
                 enregistreur.running = true;
             } else if (root.mode === 2) {
-                Niri.action("ScreenshotWindow", { write_to_disk: true });   // Niri 25.08 : pas de pointeur pour une fenêtre
+                // Niri capture la fenêtre active dans le presse-papiers ; le script l'enregistre sous le même nom que les autres
+                Niri.action("ScreenshotWindow", { write_to_disk: false });
+                capture.command = ["sh", Quickshell.shellPath("outils/capture.sh"), "fenetre"];
+                capture.running = true;
             } else {
-                const f = home + "/Pictures/Screenshots/Capture d’écran du " + root.horodatage() + ".png";
-                capture.command = ["sh", "-c",
-                    'f="$1"; shift; mkdir -p "${f%/*}" && grim "$@" "$f" && wl-copy -t image/png < "$f" '
-                    + '&& notify-send -a "Capture d’écran" -i "$f" "Capture d’écran effectuée" "Copiée dans le presse-papiers et enregistrée dans Images › Screenshots"',
-                    "sh", f].concat(root.pointeur ? ["-c"] : []).concat(root.cible());
+                capture.command = ["sh", Quickshell.shellPath("outils/capture.sh"), "zone"].concat(root.pointeur ? ["-c"] : []).concat(root.cible());
                 capture.running = true;
             }
         }
@@ -168,14 +165,16 @@ Scope {
     // ---- Enregistrement vidéo ----
     Process {
         id: enregistreur
-        property string fichier
         property int secondes: 0
-        onRunningChanged: if (running) secondes = 0
+        onRunningChanged: {
+            if (running)
+                secondes = 0;
+            Etat.enregistrementEcran = running;
+        }
         // running = false envoie SIGTERM : le script arrête wf-recorder, qui termine le fichier
+        // La notification (clic = ouvrir) vient du script
         onExited: code => {
-            if (code === 0)
-                Quickshell.execDetached(["notify-send", "-a", "Capture d’écran", "-i", "camera-video", "Enregistrement d’écran effectué", "Enregistré dans Vidéos › Screencasts"]);
-            else
+            if (code !== 0)
                 console.warn("capture : l'enregistrement a échoué (code " + code + ")");
         }
     }

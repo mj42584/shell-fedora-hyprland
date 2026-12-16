@@ -123,9 +123,11 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     Image | Vidéo (segmenté) · Zone / Écran / Fenêtre (segmenté, icônes seules) · en image Texte, pipette, pointeur ; en vidéo micro, son du PC ·
     bouton accent « Capturer » (ou « Démarrer ») · fermer. Coché = accent ; séparateurs 1×24. Fenêtre seulement en image ; Texte pas sur une fenêtre.
     Clavier : ← / →, V (vidéo), T (copier le texte), C (pipette), P (pointeur), Entrée, Échap.
-    Image : grim → presse-papiers + `~/Pictures/Screenshots` + notification ; Fenêtre = fenêtre active (Niri).
+    Image : `outils/capture.sh` (grim ; Fenêtre = fenêtre active via Niri) → presse-papiers + Images › Screenshots (`xdg-user-dir`) + notification
+    dont le clic ouvre le fichier (comme GNOME).
     Texte : OCR (tesseract, fra + eng) de la zone ou de l'écran → presse-papiers. Pipette : viseur, un clic copie `#rrggbb`.
-    Vidéo : `outils/enregistrer.sh` (wf-recorder, micro et / ou son du PC mélangés par pactl) → `~/Videos/Screencasts` ;
+    Vidéo : `outils/enregistrer.sh` (wf-recorder, micro et / ou son du PC mélangés par pactl) → Vidéos › Screencasts, notification qui ouvre la vidéo ;
+    le témoin de partage d'écran de la barre s'allume pendant l'enregistrement (`Etat.enregistrementEcran`) ;
     pilule d'enregistrement (point accent qui pulse, durée, arrêt) en bas au centre ; `Impr. écran` arrête aussi.
     Animations : le fond accent des sélecteurs glisse (250 ms) ;
     éclair blanc sur la zone après une capture réussie (0,8 → 0 en 250 ms) ; compte à rebours 3, 2, 1 (120 px, chaque chiffre arrive de 1,4 à 1)
