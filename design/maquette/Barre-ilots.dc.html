@@ -76,7 +76,7 @@ button{font-family:inherit}
         </section>
 
         <section aria-label="Réglages" aria-hidden="{{ccHidden}}" style="width: 400px">
-          <dc-import name="Centre-controle" theme="{{theme}}" accent="{{accent}}" temoin="{{temoinCc}}" dnd="{{dnd}}" on-dnd="{{setDnd}}" hint-size="400px,474px"></dc-import>
+          <dc-import name="Centre-controle" theme="{{theme}}" accent="{{accent}}" temoin="{{temoinCc}}" dnd="{{dnd}}" on-dnd="{{setDnd}}" hint-size="400px,534px"></dc-import>
         </section>
       </div>
     </div>
@@ -164,7 +164,7 @@ class Component extends DCLogic {
       // Fermée : 64 px, plus 21 px pour le témoin, plus 24 px pour le point. Ouverte : 400 px de large, hauteur selon le contenu.
       pillW: open ? '400px' : (64 + (priv ? 21 : 0) + (dnd && e !== 'urgente' ? 22 : 0) + (dot ? 24 : 0)) + 'px',
       // Hauteur explicite pour que le ressort joue aussi au changement d'onglet : 40 (heure) + 36 (onglets) + contenu.
-      pillH: open ? (tab === 'notifs' ? 589 : (priv ? 550 : 502)) + 'px' : '32px', pillR: open ? '28px' : '16px',
+      pillH: open ? (tab === 'notifs' ? 589 : (priv ? 610 : 562)) + 'px' : '32px', pillR: open ? '28px' : '16px',
       ic: PI, tabX: tab === 'notifs' ? '0px' : '-400px', notifHidden: tab !== 'notifs', ccHidden: tab === 'notifs',
       tabs: [['notifs', 'Notifications', live.length], ['reglages', 'Réglages', 0]].map(([id, label, c]) => ({ label, on: tab === id, hasCount: c > 0, count: c,
         bg: tab === id ? t.tabOn : 'transparent', fg: tab === id ? t.text : t.sub, pick: () => this.setState({ tab: id }) })),
