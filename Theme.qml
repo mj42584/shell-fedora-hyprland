@@ -186,6 +186,8 @@ Singleton {
 
     FileView {
         path: Config.dossier + "/couleurs.json"
+        // Lu avant le premier affichage : on démarre avec les couleurs du dernier fond, pas celles par défaut
+        blockLoading: true
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
