@@ -17,7 +17,7 @@ Singleton {
     // "" | "eteindre" | "redemarrer"
     property string extinction: ""
     property bool verrouille: false
-    // Sous-page du centre de contrôle : "" | "wifi" | "bluetooth" | "energie" | "son" | "eteindre"
+    // Sous-page du centre de contrôle : "" | "wifi" | "bluetooth" | "energie" | "son" | "antiveille" | "eteindre"
     property string page: ""
     onPanneauChanged: page = ""
     // Mode plein écran (Super+Z) : ni barre ni pastille ; elles reviennent au bord haut de l'écran. Non persisté.
@@ -112,7 +112,7 @@ Singleton {
         function fermer(): void {
             root.fermer();
         }
-        // Sous-page du centre de contrôle : wifi, bluetooth, energie, son, eteindre
+        // Sous-page du centre de contrôle : wifi, bluetooth, energie, son, antiveille, eteindre
         function page(nom: string): void {
             root.ouvrir("centre", Niri.ecranActif);
             root.page = nom;

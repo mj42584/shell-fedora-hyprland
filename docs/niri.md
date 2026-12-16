@@ -32,7 +32,7 @@ spawn-at-startup "qs" "-c" "shell-fedora-niri"
 
 // Verrouillage après 5 min d'inactivité, et avant la mise en veille
 spawn-at-startup "swayidle" "-w" \
-    "timeout" "300" "qs -c shell-fedora-niri ipc call verrou verrouiller" \
+    "timeout" "300" "qs -c shell-fedora-niri ipc call verrou inactivite" \
     "before-sleep" "qs -c shell-fedora-niri ipc call verrou verrouiller" \
     "lock" "qs -c shell-fedora-niri ipc call verrou verrouiller"
 
@@ -89,10 +89,12 @@ Avec Niri 26.04 ou plus, `include optional=true "../shell-fedora-niri/niri-accen
 qs -c shell-fedora-niri ipc show     # liste complète
 qs -c shell-fedora-niri ipc call lanceur basculer
 qs -c shell-fedora-niri ipc call panneau centre | notifications | fermer
-qs -c shell-fedora-niri ipc call panneau page wifi | bluetooth | energie | son | eteindre
+qs -c shell-fedora-niri ipc call panneau page wifi | bluetooth | energie | son | antiveille | eteindre
 qs -c shell-fedora-niri ipc call barre basculer
 qs -c shell-fedora-niri ipc call pleinecran basculer
 qs -c shell-fedora-niri ipc call verrou verrouiller
+qs -c shell-fedora-niri ipc call antiveille basculer | desactiver
+qs -c shell-fedora-niri ipc call antiveille activer 60   # minutes, 0 = jusqu'à désactivation
 qs -c shell-fedora-niri ipc call luminosite monter | baisser
 qs -c shell-fedora-niri ipc call extinction eteindre | redemarrer
 qs -c shell-fedora-niri ipc call fond suivant | precedent | actuel

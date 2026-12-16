@@ -253,6 +253,13 @@ Item {
                 vide: "Aucune sortie",
                 parametres: "Paramètres son", commandeParametres: Config.commandeParametresSon
             },
+            antiveille: {
+                titre: "Anti-veille", active: AntiVeille.actif, basculer: AntiVeille.basculer,
+                elements: AntiVeille.durees.map(d => ({
+                    nom: d.nom, icone: "antiveille",
+                    choisir: () => { AntiVeille.activer(d.minutes); root.ouvrirPage(""); }
+                }))
+            },
             eteindre: {
                 titre: "Éteindre",
                 elements: [
@@ -298,6 +305,11 @@ Item {
             {
                 id: "avion", icone: "avion", titre: "Mode avion",
                 coche: Reseau.avion, basculer: Reseau.basculerAvion
+            },
+            {
+                id: "antiveille", icone: "antiveille", titre: "Anti-veille",
+                sousTitre: AntiVeille.sousTitre,
+                coche: AntiVeille.actif, basculer: AntiVeille.basculer, page: true
             }
         ]
     }

@@ -91,10 +91,11 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
    - Curseurs fins (piste 4 px remplie en accent, poignée ronde 20 px) : volume (bouton muet à gauche, flèche → sous-page Sortie son à droite),
      micro (seulement quand une appli l'utilise), luminosité.
    - Grille 2 colonnes, écart 12, boutons pilule 48 px (icône 16, titre en gras, sous-titre) ; coché = fond accent, partie flèche un peu plus claire, séparateur 1 px.
-     Dans l'ordre (7 tuiles) : Wi-Fi, Bluetooth, **Énergie** (sous-titre Performance / Équilibré / Économie, coché hors Équilibré),
+     Dans l'ordre (8 tuiles) : Wi-Fi, Bluetooth, **Énergie** (sous-titre Performance / Équilibré / Économie, coché hors Équilibré),
      Éclairage nocturne, Style sombre (coché = Sombre, décoché = Mixte ; Clair se choisit dans les paramètres, comme GNOME),
-     Ne pas déranger, Mode avion.
-   - **Sous-pages (écart assumé avec GNOME, façon Windows 11)** : la flèche de Wi-Fi, Bluetooth, Énergie, Sortie son, et le bouton Éteindre
+     Ne pas déranger, Mode avion, **Anti-veille** (16 déc., inspiré de Caffeine : ni verrouillage ni veille automatiques ;
+     sous-titre = temps restant ; sa flèche ouvre la sous-page des durées : jusqu'à désactivation, 30 min, 1 h, 2 h ; non enregistré).
+   - **Sous-pages (écart assumé avec GNOME, façon Windows 11)** : la flèche de Wi-Fi, Bluetooth, Énergie, Anti-veille, Sortie son, et le bouton Éteindre
      ouvrent une sous-page qui remplace tout le contenu du panneau (glissement latéral 250 ms) ; le panneau garde la hauteur de la vue principale.
      En-tête : retour ‹ + titre 20 px + interrupteur (si la tuile en a un) ; liste défilante (lignes 40 px, l'élément actif en tête, coché,
      barre de défilement) ; en pied, séparateur + « Paramètres … ». Retour par ‹ ou Échap. Pareil dans l'onglet Réglages de la pastille.
