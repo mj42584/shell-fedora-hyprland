@@ -164,6 +164,7 @@ Singleton {
     // Les fenêtres suivent : sombre = prefer-dark ; mixte et clair = fenêtres claires (comme GNOME)
     onFenetresClairesChanged: appliquerFenetres()
     Component.onCompleted: {
+        fichierCouleurs.text(); // lecture bloquante : onLoaded s'exécute avant le premier affichage
         appliquerFenetres();
         niriAccentPlusTard.restart();
         dossiersAccent.restart();
@@ -185,8 +186,9 @@ Singleton {
     property var couleurs: null
 
     FileView {
+        id: fichierCouleurs
         path: Config.dossier + "/couleurs.json"
-        // Lu avant le premier affichage : on démarre avec les couleurs du dernier fond, pas celles par défaut
+        // Lu avant le premier affichage (text() dans Component.onCompleted) : on démarre avec les couleurs du dernier fond
         blockLoading: true
         watchChanges: true
         printErrors: false
