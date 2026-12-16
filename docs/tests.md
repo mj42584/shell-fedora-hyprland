@@ -46,7 +46,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Touches volume : pilule en bas au centre, disparaît après 1,5 s ; muet affiche « Muet ».
 - [ ] Touches luminosité : idem.
 - [ ] `Super+D` : champ seul ; taper « fi » : Applications puis Fichiers ; ↑↓, Entrée, Échap.
-- [ ] Impr. écran (ou Capture dans le centre de contrôle) : écran assombri autour de la zone, panneau en bas ; ← / →, V, P, Entrée, Échap.
+- [ ] Impr. écran (ou Capture dans le centre de contrôle) : écran assombri autour de la zone, barre d'outils sur une ligne en bas au centre ; ← / →, V, T, C, P, Entrée, Échap.
 - [ ] Zone : tirer un coin ou un bord la redimensionne, l'intérieur la déplace, ailleurs on en trace une nouvelle ; un simple clic la garde.
 - [ ] Image (zone, écran, fenêtre) : ni l'outil ni le voile dans l'image ; presse-papiers, ~/Pictures/Screenshots et notification.
 - [ ] Vidéo : Fenêtre grisée ; compte à rebours 3, 2, 1 ; pilule avec la durée en bas ; arrêt (bouton ou Impr. écran) → fichier lisible dans ~/Videos/Screencasts.

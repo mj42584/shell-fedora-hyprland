@@ -6,7 +6,8 @@ import qs
 import qs.services
 import qs.composants
 
-// Outil de capture d'écran (comme GNOME, avec des idées de Windows 11) : Impr. écran ou le bouton Capture du centre de contrôle.
+// Outil de capture d'écran (fonctions de GNOME et de Windows 11, disposition de Windows 11) : Impr. écran ou le bouton Capture du centre de contrôle.
+// Barre d'outils sur une ligne en bas au centre : Image | Vidéo · Zone, Écran, Fenêtre · Texte, pipette, pointeur (ou micro, son du PC) · Capturer · fermer.
 // Zone (modifiable : poignées, déplacement, nouvelle sélection) / Écran / Fenêtre ; Image, Vidéo ou Texte ; pointeur, pipette, son.
 // Image : grim (zone, écran) ou Niri (fenêtre active) → presse-papiers + ~/Pictures/Screenshots + notification, puis un éclair.
 // Texte : grim + tesseract → presse-papiers. Pipette : clic sur un pixel → « #rrggbb » dans le presse-papiers.
@@ -23,8 +24,7 @@ Scope {
     ]
     readonly property var types: [
         { id: "image", icone: "camera-photo", titre: "Image" },
-        { id: "video", icone: "camera-video", titre: "Vidéo" },
-        { id: "texte", icone: "tool-text", titre: "Copier le texte" }
+        { id: "video", icone: "camera-video", titre: "Vidéo" }
     ]
     property int mode: 0
     property string type: "image"
@@ -32,7 +32,9 @@ Scope {
     property bool micro: false
     property bool sonSysteme: true
     // Fenêtre : image seulement (pas de vidéo d'une fenêtre, comme GNOME ; pas d'OCR d'une fenêtre)
-    readonly property bool fenetreInterdite: type !== "image"
+    readonly property bool fenetreInterdite: type === "video"
+    // Copier le texte (bouton Texte, comme l'extracteur de texte de Windows 11) plutôt qu'une image
+    property bool ocr: false
 
     // Pipette en cours, compte à rebours avant la vidéo (3, 2, 1 ; 0 = rien)
     property bool pipette: false
@@ -78,9 +80,10 @@ Scope {
             mode = 0;
     }
 
-    function capturer() {
-        if ((fenetreInterdite && mode === 2) || (mode === 0 && (zone.width < 8 || zone.height < 8)))
+    function capturer(texte) {
+        if (((fenetreInterdite || texte) && mode === 2) || (mode === 0 && (zone.width < 8 || zone.height < 8)))
             return;
+        ocr = !!texte;
         if (type === "video") {
             Etat.captureOuverte = false;
             decompte = 3;
@@ -113,27 +116,27 @@ Scope {
         interval: Theme.dureeFermer + 100
         onTriggered: {
             const home = Quickshell.env("HOME");
-            if (root.type === "video") {
-                enregistreur.fichier = home + "/Videos/Screencasts/Enregistrement d’écran du " + root.horodatage() + ".mp4";
-                const son = root.micro && root.sonSysteme ? "les-deux" : root.micro ? "micro" : root.sonSysteme ? "systeme" : "aucun";
-                enregistreur.command = ["sh", Quickshell.shellPath("outils/enregistrer.sh"), enregistreur.fichier, son].concat(root.cible());
-                enregistreur.running = true;
-            } else if (root.type === "image" && root.mode === 2) {
-                Niri.action("ScreenshotWindow", { write_to_disk: true });   // Niri 25.08 : pas de pointeur pour une fenêtre
-            } else if (root.type === "image") {
-                const f = home + "/Pictures/Screenshots/Capture d’écran du " + root.horodatage() + ".png";
-                capture.command = ["sh", "-c",
-                    'f="$1"; shift; mkdir -p "${f%/*}" && grim "$@" "$f" && wl-copy -t image/png < "$f" '
-                    + '&& notify-send -a "Capture d’écran" -i "$f" "Capture d’écran effectuée" "Copiée dans le presse-papiers et enregistrée dans Images › Screenshots"',
-                    "sh", f].concat(root.pointeur ? ["-c"] : []).concat(root.cible());
-                capture.running = true;
-            } else {
+            if (root.ocr) {
                 capture.command = ["sh", "-c",
                     't=$(grim "$@" - | tesseract stdin stdout -l fra+eng 2>/dev/null); '
                     + 'if [ -n "$(printf %s "$t" | tr -d "[:space:]")" ]; then printf %s "$t" | wl-copy '
                     + '&& notify-send -a "Capture d’écran" -i edit-copy "Texte copié" "Collez-le où vous voulez"; '
                     + 'else notify-send -a "Capture d’écran" -i dialog-information "Aucun texte trouvé" "Essayez une zone plus grande"; false; fi',
                     "sh"].concat(root.cible());
+                capture.running = true;
+            } else if (root.type === "video") {
+                enregistreur.fichier = home + "/Videos/Screencasts/Enregistrement d’écran du " + root.horodatage() + ".mp4";
+                const son = root.micro && root.sonSysteme ? "les-deux" : root.micro ? "micro" : root.sonSysteme ? "systeme" : "aucun";
+                enregistreur.command = ["sh", Quickshell.shellPath("outils/enregistrer.sh"), enregistreur.fichier, son].concat(root.cible());
+                enregistreur.running = true;
+            } else if (root.mode === 2) {
+                Niri.action("ScreenshotWindow", { write_to_disk: true });   // Niri 25.08 : pas de pointeur pour une fenêtre
+            } else {
+                const f = home + "/Pictures/Screenshots/Capture d’écran du " + root.horodatage() + ".png";
+                capture.command = ["sh", "-c",
+                    'f="$1"; shift; mkdir -p "${f%/*}" && grim "$@" "$f" && wl-copy -t image/png < "$f" '
+                    + '&& notify-send -a "Capture d’écran" -i "$f" "Capture d’écran effectuée" "Copiée dans le presse-papiers et enregistrée dans Images › Screenshots"',
+                    "sh", f].concat(root.pointeur ? ["-c"] : []).concat(root.cible());
                 capture.running = true;
             }
         }
@@ -183,7 +186,7 @@ Scope {
         onTriggered: enregistreur.secondes++
     }
 
-    // Pilule d'enregistrement : point accent qui pulse, durée, arrêt (en bas au centre, comme l'OSD)
+    // Pilule d'enregistrement : point accent qui pulse, durée, arrêt (en bas au centre, à la place de la barre d'outils)
     PanelWindow {
         screen: root.ecran
         visible: enregistreur.running || pilule.opacity > 0
@@ -299,9 +302,9 @@ Scope {
                     root.pointeur = !root.pointeur;
                 else if (ev.key === Qt.Key_V)
                     root.choisirType(root.type === "video" ? "image" : "video");
-                else if (ev.key === Qt.Key_T)
-                    root.choisirType(root.type === "texte" ? "image" : "texte");
-                else if (ev.key === Qt.Key_C)
+                else if (ev.key === Qt.Key_T && root.type === "image")
+                    root.capturer(true);
+                else if (ev.key === Qt.Key_C && root.type === "image")
                     root.prendrePipette();
                 else
                     return;
@@ -528,206 +531,167 @@ Scope {
             }
         }
 
+
+        // Barre d'outils de Windows 11, en bas au centre (64 px du bord) : une pilule (fond des boutons concentrique : 28 − 8 = 20)
         Panneau {
             id: panneau
             ouvert: root.ouvert
             origine: Item.Bottom
+            arrondi: height / 2
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 64
 
-            Column {
-                id: contenu
-                padding: Theme.espace.m
-                spacing: Theme.espace.m
-                readonly property real arrondiBouton: Theme.interieur(Theme.arrondi.panneau, Theme.espace.m)
-                readonly property int largeurMode: 96
+            Row {
+                padding: Theme.espace.s
+                spacing: Theme.espace.s
 
-                // Zone / Écran / Fenêtre ; le fond accent glisse d'un choix à l'autre
-                Item {
-                    width: 3 * contenu.largeurMode + 2 * Theme.espace.s
-                    height: 64
-                    Rectangle {
-                        x: root.mode * (contenu.largeurMode + Theme.espace.s)
-                        width: contenu.largeurMode
-                        height: parent.height
-                        radius: contenu.arrondiBouton
-                        color: Theme.accent
-                        Behavior on x {
-                            Anim {}
-                        }
-                    }
-                    Row {
+                Selecteur {
+                    modele: root.types
+                    choix: root.types.findIndex(t => t.id === root.type)
+                    onChoisi: i => root.choisirType(root.types[i].id)
+                }
+                Separateur {}
+                Selecteur {
+                    modele: root.modes
+                    choix: root.mode
+                    interdit: root.fenetreInterdite ? 2 : -1
+                    onChoisi: i => root.mode = i
+                }
+                Separateur {}
+
+                // Image : texte, pipette, pointeur ; vidéo : micro, son du PC
+                Outil {
+                    visible: root.type === "image"
+                    icone: "tool-text"
+                    enabled: root.mode !== 2
+                    Accessible.name: "Copier le texte"
+                    onClicked: root.capturer(true)
+                }
+                Outil {
+                    visible: root.type === "image"
+                    icone: "color-select"
+                    Accessible.name: "Pipette"
+                    onClicked: root.prendrePipette()
+                }
+                Outil {
+                    visible: root.type === "image"
+                    icone: "souris"
+                    coche: root.pointeur
+                    Accessible.name: "Afficher le pointeur"
+                    onClicked: root.pointeur = !root.pointeur
+                }
+                Outil {
+                    visible: root.type === "video"
+                    icone: "micro"
+                    coche: root.micro
+                    Accessible.name: "Enregistrer le micro"
+                    onClicked: root.micro = !root.micro
+                }
+                Outil {
+                    visible: root.type === "video"
+                    icone: "haut-parleurs"
+                    coche: root.sonSysteme
+                    Accessible.name: "Enregistrer le son du PC"
+                    onClicked: root.sonSysteme = !root.sonSysteme
+                }
+                Separateur {}
+
+                Bouton {
+                    id: declencheur
+                    height: 40
+                    leftPadding: Theme.espace.l
+                    rightPadding: Theme.espace.l
+                    fond: Theme.accent
+                    Accessible.name: texteDeclencheur.text
+                    onClicked: root.capturer(false)
+                    contentItem: Row {
                         spacing: Theme.espace.s
-                        Repeater {
-                            model: root.modes
-                            Bouton {
-                                id: choix
-                                required property var modelData
-                                required property int index
-                                readonly property bool coche: root.mode === index
-                                width: contenu.largeurMode
-                                height: 64
-                                arrondi: contenu.arrondiBouton
-                                enabled: !(root.fenetreInterdite && index === 2)
-                                opacity: enabled ? 1 : 0.4
-                                Accessible.name: modelData.titre
-                                onClicked: root.mode = index
-                                contentItem: Column {
-                                    topPadding: 10
-                                    spacing: 6
-                                    Icone {
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        nom: choix.modelData.icone
-                                        taille: 20
-                                        couleur: choix.coche ? Theme.surAccent : Theme.texte
-                                    }
-                                    Texte {
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        text: choix.modelData.titre
-                                        font.pixelSize: Theme.taille.secondaire
-                                        color: choix.coche ? Theme.surAccent : Theme.texte
-                                    }
-                                }
-                            }
+                        Icone {
+                            anchors.verticalCenter: parent.verticalCenter
+                            nom: root.type === "video" ? "media-record" : "camera-photo"
+                            couleur: Theme.surAccent
+                        }
+                        Texte {
+                            id: texteDeclencheur
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: root.type === "video" ? "Démarrer" : "Capturer"
+                            font.weight: Theme.poidsFort
+                            color: Theme.surAccent
                         }
                     }
                 }
+                Outil {
+                    icone: "fermer"
+                    Accessible.name: "Fermer"
+                    onClicked: root.fermer()
+                }
+            }
+        }
+    }
 
-                // Image / Vidéo / Texte, bouton de capture, outils du type choisi
-                Item {
-                    width: 3 * contenu.largeurMode + 2 * Theme.espace.s
-                    height: 56
-
-                    Rectangle {
-                        id: segments
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 3 * 36 + 2 * Theme.espace.xs
-                        height: 28 + 2 * Theme.espace.xs
-                        radius: height / 2
-                        color: Theme.inactif
-                        readonly property int index: root.types.findIndex(t => t.id === root.type)
-                        Rectangle {
-                            x: Theme.espace.xs + segments.index * 36
-                            y: Theme.espace.xs
-                            width: 36
-                            height: 28
-                            radius: height / 2
-                            color: Theme.accent
-                            Behavior on x {
-                                Anim {}
-                            }
-                        }
-                        Row {
+    // Choix exclusifs en pilule ; le fond accent glisse d'un choix à l'autre (250 ms)
+    component Selecteur: Item {
+        id: selecteur
+        property var modele: []
+        property int choix: 0
+        property int interdit: -1
+        signal choisi(int index)
+        width: modele.length * 40
+        height: 40
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: Theme.inactif
+        }
+        Rectangle {
+            x: selecteur.choix * 40
+            width: 40
+            height: 40
+            radius: height / 2
+            color: Theme.accent
+            Behavior on x {
+                Anim {}
+            }
+        }
+        Row {
+            Repeater {
+                model: selecteur.modele
+                Bouton {
+                    id: option
+                    required property var modelData
+                    required property int index
+                    width: 40
+                    height: 40
+                    enabled: index !== selecteur.interdit
+                    opacity: enabled ? 1 : 0.4
+                    Accessible.name: modelData.titre
+                    onClicked: selecteur.choisi(index)
+                    contentItem: Item {
+                        Icone {
                             anchors.centerIn: parent
-                            Repeater {
-                                model: root.types
-                                Bouton {
-                                    id: genre
-                                    required property var modelData
-                                    readonly property bool coche: root.type === modelData.id
-                                    width: 36
-                                    height: 28
-                                    Accessible.name: modelData.titre
-                                    onClicked: root.choisirType(modelData.id)
-                                    contentItem: Item {
-                                        Icone {
-                                            anchors.centerIn: parent
-                                            nom: genre.modelData.icone
-                                            couleur: genre.coche ? Theme.surAccent : Theme.texte
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Bouton de capture : anneau, disque plein (image, texte) ou accent (vidéo)
-                    Bouton {
-                        id: declencheur
-                        anchors.centerIn: parent
-                        width: 56
-                        height: 56
-                        Accessible.name: root.type === "video" ? "Enregistrer" : root.type === "texte" ? "Copier le texte" : "Capturer"
-                        onClicked: root.capturer()
-                        contentItem: Item {
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: width / 2
-                                color: "transparent"
-                                border.width: 3
-                                border.color: Theme.texte
-                            }
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: declencheur.down ? 36 : declencheur.hovered ? 44 : 40
-                                height: width
-                                radius: width / 2
-                                color: root.type === "video" ? Theme.accent : Theme.texte
-                                Behavior on width {
-                                    NumberAnimation {
-                                        duration: 120
-                                    }
-                                }
-                                Behavior on color {
-                                    ColorAnimation {
-                                        duration: Theme.dureeOuvrir
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Image : pipette + pointeur ; texte : pipette ; vidéo : micro + son du PC
-                    Row {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.espace.s
-                        BoutonRond {
-                            visible: root.type !== "video"
-                            icone: "color-select"
-                            fond: "transparent"
-                            Accessible.name: "Pipette"
-                            onClicked: root.prendrePipette()
-                        }
-                        BoutonRond {
-                            visible: root.type === "image"
-                            icone: "souris"
-                            fond: root.pointeur ? Theme.accent : "transparent"
-                            Accessible.name: "Afficher le pointeur"
-                            onClicked: root.pointeur = !root.pointeur
-                        }
-                        BoutonRond {
-                            visible: root.type === "video"
-                            icone: "micro"
-                            fond: root.micro ? Theme.accent : "transparent"
-                            Accessible.name: "Enregistrer le micro"
-                            onClicked: root.micro = !root.micro
-                        }
-                        BoutonRond {
-                            visible: root.type === "video"
-                            icone: "haut-parleurs"
-                            fond: root.sonSysteme ? Theme.accent : "transparent"
-                            Accessible.name: "Enregistrer le son du PC"
-                            onClicked: root.sonSysteme = !root.sonSysteme
+                            nom: option.modelData.icone
+                            couleur: selecteur.choix === option.index ? Theme.surAccent : Theme.texte
                         }
                     }
                 }
             }
         }
+    }
 
-        // Fermer : posé sur le coin haut droit de l'outil (comme GNOME)
-        BoutonRond {
-            x: panneau.x + panneau.width - width / 2 - Theme.espace.xs
-            y: panneau.y - height / 2 + Theme.espace.xs
-            opacity: panneau.opacity
-            visible: panneau.visible
-            icone: "fermer"
-            fond: Theme.panneau
-            fondSurvol: Theme.survol
-            Accessible.name: "Fermer"
-            onClicked: root.fermer()
-        }
+    // Bouton rond 40 de la barre d'outils, coché = accent
+    component Outil: BoutonRond {
+        property bool coche: false
+        implicitWidth: 40
+        implicitHeight: 40
+        fond: coche ? Theme.accent : "transparent"
+        opacity: enabled ? 1 : 0.4
+    }
+
+    component Separateur: Rectangle {
+        anchors.verticalCenter: parent?.verticalCenter
+        width: 1
+        height: 24
+        color: Theme.separateur
     }
 }

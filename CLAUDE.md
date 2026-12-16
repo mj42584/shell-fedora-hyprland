@@ -119,15 +119,15 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     `Impr. écran` ou le bouton Capture du centre de contrôle.
     Zone : écran assombri à 50 % autour d'une zone **modifiable** (cadre blanc, poignées aux coins ; un bord ou un coin redimensionne,
     l'intérieur déplace, ailleurs on trace une nouvelle zone ; gardée d'une fois sur l'autre). Écran : cadre blanc autour de l'écran.
-    Panneau en bas au centre (64 px du bord, arrondi 20) : Zone / Écran / Fenêtre (96×64, coché = accent) ; dessous Image / Vidéo / Texte (segmenté),
-    bouton de capture rond 56 (anneau + disque, accent en vidéo), et à droite : pipette + pointeur (image), pipette (texte), micro + son du PC (vidéo) ;
-    bouton fermer posé sur le coin haut droit. Fenêtre seulement en image.
-    Clavier : ← / →, V (vidéo), T (texte), C (pipette), P (pointeur), Entrée, Échap.
+    **Disposition de Windows 11** (16 déc.) : une barre d'outils en pilule sur une ligne, en bas au centre (64 px du bord, boutons 40, marge 8) :
+    Image | Vidéo (segmenté) · Zone / Écran / Fenêtre (segmenté, icônes seules) · en image Texte, pipette, pointeur ; en vidéo micro, son du PC ·
+    bouton accent « Capturer » (ou « Démarrer ») · fermer. Coché = accent ; séparateurs 1×24. Fenêtre seulement en image ; Texte pas sur une fenêtre.
+    Clavier : ← / →, V (vidéo), T (copier le texte), C (pipette), P (pointeur), Entrée, Échap.
     Image : grim → presse-papiers + `~/Pictures/Screenshots` + notification ; Fenêtre = fenêtre active (Niri).
     Texte : OCR (tesseract, fra + eng) de la zone ou de l'écran → presse-papiers. Pipette : viseur, un clic copie `#rrggbb`.
     Vidéo : `outils/enregistrer.sh` (wf-recorder, micro et / ou son du PC mélangés par pactl) → `~/Videos/Screencasts` ;
     pilule d'enregistrement (point accent qui pulse, durée, arrêt) en bas au centre ; `Impr. écran` arrête aussi.
-    Animations : le fond accent des sélecteurs glisse (250 ms) ; le disque du bouton grossit au survol et rétrécit au clic, et passe à l'accent en vidéo ;
+    Animations : le fond accent des sélecteurs glisse (250 ms) ;
     éclair blanc sur la zone après une capture réussie (0,8 → 0 en 250 ms) ; compte à rebours 3, 2, 1 (120 px, chaque chiffre arrive de 1,4 à 1)
     avant la vidéo ; la pilule d'enregistrement monte en fondu.
 
