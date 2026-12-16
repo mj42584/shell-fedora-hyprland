@@ -28,7 +28,7 @@ a{text-decoration:none}
 <!-- Base : les réglages rapides de GNOME (ligne système, curseurs, grille de boutons).
      Écart voulu avec GNOME : la flèche d'un bouton ouvre une sous-page qui remplace tout le panneau (façon Windows 11),
      au lieu d'un menu qui se déplie et allonge le panneau. Le panneau garde toujours la hauteur de la vue principale. -->
-<div style="--accent: {{accent}}; --survol: {{t.hover}}; position: relative; width: 400px; overflow: hidden; color: {{t.text}}; font-family: 'Adwaita Sans', system-ui, sans-serif; font-size: 13px">
+<div style="--accent: {{accent}}; --survol: {{t.hover}}; position: relative; width: 400px; height: {{rootH}}; transition: height 250ms cubic-bezier(.33,1,.68,1); overflow: hidden; color: {{t.text}}; font-family: 'Adwaita Sans', system-ui, sans-serif; font-size: 13px">
 
   <div class="vue" aria-hidden="{{subOpen}}" style="box-sizing: border-box; padding: 18px; display: flex; flex-direction: column; gap: 12px; visibility: {{mainVis}}; opacity: {{mainOp}}; transform: translateX({{mainX}})">
 
@@ -125,7 +125,7 @@ a{text-decoration:none}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#bb4f4f","options":["#bb4f4f","#3f6c7f","#3584e4","#94652a"]},"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"temoin":{"editor":"enum","default":"micro","options":["aucun","micro","camera","ecran"]},"page":{"editor":"enum","default":"aucune","options":["aucune","wifi","bt","energie","audio","antiveille","eteindre"]},"onTheme":{"editor":null},"dnd":{"editor":null},"onDnd":{"editor":null},"$preview":{"width":400,"height":532}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#bb4f4f","options":["#bb4f4f","#3f6c7f","#3584e4","#94652a"]},"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"temoin":{"editor":"enum","default":"micro","options":["aucun","micro","camera","ecran"]},"page":{"editor":"enum","default":"aucune","options":["aucune","wifi","bt","energie","audio","antiveille","eteindre"]},"onTheme":{"editor":null},"dnd":{"editor":null},"onDnd":{"editor":null},"caf":{"editor":null},"onCaf":{"editor":null},"onHeight":{"editor":null},"$preview":{"width":400,"height":532}}'>
 // Couleurs : shell sombre (sombre et mixte, comme GNOME) ou crème (clair). Bouton coché = accent, sa partie flèche un peu plus claire.
 const P = {
   sombre: { text: 'rgba(255,255,255,0.92)', sub: 'rgba(255,255,255,0.6)', btn: 'rgba(255,255,255,0.1)', arrowBg: 'rgba(255,255,255,0.15)', sepOff: 'rgba(255,255,255,0.25)', sep: 'rgba(255,255,255,0.1)', track: 'rgba(255,255,255,0.15)', hover: 'rgba(255,255,255,0.06)', row: 'rgba(255,255,255,0.08)', scroll: 'rgba(255,255,255,0.3)', swOff: 'rgba(255,255,255,0.25)' },
@@ -187,6 +187,9 @@ class Component extends DCLogic {
     const PROFILES = [['performance', 'Performance', 'Performance', PI.power_profile_performance], ['equilibre', 'Équilibré', 'Équilibré', PI.power_profile_balanced], ['economie', 'Économie d’énergie', 'Économie', PI.power_profile_power_saver]];
     const dnd = this.props.dnd ?? s.dnd;
     // Anti-veille (comme le minuteur de Caffeine) : 0 = jusqu'à désactivation
+    // État partagé avec la barre (tasse à droite de l'heure), comme Ne pas déranger
+    const caf = this.props.caf ?? s.caf;
+    const setCaf = (v) => { if (this.props.onCaf) this.props.onCaf(v); else this.setState({ caf: v }); };
     const CAF = [[0, 'Jusqu’à désactivation', 'Activé'], [30, '30 minutes', '30 min'], [60, '1 heure', '1 h 00'], [120, '2 heures', '2 h 00']];
     const prof = PROFILES.find((p) => p[0] === s.profile) || PROFILES[1];
     // Ordre de GNOME (panel.js). Le titre « Énergie » tient dans la tuile ; le profil va en sous-titre.
@@ -198,7 +201,7 @@ class Component extends DCLogic {
       { id: 'dark', title: 'Style sombre', sub: '', on: theme === 'sombre', i: PI.display_brightness, tap: () => { const v = theme === 'sombre' ? 'mixte' : 'sombre'; if (this.props.onTheme) this.props.onTheme(v); else this.setState({ theme: v }); } },
       { id: 'dnd', title: 'Ne pas déranger', sub: '', on: dnd, i: PI.notifications_disabled, tap: () => { if (this.props.onDnd) this.props.onDnd(!dnd); else this.setState({ dnd: !dnd }); } },
       { id: 'plane', title: 'Mode avion', sub: '', on: s.plane, i: PI.airplane_mode, tap: set('plane', !s.plane) },
-      { id: 'caf', title: 'Anti-veille', sub: s.caf ? (CAF.find((c) => c[0] === s.cafDur) || CAF[0])[2] : '', on: s.caf, i: PI.caffeine, tap: () => this.setState({ caf: !s.caf, cafDur: 0 }), menu: true }
+      { id: 'caf', title: 'Anti-veille', sub: caf ? (CAF.find((c) => c[0] === s.cafDur) || CAF[0])[2] : '', on: caf, i: PI.caffeine, tap: () => { setCaf(!caf); this.setState({ cafDur: 0 }); }, menu: true }
     ];
     const grid = toggles.map((g) => Object.assign({}, g, {
       hasMenu: !!g.menu, hasSub: !!g.sub, openMenu: go(g.id), menuLabel: 'Ouvrir ' + g.title,
@@ -219,15 +222,21 @@ class Component extends DCLogic {
         items: PROFILES.map(([id, n, , i]) => row({ name: n, i, on: s.profile === id, bg: s.profile === id ? t.row : 'transparent', pick: set('profile', id) })) },
       audio: { title: 'Sortie son', hasSwitch: false, settings: 'Paramètres son', empty: '',
         items: [['hp', 'Haut-parleurs', PI.audio_speakers], ['casque', 'Casque (Bluetooth)', PI.audio_headphones], ['hdmi', 'Écran HDMI', PI.video_display]].map(([id, n, i]) => row({ name: n, i, on: s.out === id, bg: s.out === id ? t.row : 'transparent', pick: set('out', id) })) },
-      caf: { title: 'Anti-veille', hasSwitch: true, on: s.caf, tap: () => this.setState({ caf: !s.caf, cafDur: 0 }), settings: '', empty: '',
-        items: CAF.map(([m, n]) => row({ name: n, i: PI.caffeine, on: s.caf && s.cafDur === m, bg: s.caf && s.cafDur === m ? t.row : 'transparent', pick: () => this.setState({ caf: true, cafDur: m, page: null }) })) },
+      caf: { title: 'Anti-veille', hasSwitch: true, on: caf, tap: () => { setCaf(!caf); this.setState({ cafDur: 0 }); }, settings: '', empty: '',
+        items: CAF.map(([m, n]) => row({ name: n, i: PI.caffeine, on: caf && s.cafDur === m, bg: caf && s.cafDur === m ? t.row : 'transparent', pick: () => { setCaf(true); this.setState({ cafDur: m }); } })) },
       off: { title: 'Éteindre', hasSwitch: false, settings: '', empty: '',
         items: [row({ name: 'Mettre en veille', i: PI.system_suspend }), row({ name: 'Redémarrer…', i: PI.system_reboot, isLink: true, isButton: false, href: 'Eteindre.dc.html' }), row({ name: 'Éteindre…', i: PI.system_shutdown, isLink: true, isButton: false, href: 'Eteindre.dc.html' }), row({ name: 'Se déconnecter…', i: PI.system_log_out })] }
     };
     const sp = SUBS[page] || SUBS.wifi;
     const temoin = this.props.temoin ?? 'micro';
     const open = !!page;
+    // Hauteur : vue principale (532 px avec le curseur du micro, 484 sans) ; une sous-page s'y réduit à son contenu, sans dépasser.
+    const mainH = temoin === 'micro' ? 532 : 484;
+    const subH = 18 + 40 + 8 + (sp.items.length ? sp.items.length * 42 - 2 : 40) + (sp.settings ? 8 + 1 + 8 + 40 : 0) + 18;
+    const h = open ? Math.min(mainH, subH) : mainH;
+    if (this.props.onHeight && h !== this._h) { this._h = h; setTimeout(() => this.props.onHeight(h)); }
     return {
+      rootH: h + 'px',
       accent, t, grid, ic: PI,
       sub: Object.assign({}, sp, { hasSettings: !!sp.settings, isEmpty: sp.items.length === 0 && !!sp.empty, hasTitleList: false, swBg: sp.on ? accent : t.swOff, swAlign: sp.on ? 'flex-end' : 'flex-start' }),
       subOpen: open, subClosed: !open, back: go(null),

@@ -29,10 +29,11 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Curseur de luminosité (portable uniquement).
 - [ ] 8 tuiles : Wi-Fi, Bluetooth, Énergie (sous-titre Performance / Équilibré / Économie), Éclairage nocturne, Style sombre, Ne pas déranger, Mode avion, Anti-veille.
 - [ ] Anti-veille : l'icône tasse s'affiche (sinon changer le nom dans `Icone.qml`) ; clic : coché, « Activé » ;
-      flèche → sous-page des durées, « 30 minutes » : sous-titre « 30 min » qui décompte, puis il se décoche tout seul ;
+      flèche → sous-page des durées, « 30 minutes » : coché, on reste sur la sous-page ; sous-titre « 30 min » qui décompte, puis il se décoche tout seul ;
+      actif : tasse à droite de l'heure (barre) et dans la pastille, qui s'élargit ;
       actif, `systemd-inhibit --list` montre « shell-fedora-niri » ; plus de verrouillage après 5 min ;
       le bouton Mettre en veille marche toujours.
-- [ ] Flèche de Wi-Fi, Bluetooth, Énergie, bouton Éteindre : sous-page qui glisse et remplace le panneau (même hauteur) ;
+- [ ] Flèche de Wi-Fi, Bluetooth, Énergie, bouton Éteindre : sous-page qui glisse et remplace le panneau (pas plus haute que la vue principale, réduite à son contenu, sans espace vide) ;
       retour par ‹ ou Échap ; interrupteur Wi-Fi / Bluetooth ; liste défilante, l'élément actif en tête et coché ; lien « Paramètres … ».
 - [ ] Wi-Fi : connexion à un réseau connu ; Bluetooth : connexion du casque.
 - [ ] Éteindre : Mettre en veille, Redémarrer…, Éteindre… (dialogue + compte à rebours, Annuler), Se déconnecter….

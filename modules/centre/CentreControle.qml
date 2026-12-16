@@ -26,8 +26,13 @@ Item {
     }
 
     implicitWidth: Theme.centre.largeur
-    implicitHeight: colonne.implicitHeight + 2 * Theme.centre.marge
+    // Sous-page : au plus la hauteur de la vue principale, au moins son contenu (pas d'espace vide)
+    readonly property real hauteurPrincipale: colonne.implicitHeight + 2 * Theme.centre.marge
+    implicitHeight: page !== "" ? Math.min(hauteurPrincipale, sousPage.hauteurContenu) : hauteurPrincipale
     clip: true
+    Behavior on implicitHeight {
+        Anim {}
+    }
 
     Column {
         id: colonne
@@ -257,7 +262,8 @@ Item {
                 titre: "Anti-veille", active: AntiVeille.actif, basculer: AntiVeille.basculer,
                 elements: AntiVeille.durees.map(d => ({
                     nom: d.nom, icone: "antiveille",
-                    choisir: () => { AntiVeille.activer(d.minutes); root.ouvrirPage(""); }
+                    coche: AntiVeille.actif && AntiVeille.minutes === d.minutes,
+                    choisir: () => AntiVeille.activer(d.minutes)
                 }))
             },
             eteindre: {

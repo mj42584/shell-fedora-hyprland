@@ -14,6 +14,8 @@ Singleton {
     property bool actif: false
     // Fin prévue (ms depuis l'époque) ; 0 = jusqu'à désactivation
     property real fin: 0
+    // Durée choisie (minutes ; 0 = jusqu'à désactivation), cochée dans la sous-page
+    property int minutes: 0
     // Mis à jour chaque minute pour le sous-titre de la tuile
     property real maintenant: Date.now()
 
@@ -35,6 +37,7 @@ Singleton {
     }
 
     function activer(minutes) {
+        root.minutes = minutes;
         fin = minutes > 0 ? Date.now() + minutes * 60000 : 0;
         maintenant = Date.now();
         actif = true;

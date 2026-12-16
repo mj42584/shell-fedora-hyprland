@@ -62,6 +62,7 @@ button{font-family:inherit}
         <sc-if value="{{privCam}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.camera_web.d}}" fill="currentColor"></path></svg></sc-if>
         <sc-if value="{{privScreen}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.screen_shared.d}}" fill="currentColor"></path></svg></sc-if>
       </span></sc-if>
+      <sc-if value="{{caf}}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="Anti-veille" width="14" height="14" viewBox="0 0 16 16"><path d="M 5,1 H 6 V 4.5 H 5 Z M 7.5,1 H 8.5 V 4.5 H 7.5 Z M 2,6 H 11 V 10 C 11,12.21 9.21,14 7,14 H 6 C 3.79,14 2,12.21 2,10 Z M 11,7 H 12.5 C 13.6,7 14.5,7.9 14.5,9 14.5,10.1 13.6,11 12.5,11 H 11 V 9.5 H 12.5 C 12.78,9.5 13,9.28 13,9 13,8.72 12.78,8.5 12.5,8.5 H 11 Z" fill="currentColor"></path></svg></sc-if>
       <sc-if value="{{dnd}}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="Ne pas déranger" width="14" height="14" viewBox="0 0 16 16"><path d="{{ic.notifications_disabled.f}}" fill="currentColor"></path></svg></sc-if>
     </a>
     <div style="width: 200px; display: flex; justify-content: flex-end">
@@ -76,7 +77,7 @@ button{font-family:inherit}
   <sc-if value="{{ccOpen}}" hint-placeholder-val="{{ true }}">
   <!-- Centre de contrôle : les réglages rapides de GNOME à l'identique (composant partagé avec la pastille). -->
   <div onMouseEnter="{{hoverIn}}" onMouseLeave="{{hoverOut}}" style="position: absolute; top: 36px; right: 8px; width: 400px; border-radius: 28px; background: {{t.glass}}; border: 1px solid {{t.glassBorder}}; box-shadow: {{t.shadow}}">
-    <dc-import name="Centre-controle" theme="{{themeNow}}" accent="{{accent}}" temoin="{{temoinNow}}" on-theme="{{setTheme}}" dnd="{{dnd}}" on-dnd="{{setDnd}}" hint-size="400px,532px"></dc-import>
+    <dc-import name="Centre-controle" theme="{{themeNow}}" accent="{{accent}}" temoin="{{temoinNow}}" on-theme="{{setTheme}}" dnd="{{dnd}}" on-dnd="{{setDnd}}" caf="{{caf}}" on-caf="{{setCaf}}" hint-size="400px,532px"></dc-import>
   </div>
   </sc-if>
 </div>
@@ -152,6 +153,7 @@ class Component extends DCLogic {
       hoverIn: () => { clearTimeout(this.tOut); if (!this.state.cc) this.tIn = setTimeout(() => this.setState({ cc: true, ccHover: true }), 400); },
       hoverOut: () => { clearTimeout(this.tIn); if (this.state.ccHover) this.tOut = setTimeout(() => this.setState({ cc: false, ccHover: false }), 300); },
       dnd: s.dndOn ?? !!this.props.nePasDeranger, setDnd: (v) => this.setState({ dndOn: v }),
+      caf: !!s.caf, setCaf: (v) => this.setState({ caf: v }),
       clockLabel: 'lundi 14 décembre, 15:48. Survol : notifications ; clic : passer en pastille',
       themeNow: theme, temoinNow: this.props.temoin ?? 'micro', setTheme: (v) => this.setState({ theme: v }),
       pillBg: s.cc ? t.pillOn : 'transparent',
