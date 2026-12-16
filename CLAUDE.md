@@ -115,7 +115,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     en bas : nombre de notifications, clavier, Wi-Fi, batterie, éteindre.
 11. **Mot de passe administrateur** (agent polkit) : même base que le verrouillage dans un dialogue modal (comme GNOME) :
     « Authentification requise », message de l'appli, avatar + nom, champ mot de passe, erreur, Détails (action, programme), Annuler / Authentifier.
-12. **Presse-papiers, émojis et caractères** (16 déc., `Super+V`, inspiré de Win+V de Windows 11 et de l'extension Glyphous ; pas encore dans la maquette) :
+12. **Presse-papiers, émojis et caractères** (16 déc., `Super+V`, inspiré de Win+V de Windows 11 et de l'extension Glyphous ; planche « Presse-papiers » de la maquette) :
     panneau centré 400×520 comme le lanceur, onglets segmentés « Presse-papiers », « Émojis », « Caractères » (Ctrl+Tab), champ de recherche en pilule.
     - Presse-papiers : historique de **cliphist** (le plus récent en haut, images en miniature), cartes dont l'active est en accent ;
       épingler (Ctrl+P, gardé dans `~/.local/state/shell-fedora-niri/`, survit à « Tout effacer »), supprimer (Suppr), « Tout effacer » en pied.
