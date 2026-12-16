@@ -59,6 +59,8 @@ Singleton {
 
     FileView {
         path: root.dossier + "/config.json"
+        // Lu avant le premier affichage : sinon le fond, le thème et la barre par défaut s'affichent un instant
+        blockLoading: true
         watchChanges: true
         printErrors: false // fichier absent au premier lancement : on le crée ci-dessous
         onFileChanged: reload()
