@@ -186,6 +186,9 @@ Singleton {
 
     FileView {
         path: Config.dossier + "/couleurs.json"
+        // Lu avant le premier affichage, comme config.json : sinon l'accent et les surfaces
+        // par défaut s'affichent un instant avant les couleurs tirées du dernier fond d'écran
+        blockLoading: true
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
