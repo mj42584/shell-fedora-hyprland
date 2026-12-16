@@ -13,12 +13,15 @@
 @font-face{font-family:'Adwaita Sans';font-weight:400;font-style:normal;font-display:swap;src:url(/_blob/ad737cae735aa22a02340ce2796aa6b3) format('woff2')}
 @font-face{font-family:'Adwaita Sans';font-weight:600;font-style:normal;font-display:swap;src:url(/_blob/ad48c66701de481e215339004ca1b0fa) format('woff2')}
 body{margin:0}
-.cap-b{border:0;cursor:pointer;font-family:inherit;transition:background-color 120ms}
+.cap-b{border:0;padding:0;cursor:pointer;font-family:inherit;transition:background-color 120ms}
 .cap-b:hover{filter:brightness(1.12)}
+.cap-b:disabled{cursor:default;opacity:0.4;filter:none}
 .cap-b:focus-visible{outline:2px solid #bb4f4f;outline-offset:2px}
+.cap-shoot .cap-in{transition:width 120ms,height 120ms}
+.cap-shoot:hover .cap-in{width:44px;height:44px}
 </style>
 </helmet>
-<div class="wall" style="width: 1440px; height: 900px; position: relative; overflow: hidden; font-family: 'Adwaita Sans', system-ui, sans-serif">
+<div class="wall" onMouseDown="{{down}}" onMouseMove="{{move}}" onMouseUp="{{up}}" onMouseLeave="{{up}}" style="width: 1440px; height: 900px; position: relative; overflow: hidden; user-select: none; cursor: {{cursor}}; font-family: 'Adwaita Sans', system-ui, sans-serif">
   <div style="position: absolute; top: 36px; left: 16px; width: 540px; height: 848px; border-radius: 12px; background: {{w.winAlt}}; border: 1px solid {{w.border}}"></div>
   <div style="position: absolute; top: 36px; left: 572px; width: 720px; height: 848px; border-radius: 12px; background: {{w.win}}; border: 1px solid {{w.border}}"></div>
   <div style="position: absolute; top: 36px; left: 1308px; width: 600px; height: 848px; border-radius: 12px; background: {{w.winAlt}}; border: 1px solid {{w.border}}"></div>
@@ -28,61 +31,175 @@ body{margin:0}
       <span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.off}}"></span>
       <span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.off}}"></span>
     </div>
-    <div style="padding: 0 10px">mer. 16 déc. 11:12</div>
+    <div style="padding: 0 10px">mer. 16 déc. 11:22</div>
     <div style="width: 200px; display: flex; justify-content: flex-end; font-size: 12px; font-weight: 400">78 %</div>
   </div>
 
-  <div role="toolbar" aria-label="Capture d'écran" style="position: absolute; left: 470px; top: 764px; width: 500px; height: 72px; box-sizing: border-box; padding: 12px; display: flex; align-items: center; gap: 8px; border-radius: 36px; background: {{t.panel}}; border: 1px solid {{t.border}}; box-shadow: 0 20px 50px {{t.shadow}}">
-    <sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
-      <button class="cap-b" aria-pressed="{{m.on}}" onClick="{{m.pick}}" style="width: 96px; height: 48px; flex: none; border-radius: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 600; background: {{m.bg}}; color: {{m.fg}}">
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{m.d}}" fill="currentColor"></path></svg>{{m.label}}
-      </button>
-    </sc-for>
-    <span style="width: 8px; flex: none"></span>
-    <button class="cap-b" aria-label="Afficher le pointeur" aria-pressed="{{pointer.on}}" onClick="{{pointer.toggle}}" style="width: 48px; height: 48px; flex: none; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: {{pointer.bg}}; color: {{pointer.fg}}; opacity: {{pointer.opacity}}">
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.input_mouse}}" fill="currentColor"></path></svg>
-    </button>
-    <button class="cap-b" aria-label="Capturer" onClick="{{shoot}}" style="width: 48px; height: 48px; flex: none; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: #bb4f4f; color: #ffffff">
-      <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.applets_screenshooter}}" fill="currentColor"></path></svg>
-    </button>
-    <button class="cap-b" aria-label="Fermer" style="width: 36px; height: 36px; flex: none; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: {{t.button}}; color: {{t.text}}">
+  <sc-if value="{{showZone}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 0; width: 1440px; height: {{z.y}}px; background: rgba(0,0,0,0.5)"></div>
+    <div style="position: absolute; left: 0; top: {{z.bottom}}px; width: 1440px; height: {{z.below}}px; background: rgba(0,0,0,0.5)"></div>
+    <div style="position: absolute; left: 0; top: {{z.y}}px; width: {{z.x}}px; height: {{z.h}}px; background: rgba(0,0,0,0.5)"></div>
+    <div style="position: absolute; left: {{z.right}}px; top: {{z.y}}px; width: {{z.after}}px; height: {{z.h}}px; background: rgba(0,0,0,0.5)"></div>
+    <div style="position: absolute; left: {{z.fx}}px; top: {{z.fy}}px; width: {{z.fw}}px; height: {{z.fh}}px; box-sizing: border-box; border: 2px solid #ffffff">
+      <span style="position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 8px; background: #ffffff"></span>
+      <span style="position: absolute; right: -8px; top: -8px; width: 16px; height: 16px; border-radius: 8px; background: #ffffff"></span>
+      <span style="position: absolute; left: -8px; bottom: -8px; width: 16px; height: 16px; border-radius: 8px; background: #ffffff"></span>
+      <span style="position: absolute; right: -8px; bottom: -8px; width: 16px; height: 16px; border-radius: 8px; background: #ffffff"></span>
+      <span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 4px 10px; border-radius: 12px; background: rgba(0,0,0,0.55); color: #ffffff; font-size: 12px">{{z.size}}</span>
+    </div>
+  </sc-if>
+  <sc-if value="{{showScreen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; box-sizing: border-box; border: 4px solid #ffffff"></div>
+  </sc-if>
+
+  <sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+    <div data-panel="1" role="toolbar" aria-label="Capture d'écran" style="position: absolute; left: 580px; top: 680px; width: 280px; height: 156px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 12px; border-radius: 20px; background: {{t.panel}}; border: 1px solid {{t.border}}; box-shadow: 0 20px 50px {{t.shadow}}">
+      <div style="display: flex; gap: 8px">
+        <sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+          <button class="cap-b" aria-pressed="{{m.on}}" disabled="{{m.disabled}}" onClick="{{m.pick}}" style="width: 80px; height: 64px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; background: {{m.bg}}; color: {{m.fg}}">
+            <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="{{m.d}}" fill="currentColor"></path></svg>{{m.label}}
+          </button>
+        </sc-for>
+      </div>
+      <div style="height: 56px; display: flex; align-items: center; justify-content: space-between">
+        <div style="width: 88px; height: 36px; box-sizing: border-box; padding: 4px; border-radius: 18px; display: flex; background: {{t.idle}}">
+          <sc-for list="{{kinds}}" as="k" hint-placeholder-count="2">
+            <button class="cap-b" aria-label="{{k.label}}" aria-pressed="{{k.on}}" onClick="{{k.pick}}" style="width: 40px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: {{k.bg}}; color: {{k.fg}}">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{k.d}}" fill="currentColor"></path></svg>
+            </button>
+          </sc-for>
+        </div>
+        <button class="cap-b cap-shoot" aria-label="{{shootLabel}}" onClick="{{shoot}}" style="width: 56px; height: 56px; border-radius: 28px; box-sizing: border-box; border: 3px solid {{t.text}}; background: transparent; display: flex; align-items: center; justify-content: center">
+          <span class="cap-in" style="width: 40px; height: 40px; border-radius: 22px; background: {{shootFill}}"></span>
+        </button>
+        <div style="width: 88px; display: flex; justify-content: flex-end">
+          <button class="cap-b" aria-label="Afficher le pointeur" aria-pressed="{{pointer.on}}" onClick="{{pointer.toggle}}" style="width: 36px; height: 36px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: {{pointer.bg}}; color: {{pointer.fg}}">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.input_mouse}}" fill="currentColor"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <button data-panel="1" class="cap-b" aria-label="Fermer" onClick="{{close}}" style="position: absolute; left: 842px; top: 666px; width: 36px; height: 36px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: {{t.panel}}; border: 1px solid {{t.border}}; color: {{t.text}}">
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.window_close}}" fill="currentColor"></path></svg>
     </button>
-  </div>
+  </sc-if>
+
+  <sc-if value="{{recording}}" hint-placeholder-val="{{ false }}">
+    <div data-panel="1" style="position: absolute; left: 646px; top: 788px; width: 148px; height: 48px; box-sizing: border-box; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 8px; border-radius: 24px; background: {{t.panel}}; border: 1px solid {{t.border}}; color: {{t.text}}; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">
+      <span style="width: 10px; height: 10px; border-radius: 5px; background: #bb4f4f"></span>
+      <span style="flex: 1">{{elapsed}}</span>
+      <button class="cap-b" aria-label="Arrêter l’enregistrement" onClick="{{stop}}" style="width: 36px; height: 36px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: #bb4f4f; color: #ffffff">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.media_playback_stop}}" fill="currentColor"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
   <sc-if value="{{flash}}" hint-placeholder-val="{{ false }}">
-    <div style="position: absolute; left: 470px; top: 724px; width: 500px; text-align: center; font-size: 12px; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.6)">{{flashText}}</div>
+    <div style="position: absolute; right: 16px; top: 44px; width: 360px; box-sizing: border-box; padding: 16px; border-radius: 20px; background: {{t.panel}}; border: 1px solid {{t.border}}; box-shadow: 0 20px 50px {{t.shadow}}; color: {{t.text}}">
+      <div style="font-size: 13px; font-weight: 600">{{flashTitle}}</div>
+      <div style="margin-top: 4px; font-size: 12px; opacity: 0.72">{{flashText}}</div>
+    </div>
+  </sc-if>
+  <sc-if value="{{closed}}" hint-placeholder-val="{{ false }}">
+    <button class="cap-b" onClick="{{reopen}}" style="position: absolute; left: 620px; top: 800px; width: 200px; height: 36px; border-radius: 18px; background: {{t.panel}}; color: {{t.text}}; font-size: 13px">Impr. écran : rouvrir</button>
   </sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"$preview":{"width":1440,"height":900}}'>
 // Icônes symboliques Papirus (16 px, tracés repris tels quels).
-const IC = {"edit_select_all": "M 2 1 C 2 1 1 1.0186 1 2 L 1 3 L 3 3 L 3 1 L 2 1 z M 5 1 L 5 3 L 7 3 L 7 1 L 5 1 z M 9 1 L 9 3 L 11 3 L 11 1 L 9 1 z M 13 1 L 13 3 L 15 3 L 15 2 C 15 1.01859 14 1 14 1 L 13 1 z M 1 5 L 1 7 L 3 7 L 3 5 L 1 5 z M 5 5 L 5 11 L 11 11 L 11 5 L 5 5 z M 13 5 L 13 7 L 15 7 L 15 5 L 13 5 z M 1 9 L 1 11 L 3 11 L 3 9 L 1 9 z M 13 9 L 13 11 L 15 11 L 15 9 L 13 9 z M 1 13 L 1 14 C 1 14.98141 2 15 2 15 L 3 15 L 3 13 L 1 13 z M 5 13 L 5 15 L 7 15 L 7 13 L 5 13 z M 9 13 L 9 15 L 11 15 L 11 13 L 9 13 z M 13 13 L 13 15 L 14 15 C 14 15 15 14.9814 15 14 L 15 13 L 13 13 z", "video_display": "M 2,0 C 0,0 0,2 0,2 V 11 C 0,11 0,13 2,13 H 14 C 14,13 16,13 16,11 V 2 C 16,2 16,0 14,0 Z M 2,2 H 14 V 11 H 2 Z M 3,15 V 16 H 13 V 15 C 13,14 12,14 12,14 H 4 C 4,14 3,14 3,15 Z", "focus_windows": "M 6.5,1 C 6,1 6,1.5 6,1.5 V 9.5 C 6,10 6.5,10 6.5,10 H 15.5 C 15.5,10 16,10 16,9.5 V 1.5 C 16,1 15.5,1 15.5,1 Z M 8,4 H 14 V 8 H 8 Z M 1.5,6 C 1.5,6 1,6 1,6.5 V 14.5 C 1,15 1.5,15 1.5,15 H 10.5 C 10.5,15 11,15 11,14.5 V 11 H 9 V 13 H 3 V 9 H 5 V 6 Z", "input_mouse": "M 8,0 C 5.23,0 3,2.45 3,5.5 V 10.5 C 3,13.55 5.23,16 8,16 10.77,16 13,13.55 13,10.5 V 5.5 C 13,2.45 10.77,0 8,0 Z M 8,3 C 8.55,3 9,3.45 9,4 V 6 C 9,6.55 8.55,7 8,7 7.45,7 7,6.55 7,6 V 4 C 7,3.45 7.45,3 8,3 Z", "applets_screenshooter": "M 8 0 A 8 8 0 0 0 0 8 A 8 8 0 0 0 8 16 A 8 8 0 0 0 16 8 A 8 8 0 0 0 8 0 z M 8 3 C 8.1860201 3.0007044 8.3718558 3.0117893 8.5566406 3.0332031 L 6.2675781 6.9980469 L 4.6875 4.2636719 C 5.6002491 3.4519809 6.7785472 3.0024768 8 3 z M 9.5820312 3.2617188 C 10.922219 3.7103064 12.009971 4.7051059 12.576172 6 L 8 6 L 9.5820312 3.2617188 z M 3.9804688 5.0371094 L 6.2675781 9 L 3.1054688 9 C 3.036799 8.6710577 3.00146 8.3360306 3 8 C 3.0023272 6.9330556 3.3458922 5.8948322 3.9804688 5.0371094 z M 9.7324219 7 L 12.894531 7 C 12.963201 7.3289423 12.998536 7.6639694 13 8 C 12.997673 9.0669446 12.654108 10.105168 12.019531 10.962891 L 9.7324219 7 z M 9.7324219 9 L 11.3125 11.736328 C 10.399751 12.548019 9.2214528 12.9975 8 13 C 7.8133282 12.999368 7.6268383 12.988283 7.4414062 12.966797 L 9.7324219 9 z M 3.4238281 10 L 8 10 L 6.4179688 12.738281 C 5.0777808 12.289693 3.9900295 11.294894 3.4238281 10 z", "window_close": "M 5,4 C 4.4477,4 4,4.4477 4,5 4,5.2652 4.1055,5.5195 4.293,5.707 L 10.293,11.707 C 10.48,11.895 10.735,12 11,12 11.552,12 12,11.552 12,11 12,10.735 11.895,10.48 11.707,10.293 L 5.707,4.293 C 5.5195,4.1055 5.2652,4 5,4 Z M 5,12 C 4.4477,12 4,11.552 4,11 4,10.735 4.1055,10.48 4.293,10.293 L 10.293,4.293 C 10.48,4.105 10.735,4 11,4 11.552,4 12,4.448 12,5 12,5.265 11.895,5.52 11.707,5.707 L 5.707,11.707 C 5.5195,11.895 5.2652,12 5,12 Z"};
+const IC = {"edit_select_all": "M 2 1 C 2 1 1 1.0186 1 2 L 1 3 L 3 3 L 3 1 L 2 1 z M 5 1 L 5 3 L 7 3 L 7 1 L 5 1 z M 9 1 L 9 3 L 11 3 L 11 1 L 9 1 z M 13 1 L 13 3 L 15 3 L 15 2 C 15 1.01859 14 1 14 1 L 13 1 z M 1 5 L 1 7 L 3 7 L 3 5 L 1 5 z M 5 5 L 5 11 L 11 11 L 11 5 L 5 5 z M 13 5 L 13 7 L 15 7 L 15 5 L 13 5 z M 1 9 L 1 11 L 3 11 L 3 9 L 1 9 z M 13 9 L 13 11 L 15 11 L 15 9 L 13 9 z M 1 13 L 1 14 C 1 14.98141 2 15 2 15 L 3 15 L 3 13 L 1 13 z M 5 13 L 5 15 L 7 15 L 7 13 L 5 13 z M 9 13 L 9 15 L 11 15 L 11 13 L 9 13 z M 13 13 L 13 15 L 14 15 C 14 15 15 14.9814 15 14 L 15 13 L 13 13 z", "video_display": "M 2,0 C 0,0 0,2 0,2 V 11 C 0,11 0,13 2,13 H 14 C 14,13 16,13 16,11 V 2 C 16,2 16,0 14,0 Z M 2,2 H 14 V 11 H 2 Z M 3,15 V 16 H 13 V 15 C 13,14 12,14 12,14 H 4 C 4,14 3,14 3,15 Z", "focus_windows": "M 6.5,1 C 6,1 6,1.5 6,1.5 V 9.5 C 6,10 6.5,10 6.5,10 H 15.5 C 15.5,10 16,10 16,9.5 V 1.5 C 16,1 15.5,1 15.5,1 Z M 8,4 H 14 V 8 H 8 Z M 1.5,6 C 1.5,6 1,6 1,6.5 V 14.5 C 1,15 1.5,15 1.5,15 H 10.5 C 10.5,15 11,15 11,14.5 V 11 H 9 V 13 H 3 V 9 H 5 V 6 Z", "input_mouse": "M 8,0 C 5.23,0 3,2.45 3,5.5 V 10.5 C 3,13.55 5.23,16 8,16 10.77,16 13,13.55 13,10.5 V 5.5 C 13,2.45 10.77,0 8,0 Z M 8,3 C 8.55,3 9,3.45 9,4 V 6 C 9,6.55 8.55,7 8,7 7.45,7 7,6.55 7,6 V 4 C 7,3.45 7.45,3 8,3 Z", "window_close": "M 5,4 C 4.4477,4 4,4.4477 4,5 4,5.2652 4.1055,5.5195 4.293,5.707 L 10.293,11.707 C 10.48,11.895 10.735,12 11,12 11.552,12 12,11.552 12,11 12,10.735 11.895,10.48 11.707,10.293 L 5.707,4.293 C 5.5195,4.1055 5.2652,4 5,4 Z M 5,12 C 4.4477,12 4,11.552 4,11 4,10.735 4.1055,10.48 4.293,10.293 L 10.293,4.293 C 10.48,4.105 10.735,4 11,4 11.552,4 12,4.448 12,5 12,5.265 11.895,5.52 11.707,5.707 L 5.707,11.707 C 5.5195,11.895 5.2652,12 5,12 Z", "camera_photo": "m 6,0.99999965 c -0.4,0 -0.399445,7.0705e-4 -0.779297,0.40429695 L 4.136719,2.9999996 H 1.59961 C 0.71960895,2.9999996 -4.9999997e-8,3.6561629 -4.9999997e-8,4.5117184 V 13.445312 C -4.9999997e-8,14.300868 0.71960895,15 1.59961,15 H 14.400391 C 15.280391,15 16,14.300869 16,13.445312 V 4.5117184 C 16,3.6561628 15.280391,2.9999996 14.400391,2.9999996 h -2.53711 L 10.765625,1.3886716 C 10.400447,1.0006727 10.4,0.99999965 10,0.99999965 Z m 8.488281,2.99999995 a 0.5,0.5 0 0 1 0.01172,0 0.5,0.5 0 0 1 0.5,0.5 0.5,0.5 0 0 1 -0.5,0.5 0.5,0.5 0 0 1 -0.5,-0.5 0.5,0.5 0 0 1 0.488281,-0.5 z m -6.548828,1 a 4,4 0 0 1 0.06055,0 4,4 0 0 1 4,4 4,4 0 0 1 -4,4.0000004 4,4 0 0 1 -4,-4.0000004 4,4 0 0 1 3.939453,-4 z m 0.01172,2 a 2,2 0 0 0 -1.951172,2 2,2 0 0 0 2,1.9999994 2,2 0 0 0 2,-1.9999994 2,2 0 0 0 -2,-2 2,2 0 0 0 -0.04883,0 z", "camera_video": "M 4.5 0 C 3.115 0 2 1.115 2 2.5 L 2 13.5 C 2 14.885 3.115 16 4.5 16 L 12.5 16 C 13.885 16 15 14.885 15 13.5 L 15 2.5 C 15 1.115 13.885 0 12.5 0 L 4.5 0 z M 13 1 A 1 1 0 0 1 14 2 A 1 1 0 0 1 13 3 A 1 1 0 0 1 12 2 A 1 1 0 0 1 13 1 z M 0.5 3 C 0.223 3 0 3.223 0 3.5 L 0 12.5 C 0 12.777 0.223 13 0.5 13 C 0.777 13 1 12.777 1 12.5 L 1 3.5 C 1 3.223 0.777 3 0.5 3 z M 8.5 4 A 3.5 3.5 0 0 1 12 7.5 A 3.5 3.5 0 0 1 8.5 11 A 3.5 3.5 0 0 1 5 7.5 A 3.5 3.5 0 0 1 8.5 4 z M 8.5 5 A 2.5 2.5 0 0 0 6 7.5 A 2.5 2.5 0 0 0 8.5 10 A 2.5 2.5 0 0 0 11 7.5 A 2.5 2.5 0 0 0 8.5 5 z M 8.5 6 A 1.5 1.5 0 0 1 10 7.5 A 1.5 1.5 0 0 1 8.5 9 A 1.5 1.5 0 0 1 7 7.5 A 1.5 1.5 0 0 1 8.5 6 z M 3.5 13 A 0.5 0.5 0 0 1 4 13.5 A 0.5 0.5 0 0 1 3.5 14 A 0.5 0.5 0 0 1 3 13.5 A 0.5 0.5 0 0 1 3.5 13 z M 5.5 13 A 0.5 0.5 0 0 1 6 13.5 A 0.5 0.5 0 0 1 5.5 14 A 0.5 0.5 0 0 1 5 13.5 A 0.5 0.5 0 0 1 5.5 13 z M 7.5 13 A 0.5 0.5 0 0 1 8 13.5 A 0.5 0.5 0 0 1 7.5 14 A 0.5 0.5 0 0 1 7 13.5 A 0.5 0.5 0 0 1 7.5 13 z M 4.5 14 A 0.5 0.5 0 0 1 5 14.5 A 0.5 0.5 0 0 1 4.5 15 A 0.5 0.5 0 0 1 4 14.5 A 0.5 0.5 0 0 1 4.5 14 z M 6.5 14 A 0.5 0.5 0 0 1 7 14.5 A 0.5 0.5 0 0 1 6.5 15 A 0.5 0.5 0 0 1 6 14.5 A 0.5 0.5 0 0 1 6.5 14 z", "media_playback_stop": "M 2 2 L 2 14 L 14 14 L 14 2 L 2 2 z"};
 const WIN = { sombre: { win: '#1b1c21', winAlt: '#15161a', border: 'rgba(255,255,255,0.06)' }, clair: { win: '#ffffff', winAlt: '#fafafb', border: 'rgba(0,0,0,0.08)' } };
 const TH = {
-  sombre: { panel: '#18232b', border: '#2f393f', barBorder: 'transparent', text: 'rgba(255,255,255,0.92)', off: 'rgba(255,255,255,0.35)', idle: 'rgba(255,255,255,0.08)', button: 'rgba(255,255,255,0.10)', shadow: 'rgba(0,0,0,0.45)' },
-  clair: { panel: '#f5f0e7', border: '#e1dcd4', barBorder: 'rgba(0,0,0,0.08)', text: 'rgba(0,0,0,0.87)', off: 'rgba(0,0,0,0.3)', idle: 'rgba(0,0,0,0.06)', button: 'rgba(0,0,0,0.08)', shadow: 'rgba(0,0,0,0.18)' }
+  sombre: { panel: '#18232b', border: '#2f393f', barBorder: 'transparent', text: 'rgba(255,255,255,0.92)', off: 'rgba(255,255,255,0.35)', idle: 'rgba(255,255,255,0.08)', shadow: 'rgba(0,0,0,0.45)' },
+  clair: { panel: '#f5f0e7', border: '#e1dcd4', barBorder: 'rgba(0,0,0,0.08)', text: 'rgba(0,0,0,0.87)', off: 'rgba(0,0,0,0.3)', idle: 'rgba(0,0,0,0.06)', shadow: 'rgba(0,0,0,0.18)' }
 };
 const MODES = [
-  { id: 'zone', label: 'Zone', d: IC.edit_select_all, msg: 'Zone : la sélection de Niri s’ouvre' },
-  { id: 'ecran', label: 'Écran', d: IC.video_display, msg: 'Écran capturé : presse-papiers et ~/Pictures/Screenshots' },
-  { id: 'fenetre', label: 'Fenêtre', d: IC.focus_windows, msg: 'Fenêtre active capturée : presse-papiers et ~/Pictures/Screenshots' }
+  { label: 'Zone', d: IC.edit_select_all },
+  { label: 'Écran', d: IC.video_display },
+  { label: 'Fenêtre', d: IC.focus_windows }
 ];
+const W = 1440, H = 900, GRIP = 16;
+const clamp = (v, m) => Math.max(0, Math.min(m, v));
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { mode: 0, pointer: false, flash: false }; }
+  constructor(p) {
+    super(p);
+    this.state = { mode: 0, video: false, pointer: false, open: true, recording: false, secs: 0, flash: null, zone: { x: 420, y: 180, w: 600, h: 380 } };
+    this.drag = null;
+  }
+  componentWillUnmount() { clearInterval(this.tick); clearTimeout(this.flashT); }
+  point(e) {
+    const r = e.currentTarget.getBoundingClientRect();
+    return { x: clamp((e.clientX - r.left) * W / r.width, W), y: clamp((e.clientY - r.top) * H / r.height, H) };
+  }
+  notify(title, text) {
+    clearTimeout(this.flashT);
+    this.setState({ flash: { title, text } });
+    this.flashT = setTimeout(() => this.setState({ flash: null }), 3000);
+  }
   renderVals() {
     const theme = this.props.theme ?? 'sombre';
     const t = TH[theme === 'clair' ? 'clair' : 'sombre'];
-    const { mode, pointer, flash } = this.state;
-    const win = mode === 2;
+    const s = this.state, z = s.zone;
+    const editing = s.open && s.mode === 0;
+    const accentOn = (on) => ({ bg: on ? '#bb4f4f' : 'transparent', fg: on ? '#ffffff' : t.text });
     return {
       ic: IC, t, w: WIN[theme === 'sombre' ? 'sombre' : 'clair'],
-      modes: MODES.map((m, i) => ({ ...m, on: i === mode ? 'true' : 'false', bg: i === mode ? '#bb4f4f' : t.idle, fg: i === mode ? '#ffffff' : t.text, pick: () => this.setState({ mode: i, flash: false }) })),
-      pointer: { on: pointer ? 'true' : 'false', bg: pointer && !win ? '#bb4f4f' : t.idle, fg: pointer && !win ? '#ffffff' : t.text, opacity: win ? 0.4 : 1, toggle: () => { if (!win) this.setState({ pointer: !pointer }); } },
-      shoot: () => { this.setState({ flash: true }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ flash: false }), 2200); },
-      flash, flashText: MODES[mode].msg + (pointer && !win ? ' (avec le pointeur)' : '')
+      open: s.open, recording: s.recording, closed: !s.open && !s.recording,
+      showZone: editing, showScreen: s.open && s.mode === 1,
+      cursor: editing ? 'crosshair' : 'default',
+      z: { x: z.x, y: z.y, h: z.h, right: z.x + z.w, bottom: z.y + z.h, below: H - z.y - z.h, after: W - z.x - z.w, fx: z.x - 1, fy: z.y - 1, fw: z.w + 2, fh: z.h + 2, size: Math.round(z.w) + ' × ' + Math.round(z.h) },
+      modes: MODES.map((m, i) => ({ ...m, on: i === s.mode ? 'true' : 'false', disabled: s.video && i === 2, ...accentOn(i === s.mode), pick: () => this.setState({ mode: i }) })),
+      kinds: [
+        { label: 'Image', d: IC.camera_photo, v: false },
+        { label: 'Vidéo', d: IC.camera_video, v: true }
+      ].map((k) => ({ ...k, on: s.video === k.v ? 'true' : 'false', ...accentOn(s.video === k.v), pick: () => this.setState({ video: k.v, mode: k.v && s.mode === 2 ? 0 : s.mode }) })),
+      pointer: { on: s.pointer ? 'true' : 'false', ...accentOn(s.pointer), toggle: () => this.setState({ pointer: !s.pointer }) },
+      shootLabel: s.video ? 'Enregistrer' : 'Capturer',
+      shootFill: s.video ? '#bb4f4f' : t.text,
+      shoot: () => {
+        if (s.video) {
+          this.setState({ open: false, recording: true, secs: 0, flash: null });
+          clearInterval(this.tick);
+          this.tick = setInterval(() => this.setState({ secs: this.state.secs + 1 }), 1000);
+        } else {
+          this.setState({ open: false });
+          this.notify('Capture d’écran effectuée', 'Copiée dans le presse-papiers et enregistrée dans Images › Screenshots');
+        }
+      },
+      stop: () => { clearInterval(this.tick); this.setState({ recording: false }); this.notify('Enregistrement d’écran effectué', 'Enregistré dans Vidéos › Screencasts'); },
+      elapsed: Math.floor(s.secs / 60) + ':' + String(s.secs % 60).padStart(2, '0'),
+      close: () => this.setState({ open: false }),
+      reopen: () => this.setState({ open: true, flash: null }),
+      flash: !!s.flash, flashTitle: s.flash ? s.flash.title : '', flashText: s.flash ? s.flash.text : '',
+      // Zone modifiable : bord ou coin = redimensionner, intérieur = déplacer, ailleurs = nouvelle zone
+      down: (e) => {
+        if (!editing || e.target.closest('[data-panel]')) return;
+        const p = this.point(e), a = { x: z.x, y: z.y, r: z.x + z.w, b: z.y + z.h };
+        const near = p.x > a.x - GRIP && p.x < a.r + GRIP && p.y > a.y - GRIP && p.y < a.b + GRIP;
+        const e4 = { g: near && Math.abs(p.x - a.x) < GRIP, d: near && Math.abs(p.x - a.r) < GRIP, h: near && Math.abs(p.y - a.y) < GRIP, b: near && Math.abs(p.y - a.b) < GRIP };
+        if (e4.g || e4.d || e4.h || e4.b) this.drag = { edges: e4, a, prev: z };
+        else if (near) this.drag = { moveFrom: p, a, prev: z };
+        else this.drag = { edges: { d: true, b: true }, a: { x: p.x, y: p.y, r: p.x, b: p.y }, prev: z };
+      },
+      move: (e) => {
+        const d = this.drag;
+        if (!d) return;
+        const p = this.point(e), a = d.a;
+        if (d.moveFrom) {
+          const w = a.r - a.x, h = a.b - a.y;
+          this.setState({ zone: { x: clamp(a.x + p.x - d.moveFrom.x, W - w), y: clamp(a.y + p.y - d.moveFrom.y, H - h), w, h } });
+          return;
+        }
+        const x1 = d.edges.g ? p.x : a.x, x2 = d.edges.d ? p.x : a.r, y1 = d.edges.h ? p.y : a.y, y2 = d.edges.b ? p.y : a.b;
+        this.setState({ zone: { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1) } });
+      },
+      up: () => {
+        const d = this.drag;
+        this.drag = null;
+        if (d && (this.state.zone.w < 8 || this.state.zone.h < 8)) this.setState({ zone: d.prev });
+      }
     };
   }
-  componentWillUnmount() { clearTimeout(this._t); }
 }
 </script>
 </body>
