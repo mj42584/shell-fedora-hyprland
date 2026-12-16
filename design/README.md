@@ -1,6 +1,6 @@
 # Maquette
 
-La maquette de référence est l'artifact **[Shell Niri — proposition de design](https://claude.ai/artifact/TGtSowpXGjhxfunEod16j6)** (version du 14 déc. 2026).
+La maquette de référence est l'artifact **[Shell Niri — proposition de design](https://claude.ai/artifact/TGtSowpXGjhxfunEod16j6)** (captures refaites le 15 déc. 2026).
 C'est elle qui fait foi ; ce dossier en garde une copie dans le dépôt.
 
 - `captures/` : une image de chaque planche, rendue à sa taille réelle (1440×900 pour les bureaux).
@@ -12,7 +12,7 @@ C'est elle qui fait foi ; ce dossier en garde une copie dans le dépôt.
 | Planche | Fichier |
 |---|---|
 | Bureau + centre de contrôle · sombre | `Main` |
-| Centre de contrôle (composant, comme GNOME) | `Centre-controle` (pas encore de capture) |
+| Centre de contrôle (composant, comme GNOME) | `Centre-controle` (pas de capture : composant seul) |
 | Lanceur + notification · sombre | `Lanceur` |
 | Système visuel | `Styles` |
 | Bureau + centre de contrôle · mixte / clair | `Bureau-mixte`, `Bureau-clair` |
@@ -27,3 +27,5 @@ C'est elle qui fait foi ; ce dossier en garde une copie dans le dépôt.
 | Animations des autres éléments | `Animations` |
 | Mot de passe administrateur (polkit) | `Authentification` |
 | Éteindre ou redémarrer | `Eteindre` |
+| Mode plein écran (`Super+Z`) | `Plein-ecran` |
+| Lanceur · rubrique Wallpaper · sombre / clair | `FondEcran`, `FondEcran-clair` |

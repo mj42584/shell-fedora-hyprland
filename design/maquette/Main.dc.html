@@ -19,12 +19,14 @@ a{color:#9cc3ff}a:hover{color:#cfe1ff}
 .sl::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:32px;background:transparent;border:0}
 .sl::-moz-range-thumb{width:6px;height:32px;background:transparent;border:0}
 button{font-family:inherit}
+.zone{transition:background-color 150ms ease}
+.zone:hover{background:var(--survol) !important}
 :focus-visible{outline:2px solid var(--accent,#bb4f4f);outline-offset:2px}
 </style>
 </helmet>
-<div class="wall" style="--accent: {{accent}}; width: 1440px; height: 900px; position: relative; overflow: hidden; font-family: 'Adwaita Sans', system-ui, sans-serif; color: {{t.shText}}">
+<div class="wall" style="--accent: {{accent}}; --survol: {{t.zoneHover}}; width: 1440px; height: 900px; position: relative; overflow: hidden; font-family: 'Adwaita Sans', system-ui, sans-serif; color: {{t.shText}}">
 
-  <div style="position: absolute; top: 48px; left: 16px; width: 540px; height: 836px; border-radius: 12px; background: {{t.winAlt}}; border: 1px solid {{t.winBorder}}; box-sizing: border-box; padding: 20px; font-family: 'Adwaita Mono', ui-monospace, monospace; font-size: 13px; line-height: 22px; color: {{t.termText}}">
+  <div style="position: absolute; top: 36px; left: 16px; width: 540px; height: 848px; border-radius: 12px; background: {{t.winAlt}}; border: 1px solid {{t.winBorder}}; box-sizing: border-box; padding: 20px; font-family: 'Adwaita Mono', ui-monospace, monospace; font-size: 13px; line-height: 22px; color: {{t.termText}}">
     <div><span style="color: {{t.prompt}}">~</span> ❯ niri msg focused-window</div>
     <div style="color: {{t.termDim}}">Window ID 12: « Fichiers »</div>
     <div><span style="color: {{t.prompt}}">~</span> ❯ qs -c monshell</div>
@@ -32,7 +34,7 @@ button{font-family:inherit}
     <div><span style="color: {{t.prompt}}">~</span> ❯ <span style="display: inline-block; width: 8px; height: 15px; background: {{t.termText}}; vertical-align: -2px"></span></div>
   </div>
 
-  <div style="position: absolute; top: 48px; left: 572px; width: 720px; height: 836px; border-radius: 12px; background: {{t.win}}; color: {{t.winText}}; border: 2px solid {{accent}}; box-sizing: border-box; overflow: hidden">
+  <div style="position: absolute; top: 36px; left: 572px; width: 720px; height: 848px; border-radius: 12px; background: {{t.win}}; color: {{t.winText}}; border: 2px solid {{accent}}; box-sizing: border-box; overflow: hidden">
     <div style="height: 52px; display: flex; align-items: center; padding: 0 20px; gap: 12px; border-bottom: 1px solid {{t.winBorder}}">
       <span style="font-size: 14px; font-weight: 600">Fichiers</span>
       <span style="font-size: 13px; color: {{t.winSub}}">Documents › Projets</span>
@@ -45,43 +47,45 @@ button{font-family:inherit}
     </div>
   </div>
 
-  <div style="position: absolute; top: 48px; left: 1308px; width: 600px; height: 836px; border-radius: 12px; background: {{t.winAlt}}; border: 1px solid {{t.winBorder}}"></div>
+  <div style="position: absolute; top: 36px; left: 1308px; width: 600px; height: 848px; border-radius: 12px; background: {{t.winAlt}}; border: 1px solid {{t.winBorder}}"></div>
 
-  <div style="position: absolute; top: 0; left: 0; right: 0; height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; background: {{t.bar}}; color: {{t.barText}}; backdrop-filter: blur(20px); font-size: 13px; font-weight: 600">
-    <div style="display: flex; align-items: center; gap: 6px; width: 200px" aria-label="Espaces de travail">
+  <div style="position: absolute; top: 0; left: 0; right: 0; height: 28px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; background: {{t.bar}}; color: {{t.barText}}; backdrop-filter: blur(20px); font-size: 13px; font-weight: 600">
+    <div style="width: 200px; display: flex"><div class="zone" role="group" aria-label="Espaces de travail" style="display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 10px; border-radius: 11px">
       <span style="width: 22px; height: 8px; border-radius: 4px; background: {{t.barText}}"></span>
       <span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.wsOff}}"></span>
       <span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.wsOff}}"></span>
-    </div>
-    <div style="display: flex; align-items: center; gap: 8px">lun. 14 déc. 15:48
+    </div></div>
+    <!-- Centre : le survol ouvre les notifications (voir « Notifications non lues + calendrier ») ; le clic bascule en pastille. -->
+    <a class="zone" href="Barre-ilots.dc.html" aria-label="{{clockLabel}}" style="display: flex; align-items: center; gap: 8px; height: 22px; padding: 0 10px; border-radius: 11px; color: inherit; text-decoration: none">lun. 14 déc. 15:48
       <sc-if value="{{privOn}}" hint-placeholder-val="{{ true }}"><span role="img" aria-label="{{privLabel}}" style="display: flex; align-items: center; justify-content: center; height: 20px; padding: 0 6px; border-radius: 10px; background: {{privBg}}; color: {{privColor}}">
-        <sc-if value="{{privMic}}" hint-placeholder-val="{{ true }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></sc-if>
-        <sc-if value="{{privCam}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"></rect><path d="m16 10 6-3v10l-6-3z"></path></svg></sc-if>
-        <sc-if value="{{privScreen}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></sc-if>
+        <sc-if value="{{privMic}}" hint-placeholder-val="{{ true }}"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.audio_input_microphone.d}}" fill="currentColor"></path></svg></sc-if>
+        <sc-if value="{{privCam}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.camera_web.d}}" fill="currentColor"></path></svg></sc-if>
+        <sc-if value="{{privScreen}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.screen_shared.d}}" fill="currentColor"></path></svg></sc-if>
       </span></sc-if>
-    </div>
+      <sc-if value="{{dnd}}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="Ne pas déranger" width="14" height="14" viewBox="0 0 16 16"><path d="{{ic.notifications_disabled.f}}" fill="currentColor"></path></svg></sc-if>
+    </a>
     <div style="width: 200px; display: flex; justify-content: flex-end">
-      <button aria-label="Centre de contrôle" onClick="{{toggleCc}}" style="display: flex; align-items: center; gap: 10px; height: 24px; padding: 0 12px; border: 0; border-radius: 12px; color: inherit; font-size: 12px; cursor: pointer; background: {{pillBg}}">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14 0M1.5 9a16 16 0 0 1 21 0M8.5 16.1a6 6 0 0 1 7 0"></path><circle cx="12" cy="20" r="0.6"></circle></svg>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7"></path></svg>
-        <span style="display: flex; align-items: center; gap: 4px"><svg width="18" height="15" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="1" y="6" width="20" height="12" rx="3"></rect><rect x="4" y="9" width="11" height="6" rx="1" fill="currentColor" stroke="none"></rect><path d="M24 11v2"></path></svg>78 %</span>
+      <button class="zone" aria-label="Centre de contrôle" aria-expanded="{{ccOpen}}" onClick="{{toggleCc}}" onMouseEnter="{{hoverIn}}" onMouseLeave="{{hoverOut}}" style="display: flex; align-items: center; gap: 8px; height: 22px; padding: 0 10px; border: 0; border-radius: 11px; color: inherit; font-size: 12px; cursor: pointer; background: {{pillBg}}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.network_wireless_signal_excellent.d}}" fill="currentColor"></path></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.audio_volume_medium.d}}" fill="currentColor"></path><path d="{{ic.audio_volume_medium.f}}" fill="currentColor" opacity="0.35"></path></svg>
+        <span style="display: flex; align-items: center; gap: 4px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.battery_level_80.d}}" fill="currentColor"></path><path d="{{ic.battery_level_80.f}}" fill="currentColor" opacity="0.35"></path></svg>78 %</span>
       </button>
     </div>
   </div>
 
   <sc-if value="{{ccOpen}}" hint-placeholder-val="{{ true }}">
   <!-- Centre de contrôle : les réglages rapides de GNOME à l'identique (composant partagé avec la pastille). -->
-  <div style="position: absolute; top: 40px; right: 8px; width: 400px; border-radius: 28px; background: {{t.glass}}; border: 1px solid {{t.glassBorder}}; box-shadow: {{t.shadow}}">
-    <dc-import name="Centre-controle" theme="{{themeNow}}" accent="{{accent}}" temoin="{{temoinNow}}" on-theme="{{setTheme}}" hint-size="400px,472px"></dc-import>
+  <div onMouseEnter="{{hoverIn}}" onMouseLeave="{{hoverOut}}" style="position: absolute; top: 36px; right: 8px; width: 400px; border-radius: 28px; background: {{t.glass}}; border: 1px solid {{t.glassBorder}}; box-shadow: {{t.shadow}}">
+    <dc-import name="Centre-controle" theme="{{themeNow}}" accent="{{accent}}" temoin="{{temoinNow}}" on-theme="{{setTheme}}" dnd="{{dnd}}" on-dnd="{{setDnd}}" hint-size="400px,472px"></dc-import>
   </div>
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#bb4f4f","options":["#bb4f4f","#3f6c7f","#3584e4","#94652a"]},"temoin":{"editor":"enum","default":"micro","options":["aucun","micro","camera","ecran"]},"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#bb4f4f","options":["#bb4f4f","#3f6c7f","#3584e4","#94652a"]},"temoin":{"editor":"enum","default":"micro","options":["aucun","micro","camera","ecran"]},"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"nePasDeranger":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
 // Palettes : sombre = tout sombre ; mixte = shell sombre, fenêtres et fond clairs ; clair = tout clair.
 const SHELL = {
-  sombre: { glass: '#18232b', glassBorder: 'rgba(255,255,255,0.1)', shadow: '0 20px 50px rgba(0,0,0,0.45)', shText: 'rgba(255,255,255,0.92)', shSub: 'rgba(255,255,255,0.72)', off: 'rgba(255,255,255,0.08)', offDot: 'rgba(255,255,255,0.12)', track: 'rgba(255,255,255,0.1)', fill: 'rgba(255,255,255,0.9)', slIcon: '#1b1c21', round: 'rgba(255,255,255,0.1)', bar: '#0b1216', barText: 'rgba(255,255,255,0.92)', wsOff: 'rgba(255,255,255,0.35)', pillOn: 'rgba(255,255,255,0.16)' },
-  clair: { glass: '#f5f0e7', glassBorder: 'rgba(0,0,0,0.08)', shadow: '0 20px 50px rgba(0,0,0,0.18)', shText: 'rgba(0,0,0,0.87)', shSub: 'rgba(0,0,0,0.6)', off: 'rgba(0,0,0,0.06)', offDot: 'rgba(0,0,0,0.06)', track: 'rgba(0,0,0,0.1)', fill: 'rgba(0,0,0,0.78)', slIcon: '#ffffff', round: 'rgba(0,0,0,0.06)', bar: '#f5f0e7', barText: 'rgba(0,0,0,0.85)', wsOff: 'rgba(0,0,0,0.3)', pillOn: 'rgba(0,0,0,0.08)' }
+  sombre: { glass: '#18232b', glassBorder: 'rgba(255,255,255,0.1)', shadow: '0 20px 50px rgba(0,0,0,0.45)', shText: 'rgba(255,255,255,0.92)', shSub: 'rgba(255,255,255,0.72)', off: 'rgba(255,255,255,0.08)', offDot: 'rgba(255,255,255,0.12)', track: 'rgba(255,255,255,0.1)', fill: 'rgba(255,255,255,0.9)', slIcon: '#1b1c21', round: 'rgba(255,255,255,0.1)', bar: '#0b1216', barText: 'rgba(255,255,255,0.92)', wsOff: 'rgba(255,255,255,0.35)', pillOn: 'rgba(255,255,255,0.16)', zoneHover: 'rgba(255,255,255,0.1)' },
+  clair: { glass: '#f5f0e7', glassBorder: 'rgba(0,0,0,0.08)', shadow: '0 20px 50px rgba(0,0,0,0.18)', shText: 'rgba(0,0,0,0.87)', shSub: 'rgba(0,0,0,0.6)', off: 'rgba(0,0,0,0.06)', offDot: 'rgba(0,0,0,0.06)', track: 'rgba(0,0,0,0.1)', fill: 'rgba(0,0,0,0.78)', slIcon: '#ffffff', round: 'rgba(0,0,0,0.06)', bar: '#f5f0e7', barText: 'rgba(0,0,0,0.85)', wsOff: 'rgba(0,0,0,0.3)', pillOn: 'rgba(0,0,0,0.08)', zoneHover: 'rgba(0,0,0,0.06)' }
 };
 const APPS = {
   sombre: { wall: 'radial-gradient(circle at 18% 28%, #2b3a5c 0%, rgba(43,58,92,0) 42%), radial-gradient(circle at 82% 78%, #3d2c4f 0%, rgba(61,44,79,0) 48%), #0e0f13', win: '#1b1c21', winAlt: '#15161a', winBorder: 'rgba(255,255,255,0.06)', winText: 'rgba(255,255,255,0.92)', winSub: 'rgba(255,255,255,0.6)', winRow: 'rgba(255,255,255,0.06)', termText: 'rgba(255,255,255,0.7)', termDim: 'rgba(255,255,255,0.5)', prompt: '#8fbf8f' },
@@ -93,8 +97,19 @@ function palette(theme) {
   // Comme GNOME : le shell est identique en sombre et en mixte, seules les fenêtres changent.
   return Object.assign({}, sh, ap);
 }
+// Icônes symboliques Papirus (16 px, tracés repris tels quels ; f = partie à 35 %).
+const PI = {
+  network_wireless_signal_excellent: { d: 'M 0,4 C 2.1,2.1 4.9,1 8,1 c 3.1,0 5.9,1.1 8,3 L 8,15 Z', f: '', tr: '' },
+  audio_volume_medium: { d: 'M 8,1 4,5 H 1 V 11 H 4 L 8,15 Z M 10,5 V 11 C 11.06,10.42 11.79,9.3 11.79,8 11.79,6.7 11.07,5.58 10,5 Z', f: 'M 10,1 V 2.5 C 12.32,3.24 14,5.43 14,8 14,10.57 12.32,12.76 10,13.5 V 15 C 13.15,14.22 15.5,11.4 15.5,8 15.5,4.6 13.15,1.78 10,1 Z', tr: '' },
+  battery_level_80: { d: 'M 3,5 V 14 C 3,14.55 3.446,15 4,15 H 12 C 12.554,15 13,14.55 13,14 V 5 Z', f: 'M 6,1 V 2 H 3 V 14 C 3,14.55 3.446,15 4,15 H 12 C 12.554,15 13,14.55 13,14 V 2 H 10 V 1 Z', tr: '' },
+  notifications_disabled: { d: '', f: 'm8 1c-0.55 0-1 0.45-1 1 0 0.03-2.344e-4 0.0696094 0.0097656 0.0996094-0.4968 0.0998-0.959125 0.2854312-1.390625 0.5195312l7.3808594 7.3808594v-1-2c0-2.43-1.719966-4.4403906-4.0097656-4.9003906 0.01-0.03 0.0097656-0.0696094 0.0097656-0.0996094 0-0.55-0.45-1-1-1zm-5.5 0.5-1.5 1.5 2.3066406 2.3066406c-0.1940181 0.5282706-0.3066406 1.0952531-0.3066406 1.6933594v4.5l-2 2v0.5h2 9l1.5 1.5 1.5-1.5-12.5-12.5zm3.7695312 13.5c0.3600001 0.62 1.0204688 1 1.7304688 1s1.3704688-0.38 1.7304688-1h-3.4609376z', tr: '' },
+  audio_input_microphone: { d: 'M 8,0 C 6.34,0 5,1.34 5,3 V 8 C 5,9.66 6.34,11 8,11 9.66,11 11,9.66 11,8 V 3 C 11,1.34 9.66,0 8,0 Z M 2,7 V 8 C 2,10.97 4.16,13.43 7,13.91 V 16 H 9 V 13.91 C 11.84,13.43 14,10.97 14,8 V 7 H 12 V 8 C 12,10.23 10.23,12 8,12 5.77,12 4,10.23 4,8 V 7 Z', f: '', tr: '' },
+  camera_web: { d: 'M 7.90625,7.8624652e-5 A 7,7 0 0 0 1,7.0000786 7,7 0 0 0 5.0292969,13.337969 C 3.9574403,13.695951 3,14.106353 3,14.44539 v 0.777344 c 0,0.430889 0.3723178,0.777344 0.8339844,0.777344 H 12.166016 C 12.627683,16.000078 13,15.653623 13,15.222734 V 14.44539 c 0,-0.339037 -0.95744,-0.749439 -2.029297,-1.107421 A 7,7 0 0 0 15,7.0000786 7,7 0 0 0 8,7.8624652e-5 a 7,7 0 0 0 -0.09375,0 z M 7.939453,3.0000786 a 4,4 0 0 1 0.060547,0 4,4 0 0 1 4,4 4,4 0 0 1 -4,4.0000004 4,4 0 0 1 -4,-4.0000004 4,4 0 0 1 3.939453,-4 z m 0.011719,2 a 2,2 0 0 0 -1.951172,2 2,2 0 0 0 2,2 2,2 0 0 0 2,-2 2,2 0 0 0 -2,-2 2,2 0 0 0 -0.048828,0 z', f: '', tr: '' },
+  screen_shared: { d: 'M 1,1 C 0,1 0,2 0,2 v 10 c 0,1 1,1 1,1 h 5 c 0,0 -1,0 -1,1 v 1 h 6 v -1 c 0,-1 -1,-1 -1,-1 h 5 c 1,0 1,-1 1,-1 V 2 C 16,2 16,1 15,1 Z M 9,3 13,5.8808594 9,8.7597656 V 7 H 7.5351562 C 6.6675626,6.8920326 5.8843414,7.7162528 5.6464844,8.4394531 5.3700559,9.3034524 6.5722656,11 6.5722656,11 6.5722656,11 4,10.040937 4,7.9609375 4,5.9641375 5.2862725,5 7.2148438,5 H 9 Z', f: '', tr: '' }
+};
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { cc: true, wifi: true, bt: true, theme: null, dnd: false, vol: 62, lum: 80, profile: 'equilibre', limit: true, menu: null, bar: 'complete', out: 'hp', net: 'Maison-5G' }; }
+  componentWillUnmount() { clearTimeout(this.tIn); clearTimeout(this.tOut); }
+  constructor(p) { super(p); this.state = { cc: true, ccHover: false, dndOn: null, wifi: true, bt: true, theme: null, dnd: false, vol: 62, lum: 80, profile: 'equilibre', limit: true, menu: null, bar: 'complete', out: 'hp', net: 'Maison-5G' }; }
   renderVals() {
     const s = this.state, accent = this.props.accent ?? '#bb4f4f';
     const theme = s.theme ?? this.props.theme ?? 'sombre';
@@ -132,13 +147,18 @@ class Component extends DCLogic {
       })(),
       tBar: () => this.setState({ bar: s.bar === 'complete' ? 'pastille' : 'complete' }), barT: tile(s.bar === 'pastille'),
       barSub: s.bar === 'pastille' ? 'Pastille' : 'Complète',
-      accent, t, ccOpen: s.cc, toggleCc: tog('cc'),
+      accent, t, ic: PI, ccOpen: s.cc, toggleCc: () => { clearTimeout(this.tIn); this.setState({ cc: !s.cc, ccHover: false }); },
+      // Survol : ouvre après 400 ms ; ouvert au survol, se referme 300 ms après la sortie de la pilule et du panneau. Ouvert au clic, il reste.
+      hoverIn: () => { clearTimeout(this.tOut); if (!this.state.cc) this.tIn = setTimeout(() => this.setState({ cc: true, ccHover: true }), 400); },
+      hoverOut: () => { clearTimeout(this.tIn); if (this.state.ccHover) this.tOut = setTimeout(() => this.setState({ cc: false, ccHover: false }), 300); },
+      dnd: s.dndOn ?? !!this.props.nePasDeranger, setDnd: (v) => this.setState({ dndOn: v }),
+      clockLabel: 'lundi 14 décembre, 15:48. Survol : notifications ; clic : passer en pastille',
       themeNow: theme, temoinNow: this.props.temoin ?? 'micro', setTheme: (v) => this.setState({ theme: v }),
       pillBg: s.cc ? t.pillOn : 'transparent',
       wifi: s.wifi, tWifi: tog('wifi'), wifiT: tile(s.wifi), wifiSub: s.wifi ? s.net : 'Désactivé',
       bt: s.bt, tBt: tog('bt'), btT: tile(s.bt), btSub: s.bt ? 'Casque' : 'Désactivé',
       tDark: () => this.setState({ theme: next[theme] || 'sombre' }), darkT: tile(false), darkSub: themeName,
-      dnd: s.dnd, tDnd: tog('dnd'), dndT: tile(s.dnd), dndSub: s.dnd ? 'Activé' : 'Désactivé',
+      tDnd: tog('dnd'),
       vol: s.vol, lum: s.lum, volTrack: track(s.vol), lumTrack: track(s.lum),
       setVol: (e) => this.setState({ vol: +e.target.value }),
       setLum: (e) => this.setState({ lum: +e.target.value }),

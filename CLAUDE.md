@@ -134,10 +134,11 @@ Pas de dock, pas d'icônes d'applis dans la barre, pas de widgets de bureau. Nir
 - Applications (lanceur 32 px, notifications 40 px, fichiers 24 px) : **Papirus-Dark** en sombre et mixte, Papirus en clair
   (`sudo dnf install papirus-icon-theme`), via `IconImage` de `Quickshell.Widgets`.
 - Dossiers : couleur de l'accent avec `papirus-folders` (rouge avec le corail), appliquée par `outils/dossiers-accent.py` à chaque changement d'accent
-  (teinte Papirus la plus proche ; copie perso de Papirus dans `~/.local/share/icons`, sans sudo ; voir le README).
+  (teinte Papirus la plus proche ; copie perso de Papirus dans `~/.local/share/icons`, sans sudo ; faite par `install.sh`).
 
 ## Code (état au 15 déc. 2026)
 Tout est codé, pas encore testé sur le PC (checklist : `docs/tests.md`, config Niri : `docs/niri.md`).
+- Installation : `install.sh` (paquets, matugen, Papirus, includes Niri) ; démarrage et raccourcis dans `niri/shell-fedora-niri.kdl`.
 - Cible : **Quickshell 0.2.1** (dépôts Fedora) et Qt 6.12. Imports `qs.*` ; services en singletons dans `services/`.
 - Une surface par écran pour le haut (`modules/barre/Haut.qml`) : barre, pastille et panneaux, avec un masque de saisie ;
   c'est ce qui permet la transformation barre → pastille → centre de contrôle.

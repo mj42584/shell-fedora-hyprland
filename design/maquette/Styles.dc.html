@@ -52,7 +52,7 @@ a{color:#9cc3ff}a:hover{color:#cfe1ff}
         <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px"><span style="width: 48px; height: 48px; border-radius: 20px; background: rgba(255,255,255,0.14)"></span>20</div>
         <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px"><span style="width: 72px; height: 32px; border-radius: 16px; background: rgba(255,255,255,0.14)"></span>Pilule</div>
       </div>
-      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">10 : lignes de menu, boutons de dialogue. 12 : fenêtres. 16 : blocs, sous-menus. 20 : panneaux, bulles, dialogues. Pilule : tuiles, barre d'état, pastille, champs, curseurs.<br>Grille de 4 px : 4, 8, 12, 16, 24. Hauteurs : barre et pastille 32. Centre de contrôle (comme GNOME) : 400 px, marge 18, écart 12, boutons pilule 48, boutons ronds 36, lignes de menu 36, curseurs fins (4 px) à poignée ronde de 20 px.</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">10 : lignes de menu, boutons de dialogue. 12 : fenêtres. 16 : blocs, sous-menus. 20 : panneaux, bulles, dialogues. Pilule : tuiles, barre d'état, pastille, champs, curseurs.<br>Grille de 4 px : 4, 8, 12, 16, 24. Hauteurs : barre 28, pastille 32 (8 px du bord, et 8 px jusqu'aux fenêtres). Centre de contrôle (base GNOME) : 400 px, marge 18, écart 12, boutons pilule 48, boutons ronds 36, lignes de sous-page 40, curseurs fins (4 px) à poignée ronde de 20 px.</div>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
@@ -76,11 +76,11 @@ a{color:#9cc3ff}a:hover{color:#cfe1ff}
   <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
     <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
       <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Barre complète ou pastille</div>
-      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">Les deux existent. On bascule avec la tuile Barre du centre de contrôle (plus tard aussi avec un raccourci Niri).<br>Barre complète : espaces de travail, heure, témoin, état du système.<br>Pastille : l'heure, le témoin et le point de notification. Un clic la transforme en centre de contrôle ; le centre de contrôle de droite est alors désactivé.</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">Les deux existent. On bascule d'un clic : sur l'heure en barre complète, sur la pastille en mode pastille (plus de tuile Barre).<br>Barre complète : espaces de travail, heure, témoin, état du système ; chaque zone s'allume en pilule au survol. Survol de 400 ms : l'heure ouvre les notifications, la pilule de droite le centre de contrôle ; ils se ferment 300 ms après la sortie.<br>Pastille : l'heure, le témoin, le point (ou la cloche barrée en Ne pas déranger). Au survol, elle s'étire en panneau à deux onglets, Notifications et Réglages, en gardant l'heure en haut.</div>
     </div>
     <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
       <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Notifications</div>
-      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">Normale : bulle en haut à droite pendant 5 s, puis un point accent signale les non lues (dans la barre ou la pastille).<br>Urgente : bulle sur fond accent qui reste tant que le problème n'est pas réglé (batterie 5 % : jusqu'au branchement). Pas de bouton Ignorer.<br>Témoins micro, caméra, partage d'écran : icône orange entre l'heure et le point.</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 18px">Normale : bulle en haut à droite pendant 5 s, puis un point accent signale les non lues (dans la barre ou la pastille).<br>Urgente : bulle sur fond accent qui reste tant que le problème n'est pas réglé (batterie 5 % : jusqu'au branchement). Pas de bouton Ignorer.<br>Témoins micro, caméra, partage d'écran : icône orange entre l'heure et le point.<br>Ne pas déranger : cloche barrée à côté de l'heure (barre et pastille).</div>
     </div>
     <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
       <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Plusieurs écrans</div>
@@ -126,7 +126,7 @@ a{color:#9cc3ff}a:hover{color:#cfe1ff}
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08)">
-      <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Icônes d'applis · Papirus</div>
+      <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6)">Icônes · Papirus</div>
       <div style="display: flex; gap: 12px; align-items: center">
         <img src="/_blob/5e28e3b727aec8b3a47e8b94b0f70ca7" alt="Firefox" style="width: 40px; height: 40px">
         <img src="/_blob/32ba80bc70f095d8f356fc246db9f00a" alt="Fichiers" style="width: 40px; height: 40px">
@@ -135,7 +135,7 @@ a{color:#9cc3ff}a:hover{color:#cfe1ff}
         <img src="/_blob/8645be9072b8ae378ed5f89179e7cfbe" alt="Dossier rouge" style="width: 40px; height: 40px">
         <img src="/_blob/04383295ccac95078fe5b38abcf51730" alt="Fichier Markdown" style="width: 40px; height: 40px">
       </div>
-      <div style="font-size: 12px; color: rgba(255,255,255,0.6); line-height: 18px">Lanceur 32 px, notifications 40 px, fichiers 24 px. Papirus-Dark en sombre et mixte, Papirus en clair (seules les icônes symboliques changent). Dossiers : papirus-folders, couleur de l'accent (rouge avec le corail).</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.6); line-height: 18px">Toutes les icônes viennent de Papirus : celles du shell sont les symboliques 16 px (couleur du texte), celles des applis font 32 px dans le lanceur, 40 px dans les notifications, 24 px pour les fichiers. Papirus-Dark en sombre et mixte, Papirus en clair. Dossiers : papirus-folders, couleur de l'accent (rouge avec le corail).</div>
     </div>
   </div>
 </div>

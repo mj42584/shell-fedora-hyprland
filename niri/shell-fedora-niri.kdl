@@ -1,0 +1,27 @@
+// shell-fedora-niri : démarrage et raccourcis.
+// Inclus à la fin de ~/.config/niri/config.kdl par install.sh :
+//   include "../quickshell/shell-fedora-niri/niri/shell-fedora-niri.kdl"
+// Placé après le reste, il remplace les anciens Mod+D, Mod+Z et touches volume / luminosité.
+
+spawn-at-startup "qs" "-c" "shell-fedora-niri"
+
+// Verrouillage après 5 min d'inactivité, et avant la mise en veille
+spawn-at-startup "swayidle" "-w" \
+    "timeout" "300" "qs -c shell-fedora-niri ipc call verrou verrouiller" \
+    "before-sleep" "qs -c shell-fedora-niri ipc call verrou verrouiller" \
+    "lock" "qs -c shell-fedora-niri ipc call verrou verrouiller"
+
+binds {
+    Mod+D hotkey-overlay-title="Lanceur" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "lanceur" "basculer"; }
+    Mod+Z hotkey-overlay-title="Plein écran" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "pleinecran" "basculer"; }
+
+    // Volume : wpctl règle PipeWire, l'OSD du shell suit tout seul
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+
+    // Luminosité : le shell règle (brightnessctl) et affiche l'OSD
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "luminosite" "monter"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "luminosite" "baisser"; }
+}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Lanceur : rubrique Wallpaper</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Adwaita Sans';font-weight:400;font-style:normal;font-display:swap;src:url(/_blob/ad737cae735aa22a02340ce2796aa6b3) format('woff2')}
+@font-face{font-family:'Adwaita Sans';font-weight:600;font-style:normal;font-display:swap;src:url(/_blob/ad48c66701de481e215339004ca1b0fa) format('woff2')}
+body{margin:0}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent,#bb4f4f);outline-offset:2px}
+.f-lune{background:#3f6c7f url(/_blob/d950f3ace4af3ca724c8f9be69282151) center / cover no-repeat}
+.f-brume{background:radial-gradient(circle at 68% 38%, #f3efe4 0 7%, rgba(243,239,228,0) 7.5%), linear-gradient(180deg, #9fb8c4 0%, #d6dfe1 58%, #7d97a3 58.5%, #5f7a86 100%)}
+.f-dune{background:radial-gradient(ellipse 70% 50% at 28% 108%, #b36f3c 0 99%, rgba(0,0,0,0) 100%), radial-gradient(ellipse 80% 55% at 82% 112%, #94562f 0 99%, rgba(0,0,0,0) 100%), linear-gradient(180deg, #f3d2a6, #e5a46c)}
+.f-nuit{background:radial-gradient(circle at 72% 28%, #f4e9c8 0 4%, rgba(244,233,200,0) 4.5%), radial-gradient(ellipse 90% 40% at 50% 112%, #0a1320 0 99%, rgba(0,0,0,0) 100%), linear-gradient(180deg, #0d1b2e, #2a4266)}
+.f-foret{background:radial-gradient(ellipse 65% 50% at 18% 115%, #1f3b2d 0 99%, rgba(0,0,0,0) 100%), radial-gradient(ellipse 70% 55% at 78% 118%, #2e5442 0 99%, rgba(0,0,0,0) 100%), radial-gradient(ellipse 90% 60% at 50% 122%, #4b7560 0 99%, rgba(0,0,0,0) 100%), linear-gradient(180deg, #c3d4c0, #8fae9a)}
+.f-ardoise{background:linear-gradient(135deg, #414b58, #232830)}
+.f-corail{background:radial-gradient(circle at 30% 70%, #f2b8a2 0 18%, rgba(242,184,162,0) 18.5%), linear-gradient(160deg, #e7a08a, #9e3f45)}
+.f-lac{background:radial-gradient(ellipse 12% 7% at 50% 52%, #fbe9c6 0 99%, rgba(0,0,0,0) 100%), linear-gradient(180deg, #d7e5ec 0 52%, #6d98ad 52.5%, #3c6a80 100%)}
+.fond{position:absolute;inset:0;transition:opacity 600ms ease-in-out}
+.q::placeholder{color:inherit;opacity:.5}
+</style>
+</helmet>
+<div style="--accent: {{accent}}; --survol: {{t.survol}}; width: 1440px; height: 900px; position: relative; overflow: hidden; background: #3f6c7f; font-family: 'Adwaita Sans', system-ui, sans-serif; color: {{t.shText}}">
+
+  <!-- Le fond d'écran : le nouveau arrive en fondu (600 ms) par-dessus l'ancien -->
+  <sc-for list="{{fonds}}" as="f" hint-placeholder-count="1">
+    <div class="fond {{f.cls}}" style="opacity: {{f.opacite}}" aria-hidden="true"></div>
+  </sc-for>
+
+  <!-- Fenêtres (Niri) -->
+  <div style="position: absolute; top: 36px; left: 16px; width: 360px; height: 848px; border-radius: 12px; background: {{t.winAlt}}; border: 1px solid {{t.winBorder}}; box-sizing: border-box"></div>
+  <div style="position: absolute; top: 36px; left: 1064px; width: 360px; height: 848px; border-radius: 12px; background: {{t.win}}; border: 2px solid {{accent}}; box-sizing: border-box"></div>
+
+  <!-- Barre complète -->
+  <div style="position: absolute; top: 0; left: 0; right: 0; height: 28px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: {{t.glass}}; color: {{t.shText}}; font-size: 13px; font-weight: 600">
+    <div style="display: flex; align-items: center; gap: 6px; width: 200px; padding-left: 10px; box-sizing: border-box" role="group" aria-label="Espaces de travail">
+      <span style="width: 22px; height: 8px; border-radius: 4px; background: {{t.shText}}"></span>
+      <span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.wsOff}}"></span>
+      <span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.wsOff}}"></span>
+    </div>
+    <div style="padding: 0 10px">mar. 15 déc. 15:02</div>
+    <div style="width: 200px; display: flex; justify-content: flex-end">
+      <span role="img" aria-label="Wi-Fi, son, batterie 78 %" style="display: flex; align-items: center; gap: 8px; height: 22px; padding: 0 10px; font-size: 12px; font-weight: 400">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.wifi.d}}" fill="currentColor"></path></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.son.d}}" fill="currentColor"></path><path d="{{ic.son.f}}" fill="currentColor" opacity="0.35"></path></svg>
+        <span style="display: flex; align-items: center; gap: 4px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.batterie.d}}" fill="currentColor"></path><path d="{{ic.batterie.f}}" fill="currentColor" opacity="0.35"></path></svg>78 %</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Lanceur (Super+D) : « wallpaper » ajoute la rubrique Wallpaper sous Fichiers ; pas de voile, pour voir le fond changer -->
+  <section aria-label="Lanceur" style="position: absolute; top: 180px; left: 400px; width: 640px; box-sizing: border-box; border-radius: 20px; background: {{t.glass}}; border: 1px solid {{t.glassBorder}}; box-shadow: {{t.shadow}}; overflow: hidden">
+    <label style="display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 24px; border-bottom: 1px solid {{t.glassBorder}}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: {{t.shSub}}"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher</span>
+      <input class="q" type="text" value="wallpaper" readonly="readonly" placeholder="Rechercher des applications et des fichiers" style="flex: 1; background: transparent; border: 0; outline: none; color: {{t.shText}}; font: 400 20px 'Adwaita Sans', system-ui, sans-serif">
+    </label>
+
+    <div tabindex="0" aria-label="Résultats" style="max-height: 360px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: {{t.wsOff}} transparent; padding: 8px; display: flex; flex-direction: column; gap: 2px">
+      <div style="font-size: 12px; font-weight: 600; color: {{t.shSub}}; padding: 8px 14px 4px">Fichiers</div>
+      <sc-for list="{{fichiers}}" as="r" hint-placeholder-count="3">
+        <a href="#" onMouseEnter="{{r.survoler}}" style="display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 14px; border-radius: 12px; background: {{r.fond}}; color: {{r.texte}}; text-decoration: none; flex-shrink: 0">
+          <span style="width: 32px; display: flex; justify-content: center"><img src="{{r.icone}}" alt="" style="width: 24px; height: 24px"></span>
+          <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{r.nom}}</span><span style="font-size: 12px; color: {{r.sous}}">{{r.dossier}}</span></span>
+          <sc-if value="{{r.actif}}" hint-placeholder-val="{{ false }}"><span style="margin-left: auto; font-size: 12px">↵ Ouvrir</span></sc-if>
+        </a>
+      </sc-for>
+      <div style="font-size: 12px; font-weight: 600; color: {{t.shSub}}; padding: 12px 14px 4px">Wallpaper</div>
+      <!-- Tout le contenu de ~/Pictures/Wallpapers ; miniature à la place de l'icône -->
+      <sc-for list="{{wallpapers}}" as="r" hint-placeholder-count="8">
+        <a href="#" onMouseEnter="{{r.survoler}}" style="display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 14px; border-radius: 12px; background: {{r.fond}}; color: {{r.texte}}; text-decoration: none; flex-shrink: 0">
+          <span class="{{r.cls}}" aria-hidden="true" style="width: 32px; height: 32px; border-radius: 6px; flex-shrink: 0"></span>
+          <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{r.nom}}</span><span style="font-size: 12px; color: {{r.sous}}">{{r.dossier}}</span></span>
+          <sc-if value="{{r.actif}}" hint-placeholder-val="{{ false }}"><span style="margin-left: auto; font-size: 12px">↵ Ouvrir</span></sc-if>
+        </a>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 18px; height: 40px; padding: 0 22px; border-top: 1px solid {{t.glassBorder}}; font-size: 12px; color: {{t.shSub}}">
+      <span><b style="font-weight: 600; color: {{t.shText}}">↑↓</b> Naviguer</span>
+      <span><b style="font-weight: 600; color: {{t.shText}}">↵</b> Ouvrir</span>
+      <span><b style="font-weight: 600; color: {{t.shText}}">Échap</b> Fermer</span>
+      <!-- Seulement sur une ligne Wallpaper ; ici cliquable pour essayer (dans le shell : Ctrl+W, le lanceur reste ouvert) -->
+      <sc-if value="{{surFond}}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{appliquer}}" style="border: 0; padding: 0; background: transparent; font: inherit; font-size: 12px; color: {{t.shSub}}; cursor: pointer"><b style="font-weight: 600; color: {{t.shText}}">Ctrl+W</b> Définir comme fond d'écran</button>
+      </sc-if>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"$preview":{"width":1440,"height":900}}'>
+// Mêmes jetons que les autres planches (barre = panneaux, 15 déc.). Sombre et mixte : shell identique.
+const SHELL = {
+  sombre: { glass: '#18232b', glassBorder: 'rgba(255,255,255,0.1)', shadow: '0 20px 50px rgba(0,0,0,0.45)', shText: 'rgba(255,255,255,0.92)', shSub: 'rgba(255,255,255,0.72)', wsOff: 'rgba(255,255,255,0.35)', survol: 'rgba(255,255,255,0.06)' },
+  clair: { glass: '#f5f0e7', glassBorder: 'rgba(0,0,0,0.08)', shadow: '0 20px 50px rgba(0,0,0,0.18)', shText: 'rgba(0,0,0,0.87)', shSub: 'rgba(0,0,0,0.6)', wsOff: 'rgba(0,0,0,0.3)', survol: 'rgba(0,0,0,0.05)' }
+};
+const APPS = {
+  sombre: { win: '#1b1c21', winAlt: '#15161a', winBorder: 'rgba(255,255,255,0.06)' },
+  clair: { win: '#ffffff', winAlt: '#fafafb', winBorder: 'rgba(0,0,0,0.08)' }
+};
+// Fonds d'exemple du dossier Wallpapers ; l'accent simule ce que matugen tire de chaque image.
+const FONDS = [
+  { id: 'lune', nom: 'La lune', accent: '#bb4f4f' },
+  { id: 'brume', nom: 'Brume', accent: '#3f6c7f' },
+  { id: 'dune', nom: 'Dune', accent: '#94652a' },
+  { id: 'nuit', nom: 'Nuit', accent: '#3584e4' },
+  { id: 'foret', nom: 'Forêt', accent: '#3f7155' },
+  { id: 'ardoise', nom: 'Ardoise', accent: '#56657a' },
+  { id: 'corail', nom: 'Corail', accent: '#a8434a' },
+  { id: 'lac', nom: 'Lac', accent: '#2f6f8c' }
+];
+const PI = {
+  wifi: { d: 'M 0,4 C 2.1,2.1 4.9,1 8,1 c 3.1,0 5.9,1.1 8,3 L 8,15 Z' },
+  son: { d: 'M 8,1 4,5 H 1 V 11 H 4 L 8,15 Z M 10,5 V 11 C 11.06,10.42 11.79,9.3 11.79,8 11.79,6.7 11.07,5.58 10,5 Z', f: 'M 10,1 V 2.5 C 12.32,3.24 14,5.43 14,8 14,10.57 12.32,12.76 10,13.5 V 15 C 13.15,14.22 15.5,11.4 15.5,8 15.5,4.6 13.15,1.78 10,1 Z' },
+  batterie: { d: 'M 3,5 V 14 C 3,14.55 3.446,15 4,15 H 12 C 12.554,15 13,14.55 13,14 V 5 Z', f: 'M 6,1 V 2 H 3 V 14 C 3,14.55 3.446,15 4,15 H 12 C 12.554,15 13,14.55 13,14 V 2 H 10 V 1 Z' }
+};
+const FICHIERS = [
+  { id: 'f1', nom: 'Wallpaper.md', dossier: '~/Documents/Notes', icone: '/_blob/04383295ccac95078fe5b38abcf51730' },
+  { id: 'f2', nom: 'wallpaper', dossier: '~/Projets/shell', icone: '/_blob/8645be9072b8ae378ed5f89179e7cfbe' },
+  { id: 'f3', nom: 'Wallpapers', dossier: '~/Pictures', icone: '/_blob/8645be9072b8ae378ed5f89179e7cfbe' }
+];
+const FICHIER_IMG = { lune: 'lune.jpg', brume: 'brume.png', dune: 'dune.jpg', nuit: 'nuit.jpg', foret: 'foret.jpg', ardoise: 'ardoise.png', corail: 'corail.jpg', lac: 'lac.jpg' };
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { choix: 'lune', actif: 'lune' }; }
+  renderVals() {
+    const theme = this.props.theme ?? 'sombre';
+    const t = Object.assign({}, SHELL[theme === 'clair' ? 'clair' : 'sombre'], APPS[theme === 'sombre' ? 'sombre' : 'clair']);
+    const actuel = FONDS.find(f => f.id === this.state.choix) ?? FONDS[0];
+    const accent = actuel.accent;
+    // Ligne active (survol ou flèches) : fond accent, texte blanc, comme le reste du lanceur
+    const ligne = (id) => {
+      const actif = id === this.state.actif;
+      return { actif, fond: actif ? accent : 'transparent', texte: actif ? '#ffffff' : t.shText, sous: actif ? 'rgba(255,255,255,0.85)' : t.shSub, survoler: () => this.setState({ actif: id }) };
+    };
+    const fichiers = FICHIERS.map(f => Object.assign({ nom: f.nom, dossier: f.dossier, icone: f.icone }, ligne(f.id)));
+    const wallpapers = FONDS.map(f => Object.assign({
+      nom: FICHIER_IMG[f.id], cls: 'f-' + f.id,
+      dossier: f.id === actuel.id ? "Fond d'écran actuel" : '~/Pictures/Wallpapers'
+    }, ligne(f.id)));
+    const surFond = FONDS.some(f => f.id === this.state.actif);
+    return {
+      t, ic: PI, accent, fonds: FONDS.map(f => ({ cls: 'f-' + f.id, opacite: f.id === actuel.id ? 1 : 0 })),
+      fichiers, wallpapers, surFond,
+      appliquer: () => { if (surFond) this.setState({ choix: this.state.actif }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
