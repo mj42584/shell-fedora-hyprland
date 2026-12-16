@@ -47,9 +47,43 @@ PanelWindow {
         Etat.glyphes = "";
     }
 
+    // Changement d'onglet ou de catégorie : le contenu arrive en fondu, 8 px du côté où l'on va (Mouvement, CLAUDE.md)
+    property real glisse: 0
+    property real fondu: 1
+    ParallelAnimation {
+        id: entree
+        NumberAnimation {
+            target: fenetre
+            property: "glisse"
+            to: 0
+            duration: Theme.dureeOuvrir
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+            target: fenetre
+            property: "fondu"
+            from: 0
+            to: 1
+            duration: Theme.dureeOuvrir
+            easing.type: Easing.OutCubic
+        }
+    }
+    function animer(sens) {
+        glisse = Theme.decalageMax * sens;
+        entree.restart();
+    }
+
+    property string ongletPrecedent: ""
     onOngletChanged: {
+        const avant = ongletPrecedent;
+        ongletPrecedent = onglet;
         if (!ouvert)
             return;
+        // À l'ouverture, c'est le panneau qui s'anime ; ensuite, le contenu
+        if (avant !== "") {
+            const ordre = onglets.map(o => o[0]);
+            animer(ordre.indexOf(onglet) > ordre.indexOf(avant) ? 1 : -1);
+        }
         champ.text = "";
         champ.forceActiveFocus();
         choix = 0;
@@ -69,6 +103,8 @@ PanelWindow {
     property int categorieCaracteres: 0
     readonly property int categorie: onglet === "caracteres" ? categorieCaracteres : categorieEmojis
     function choisirCategorie(i) {
+        if (i !== categorie)
+            animer(i > categorie ? 1 : -1);
         if (onglet === "caracteres")
             categorieCaracteres = i;
         else
@@ -293,8 +329,9 @@ PanelWindow {
             // ---- Grille (émojis, caractères) ----
             GridView {
                 id: vueGrille
+                opacity: fenetre.fondu
                 visible: fenetre.surGrille
-                x: 12
+                x: 12 + fenetre.glisse
                 y: haut.y + haut.height + 8
                 width: parent.width - 24
                 height: pied.y - y - 8
@@ -346,8 +383,9 @@ PanelWindow {
             // ---- Presse-papiers ----
             ListView {
                 id: vueListe
+                opacity: fenetre.fondu
                 visible: fenetre.onglet === "presse"
-                x: 12
+                x: 12 + fenetre.glisse
                 y: haut.y + haut.height + 8
                 width: parent.width - 24
                 height: pied.y - y - 8

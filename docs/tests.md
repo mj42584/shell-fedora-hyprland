@@ -78,7 +78,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
       Ctrl+C le copie seulement ; Suppr ou la corbeille le supprime ; la recherche filtre les textes.
 - [ ] Épingle (ou Ctrl+P) : l'élément passe en tête, garde son épingle accent ; « Tout effacer » vide le reste,
       l'épinglé reste, même après un redémarrage du shell.
-- [ ] Ctrl+Tab : onglet Émojis ; grille en couleur (police Noto Color Emoji), catégories en haut, Tab pour la suivante ;
+- [ ] Ctrl+Tab : onglet Émojis, le contenu arrive en fondu avec un léger glissement (pareil en changeant de catégorie) ; grille en couleur (police Noto Color Emoji), catégories en haut, Tab pour la suivante ;
       flèches pour se déplacer, nom en français en pied ; « coeur » ou « chat » trouve les bons émojis ; ↵ insère l'émoji.
 - [ ] Main du bouton de ton : chaque clic change le ton ; 👋 et les autres mains suivent ; la catégorie Récents se remplit.
 - [ ] Onglet Caractères : « arrow » ou « U+2192 » trouve →, « euro » trouve € ; ↵ insère le caractère.
