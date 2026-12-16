@@ -14,6 +14,8 @@ Singleton {
     // Nom de l'écran (sortie) où le panneau a été ouvert
     property string ecranPanneau: ""
     property bool lanceurOuvert: false
+    // Panneau Super+V, par son onglet ouvert : "" | "presse" | "emojis" | "caracteres"
+    property string glyphes: ""
     // "" | "eteindre" | "redemarrer"
     property string extinction: ""
     property bool verrouille: false
@@ -34,6 +36,7 @@ Singleton {
 
     function ouvrir(nom, ecran) {
         lanceurOuvert = false;
+        glyphes = "";
         ecranPanneau = ecran;
         panneau = nom;
     }

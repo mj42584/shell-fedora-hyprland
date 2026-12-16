@@ -71,5 +71,20 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
       puis l'accent suit (matugen) ; ↵ ouvre l'image ; le fond suit au verrouillage et dans la vue d'ensemble de Niri.
 - [ ] matugen : générer `couleurs.json` (voir `matugen/README.md`) ; l'accent et les fonds suivent.
 
+## 7. Presse-papiers, émojis et caractères (`Super+V`)
+- [ ] Copier deux textes et une image (capture d'écran), puis `Super+V` : panneau centré, onglet Presse-papiers,
+      le plus récent en haut, l'image en miniature.
+- [ ] ↑↓ puis ↵ (ou clic) : le panneau se ferme et l'élément est collé dans la fenêtre active (wtype) ;
+      Ctrl+C le copie seulement ; Suppr ou la corbeille le supprime ; la recherche filtre les textes.
+- [ ] Épingle (ou Ctrl+P) : l'élément passe en tête, garde son épingle accent ; « Tout effacer » vide le reste,
+      l'épinglé reste, même après un redémarrage du shell.
+- [ ] Ctrl+Tab : onglet Émojis ; grille en couleur (police Noto Color Emoji), catégories en haut, Tab pour la suivante ;
+      flèches pour se déplacer, nom en français en pied ; « coeur » ou « chat » trouve les bons émojis ; ↵ insère l'émoji.
+- [ ] Main du bouton de ton : chaque clic change le ton ; 👋 et les autres mains suivent ; la catégorie Récents se remplit.
+- [ ] Onglet Caractères : « arrow » ou « U+2192 » trouve →, « euro » trouve € ; ↵ insère le caractère.
+- [ ] Un second `Super+V`, Échap ou un clic à côté ferme ; `Super+D` ferme le panneau et ouvre le lanceur.
+- [ ] Dans un terminal (Ctrl+Maj+V pour coller), les émojis et caractères s'insèrent bien ; l'historique
+      se colle avec Ctrl+V : noter si le terminal ne le prend pas.
+
 ## À me signaler
 Les messages `WARN` ou `ERROR` du terminal, et une capture de ce qui ne ressemble pas à la maquette.
