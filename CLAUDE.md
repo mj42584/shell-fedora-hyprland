@@ -115,9 +115,14 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     en bas : nombre de notifications, clavier, Wi-Fi, batterie, éteindre.
 11. **Mot de passe administrateur** (agent polkit) : même base que le verrouillage dans un dialogue modal (comme GNOME) :
     « Authentification requise », message de l'appli, avatar + nom, champ mot de passe, erreur, Détails (action, programme), Annuler / Authentifier.
-12. **Capture d'écran** (16 déc., comme GNOME, dont l'outil fait partie de gnome-shell et ne tourne pas sous Niri) : `Impr. écran` ou le bouton Capture du centre de contrôle
-    ouvre une pilule en bas au centre (écran actif) : Zone / Écran / Fenêtre (coché = accent), pointeur, bouton de capture accent, fermer.
-    ← / →, P, Entrée, Échap. Niri capture : Zone ouvre sa sélection, Écran et Fenêtre (la fenêtre active) capturent tout de suite. Pas d'enregistrement vidéo.
+12. **Capture d'écran** (16 déc., comme GNOME, dont l'outil fait partie de gnome-shell et ne tourne pas sous Niri) : `Impr. écran` ou le bouton Capture du centre de contrôle.
+    Zone : écran assombri à 50 % autour d'une zone **modifiable** (cadre blanc, poignées aux coins ; un bord ou un coin redimensionne,
+    l'intérieur déplace, ailleurs on trace une nouvelle zone ; gardée d'une fois sur l'autre). Écran : cadre blanc autour de l'écran.
+    Panneau en bas au centre (64 px du bord, arrondi 20) : Zone / Écran / Fenêtre (80×64, coché = accent) ; dessous Image / Vidéo (segmenté),
+    bouton de capture rond 56 (anneau + disque, accent en vidéo), pointeur ; bouton fermer posé sur le coin haut droit.
+    ← / →, V (image / vidéo), P, Entrée, Échap. Image : grim → presse-papiers + `~/Pictures/Screenshots` + notification ; Fenêtre = fenêtre active (Niri).
+    Vidéo (pas de Fenêtre, comme GNOME) : wf-recorder → `~/Videos/Screencasts`, sans son ; pilule d'enregistrement (point accent, durée, arrêt)
+    en bas au centre ; `Impr. écran` arrête aussi.
 
 Pas de dock, pas d'icônes d'applis dans la barre, pas de widgets de bureau. Niri fournit déjà la vue d'ensemble.
 

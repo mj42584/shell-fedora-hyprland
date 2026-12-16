@@ -27,8 +27,9 @@ etape "1. Paquets"
 sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkManager bluez upower \
   power-profiles-daemon brightnessctl polkit xdg-desktop-portal-gnome \
   adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme \
-  matugen swayidle gammastep python3-gobject qt6-qtimageformats
-for c in qs matugen swayidle gammastep brightnessctl; do
+  matugen swayidle gammastep python3-gobject qt6-qtimageformats \
+  grim wf-recorder wl-clipboard libnotify
+for c in qs matugen swayidle gammastep brightnessctl grim wf-recorder wl-copy notify-send; do
   command -v "$c" >/dev/null || note "attention : $c introuvable après dnf (paquet absent des dépôts ?)"
 done
 
