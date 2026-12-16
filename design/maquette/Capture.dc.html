@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Outil de capture d'écran</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.wall{background:#3f6c7f url(/_blob/d950f3ace4af3ca724c8f9be69282151) center / cover no-repeat}
+@font-face{font-family:'Adwaita Sans';font-weight:400;font-style:normal;font-display:swap;src:url(/_blob/ad737cae735aa22a02340ce2796aa6b3) format('woff2')}
+@font-face{font-family:'Adwaita Sans';font-weight:600;font-style:normal;font-display:swap;src:url(/_blob/ad48c66701de481e215339004ca1b0fa) format('woff2')}
+body{margin:0}
+.cap-b{border:0;cursor:pointer;font-family:inherit;transition:background-color 120ms}
+.cap-b:hover{filter:brightness(1.12)}
+.cap-b:focus-visible{outline:2px solid #bb4f4f;outline-offset:2px}
+</style>
+</helmet>
+<div class="wall" style="width: 1440px; height: 900px; position: relative; overflow: hidden; font-family: 'Adwaita Sans', system-ui, sans-serif">
+  <div style="position: absolute; top: 36px; left: 16px; width: 540px; height: 848px; border-radius: 12px; background: {{w.winAlt}}; border: 1px solid {{w.border}}"></div>
+  <div style="position: absolute; top: 36px; left: 572px; width: 720px; height: 848px; border-radius: 12px; background: {{w.win}}; border: 1px solid {{w.border}}"></div>
+  <div style="position: absolute; top: 36px; left: 1308px; width: 600px; height: 848px; border-radius: 12px; background: {{w.winAlt}}; border: 1px solid {{w.border}}"></div>
+  <div style="position: absolute; top: 0; left: 0; right: 0; height: 28px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: {{t.panel}}; border-bottom: 1px solid {{t.barBorder}}; color: {{t.text}}; font-size: 13px; font-weight: 600">
+    <div style="display: flex; align-items: center; gap: 6px; width: 200px; padding-left: 10px; box-sizing: border-box" aria-label="Espaces de travail">
+      <span style="width: 22px; height: 8px; border-radius: 4px; background: {{t.text}}"></span>
+      <span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.off}}"></span>
+      <span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.off}}"></span>
+    </div>
+    <div style="padding: 0 10px">mer. 16 déc. 11:12</div>
+    <div style="width: 200px; display: flex; justify-content: flex-end; font-size: 12px; font-weight: 400">78 %</div>
+  </div>
+
+  <div role="toolbar" aria-label="Capture d'écran" style="position: absolute; left: 470px; top: 764px; width: 500px; height: 72px; box-sizing: border-box; padding: 12px; display: flex; align-items: center; gap: 8px; border-radius: 36px; background: {{t.panel}}; border: 1px solid {{t.border}}; box-shadow: 0 20px 50px {{t.shadow}}">
+    <sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+      <button class="cap-b" aria-pressed="{{m.on}}" onClick="{{m.pick}}" style="width: 96px; height: 48px; flex: none; border-radius: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 600; background: {{m.bg}}; color: {{m.fg}}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{m.d}}" fill="currentColor"></path></svg>{{m.label}}
+      </button>
+    </sc-for>
+    <span style="width: 8px; flex: none"></span>
+    <button class="cap-b" aria-label="Afficher le pointeur" aria-pressed="{{pointer.on}}" onClick="{{pointer.toggle}}" style="width: 48px; height: 48px; flex: none; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: {{pointer.bg}}; color: {{pointer.fg}}; opacity: {{pointer.opacity}}">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.input_mouse}}" fill="currentColor"></path></svg>
+    </button>
+    <button class="cap-b" aria-label="Capturer" onClick="{{shoot}}" style="width: 48px; height: 48px; flex: none; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: #bb4f4f; color: #ffffff">
+      <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.applets_screenshooter}}" fill="currentColor"></path></svg>
+    </button>
+    <button class="cap-b" aria-label="Fermer" style="width: 36px; height: 36px; flex: none; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: {{t.button}}; color: {{t.text}}">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ic.window_close}}" fill="currentColor"></path></svg>
+    </button>
+  </div>
+  <sc-if value="{{flash}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 470px; top: 724px; width: 500px; text-align: center; font-size: 12px; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.6)">{{flashText}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"$preview":{"width":1440,"height":900}}'>
+// Icônes symboliques Papirus (16 px, tracés repris tels quels).
+const IC = {"edit_select_all": "M 2 1 C 2 1 1 1.0186 1 2 L 1 3 L 3 3 L 3 1 L 2 1 z M 5 1 L 5 3 L 7 3 L 7 1 L 5 1 z M 9 1 L 9 3 L 11 3 L 11 1 L 9 1 z M 13 1 L 13 3 L 15 3 L 15 2 C 15 1.01859 14 1 14 1 L 13 1 z M 1 5 L 1 7 L 3 7 L 3 5 L 1 5 z M 5 5 L 5 11 L 11 11 L 11 5 L 5 5 z M 13 5 L 13 7 L 15 7 L 15 5 L 13 5 z M 1 9 L 1 11 L 3 11 L 3 9 L 1 9 z M 13 9 L 13 11 L 15 11 L 15 9 L 13 9 z M 1 13 L 1 14 C 1 14.98141 2 15 2 15 L 3 15 L 3 13 L 1 13 z M 5 13 L 5 15 L 7 15 L 7 13 L 5 13 z M 9 13 L 9 15 L 11 15 L 11 13 L 9 13 z M 13 13 L 13 15 L 14 15 C 14 15 15 14.9814 15 14 L 15 13 L 13 13 z", "video_display": "M 2,0 C 0,0 0,2 0,2 V 11 C 0,11 0,13 2,13 H 14 C 14,13 16,13 16,11 V 2 C 16,2 16,0 14,0 Z M 2,2 H 14 V 11 H 2 Z M 3,15 V 16 H 13 V 15 C 13,14 12,14 12,14 H 4 C 4,14 3,14 3,15 Z", "focus_windows": "M 6.5,1 C 6,1 6,1.5 6,1.5 V 9.5 C 6,10 6.5,10 6.5,10 H 15.5 C 15.5,10 16,10 16,9.5 V 1.5 C 16,1 15.5,1 15.5,1 Z M 8,4 H 14 V 8 H 8 Z M 1.5,6 C 1.5,6 1,6 1,6.5 V 14.5 C 1,15 1.5,15 1.5,15 H 10.5 C 10.5,15 11,15 11,14.5 V 11 H 9 V 13 H 3 V 9 H 5 V 6 Z", "input_mouse": "M 8,0 C 5.23,0 3,2.45 3,5.5 V 10.5 C 3,13.55 5.23,16 8,16 10.77,16 13,13.55 13,10.5 V 5.5 C 13,2.45 10.77,0 8,0 Z M 8,3 C 8.55,3 9,3.45 9,4 V 6 C 9,6.55 8.55,7 8,7 7.45,7 7,6.55 7,6 V 4 C 7,3.45 7.45,3 8,3 Z", "applets_screenshooter": "M 8 0 A 8 8 0 0 0 0 8 A 8 8 0 0 0 8 16 A 8 8 0 0 0 16 8 A 8 8 0 0 0 8 0 z M 8 3 C 8.1860201 3.0007044 8.3718558 3.0117893 8.5566406 3.0332031 L 6.2675781 6.9980469 L 4.6875 4.2636719 C 5.6002491 3.4519809 6.7785472 3.0024768 8 3 z M 9.5820312 3.2617188 C 10.922219 3.7103064 12.009971 4.7051059 12.576172 6 L 8 6 L 9.5820312 3.2617188 z M 3.9804688 5.0371094 L 6.2675781 9 L 3.1054688 9 C 3.036799 8.6710577 3.00146 8.3360306 3 8 C 3.0023272 6.9330556 3.3458922 5.8948322 3.9804688 5.0371094 z M 9.7324219 7 L 12.894531 7 C 12.963201 7.3289423 12.998536 7.6639694 13 8 C 12.997673 9.0669446 12.654108 10.105168 12.019531 10.962891 L 9.7324219 7 z M 9.7324219 9 L 11.3125 11.736328 C 10.399751 12.548019 9.2214528 12.9975 8 13 C 7.8133282 12.999368 7.6268383 12.988283 7.4414062 12.966797 L 9.7324219 9 z M 3.4238281 10 L 8 10 L 6.4179688 12.738281 C 5.0777808 12.289693 3.9900295 11.294894 3.4238281 10 z", "window_close": "M 5,4 C 4.4477,4 4,4.4477 4,5 4,5.2652 4.1055,5.5195 4.293,5.707 L 10.293,11.707 C 10.48,11.895 10.735,12 11,12 11.552,12 12,11.552 12,11 12,10.735 11.895,10.48 11.707,10.293 L 5.707,4.293 C 5.5195,4.1055 5.2652,4 5,4 Z M 5,12 C 4.4477,12 4,11.552 4,11 4,10.735 4.1055,10.48 4.293,10.293 L 10.293,4.293 C 10.48,4.105 10.735,4 11,4 11.552,4 12,4.448 12,5 12,5.265 11.895,5.52 11.707,5.707 L 5.707,11.707 C 5.5195,11.895 5.2652,12 5,12 Z"};
+const WIN = { sombre: { win: '#1b1c21', winAlt: '#15161a', border: 'rgba(255,255,255,0.06)' }, clair: { win: '#ffffff', winAlt: '#fafafb', border: 'rgba(0,0,0,0.08)' } };
+const TH = {
+  sombre: { panel: '#18232b', border: '#2f393f', barBorder: 'transparent', text: 'rgba(255,255,255,0.92)', off: 'rgba(255,255,255,0.35)', idle: 'rgba(255,255,255,0.08)', button: 'rgba(255,255,255,0.10)', shadow: 'rgba(0,0,0,0.45)' },
+  clair: { panel: '#f5f0e7', border: '#e1dcd4', barBorder: 'rgba(0,0,0,0.08)', text: 'rgba(0,0,0,0.87)', off: 'rgba(0,0,0,0.3)', idle: 'rgba(0,0,0,0.06)', button: 'rgba(0,0,0,0.08)', shadow: 'rgba(0,0,0,0.18)' }
+};
+const MODES = [
+  { id: 'zone', label: 'Zone', d: IC.edit_select_all, msg: 'Zone : la sélection de Niri s’ouvre' },
+  { id: 'ecran', label: 'Écran', d: IC.video_display, msg: 'Écran capturé : presse-papiers et ~/Pictures/Screenshots' },
+  { id: 'fenetre', label: 'Fenêtre', d: IC.focus_windows, msg: 'Fenêtre active capturée : presse-papiers et ~/Pictures/Screenshots' }
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 0, pointer: false, flash: false }; }
+  renderVals() {
+    const theme = this.props.theme ?? 'sombre';
+    const t = TH[theme === 'clair' ? 'clair' : 'sombre'];
+    const { mode, pointer, flash } = this.state;
+    const win = mode === 2;
+    return {
+      ic: IC, t, w: WIN[theme === 'sombre' ? 'sombre' : 'clair'],
+      modes: MODES.map((m, i) => ({ ...m, on: i === mode ? 'true' : 'false', bg: i === mode ? '#bb4f4f' : t.idle, fg: i === mode ? '#ffffff' : t.text, pick: () => this.setState({ mode: i, flash: false }) })),
+      pointer: { on: pointer ? 'true' : 'false', bg: pointer && !win ? '#bb4f4f' : t.idle, fg: pointer && !win ? '#ffffff' : t.text, opacity: win ? 0.4 : 1, toggle: () => { if (!win) this.setState({ pointer: !pointer }); } },
+      shoot: () => { this.setState({ flash: true }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ flash: false }), 2200); },
+      flash, flashText: MODES[mode].msg + (pointer && !win ? ' (avec le pointeur)' : '')
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._t); }
+}
+</script>
+</body>
+</html>

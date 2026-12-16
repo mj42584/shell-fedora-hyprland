@@ -28,4 +28,5 @@ C'est elle qui fait foi ; ce dossier en garde une copie dans le dépôt.
 | Mot de passe administrateur (polkit) | `Authentification` |
 | Éteindre ou redémarrer | `Eteindre` |
 | Mode plein écran (`Super+Z`) | `Plein-ecran` |
+| Capture d'écran (`Impr. écran`) | `Capture` (pas encore d'image dans `captures/`) |
 | Lanceur · rubrique Wallpaper · sombre / clair | `FondEcran`, `FondEcran-clair` |
