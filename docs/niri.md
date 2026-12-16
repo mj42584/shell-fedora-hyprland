@@ -40,6 +40,9 @@ binds {
     // Lanceur
     Mod+D hotkey-overlay-title="Lanceur" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "lanceur" "basculer"; }
 
+    // Capture d'écran : l'outil du shell (Zone / Écran / Fenêtre), comme GNOME
+    Print hotkey-overlay-title="Capture d'écran" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "capture" "ouvrir"; }
+
     // Plein écran : ni barre ni pastille ; un second Super+Z les remet
     Mod+Z hotkey-overlay-title="Plein écran" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "pleinecran" "basculer"; }
 
@@ -92,6 +95,7 @@ qs -c shell-fedora-niri ipc call panneau centre | notifications | fermer
 qs -c shell-fedora-niri ipc call panneau page wifi | bluetooth | energie | son | eteindre
 qs -c shell-fedora-niri ipc call barre basculer
 qs -c shell-fedora-niri ipc call pleinecran basculer
+qs -c shell-fedora-niri ipc call capture ouvrir
 qs -c shell-fedora-niri ipc call verrou verrouiller
 qs -c shell-fedora-niri ipc call luminosite monter | baisser
 qs -c shell-fedora-niri ipc call extinction eteindre | redemarrer

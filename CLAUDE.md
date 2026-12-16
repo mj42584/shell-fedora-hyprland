@@ -17,7 +17,7 @@ Réponds toujours en français.
 - **On repart de zéro** : aucune reprise de l'ancien dépôt monshell.
 - **Remplacement direct** de l'ancien shell (waybar, fuzzel…), sans période de transition.
 - **Barre ou pastille** : le choix est enregistré dans un fichier de config du shell ; un clic droit sur l'heure (barre ou pastille) passe de l'une à l'autre (15 déc. : la tuile « Barre » est retirée).
-- **Raccourcis Niri** : `Super+D` ouvre le lanceur, `Super+Z` bascule le mode plein écran. Le centre de contrôle s'ouvre à la souris. Pas de raccourci pour la bascule barre / pastille ni pour le verrouillage pour l'instant.
+- **Raccourcis Niri** : `Super+D` ouvre le lanceur, `Super+Z` bascule le mode plein écran, `Impr. écran` ouvre l'outil de capture (16 déc.). Le centre de contrôle s'ouvre à la souris. Pas de raccourci pour la bascule barre / pastille ni pour le verrouillage pour l'instant.
 - **Verrouillage automatique** après 5 minutes d'inactivité.
 - **Couleurs du fond d'écran** : le shell suit les couleurs produites par l'outil qui recolore depuis le fond d'écran (matugen dans la config actuelle).
   Les tokens ci-dessous sont les valeurs par défaut quand aucune palette n'est générée.
@@ -115,6 +115,9 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     en bas : nombre de notifications, clavier, Wi-Fi, batterie, éteindre.
 11. **Mot de passe administrateur** (agent polkit) : même base que le verrouillage dans un dialogue modal (comme GNOME) :
     « Authentification requise », message de l'appli, avatar + nom, champ mot de passe, erreur, Détails (action, programme), Annuler / Authentifier.
+12. **Capture d'écran** (16 déc., comme GNOME, dont l'outil fait partie de gnome-shell et ne tourne pas sous Niri) : `Impr. écran` ou le bouton Capture du centre de contrôle
+    ouvre une pilule en bas au centre (écran actif) : Zone / Écran / Fenêtre (coché = accent), pointeur, bouton de capture accent, fermer.
+    ← / →, P, Entrée, Échap. Niri capture : Zone ouvre sa sélection, Écran et Fenêtre (la fenêtre active) capturent tout de suite. Pas d'enregistrement vidéo.
 
 Pas de dock, pas d'icônes d'applis dans la barre, pas de widgets de bureau. Niri fournit déjà la vue d'ensemble.
 

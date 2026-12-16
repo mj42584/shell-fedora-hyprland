@@ -10,6 +10,7 @@ import qs.modules.lanceur
 import qs.modules.verrou
 import qs.modules.dialogues
 import qs.modules.fond
+import qs.modules.capture
 
 // Shell Quickshell pour Niri (voir CLAUDE.md). Lancement : qs -c shell-fedora-niri
 ShellRoot {
@@ -29,6 +30,7 @@ ShellRoot {
     Bulles {}
     Osd {}
     Lanceur {}
+    Capture {}
 
     Verrou {}
     Extinction {}

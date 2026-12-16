@@ -46,6 +46,8 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Touches volume : pilule en bas au centre, disparaît après 1,5 s ; muet affiche « Muet ».
 - [ ] Touches luminosité : idem.
 - [ ] `Super+D` : champ seul ; taper « fi » : Applications puis Fichiers ; ↑↓, Entrée, Échap.
+- [ ] Impr. écran (ou Capture dans le centre de contrôle) : barre de capture en bas au centre ; ← / → change Zone / Écran / Fenêtre, P le pointeur, Entrée capture, Échap ou un clic à côté ferme.
+- [ ] Zone ouvre la sélection de Niri ; Écran et Fenêtre capturent tout de suite, sans la barre dans l'image ; l'image est dans le presse-papiers et dans ~/Pictures/Screenshots.
 
 ## 5. Pastille et plein écran
 - [ ] Clic droit sur l'heure de la barre : bascule animée barre → pastille ; les fenêtres suivent. Clic droit sur la pastille : retour à la barre.

@@ -80,7 +80,7 @@ Item {
                     Accessible.name: "Capture d’écran"
                     onClicked: {
                         Etat.fermer();
-                        capture.start();
+                        Etat.captureOuverte = true;
                     }
                 }
                 BoutonRond {
@@ -300,12 +300,5 @@ Item {
                 coche: Reseau.avion, basculer: Reseau.basculerAvion
             }
         ]
-    }
-
-    // Laisser le panneau se fermer avant la capture
-    Timer {
-        id: capture
-        interval: Theme.dureeFermer + 50
-        onTriggered: Niri.action("Screenshot", { show_pointer: false })
     }
 }
