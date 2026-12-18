@@ -17,6 +17,8 @@ PanelWindow {
     implicitWidth: 1
     implicitHeight: 1
     exclusiveZone: 0
+    // Dans le vrai coin, par-dessus la zone réservée par la barre
+    WlrLayershell.exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "shell-fedora-niri-coin"
