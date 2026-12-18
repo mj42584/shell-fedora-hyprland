@@ -5,9 +5,9 @@
 
 spawn-at-startup "qs" "-c" "shell-fedora-niri"
 
-// Verrouillage après 5 min d'inactivité, et avant la mise en veille
+// Verrouillage après 5 min d'inactivité (sauf anti-veille actif), et avant la mise en veille
 spawn-at-startup "swayidle" "-w" \
-    "timeout" "300" "qs -c shell-fedora-niri ipc call verrou verrouiller" \
+    "timeout" "300" "qs -c shell-fedora-niri ipc call verrou inactivite" \
     "before-sleep" "qs -c shell-fedora-niri ipc call verrou verrouiller" \
     "lock" "qs -c shell-fedora-niri ipc call verrou verrouiller"
 

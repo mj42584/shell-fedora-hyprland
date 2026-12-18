@@ -6,7 +6,8 @@ Ce fichier décrit l'interface telle qu'elle est dessinée dans la maquette. En 
 Réponds toujours en français.
 
 ## Stack
-- Fedora, compositeur **Niri**, shell en **Quickshell** (QML), lancé avec `qs`
+- Fedora, compositeur **Niri** ou **Hyprland** (18 déc. : passage à Hyprland 0.57, config Lua ; Niri reste géré), shell en **Quickshell** (QML), lancé avec `qs`
+- Hyprland : module natif `Quickshell.Hyprland` (`services/Hypr.qml`), choisi par `services/Compositeur.qml` ; voir `docs/hyprland.md`
 - Config : `~/.config/quickshell/` ; démarrage via `spawn-at-startup "qs"` dans `~/.config/niri/config.kdl`
 - Pas de module Niri natif dans Quickshell : lire `niri msg --json event-stream` avec `Process` + `SplitParser`
   (événements utiles : `WorkspacesChanged`, `WorkspaceActivated`, focus de fenêtre/écran ; vérifier les champs avec `niri msg --json workspaces`)
@@ -60,7 +61,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 ## Éléments
 1. **Barre complète** (28 px, opaque) : à gauche les espaces de travail en points (l'actif s'étire en pilule 22×8 ;
    au changement d'espace, l'ancienne pilule rétrécit pendant que la nouvelle s'étire, pendant l'animation de Niri) ;
-   au centre date + heure, le témoin de confidentialité, puis le point de notification (ou la cloche barrée en Ne pas déranger) ;
+   au centre date + heure, le témoin de confidentialité, la tasse quand l'anti-veille est actif, puis le point de notification (ou la cloche barrée en Ne pas déranger) ;
    à droite une pilule Wi-Fi / son / batterie avec le pourcentage.
    Chaque zone (espaces, heure, pilule) prend un fond en pilule au survol, comme GNOME, et le garde tant que son panneau est ouvert.
    **Tout au clic, plus rien au survol** (15 déc., 2ᵉ série) : clic gauche sur la pilule → centre de contrôle ; sur l'heure →
@@ -68,8 +69,8 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
    Clic droit sur l'heure → pastille : un panneau ouvert se ferme d'abord, puis la barre change.
    Clic du milieu (molette, ou tap à trois doigts sur le pavé tactile) sur l'heure → plein écran, ou sortie du plein écran.
 2. **Mode pastille** (variante) : pas de barre. Une pastille centrée en haut (8 px du bord, 8 px jusqu'aux fenêtres) qui ne montre que l'heure,
-   le témoin de confidentialité et le point de notification (ou la cloche barrée en Ne pas déranger) ;
-   sa largeur s'adapte (64 px, +21 pour le témoin, +24 pour le point, +22 pour la cloche).
+   le témoin de confidentialité, la tasse de l'anti-veille et le point de notification (ou la cloche barrée en Ne pas déranger) ;
+   sa largeur s'adapte (64 px, +21 pour le témoin, +22 pour la tasse, +24 pour le point, +22 pour la cloche).
    Clic gauche : la pastille **s'étire en panneau** (même boîte, 400 px, ressort), l'heure reste visible en haut ;
    deux onglets segmentés « Notifications » (non lues + calendrier) et « Réglages » (centre de contrôle) ; par défaut Notifications
    s'il y a des non lues, sinon Réglages ; changement au clic ou avec ← / → ; le contenu glisse et la hauteur suit.
@@ -91,11 +92,14 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
    - Curseurs fins (piste 4 px remplie en accent, poignée ronde 20 px) : volume (bouton muet à gauche, flèche → sous-page Sortie son à droite),
      micro (seulement quand une appli l'utilise), luminosité.
    - Grille 2 colonnes, écart 12, boutons pilule 48 px (icône 16, titre en gras, sous-titre) ; coché = fond accent, partie flèche un peu plus claire, séparateur 1 px.
-     Dans l'ordre (7 tuiles) : Wi-Fi, Bluetooth, **Énergie** (sous-titre Performance / Équilibré / Économie, coché hors Équilibré),
+     Dans l'ordre (8 tuiles) : Wi-Fi, Bluetooth, **Énergie** (sous-titre Performance / Équilibré / Économie, coché hors Équilibré),
      Éclairage nocturne, Style sombre (coché = Sombre, décoché = Mixte ; Clair se choisit dans les paramètres, comme GNOME),
-     Ne pas déranger, Mode avion.
-   - **Sous-pages (écart assumé avec GNOME, façon Windows 11)** : la flèche de Wi-Fi, Bluetooth, Énergie, Sortie son, et le bouton Éteindre
-     ouvrent une sous-page qui remplace tout le contenu du panneau (glissement latéral 250 ms) ; le panneau garde la hauteur de la vue principale.
+     Ne pas déranger, Mode avion, **Anti-veille** (16 déc., inspiré de Caffeine : ni verrouillage ni veille automatiques ;
+     sous-titre = temps restant ; sa flèche ouvre la sous-page des durées : jusqu'à désactivation, 30 min, 1 h, 2 h ;
+     choisir une durée la coche et reste sur la sous-page ; actif, une tasse s'affiche à droite de l'heure ; non enregistré).
+   - **Sous-pages (écart assumé avec GNOME, façon Windows 11)** : la flèche de Wi-Fi, Bluetooth, Énergie, Anti-veille, Sortie son, et le bouton Éteindre
+     ouvrent une sous-page qui remplace tout le contenu du panneau (glissement latéral 250 ms) ; hauteur (16 déc.) : au plus celle de la vue principale, et le panneau se réduit au contenu
+     de la sous-page quand il est plus court (pas d'espace vide) ; au-delà, la liste défile.
      En-tête : retour ‹ + titre 20 px + interrupteur (si la tuile en a un) ; liste défilante (lignes 40 px, l'élément actif en tête, coché,
      barre de défilement) ; en pied, séparateur + « Paramètres … ». Retour par ‹ ou Échap. Pareil dans l'onglet Réglages de la pastille.
    - La limite de charge à 80 % n'est pas dans le centre de contrôle (elle est dans les paramètres d'alimentation, comme GNOME).

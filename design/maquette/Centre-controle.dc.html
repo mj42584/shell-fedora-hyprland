@@ -28,7 +28,7 @@ a{text-decoration:none}
 <!-- Base : les réglages rapides de GNOME (ligne système, curseurs, grille de boutons).
      Écart voulu avec GNOME : la flèche d'un bouton ouvre une sous-page qui remplace tout le panneau (façon Windows 11),
      au lieu d'un menu qui se déplie et allonge le panneau. Le panneau garde toujours la hauteur de la vue principale. -->
-<div style="--accent: {{accent}}; --survol: {{t.hover}}; position: relative; width: 400px; overflow: hidden; color: {{t.text}}; font-family: 'Adwaita Sans', system-ui, sans-serif; font-size: 13px">
+<div style="--accent: {{accent}}; --survol: {{t.hover}}; position: relative; width: 400px; height: {{rootH}}; transition: height 250ms cubic-bezier(.33,1,.68,1); overflow: hidden; color: {{t.text}}; font-family: 'Adwaita Sans', system-ui, sans-serif; font-size: 13px">
 
   <div class="vue" aria-hidden="{{subOpen}}" style="box-sizing: border-box; padding: 18px; display: flex; flex-direction: column; gap: 12px; visibility: {{mainVis}}; opacity: {{mainOp}}; transform: translateX({{mainX}})">
 
@@ -60,7 +60,7 @@ a{text-decoration:none}
     </div>
 
     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-      <sc-for list="{{grid}}" as="g" hint-placeholder-count="7">
+      <sc-for list="{{grid}}" as="g" hint-placeholder-count="8">
         <div style="display: flex; height: 48px; border-radius: 24px; overflow: hidden; background: {{g.bg}}; color: {{g.fg}}">
           <button onClick="{{g.tap}}" aria-pressed="{{g.on}}" style="flex: 1; min-width: 0; border: 0; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; background: transparent; color: inherit; text-align: left; cursor: pointer">
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex-shrink: 0"><g transform="{{g.i.tr}}"><path d="{{g.i.d}}" fill="currentColor"></path><path d="{{g.i.f}}" fill="currentColor" opacity="0.35"></path></g></svg>
@@ -125,7 +125,7 @@ a{text-decoration:none}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#bb4f4f","options":["#bb4f4f","#3f6c7f","#3584e4","#94652a"]},"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"temoin":{"editor":"enum","default":"micro","options":["aucun","micro","camera","ecran"]},"page":{"editor":"enum","default":"aucune","options":["aucune","wifi","bt","energie","audio","eteindre"]},"onTheme":{"editor":null},"dnd":{"editor":null},"onDnd":{"editor":null},"$preview":{"width":400,"height":472}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#bb4f4f","options":["#bb4f4f","#3f6c7f","#3584e4","#94652a"]},"theme":{"editor":"enum","default":"sombre","options":["sombre","mixte","clair"]},"temoin":{"editor":"enum","default":"micro","options":["aucun","micro","camera","ecran"]},"page":{"editor":"enum","default":"aucune","options":["aucune","wifi","bt","energie","audio","antiveille","eteindre"]},"onTheme":{"editor":null},"dnd":{"editor":null},"onDnd":{"editor":null},"caf":{"editor":null},"onCaf":{"editor":null},"onHeight":{"editor":null},"$preview":{"width":400,"height":532}}'>
 // Couleurs : shell sombre (sombre et mixte, comme GNOME) ou crème (clair). Bouton coché = accent, sa partie flèche un peu plus claire.
 const P = {
   sombre: { text: 'rgba(255,255,255,0.92)', sub: 'rgba(255,255,255,0.6)', btn: 'rgba(255,255,255,0.1)', arrowBg: 'rgba(255,255,255,0.15)', sepOff: 'rgba(255,255,255,0.25)', sep: 'rgba(255,255,255,0.1)', track: 'rgba(255,255,255,0.15)', hover: 'rgba(255,255,255,0.06)', row: 'rgba(255,255,255,0.08)', scroll: 'rgba(255,255,255,0.3)', swOff: 'rgba(255,255,255,0.25)' },
@@ -155,6 +155,7 @@ const PI = {
   night_light: { d: 'm 92.641732,685.28997 c -2.722529,0.10157 -5.231357,1.80685 -6.220533,4.56824 -1.302986,3.63742 0.515775,7.68743 4.095697,9.01134 2.71773,1.00506 5.656531,0.14514 7.483116,-1.90865 -1.308435,0.42914 -2.765217,0.45222 -4.157286,-0.0626 -3.324214,-1.22935 -5.028457,-4.97666 -3.818545,-8.35426 0.506669,-1.41443 1.452959,-2.51152 2.617551,-3.25409 z', f: '', tr: 'translate(-84.000012,-684.28996)' },
   display_brightness: { d: 'm8 0.721-2.1893 2.2793h-2.8105v2.8105l-2.2793 2.1892 2.2793 2.221v2.779h2.8105l2.1893 2.279 2.221-2.279h2.779v-2.779l2.279-2.221-2.279-1.9997v-3h-2.779zm0 3.2793c2.21 0 4 1.79 4 3.9997 0 2.21-1.79 4-4 4-2.2098 0-3.9998-1.79-3.9998-4 0-2.2097 1.79-3.9997 3.9998-3.9997zm0 1c-1.6567 0-2.9998 1.3431-2.9998 2.9997 0 1.657 1.3431 3 2.9998 3z', f: '', tr: '' },
   notifications_disabled: { d: '', f: 'm8 1c-0.55 0-1 0.45-1 1 0 0.03-2.344e-4 0.0696094 0.0097656 0.0996094-0.4968 0.0998-0.959125 0.2854312-1.390625 0.5195312l7.3808594 7.3808594v-1-2c0-2.43-1.719966-4.4403906-4.0097656-4.9003906 0.01-0.03 0.0097656-0.0696094 0.0097656-0.0996094 0-0.55-0.45-1-1-1zm-5.5 0.5-1.5 1.5 2.3066406 2.3066406c-0.1940181 0.5282706-0.3066406 1.0952531-0.3066406 1.6933594v4.5l-2 2v0.5h2 9l1.5 1.5 1.5-1.5-12.5-12.5zm3.7695312 13.5c0.3600001 0.62 1.0204688 1 1.7304688 1s1.3704688-0.38 1.7304688-1h-3.4609376z', tr: '' },
+  caffeine: { d: 'M 5,1 H 6 V 4.5 H 5 Z M 7.5,1 H 8.5 V 4.5 H 7.5 Z M 2,6 H 11 V 10 C 11,12.21 9.21,14 7,14 H 6 C 3.79,14 2,12.21 2,10 Z M 11,7 H 12.5 C 13.6,7 14.5,7.9 14.5,9 14.5,10.1 13.6,11 12.5,11 H 11 V 9.5 H 12.5 C 12.78,9.5 13,9.28 13,9 13,8.72 12.78,8.5 12.5,8.5 H 11 Z', f: '', tr: '' },
   airplane_mode: { d: 'M 6.5,1 C 5.7,1 5.72,1.03 5.97,2.03 L 7.59,7 H 3.09 L 1.87,5.22 C 1.73,5.01 1.75,5 1.53,5 H 1.31 C 0.88003,5 1.03,5.43 1.03,5.43 L 1.31,8 1.03,10.56 C 1.03,10.56 0.89003,11 1.28,11 H 1.53 C 1.74,11 1.73,10.99 1.87,10.78 L 3.09,9 H 7.59 L 5.97,13.93 C 5.7,14.98 5.7,15 6.5,15 6.93,15 6.93,14.98 7.22,14.5 L 10.9,9 H 14 C 14.55,9 15,8.55 15,8 15,7.44 14.55,7 14,7 H 10.9 L 7.22,1.5 C 6.95,1.04 6.93,1 6.56,1 Z', f: '', tr: '' },
   go_previous: { d: 'M 14,7 H 6 L 9.5,3.5 8,2 2,8 8,14 9.5,12.5 6,9 H 14 Z', f: '', tr: '' },
   object_select: { d: 'M 13.5,5 C 13.5,5 14.465,4.035 13.715,3.285 12.965,2.535 12,3.5 12,3.5 L 6,10.5 4,8.5 C 4,8.5 3.035,7.535 2.285,8.285 1.535,9.035 2.5,10 2.5,10 L 6,13.5 Z', f: '', tr: '' },
@@ -167,14 +168,14 @@ const PI = {
   system_reboot: { d: 'M 8,2 A 1,1 0 0 0 7,3 1,1 0 0 0 8,4 4,4 0 0 1 12,8 H 10 L 13,12 16,8 H 14 A 6,6 0 0 0 8,2 Z M 3,4 0,8 H 2 A 6,6 0 0 0 8,14 1,1 0 0 0 9,13 1,1 0 0 0 8,12 4,4 0 0 1 4,8 H 6 Z', f: '', tr: '' },
   system_log_out: { d: 'm 6.81827,1.0027069 c -0.209034,0.0058 -0.417465,0.0207 -0.624999,0.04492 -1.660273,0.193856 -3.251137,0.97493 -4.431641,2.304738 -2.36100703,2.659615 -2.34730503,6.6871931 0.03223,9.3302771 2.379537,2.643085 6.38718,3.083813 9.284178,1.019553 1.089858,-0.774228 -0.07499,-2.406614 -1.163085,-1.629917 C 7.834186,13.55493 4.992218,13.244092 3.283118,11.3457 1.574018,9.447306 1.563889,6.5907849 3.259688,4.6805179 4.955478,2.7702529 7.795563,2.4379829 9.88664,3.9060869 10.98466,4.7071879 12.164942,3.0307509 11.038983,2.2693329 9.765265,1.3750789 8.281518,0.96226487 6.81828,1.0027019 Z m 4.18164,3.497146 v 2.500054 h -3 c -0.552285,0 -1,0.4477251 -1,1.0000211 0,0.552296 0.447715,1.000021 1,1.000021 h 3 v 2.500054 l 4.5,-3.500075 z', f: '', tr: '' }
 };
-const PAGES = { aucune: null, wifi: 'wifi', bt: 'bt', energie: 'power', audio: 'audio', eteindre: 'off' };
+const PAGES = { aucune: null, wifi: 'wifi', bt: 'bt', energie: 'power', audio: 'audio', eteindre: 'off', antiveille: 'caf' };
 const NETS = [
   { n: 'Maison-5G', sig: 'excellent', lock: true }, { n: 'Maison-2G', sig: 'good', lock: true }, { n: 'Livebox-A31C', sig: 'good', lock: true },
   { n: 'Freebox-7D21', sig: 'ok', lock: true }, { n: 'Bbox-52E8', sig: 'ok', lock: true }, { n: 'Partage de mj', sig: 'ok', lock: true },
   { n: 'SFR_9A10', sig: 'weak', lock: true }, { n: 'Café-Wifi', sig: 'weak', lock: false }, { n: 'Livebox-77F0', sig: 'weak', lock: true }
 ];
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { wifi: true, bt: true, net: 'Maison-5G', btDev: 'Casque', out: 'hp', profile: 'equilibre', night: false, dnd: false, plane: false, theme: null, page: undefined, vol: 62, mic: 70, lum: 80, mute: false }; }
+  constructor(p) { super(p); this.state = { wifi: true, bt: true, net: 'Maison-5G', btDev: 'Casque', out: 'hp', profile: 'equilibre', night: false, dnd: false, plane: false, caf: false, cafDur: 0, theme: null, page: undefined, vol: 62, mic: 70, lum: 80, mute: false }; }
   renderVals() {
     const s = this.state, accent = this.props.accent ?? '#bb4f4f';
     const theme = s.theme ?? this.props.theme ?? 'sombre';
@@ -185,6 +186,11 @@ class Component extends DCLogic {
     const trk = (v) => 'linear-gradient(to right, ' + accent + ' ' + v + '%, ' + t.track + ' ' + v + '%)';
     const PROFILES = [['performance', 'Performance', 'Performance', PI.power_profile_performance], ['equilibre', 'Équilibré', 'Équilibré', PI.power_profile_balanced], ['economie', 'Économie d’énergie', 'Économie', PI.power_profile_power_saver]];
     const dnd = this.props.dnd ?? s.dnd;
+    // Anti-veille (comme le minuteur de Caffeine) : 0 = jusqu'à désactivation
+    // État partagé avec la barre (tasse à droite de l'heure), comme Ne pas déranger
+    const caf = this.props.caf ?? s.caf;
+    const setCaf = (v) => { if (this.props.onCaf) this.props.onCaf(v); else this.setState({ caf: v }); };
+    const CAF = [[0, 'Jusqu’à désactivation', 'Activé'], [30, '30 minutes', '30 min'], [60, '1 heure', '1 h 00'], [120, '2 heures', '2 h 00']];
     const prof = PROFILES.find((p) => p[0] === s.profile) || PROFILES[1];
     // Ordre de GNOME (panel.js). Le titre « Énergie » tient dans la tuile ; le profil va en sous-titre.
     const toggles = [
@@ -194,7 +200,8 @@ class Component extends DCLogic {
       { id: 'night', title: 'Éclairage nocturne', sub: '', on: s.night, i: PI.night_light, tap: set('night', !s.night) },
       { id: 'dark', title: 'Style sombre', sub: '', on: theme === 'sombre', i: PI.display_brightness, tap: () => { const v = theme === 'sombre' ? 'mixte' : 'sombre'; if (this.props.onTheme) this.props.onTheme(v); else this.setState({ theme: v }); } },
       { id: 'dnd', title: 'Ne pas déranger', sub: '', on: dnd, i: PI.notifications_disabled, tap: () => { if (this.props.onDnd) this.props.onDnd(!dnd); else this.setState({ dnd: !dnd }); } },
-      { id: 'plane', title: 'Mode avion', sub: '', on: s.plane, i: PI.airplane_mode, tap: set('plane', !s.plane) }
+      { id: 'plane', title: 'Mode avion', sub: '', on: s.plane, i: PI.airplane_mode, tap: set('plane', !s.plane) },
+      { id: 'caf', title: 'Anti-veille', sub: caf ? (CAF.find((c) => c[0] === s.cafDur) || CAF[0])[2] : '', on: caf, i: PI.caffeine, tap: () => { setCaf(!caf); this.setState({ cafDur: 0 }); }, menu: true }
     ];
     const grid = toggles.map((g) => Object.assign({}, g, {
       hasMenu: !!g.menu, hasSub: !!g.sub, openMenu: go(g.id), menuLabel: 'Ouvrir ' + g.title,
@@ -215,13 +222,21 @@ class Component extends DCLogic {
         items: PROFILES.map(([id, n, , i]) => row({ name: n, i, on: s.profile === id, bg: s.profile === id ? t.row : 'transparent', pick: set('profile', id) })) },
       audio: { title: 'Sortie son', hasSwitch: false, settings: 'Paramètres son', empty: '',
         items: [['hp', 'Haut-parleurs', PI.audio_speakers], ['casque', 'Casque (Bluetooth)', PI.audio_headphones], ['hdmi', 'Écran HDMI', PI.video_display]].map(([id, n, i]) => row({ name: n, i, on: s.out === id, bg: s.out === id ? t.row : 'transparent', pick: set('out', id) })) },
+      caf: { title: 'Anti-veille', hasSwitch: true, on: caf, tap: () => { setCaf(!caf); this.setState({ cafDur: 0 }); }, settings: '', empty: '',
+        items: CAF.map(([m, n]) => row({ name: n, i: PI.caffeine, on: caf && s.cafDur === m, bg: caf && s.cafDur === m ? t.row : 'transparent', pick: () => { setCaf(true); this.setState({ cafDur: m }); } })) },
       off: { title: 'Éteindre', hasSwitch: false, settings: '', empty: '',
         items: [row({ name: 'Mettre en veille', i: PI.system_suspend }), row({ name: 'Redémarrer…', i: PI.system_reboot, isLink: true, isButton: false, href: 'Eteindre.dc.html' }), row({ name: 'Éteindre…', i: PI.system_shutdown, isLink: true, isButton: false, href: 'Eteindre.dc.html' }), row({ name: 'Se déconnecter…', i: PI.system_log_out })] }
     };
     const sp = SUBS[page] || SUBS.wifi;
     const temoin = this.props.temoin ?? 'micro';
     const open = !!page;
+    // Hauteur : vue principale (532 px avec le curseur du micro, 484 sans) ; une sous-page s'y réduit à son contenu, sans dépasser.
+    const mainH = temoin === 'micro' ? 532 : 484;
+    const subH = 18 + 40 + 8 + (sp.items.length ? sp.items.length * 42 - 2 : 40) + (sp.settings ? 8 + 1 + 8 + 40 : 0) + 18;
+    const h = open ? Math.min(mainH, subH) : mainH;
+    if (this.props.onHeight && h !== this._h) { this._h = h; setTimeout(() => this.props.onHeight(h)); }
     return {
+      rootH: h + 'px',
       accent, t, grid, ic: PI,
       sub: Object.assign({}, sp, { hasSettings: !!sp.settings, isEmpty: sp.items.length === 0 && !!sp.empty, hasTitleList: false, swBg: sp.on ? accent : t.swOff, swAlign: sp.on ? 'flex-end' : 'flex-start' }),
       subOpen: open, subClosed: !open, back: go(null),

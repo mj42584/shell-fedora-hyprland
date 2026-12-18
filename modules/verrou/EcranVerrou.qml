@@ -117,8 +117,8 @@ Item {
 
         Texte {
             anchors.verticalCenter: parent.verticalCenter
-            visible: Niri.disposition !== ""
-            text: Niri.disposition
+            visible: Compositeur.disposition !== ""
+            text: Compositeur.disposition
             color: "#FFFFFF"
         }
         Icone {

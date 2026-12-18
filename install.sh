@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installation de shell-fedora-niri sur Fedora + Niri.
+# Installation de shell-fedora-niri sur Fedora + Niri ou Hyprland.
 #
 #   git clone https://github.com/mj42584/shell-fedora-niri ~/.config/quickshell/shell-fedora-niri
 #   ~/.config/quickshell/shell-fedora-niri/install.sh
@@ -9,7 +9,8 @@
 #   2. met le shell dans ~/.config/quickshell/shell-fedora-niri (lien vers ce dossier s'il est ailleurs) ;
 #   3. branche matugen, crée ~/Pictures/Wallpapers avec le fond de la lune ;
 #   4. prépare Papirus pour les dossiers à la couleur d'accent (copie perso, sans sudo) ;
-#   5. ajoute deux lignes include à la fin de ~/.config/niri/config.kdl (sauvegarde .bak avant).
+#   5. Niri : ajoute deux lignes include à la fin de ~/.config/niri/config.kdl (sauvegarde .bak avant) ;
+#   6. Hyprland : ajoute require("shell-fedora-niri") à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant).
 # Il ne supprime rien : l'ancien shell (waybar, mako…) se retire à la main, le script dit quoi.
 set -euo pipefail
 
@@ -17,6 +18,7 @@ DEPOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CIBLE="$HOME/.config/quickshell/shell-fedora-niri"
 CONF="$HOME/.config/shell-fedora-niri"
 NIRI="$HOME/.config/niri/config.kdl"
+HYPR="$HOME/.config/hypr/hyprland.lua"
 
 etape() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 note()  { printf '   %s\n' "$*"; }
@@ -28,7 +30,7 @@ sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkMa
   power-profiles-daemon brightnessctl polkit xdg-desktop-portal-gnome \
   adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme \
   matugen swayidle gammastep python3-gobject qt6-qtimageformats \
-  wl-clipboard cliphist wtype unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts
+  wl-clipboard cliphist wtype grim slurp xdg-user-dirs unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts
 for c in qs matugen swayidle gammastep brightnessctl cliphist wtype; do
   command -v "$c" >/dev/null || note "attention : $c introuvable après dnf (paquet absent des dépôts ?)"
 done
@@ -102,6 +104,24 @@ EOF
   fi
 else
   note "$NIRI introuvable : voir docs/niri.md"
+fi
+
+etape "6. Hyprland"
+if [ -f "$HYPR" ]; then
+  ln -sfn "$CIBLE/hyprland/shell-fedora-niri.lua" "$(dirname "$HYPR")/shell-fedora-niri.lua"
+  if ! grep -q 'require("shell-fedora-niri")' "$HYPR"; then
+    cp "$HYPR" "$HYPR.bak.$(date +%Y%m%d-%H%M%S)"
+    printf '\n-- shell-fedora-niri (ajouté par install.sh) : règles des surfaces du shell\nrequire("shell-fedora-niri")\n' >> "$HYPR"
+    note "require ajouté à la fin de $HYPR (sauvegarde .bak à côté)"
+  fi
+  grep -q 'qs -c shell-fedora-niri\|"qs"' "$HYPR" || note "le shell n'est pas lancé par $HYPR : voir docs/hyprland.md"
+  ANCIENS=$(grep -nE '^[^-]*(waybar|mako|swaync|swayosd|swaybg|swaylock|hyprpaper|hyprlock|hypridle|hyprpolkitagent|polkit-mate)' "$HYPR" || true)
+  if [ -n "$ANCIENS" ]; then
+    echo; echo "   À retirer ou commenter (--) dans $HYPR, l'ancien shell :"
+    printf '%s\n' "$ANCIENS" | sed 's/^/     /'
+  fi
+else
+  note "$HYPR introuvable : voir docs/hyprland.md"
 fi
 
 etape "Fini"

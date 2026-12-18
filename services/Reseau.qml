@@ -26,7 +26,44 @@ Singleton {
         lancer(["nmcli", "radio", "wifi", wifiActive ? "off" : "on"]);
     }
     function connecter(ssid) {
-        lancer(["nmcli", "device", "wifi", "connect", ssid]);
+        lancer(["nmcli", "device", "wifi", "connect", ssid], ssid);
+    }
+
+    // Réseau protégé inconnu : le shell demande le mot de passe (modules/dialogues/MotDePasseWifi.qml), comme GNOME
+    property string ssidDemande: ""
+    property string erreurWifi: ""
+    readonly property bool connexionEnCours: connexion.running
+    function connecterAvecMotDePasse(motDePasse) {
+        erreurWifi = "";
+        connexion.motDePasse = motDePasse;
+        connexion.ssid = ssidDemande;
+        connexion.running = true;
+    }
+    function annulerDemande() {
+        ssidDemande = "";
+        erreurWifi = "";
+    }
+    // --ask : le mot de passe passe par stdin, pas par la ligne de commande (visible dans ps)
+    Process {
+        id: connexion
+        property string ssid
+        property string motDePasse
+        command: ["nmcli", "--ask", "device", "wifi", "connect", ssid]
+        stdinEnabled: true
+        onStarted: {
+            write(motDePasse + "\n");
+            motDePasse = "";
+        }
+        onExited: code => {
+            if (code === 0) {
+                root.annulerDemande();
+            } else {
+                root.erreurWifi = "Mot de passe incorrect. Veuillez réessayer.";
+                // Le profil enregistré avec le mauvais mot de passe empêcherait de redemander
+                Quickshell.execDetached(["nmcli", "connection", "delete", "id", ssid]);
+            }
+            actualiser.restart();
+        }
     }
     function rechercher() {
         lancer(["nmcli", "device", "wifi", "rescan"]);
@@ -35,21 +72,21 @@ Singleton {
         lancer(["rfkill", avion ? "unblock" : "block", "all"]);
     }
 
-    function lancer(cmd) {
-        const p = action.createObject(root, { command: cmd });
+    function lancer(cmd, ssid) {
+        const p = action.createObject(root, { command: cmd, ssid: ssid ?? "" });
         p.running = true;
     }
     Component {
         id: action
         Process {
+            property string ssid
             stderr: StdioCollector {
                 onStreamFinished: {
                     if (text.trim() === "")
                         return;
                     console.warn(text.trim());
-                    // Réseau protégé inconnu : le mot de passe se saisit dans les paramètres Wi-Fi
-                    if (/secrets|password|mot de passe/i.test(text))
-                        Quickshell.execDetached(Config.commandeParametresWifi);
+                    if (/secrets|password|mot de passe/i.test(text) && ssid !== "")
+                        root.ssidDemande = ssid;
                 }
             }
             onExited: {
