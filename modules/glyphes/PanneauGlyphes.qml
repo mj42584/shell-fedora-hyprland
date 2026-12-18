@@ -39,9 +39,48 @@ PanelWindow {
             const o = ["presse", "emojis", "caracteres"].includes(onglet) ? onglet : "presse";
             Etat.fermer();
             Etat.lanceurOuvert = false;
-            Etat.glyphes = Etat.glyphes === o ? "" : o;
+            if (Etat.glyphes === o)
+                Etat.glyphes = "";
+            else if (Etat.glyphes === "" && fenetre.hyprland)
+                fenetre.ouvrirALaSouris(o);
+            else
+                Etat.glyphes = o;
         }
     }
+
+    // Sous Hyprland, le panneau s'ouvre à la souris, comme Win+V (hyprctl cursorpos).
+    // La position du curseur de texte n'est donnée par aucun compositeur Wayland (ni Hyprland ni Niri) : centré sinon.
+    readonly property bool hyprland: (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "") !== ""
+    // Position de la souris sur cet écran ; (-1, -1) = inconnue
+    property point souris: Qt.point(-1, -1)
+    property string ongletDemande: ""
+    function ouvrirALaSouris(o) {
+        ongletDemande = o;
+        curseur.running = true;
+    }
+    Process {
+        id: curseur
+        command: ["hyprctl", "-j", "cursorpos"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const p = JSON.parse(text);
+                    fenetre.souris = Qt.point(p.x - fenetre.screen.x, p.y - fenetre.screen.y);
+                } catch (e) {
+                    fenetre.souris = Qt.point(-1, -1);
+                }
+                // Ouvert seulement une fois la position connue : pas de saut du centre vers la souris
+                Etat.glyphes = fenetre.ongletDemande;
+            }
+        }
+        // hyprctl absent ou en erreur : centré
+        onExited: code => {
+            if (code !== 0)
+                Etat.glyphes = fenetre.ongletDemande;
+        }
+    }
+    readonly property bool aLaSouris: souris.x >= 0 && souris.y >= 0 && souris.x < width && souris.y < height
+    onOuvertChanged: if (!ouvert && !curseur.running) souris = Qt.point(-1, -1)
 
     function fermer() {
         Etat.glyphes = "";
@@ -165,8 +204,10 @@ PanelWindow {
     Panneau {
         id: panneau
         ouvert: fenetre.ouvert
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(parent.height * 0.2)
+        // À la souris : coin haut gauche 8 px après le pointeur, au-dessus s'il n'y a pas la place, toujours dans l'écran
+        origine: fenetre.aLaSouris ? Item.TopLeft : Item.Center
+        x: !fenetre.aLaSouris ? Math.round((parent.width - width) / 2) : Math.max(Theme.espace.s, Math.min(fenetre.souris.x + Theme.espace.s, parent.width - width - Theme.espace.s))
+        y: !fenetre.aLaSouris ? Math.round(parent.height * 0.2) : Math.max(Theme.espace.s, fenetre.souris.y + Theme.espace.s + height <= parent.height - Theme.espace.s ? fenetre.souris.y + Theme.espace.s : fenetre.souris.y - Theme.espace.s - height)
 
         Item {
             width: 400

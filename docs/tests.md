@@ -82,6 +82,8 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
       flèches pour se déplacer, nom en français en pied ; « coeur » ou « chat » trouve les bons émojis ; ↵ insère l'émoji.
 - [ ] Main du bouton de ton : chaque clic change le ton ; 👋 et les autres mains suivent ; la catégorie Récents se remplit.
 - [ ] Onglet Caractères : « arrow » ou « U+2192 » trouve →, « euro » trouve € ; ↵ insère le caractère.
+- [ ] Sous Hyprland : `Super+V` ouvre le panneau juste en bas à droite de la souris (au-dessus d'elle en bas de l'écran,
+      jamais hors de l'écran) ; sous Niri il reste centré.
 - [ ] Un second `Super+V`, Échap ou un clic à côté ferme ; `Super+D` ferme le panneau et ouvre le lanceur.
 - [ ] Dans un terminal (Ctrl+Maj+V pour coller), les émojis et caractères s'insèrent bien ; l'historique
       se colle avec Ctrl+V : noter si le terminal ne le prend pas.
