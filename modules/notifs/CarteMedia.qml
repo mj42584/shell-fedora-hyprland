@@ -30,7 +30,8 @@ Rectangle {
 
     function mmss(s) {
         s = Math.max(0, Math.floor(s));
-        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+        const ms = String(Math.floor(s / 60) % 60).padStart(s >= 3600 ? 2 : 1, "0") + ":" + String(s % 60).padStart(2, "0");
+        return s >= 3600 ? Math.floor(s / 3600) + ":" + ms : ms;
     }
 
     Column {
@@ -143,7 +144,7 @@ Rectangle {
             width: parent.width
             spacing: Theme.espace.s
             Texte {
-                width: 32
+                id: debut
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.mmss(root.lecteur?.position ?? 0)
                 font.pixelSize: Theme.taille.secondaire
@@ -152,7 +153,7 @@ Rectangle {
             }
             Item {
                 id: piste
-                width: parent.width - 2 * 32 - 2 * Theme.espace.s
+                width: parent.width - debut.implicitWidth - fin.implicitWidth - 2 * Theme.espace.s
                 height: 20
                 anchors.verticalCenter: parent.verticalCenter
                 Rectangle {
@@ -175,9 +176,8 @@ Rectangle {
                 }
             }
             Texte {
-                width: 32
+                id: fin
                 anchors.verticalCenter: parent.verticalCenter
-                horizontalAlignment: Text.AlignRight
                 text: root.mmss(root.lecteur?.length ?? 0)
                 font.pixelSize: Theme.taille.secondaire
                 font.features: ({ "tnum": 1 })
