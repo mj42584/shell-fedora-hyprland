@@ -24,12 +24,13 @@ Le reste est à écrire soi-même :
 ```lua
 local shell  = "qs -c shell-fedora-niri"
 local verrou = shell .. " ipc call verrou verrouiller"
+local inactif = shell .. " ipc call verrou inactivite"   -- ignoré tant que l'anti-veille est actif
 
 hl.on("hyprland.start", function()
     hl.exec_cmd(shell)
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
-    hl.exec_cmd("swayidle -w lock '" .. verrou .. "' timeout 300 '" .. verrou .. "' before-sleep '" .. verrou .. "'")
+    hl.exec_cmd("swayidle -w lock '" .. verrou .. "' timeout 300 '" .. inactif .. "' before-sleep '" .. verrou .. "'")
 end)
 
 hl.bind("SUPER + D", hl.dsp.exec_cmd(shell .. " ipc call lanceur basculer"))
