@@ -17,7 +17,7 @@ Réponds toujours en français.
 - **On repart de zéro** : aucune reprise de l'ancien dépôt monshell.
 - **Remplacement direct** de l'ancien shell (waybar, fuzzel…), sans période de transition.
 - **Barre ou pastille** : le choix est enregistré dans un fichier de config du shell ; un clic droit sur l'heure (barre ou pastille) passe de l'une à l'autre (15 déc. : la tuile « Barre » est retirée).
-- **Raccourcis Niri** : `Super+D` ouvre le lanceur, `Super+Z` bascule le mode plein écran. Le centre de contrôle s'ouvre à la souris. Pas de raccourci pour la bascule barre / pastille ni pour le verrouillage pour l'instant.
+- **Raccourcis Niri** : `Super+D` ouvre le lanceur, `Super+Z` bascule le mode plein écran, `Super+V` le presse-papiers (16 déc.). Le centre de contrôle s'ouvre à la souris. Pas de raccourci pour la bascule barre / pastille ni pour le verrouillage pour l'instant.
 - **Verrouillage automatique** après 5 minutes d'inactivité.
 - **Couleurs du fond d'écran** : le shell suit les couleurs produites par l'outil qui recolore depuis le fond d'écran (matugen dans la config actuelle).
   Les tokens ci-dessous sont les valeurs par défaut quand aucune palette n'est générée.
@@ -118,6 +118,15 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     en bas : nombre de notifications, clavier, Wi-Fi, batterie, éteindre.
 11. **Mot de passe administrateur** (agent polkit) : même base que le verrouillage dans un dialogue modal (comme GNOME) :
     « Authentification requise », message de l'appli, avatar + nom, champ mot de passe, erreur, Détails (action, programme), Annuler / Authentifier.
+12. **Presse-papiers, émojis et caractères** (16 déc., `Super+V`, inspiré de Win+V de Windows 11 et de l'extension Glyphous ; planche « Presse-papiers » de la maquette) :
+    panneau centré 400×520 comme le lanceur, onglets segmentés « Presse-papiers », « Émojis », « Caractères » (Ctrl+Tab), champ de recherche en pilule.
+    - Presse-papiers : historique de **cliphist** (le plus récent en haut, images en miniature), cartes dont l'active est en accent ;
+      épingler (Ctrl+P, gardé dans `~/.local/state/shell-fedora-niri/`, survit à « Tout effacer »), supprimer (Suppr), « Tout effacer » en pied.
+    - Émojis : grille 8 colonnes, catégories en haut (Récents puis les 9 groupes Unicode, Tab pour passer à la suivante), bouton de ton de peau ;
+      noms et mots-clés **en français** (CLDR), nom de l'émoji actif en pied. Caractères : même grille (ponctuation, devises, latin, grec,
+      flèches, maths, nombres, formes, technique), recherche par nom anglais ou `U+…`.
+    - ↵ ou clic : le panneau se ferme et le contenu est collé / inséré dans la fenêtre active (`wtype`) ; Ctrl+C copie seulement.
+      Données : `outils/glyphes.py` (paquets `unicode-emoji`, `cldr-emoji-annotation`), police `google-noto-color-emoji-fonts`.
 
 Pas de dock, pas d'icônes d'applis dans la barre, pas de widgets de bureau. Niri fournit déjà la vue d'ensemble.
 

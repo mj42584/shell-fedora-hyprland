@@ -18,7 +18,9 @@ Supprimer (ou commenter avec `//`) les lignes qui lancent ou appellent :
 
 - `spawn-at-startup "waybar"` (et `mako`, `swaync`, `swayosd-server`, l'agent polkit de MATE
   `/usr/libexec/polkit-mate-authentication-agent-1`, un ancien `swayidle`) ;
-- le raccourci `Mod+D` vers fuzzel ou rofi (garder `Mod+Alt+V` et fuzzel pour cliphist) ;
+- le raccourci `Mod+D` vers fuzzel ou rofi ;
+- l'ancien historique du presse-papiers : `spawn-at-startup "wl-paste" … "cliphist" "store"` (le shell les lance, sinon
+  chaque copie est enregistrée deux fois) et `Mod+Alt+V` vers fuzzel (remplacé par `Mod+V`) ;
 - un raccourci vers `swaylock` (pas de raccourci de verrouillage pour l'instant, voir CLAUDE.md) ;
 - `spawn-at-startup "swaybg" …` : le shell dessine maintenant le fond d'écran lui-même ;
 - l'ancien sélecteur de fond sur `Mod+Shift+W` (le fond se choisit dans le lanceur : « wallpaper », puis Ctrl+W) ;
@@ -36,9 +38,16 @@ spawn-at-startup "swayidle" "-w" \
     "before-sleep" "qs -c shell-fedora-niri ipc call verrou verrouiller" \
     "lock" "qs -c shell-fedora-niri ipc call verrou verrouiller"
 
+// Historique du presse-papiers (texte et images) pour Super+V
+spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
+spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "store"
+
 binds {
     // Lanceur
     Mod+D hotkey-overlay-title="Lanceur" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "lanceur" "basculer"; }
+
+    // Presse-papiers, émojis et caractères (comme Win+V de Windows 11)
+    Mod+V hotkey-overlay-title="Presse-papiers et émojis" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "glyphes" "basculer" "presse"; }
 
     // Plein écran : ni barre ni pastille ; un second Super+Z les remet
     Mod+Z hotkey-overlay-title="Plein écran" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "pleinecran" "basculer"; }
@@ -61,7 +70,9 @@ mais l'ombre des fenêtres, coupée net au bord des espaces pendant leur glissem
 Le fond d'écran est donc dessiné sur chaque espace et glisse avec eux ; la vue d'ensemble garde le gris de Niri.
 
 Si `binds { … }` existe déjà, n'y ajouter que les lignes (un seul bloc `binds` dans le fichier).
-Si `Mod+Z` est déjà pris dans `binds`, retirer l'ancienne ligne.
+Si `Mod+Z` ou `Mod+V` est déjà pris dans `binds`, retirer l'ancienne ligne. `Mod+V` est, dans la config
+par défaut de Niri, « fenêtre flottante / en mosaïque » (`toggle-window-floating`) : la déplacer sur une autre touche
+si elle sert (par exemple `Mod+Shift+F`).
 
 ### Bordure de la fenêtre active à la couleur de l'accent
 
@@ -80,6 +91,8 @@ Avec Niri 26.04 ou plus, `include optional=true "../shell-fedora-niri/niri-accen
 
 - Les `gaps` de `layout` peuvent rester à leur valeur : le shell les lit dans `config.kdl` et réserve
   juste ce qu’il faut pour garder 8 px de fond d’écran entre la barre (ou la pastille) et l’anneau de focus (sa largeur est lue aussi).
+- Émojis directement, comme Win+. de Windows 11 (`Mod+Period` est « sortir la fenêtre de la colonne » par défaut) :
+  `Mod+Period { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "glyphes" "basculer" "emojis"; }`.
 - Plus tard, une bascule barre / pastille au clavier :
   `Mod+B { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "barre" "basculer"; }`.
 
@@ -90,6 +103,7 @@ qs -c shell-fedora-niri ipc show     # liste complète
 qs -c shell-fedora-niri ipc call lanceur basculer
 qs -c shell-fedora-niri ipc call panneau centre | notifications | fermer
 qs -c shell-fedora-niri ipc call panneau page wifi | bluetooth | energie | son | antiveille | eteindre
+qs -c shell-fedora-niri ipc call glyphes basculer presse | emojis | caracteres
 qs -c shell-fedora-niri ipc call barre basculer
 qs -c shell-fedora-niri ipc call pleinecran basculer
 qs -c shell-fedora-niri ipc call verrou verrouiller

@@ -11,8 +11,14 @@ spawn-at-startup "swayidle" "-w" \
     "before-sleep" "qs -c shell-fedora-niri ipc call verrou verrouiller" \
     "lock" "qs -c shell-fedora-niri ipc call verrou verrouiller"
 
+// Historique du presse-papiers (texte et images) pour Super+V
+spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
+spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "store"
+
 binds {
     Mod+D hotkey-overlay-title="Lanceur" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "lanceur" "basculer"; }
+    // Presse-papiers, émojis et caractères (comme Win+V de Windows 11) ; remplace toggle-window-floating de Niri
+    Mod+V hotkey-overlay-title="Presse-papiers et émojis" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "glyphes" "basculer" "presse"; }
     Mod+Z hotkey-overlay-title="Plein écran" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "pleinecran" "basculer"; }
 
     // Volume : wpctl règle PipeWire, l'OSD du shell suit tout seul

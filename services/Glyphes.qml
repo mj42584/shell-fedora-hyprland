@@ -1,0 +1,101 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs
+
+// Émojis et caractères du panneau Presse-papiers / Émojis / Caractères (Super+V).
+// Les données viennent de outils/glyphes.py (paquets unicode-emoji et cldr-emoji-annotation), lues à la première ouverture.
+// Récents et ton de peau sont gardés dans ~/.local/state/shell-fedora-niri/glyphes.json.
+Singleton {
+    id: root
+
+    // Catégories, dans l'ordre de outils/glyphes.py ; la première est « Récents ». [icône, nom]
+    readonly property var categoriesEmojis: [["🕒", "Récents"], ["😀", "Smileys et émotions"], ["👋", "Personnes et corps"], ["🐻", "Animaux et nature"], ["🍔", "Nourriture et boissons"], ["✈️", "Voyages et lieux"], ["⚽", "Activités"], ["💡", "Objets"], ["🔣", "Symboles"], ["🏳️", "Drapeaux"]]
+    readonly property var categoriesCaracteres: [["↺", "Récents"], ["¶", "Ponctuation"], ["€", "Devises"], ["É", "Latin et accents"], ["Ω", "Grec"], ["→", "Flèches"], ["∑", "Maths"], ["½", "Nombres et fractions"], ["■", "Formes"], ["℃", "Technique"]]
+    // Ton de peau (0 = jaune, puis 5 tons de clair à foncé), montré sur la main du bouton de ton
+    readonly property var mainsTons: ["✋", "✋🏻", "✋🏼", "✋🏽", "✋🏾", "✋🏿"]
+
+    property var emojis: []
+    property var caracteres: []
+    property string erreur: ""
+    property bool charge: false
+
+    readonly property int ton: etat.ton
+    readonly property var recentsEmojis: etat.emojis
+    readonly property var recentsCaracteres: etat.caracteres
+
+    function charger() {
+        if (!charge && !lecture.running)
+            lecture.running = true;
+    }
+    Process {
+        id: lecture
+        command: ["python3", Quickshell.shellPath("outils/glyphes.py")]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const d = JSON.parse(text);
+                    root.emojis = d.emojis;
+                    root.caracteres = d.caracteres;
+                    root.erreur = d.erreur ?? "";
+                    root.charge = true;
+                } catch (e) {
+                    root.erreur = "outils/glyphes.py n'a pas répondu (python3 installé ?)";
+                }
+            }
+        }
+    }
+
+    // Texte comparé à la recherche : minuscules, sans accents (comme le champ « m » des données)
+    function simple(texte) {
+        return texte.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    }
+
+    // Le glyphe à insérer : l'émoji au ton choisi quand il en a, sinon tel quel
+    function glyphe(x) {
+        return x.c ?? (x.t && ton > 0 ? x.t[ton - 1] : x.e);
+    }
+
+    function changerTon() {
+        etat.ton = (etat.ton + 1) % 6;
+    }
+
+    // Insère dans la fenêtre active (wtype, une fois le focus clavier rendu), sinon copie
+    function inserer(x) {
+        retenir(x);
+        Etat.glyphes = "";
+        Quickshell.execDetached(["sh", "-c", "sleep 0.25; wtype -- \"$1\" || wl-copy -- \"$1\"", "sh", glyphe(x)]);
+    }
+    function copier(x) {
+        retenir(x);
+        Etat.glyphes = "";
+        Quickshell.execDetached(["wl-copy", "--", glyphe(x)]);
+    }
+
+    function retenir(x) {
+        const cle = x.c ? "caracteres" : "emojis";
+        const liste = etat[cle].filter(y => (y.c ?? y.e) !== (x.c ?? x.e));
+        etat[cle] = [x].concat(liste).slice(0, 32);
+    }
+
+    readonly property string dossierEtat: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/shell-fedora-niri"
+    Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", dossierEtat])
+
+    FileView {
+        path: root.dossierEtat + "/glyphes.json"
+        printErrors: false
+        onAdapterUpdated: writeAdapter()
+        onLoadFailed: erreur => {
+            if (erreur === FileViewError.FileNotFound)
+                writeAdapter();
+        }
+        JsonAdapter {
+            id: etat
+            property int ton: 0
+            property var emojis: []
+            property var caracteres: []
+        }
+    }
+}

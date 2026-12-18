@@ -7,6 +7,7 @@ import qs.modules.barre
 import qs.modules.notifs
 import qs.modules.osd
 import qs.modules.lanceur
+import qs.modules.glyphes
 import qs.modules.verrou
 import qs.modules.dialogues
 import qs.modules.fond
@@ -29,6 +30,7 @@ ShellRoot {
     Bulles {}
     Osd {}
     Lanceur {}
+    PanneauGlyphes {}
 
     Verrou {}
     Extinction {}

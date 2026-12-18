@@ -27,8 +27,9 @@ etape "1. Paquets"
 sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkManager bluez upower \
   power-profiles-daemon brightnessctl polkit xdg-desktop-portal-gnome \
   adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme \
-  matugen swayidle gammastep python3-gobject qt6-qtimageformats
-for c in qs matugen swayidle gammastep brightnessctl; do
+  matugen swayidle gammastep python3-gobject qt6-qtimageformats \
+  wl-clipboard cliphist wtype unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts
+for c in qs matugen swayidle gammastep brightnessctl cliphist wtype; do
   command -v "$c" >/dev/null || note "attention : $c introuvable après dnf (paquet absent des dépôts ?)"
 done
 
@@ -94,7 +95,7 @@ EOF
     note "includes ajoutés à la fin de $NIRI (sauvegarde .bak à côté)"
   fi
   command -v niri >/dev/null && niri validate -c "$NIRI" || true
-  ANCIENS=$(grep -nE '^[^/]*(waybar|mako|swaync|swayosd|swaybg|swaylock|polkit-mate|"swayidle")' "$NIRI" | grep -v 'shell-fedora-niri' || true)
+  ANCIENS=$(grep -nE '^[^/]*(waybar|mako|swaync|swayosd|swaybg|swaylock|polkit-mate|"swayidle"|cliphist)' "$NIRI" | grep -v 'shell-fedora-niri' || true)
   if [ -n "$ANCIENS" ]; then
     echo; echo "   À retirer ou commenter (//) dans $NIRI, l'ancien shell :"
     printf '%s\n' "$ANCIENS" | sed 's/^/     /'
@@ -106,4 +107,4 @@ fi
 etape "Fini"
 note "Déconnecte-toi puis reconnecte-toi, ou lance tout de suite : qs -c shell-fedora-niri"
 note "Facultatif, l'ancien shell : sudo dnf remove waybar mako swaync swaylock swayosd rofi mate-polkit"
-note "(garder fuzzel si cliphist s'en sert)"
+note "fuzzel n'est plus utile pour cliphist : Super+V ouvre le presse-papiers du shell"

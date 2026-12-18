@@ -57,8 +57,13 @@ Singleton {
         onFileChanged: reload()
     }
 
+    // Lu avant le premier affichage : sinon le fond, le thème et la barre par défaut s'affichent un instant.
+    // blockLoading ne bloque que text() / data() : il faut donc les appeler ici, le JsonAdapter suit aussitôt.
+    Component.onCompleted: fichier.text()
     FileView {
+        id: fichier
         path: root.dossier + "/config.json"
+        blockLoading: true
         watchChanges: true
         printErrors: false // fichier absent au premier lancement : on le crée ci-dessous
         onFileChanged: reload()
