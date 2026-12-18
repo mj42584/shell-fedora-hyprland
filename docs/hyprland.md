@@ -58,6 +58,10 @@ hl.gesture({ fingers = 3, direction = "vertical",   action = "workspace" })    -
 hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "default", style = "slidevert" })
 ```
 
+Vue d'ensemble (Super+O, comme niri) : plugin [hyprland-scroll-overview](https://github.com/yayuuu/hyprland-scroll-overview),
+installé par `hyprpm` (paquets `hyprland-devel cmake meson gcc-c++`), chargé au démarrage par `hl.exec_cmd("hyprpm reload -n")`.
+Après chaque mise à jour de Hyprland : `hyprpm update`, sinon il ne se charge plus.
+
 ## Liens « Paramètres … »
 
 Ils lancent les commandes de `~/.config/shell-fedora-niri/config.json` (gnome-control-center par défaut).
