@@ -46,6 +46,18 @@ Les touches volume restent sur `wpctl` (l'OSD suit tout seul).
 - **`hyprpolkitagent`** : le shell est son propre agent polkit (`outils/agent-polkit.py`) et un seul agent peut s'enregistrer.
 - `hyprpaper`, `hyprlock`, `hypridle`, `waybar`, `mako`… : fond, verrouillage, barre et notifications sont dans le shell.
 
+## Comme niri : colonnes défilantes et espaces empilés verticalement
+
+```lua
+hl.config({
+    general  = { layout = "scrolling" },
+    gestures = { workspace_swipe_create_new = true },   -- toujours un espace vide en bas
+})
+hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move" })  -- défiler dans l'espace
+hl.gesture({ fingers = 3, direction = "vertical",   action = "workspace" })    -- changer d'espace
+hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "default", style = "slidevert" })
+```
+
 ## Liens « Paramètres … »
 
 Ils lancent les commandes de `~/.config/shell-fedora-niri/config.json` (gnome-control-center par défaut).
