@@ -60,8 +60,8 @@ Item {
                 leftPadding: 14
                 rightPadding: 14
                 fond: Theme.bouton
-                Accessible.name: "Batterie " + Energie.pourcent + " %, paramètres d’alimentation"
-                onClicked: root.lancer(Config.commandeParametresEnergie)
+                Accessible.name: "Batterie " + Energie.pourcent + " %, mode d’alimentation"
+                onClicked: root.ouvrirPage("energie")
                 contentItem: Row {
                     spacing: 6
                     IconeBatterie {
@@ -215,7 +215,8 @@ Item {
         active: p?.active ?? false
         elements: p?.elements ?? []
         vide: p?.vide ?? ""
-        parametres: p?.parametres ?? ""
+        // Lien masqué tant qu'aucune appli n'est réglée dans config.json (commande vide)
+        parametres: (p?.commandeParametres?.length ?? 0) > 0 ? p.parametres : ""
         onRetour: root.ouvrirPage("")
         onBasculer: p.basculer()
         onOuvrirParametres: root.lancer(p.commandeParametres)
@@ -272,7 +273,7 @@ Item {
                     { nom: "Mettre en veille", icone: "veille", choisir: () => root.lancer(["systemctl", "suspend"]) },
                     { nom: "Redémarrer…", icone: "redemarrer", choisir: () => { Etat.fermer(); Etat.extinction = "redemarrer"; } },
                     { nom: "Éteindre…", icone: "eteindre", choisir: () => { Etat.fermer(); Etat.extinction = "eteindre"; } },
-                    { nom: "Se déconnecter…", icone: "deconnecter", choisir: () => { Etat.fermer(); Niri.action("Quit", { skip_confirmation: false }); } }
+                    { nom: "Se déconnecter…", icone: "deconnecter", choisir: () => { Etat.fermer(); Compositeur.quitter(); } }
                 ]
             }
         })
@@ -324,6 +325,6 @@ Item {
     Timer {
         id: capture
         interval: Theme.dureeFermer + 50
-        onTriggered: Niri.action("Screenshot", { show_pointer: false })
+        onTriggered: Compositeur.capture()
     }
 }

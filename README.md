@@ -2,7 +2,7 @@
 
 # 🌙 shell-fedora-niri
 
-**Un shell de bureau pour [Niri](https://github.com/YaLTeR/niri) sur Fedora, écrit en [Quickshell](https://quickshell.org) (QML).**
+**Un shell de bureau pour [Niri](https://github.com/YaLTeR/niri) ou [Hyprland](https://hypr.land) sur Fedora, écrit en [Quickshell](https://quickshell.org) (QML).**
 La structure et le comportement de GNOME, en panneaux opaques, sans rien d'autre à l'écran.
 
 ![Bureau avec le centre de contrôle ouvert](docs/captures/centre.png)
@@ -43,7 +43,7 @@ Toutes les captures sont dans [`docs/captures/`](docs/captures/). La maquette d'
 
 ## Installation
 
-Fedora avec Niri 25.11 ou plus récent.
+Fedora avec Niri 25.11 ou plus récent, ou Hyprland 0.55 ou plus récent (config en Lua).
 
 ```bash
 git clone https://github.com/mj42584/shell-fedora-niri ~/.config/quickshell/shell-fedora-niri
@@ -55,7 +55,7 @@ prépare Papirus pour les dossiers colorés et ajoute deux `include` à la fin d
 (avec une sauvegarde). Il ne supprime rien : il liste les lignes de l'ancien shell (waybar, mako…) à retirer.
 Se déconnecter puis se reconnecter.
 
-Pour tout faire à la main : [`docs/niri.md`](docs/niri.md). Raccourcis et démarrage : [`niri/shell-fedora-niri.kdl`](niri/shell-fedora-niri.kdl).
+Pour tout faire à la main : [`docs/niri.md`](docs/niri.md), ou [`docs/hyprland.md`](docs/hyprland.md) sous Hyprland. Raccourcis et démarrage : [`niri/shell-fedora-niri.kdl`](niri/shell-fedora-niri.kdl).
 
 ## Réglages
 
