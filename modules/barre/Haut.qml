@@ -75,9 +75,9 @@ PanelWindow {
     }
     implicitHeight: modelData.height
     color: "transparent"
-    // 8 px de fond d'écran entre la barre (ou la pastille) et l'anneau de focus : Niri ajoute ses gaps sous la zone réservée,
+    // 8 px de fond d'écran entre la barre (ou la pastille) et l'anneau de focus : le compositeur ajoute ses gaps sous la zone réservée,
     // et dessine l'anneau dans ces gaps
-    exclusiveZone: masque ? 0 : Math.max(0, (pastille ? Theme.ecartHaut + Theme.hauteurPastille : Theme.hauteurBarre) + Theme.ecartHaut + Config.anneauNiri - Config.gapsNiri)
+    exclusiveZone: masque ? 0 : Math.max(0, (pastille ? Theme.ecartHaut + Theme.hauteurPastille : Theme.hauteurBarre) + Theme.ecartHaut + Config.anneau - Config.gaps)
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "shell-fedora-niri-haut"
     WlrLayershell.keyboardFocus: panneauIci ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None

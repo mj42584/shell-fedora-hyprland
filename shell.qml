@@ -12,7 +12,7 @@ import qs.modules.verrou
 import qs.modules.dialogues
 import qs.modules.fond
 
-// Shell Quickshell pour Niri (voir CLAUDE.md). Lancement : qs -c shell-fedora-niri
+// Shell Quickshell pour Niri ou Hyprland (voir CLAUDE.md). Lancement : qs -c shell-fedora-niri
 ShellRoot {
     // Fond d'écran, sous tout le reste (remplace swaybg)
     Variants {
@@ -26,7 +26,7 @@ ShellRoot {
         Haut {}
     }
 
-    // Sur l'écran actif (focus Niri)
+    // Sur l'écran actif (focus du compositeur)
     Bulles {}
     Osd {}
     Lanceur {}

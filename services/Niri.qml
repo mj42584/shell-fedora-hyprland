@@ -9,20 +9,18 @@ import Quickshell.Io
 Singleton {
     id: root
 
+    // Hors de niri (Hyprland), ni flux d'événements ni prise
+    readonly property bool actif: (Quickshell.env("NIRI_SOCKET") ?? "") !== ""
+
     // [{ id, idx, name, output, is_active, is_focused, active_window_id }]
     property var espaces: []
     // Nom de la sortie qui a le focus (bulles, OSD, lanceur s'y affichent)
     readonly property string ecranActif: espaces.find(e => e.is_focused)?.output ?? ""
 
-    // Dispositions clavier : noms xkb et index courant ; « FR » pour l'écran de verrouillage
+    // Dispositions clavier : noms xkb et index courant (abrégés dans Compositeur.qml)
     property var dispositions: []
     property int dispositionActive: 0
-    readonly property string disposition: {
-        const n = dispositions[dispositionActive] ?? "";
-        const codes = { "French": "FR", "English": "EN", "German": "DE", "Spanish": "ES", "Italian": "IT" };
-        const k = Object.keys(codes).find(c => n.startsWith(c));
-        return k ? codes[k] : n.slice(0, 2).toUpperCase();
-    }
+    readonly property string nomDisposition: dispositions[dispositionActive] ?? ""
 
     function espacesDe(sortie) {
         return espaces.filter(e => e.output === sortie).sort((a, b) => a.idx - b.idx);
@@ -86,7 +84,7 @@ Singleton {
 
     Process {
         id: flux
-        running: true
+        running: root.actif
         command: ["niri", "msg", "--json", "event-stream"]
         stdout: SplitParser {
             onRead: ligne => {
@@ -98,7 +96,7 @@ Singleton {
             }
         }
         // Niri redémarré ou pas encore prêt : on réessaie
-        onExited: relance.start()
+        onExited: if (root.actif) relance.start()
     }
 
     Timer {

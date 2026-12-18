@@ -6,7 +6,8 @@ Ce fichier décrit l'interface telle qu'elle est dessinée dans la maquette. En 
 Réponds toujours en français.
 
 ## Stack
-- Fedora, compositeur **Niri**, shell en **Quickshell** (QML), lancé avec `qs`
+- Fedora, compositeur **Niri** ou **Hyprland** (18 déc. : passage à Hyprland 0.57, config Lua ; Niri reste géré), shell en **Quickshell** (QML), lancé avec `qs`
+- Hyprland : module natif `Quickshell.Hyprland` (`services/Hypr.qml`), choisi par `services/Compositeur.qml` ; voir `docs/hyprland.md`
 - Config : `~/.config/quickshell/` ; démarrage via `spawn-at-startup "qs"` dans `~/.config/niri/config.kdl`
 - Pas de module Niri natif dans Quickshell : lire `niri msg --json event-stream` avec `Process` + `SplitParser`
   (événements utiles : `WorkspacesChanged`, `WorkspaceActivated`, focus de fenêtre/écran ; vérifier les champs avec `niri msg --json workspaces`)

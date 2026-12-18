@@ -259,7 +259,7 @@ Item {
                     { nom: "Mettre en veille", icone: "veille", choisir: () => root.lancer(["systemctl", "suspend"]) },
                     { nom: "Redémarrer…", icone: "redemarrer", choisir: () => { Etat.fermer(); Etat.extinction = "redemarrer"; } },
                     { nom: "Éteindre…", icone: "eteindre", choisir: () => { Etat.fermer(); Etat.extinction = "eteindre"; } },
-                    { nom: "Se déconnecter…", icone: "deconnecter", choisir: () => { Etat.fermer(); Niri.action("Quit", { skip_confirmation: false }); } }
+                    { nom: "Se déconnecter…", icone: "deconnecter", choisir: () => { Etat.fermer(); Compositeur.quitter(); } }
                 ]
             }
         })
@@ -306,6 +306,6 @@ Item {
     Timer {
         id: capture
         interval: Theme.dureeFermer + 50
-        onTriggered: Niri.action("Screenshot", { show_pointer: false })
+        onTriggered: Compositeur.capture()
     }
 }
