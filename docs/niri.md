@@ -46,6 +46,8 @@ binds {
     // Lanceur
     Mod+D hotkey-overlay-title="Lanceur" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "lanceur" "basculer"; }
 
+    // Capture d'écran : l'outil du shell (Zone / Écran / Fenêtre), comme GNOME
+    Print hotkey-overlay-title="Capture d'écran" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "capture" "ouvrir"; }
     // Presse-papiers, émojis et caractères (comme Win+V de Windows 11)
     Mod+V hotkey-overlay-title="Presse-papiers et émojis" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "glyphes" "basculer" "presse"; }
 
@@ -106,6 +108,7 @@ qs -c shell-fedora-niri ipc call panneau page wifi | bluetooth | energie | son |
 qs -c shell-fedora-niri ipc call glyphes basculer presse | emojis | caracteres
 qs -c shell-fedora-niri ipc call barre basculer
 qs -c shell-fedora-niri ipc call pleinecran basculer
+qs -c shell-fedora-niri ipc call capture ouvrir
 qs -c shell-fedora-niri ipc call verrou verrouiller
 qs -c shell-fedora-niri ipc call antiveille basculer | desactiver
 qs -c shell-fedora-niri ipc call antiveille activer 60   # minutes, 0 = jusqu'à désactivation

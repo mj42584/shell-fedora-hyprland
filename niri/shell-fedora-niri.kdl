@@ -17,6 +17,8 @@ spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "store"
 
 binds {
     Mod+D hotkey-overlay-title="Lanceur" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "lanceur" "basculer"; }
+    // Capture d'écran : l'outil du shell (Zone / Écran / Fenêtre), comme GNOME
+    Print hotkey-overlay-title="Capture d'écran" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "capture" "ouvrir"; }
     // Presse-papiers, émojis et caractères (comme Win+V de Windows 11) ; remplace toggle-window-floating de Niri
     Mod+V hotkey-overlay-title="Presse-papiers et émojis" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "glyphes" "basculer" "presse"; }
     Mod+Z hotkey-overlay-title="Plein écran" { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "pleinecran" "basculer"; }

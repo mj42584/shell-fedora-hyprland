@@ -14,6 +14,10 @@ Singleton {
     // Nom de l'écran (sortie) où le panneau a été ouvert
     property string ecranPanneau: ""
     property bool lanceurOuvert: false
+    // Outil de capture d'écran (Impr. écran, ou le bouton du centre de contrôle)
+    property bool captureOuverte: false
+    // Enregistrement d'écran en cours (wf-recorder ne passe pas par PipeWire : le témoin le lit ici)
+    property bool enregistrementEcran: false
     // Panneau Super+V, par son onglet ouvert : "" | "presse" | "emojis" | "caracteres"
     property string glyphes: ""
     // "" | "eteindre" | "redemarrer"

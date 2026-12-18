@@ -12,6 +12,7 @@ import qs.modules.glyphes
 import qs.modules.verrou
 import qs.modules.dialogues
 import qs.modules.fond
+import qs.modules.capture
 import qs.modules.coin
 
 // Shell Quickshell pour Niri ou Hyprland (voir CLAUDE.md). Lancement : qs -c shell-fedora-niri
@@ -38,6 +39,7 @@ ShellRoot {
     Bulles {}
     Osd {}
     Lanceur {}
+    Capture {}
     PanneauGlyphes {}
 
     Verrou {}

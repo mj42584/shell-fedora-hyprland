@@ -30,7 +30,4 @@ Singleton {
     function quitter() {
         hyprland ? Hypr.quitter() : Niri.action("Quit", { skip_confirmation: false });
     }
-    function capture() {
-        hyprland ? Hypr.capture() : Niri.action("Screenshot", { show_pointer: false });
-    }
 }

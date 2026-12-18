@@ -18,7 +18,7 @@ Réponds toujours en français.
 - **On repart de zéro** : aucune reprise de l'ancien dépôt monshell.
 - **Remplacement direct** de l'ancien shell (waybar, fuzzel…), sans période de transition.
 - **Barre ou pastille** : le choix est enregistré dans un fichier de config du shell ; un clic droit sur l'heure (barre ou pastille) passe de l'une à l'autre (15 déc. : la tuile « Barre » est retirée).
-- **Raccourcis Niri** : `Super+D` ouvre le lanceur, `Super+Z` bascule le mode plein écran, `Super+V` le presse-papiers (16 déc.). Le centre de contrôle s'ouvre à la souris. Pas de raccourci pour la bascule barre / pastille ni pour le verrouillage pour l'instant.
+- **Raccourcis Niri** : `Super+D` ouvre le lanceur, `Super+Z` bascule le mode plein écran, `Super+V` le presse-papiers, `Impr. écran` l'outil de capture (16 déc.). Le centre de contrôle s'ouvre à la souris. Pas de raccourci pour la bascule barre / pastille ni pour le verrouillage pour l'instant.
 - **Verrouillage automatique** après 5 minutes d'inactivité.
 - **Couleurs du fond d'écran** : le shell suit les couleurs produites par l'outil qui recolore depuis le fond d'écran (matugen dans la config actuelle).
   Les tokens ci-dessous sont les valeurs par défaut quand aucune palette n'est générée.
@@ -128,6 +128,23 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
       flèches, maths, nombres, formes, technique), recherche par nom anglais ou `U+…`.
     - ↵ ou clic : le panneau se ferme et le contenu est collé / inséré dans la fenêtre active (`wtype`) ; Ctrl+C copie seulement.
       Données : `outils/glyphes.py` (paquets `unicode-emoji`, `cldr-emoji-annotation`), police `google-noto-color-emoji-fonts`.
+13. **Capture d'écran** (16 déc., comme GNOME, dont l'outil fait partie de gnome-shell et ne tourne pas sous Niri, plus des idées de Windows 11) :
+    `Impr. écran` ou le bouton Capture du centre de contrôle.
+    Zone : écran assombri à 50 % autour d'une zone **modifiable** (cadre blanc, poignées aux coins ; un bord ou un coin redimensionne,
+    l'intérieur déplace, ailleurs on trace une nouvelle zone ; gardée d'une fois sur l'autre). Écran : cadre blanc autour de l'écran.
+    **Disposition de Windows 11** (16 déc.) : une barre d'outils en pilule sur une ligne, en bas au centre (64 px du bord, boutons 40, marge 8) :
+    Image | Vidéo (segmenté) · Zone / Écran / Fenêtre (segmenté, icônes seules) · en image Texte, pipette, pointeur ; en vidéo micro, son du PC ·
+    bouton accent « Capturer » (ou « Démarrer ») · fermer. Coché = accent ; séparateurs 1×24. Fenêtre seulement en image ; Texte pas sur une fenêtre.
+    Clavier : ← / →, V (vidéo), T (copier le texte), C (pipette), P (pointeur), Entrée, Échap.
+    Image : `outils/capture.sh` (grim ; Fenêtre = fenêtre active, par Niri ou `hyprctl activewindow`) → presse-papiers + Images › Screenshots (`xdg-user-dir`) + notification
+    dont le clic ouvre le fichier (comme GNOME).
+    Texte : OCR (tesseract, fra + eng) de la zone ou de l'écran → presse-papiers. Pipette : viseur, un clic copie `#rrggbb`.
+    Vidéo : `outils/enregistrer.sh` (wf-recorder, micro et / ou son du PC mélangés par pactl) → Vidéos › Screencasts, notification qui ouvre la vidéo ;
+    le témoin de partage d'écran de la barre s'allume pendant l'enregistrement (`Etat.enregistrementEcran`) ;
+    pilule d'enregistrement (point accent qui pulse, durée, arrêt) en bas au centre ; `Impr. écran` arrête aussi.
+    Animations : le fond accent des sélecteurs glisse (250 ms) ;
+    éclair blanc sur la zone après une capture réussie (0,8 → 0 en 250 ms) ; compte à rebours 3, 2, 1 (120 px, chaque chiffre arrive de 1,4 à 1)
+    avant la vidéo ; la pilule d'enregistrement monte en fondu.
 
 Pas de dock, pas d'icônes d'applis dans la barre, pas de widgets de bureau. Niri fournit déjà la vue d'ensemble.
 

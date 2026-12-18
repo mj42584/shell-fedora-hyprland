@@ -11,7 +11,7 @@ Cible : **Hyprland 0.55 ou plus, config en Lua** (dispatchers `hl.dsp.…`). L'a
 | Espaces de travail | `niri msg event-stream` | `Hyprland.workspaces` (espaces spéciaux masqués) |
 | Écart de 8 px sous la barre | `gaps` + `focus-ring width` de `config.kdl` | `gaps_out` + `border_size` de `hyprland.lua` |
 | Bordure à l'accent | fichier `niri-accent.kdl` inclus | `hyprctl eval` au démarrage, au changement d'accent et après chaque rechargement |
-| Capture d'écran (centre de contrôle) | outil de Niri | `slurp` puis `grim`, dans `~/Pictures/Screenshots` et copiée |
+| Capture d'écran (`Impr. écran`, centre de contrôle) | outil du shell ; Fenêtre par Niri | outil du shell ; Fenêtre par `hyprctl activewindow` + `grim` |
 | Se déconnecter | `Quit` | `hl.dsp.exit()` |
 | Disposition clavier (verrouillage) | événements Niri | `hyprctl devices` puis l'événement `activelayout` |
 | Animations des surfaces du shell | — | coupées par `hl.layer_rule` (`hyprland/shell-fedora-niri.lua`) |
@@ -36,6 +36,7 @@ end)
 hl.bind("SUPER + D", hl.dsp.exec_cmd(shell .. " ipc call lanceur basculer"))
 hl.bind("SUPER + V", hl.dsp.exec_cmd(shell .. " ipc call glyphes basculer presse"))
 hl.bind("SUPER + Z", hl.dsp.exec_cmd(shell .. " ipc call pleinecran basculer"))
+hl.bind("Print",     hl.dsp.exec_cmd(shell .. " ipc call capture ouvrir"))   -- outil de capture ; arrête aussi un enregistrement
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(shell .. " ipc call luminosite monter"),  { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(shell .. " ipc call luminosite baisser"), { locked = true, repeating = true })
 ```

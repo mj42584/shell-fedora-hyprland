@@ -18,6 +18,7 @@ La structure et le comportement de GNOME, en panneaux opaques, sans rien d'autre
 - **Centre de contrôle** à la GNOME : curseurs, tuiles, sous-pages Wi-Fi, Bluetooth, énergie, son, extinction.
 - **Notifications** : bulle 5 s puis un point près de l'heure ; les urgentes restent tant que le problème dure.
 - **Lanceur** (`Super+D`) : applis et fichiers ; tapez « wallpaper » pour changer de fond d'écran (`Ctrl+W`).
+- **Capture d'écran** (`Impr. écran`) : image, vidéo avec le son, texte (OCR) ou pipette ; zone modifiable, écran ou fenêtre, comme GNOME.
 - **Presse-papiers, émojis et caractères** (`Super+V`) : historique avec épingles, émojis en français et tons de peau, caractères spéciaux, comme Win+V de Windows 11.
 - **Plein écran** (`Super+Z` ou clic du milieu sur l'heure) : la barre se cache, revient au bord haut.
 - **Verrouillage**, **mot de passe administrateur** (polkit), **OSD** volume / luminosité, **témoins** micro / caméra / écran.

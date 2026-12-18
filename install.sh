@@ -30,8 +30,9 @@ sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkMa
   power-profiles-daemon brightnessctl polkit xdg-desktop-portal-gnome \
   adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme \
   matugen swayidle gammastep python3-gobject qt6-qtimageformats \
-  wl-clipboard cliphist wtype grim slurp xdg-user-dirs unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts
-for c in qs matugen swayidle gammastep brightnessctl cliphist wtype; do
+  wl-clipboard cliphist wtype grim slurp xdg-user-dirs unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts \
+  wf-recorder libnotify tesseract tesseract-langpack-fra pulseaudio-utils
+for c in qs matugen swayidle gammastep brightnessctl cliphist wtype grim wf-recorder wl-copy notify-send tesseract pactl; do
   command -v "$c" >/dev/null || note "attention : $c introuvable après dnf (paquet absent des dépôts ?)"
 done
 

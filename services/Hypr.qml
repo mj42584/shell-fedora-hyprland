@@ -42,12 +42,6 @@ Singleton {
         Hyprland.dispatch("hl.dsp.exit()");
     }
 
-    // Hyprland n'a pas d'outil de capture : grim + slurp, enregistrée comme celles de niri et copiée
-    function capture() {
-        Quickshell.execDetached(["sh", "-c", 'd="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots"; mkdir -p "$d"; '
-            + 'f="$d/Screenshot from $(date "+%Y-%m-%d %H-%M-%S").png"; g="$(slurp)" && grim -g "$g" "$f" && wl-copy < "$f"']);
-    }
-
     // Bordure de la fenêtre active : réglée à chaud (et de nouveau après chaque rechargement de hyprland.lua)
     readonly property string accent: Theme.accent.toString()
     onAccentChanged: appliquerAccent()

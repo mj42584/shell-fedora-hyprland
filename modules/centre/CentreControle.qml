@@ -85,7 +85,7 @@ Item {
                     Accessible.name: "Capture d’écran"
                     onClicked: {
                         Etat.fermer();
-                        capture.start();
+                        Etat.captureOuverte = true;
                     }
                 }
                 BoutonRond {
@@ -319,12 +319,5 @@ Item {
                 coche: AntiVeille.actif, basculer: AntiVeille.basculer, page: true
             }
         ]
-    }
-
-    // Laisser le panneau se fermer avant la capture
-    Timer {
-        id: capture
-        interval: Theme.dureeFermer + 50
-        onTriggered: Compositeur.capture()
     }
 }
