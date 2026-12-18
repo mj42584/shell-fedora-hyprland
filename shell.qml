@@ -42,4 +42,5 @@ ShellRoot {
     Verrou {}
     Extinction {}
     Polkit {}
+    MotDePasseWifi {}
 }
