@@ -16,8 +16,7 @@ PanelWindow {
     }
     implicitWidth: 1
     implicitHeight: 1
-    exclusiveZone: 0
-    // Dans le vrai coin, par-dessus la zone réservée par la barre
+    // Dans le vrai coin, par-dessus la zone réservée par la barre (sans exclusiveZone, qui repasserait en Manual)
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
