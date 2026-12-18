@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
+import Quickshell.Wayland
 import qs
 import qs.services
 
@@ -28,6 +29,12 @@ CarteNotif {
         const defaut = notif.actions.find(a => a.identifier === "default");
         if (defaut)
             defaut.invoke();
+        // Comme GNOME : la fenêtre de l'appli passe au premier plan, même sans action par défaut
+        // (les compositeurs ignorent souvent la demande d'activation venue de l'appli elle-même)
+        const ids = [notif.desktopEntry, notif.appName, entree?.name].filter(x => x).map(x => x.toLowerCase());
+        const fenetre = ToplevelManager.toplevels.values.find(t => ids.includes((t.appId ?? "").toLowerCase()));
+        if (fenetre)
+            fenetre.activate();
         Etat.fermer();
         if (!notif.resident)
             notif.dismiss();
