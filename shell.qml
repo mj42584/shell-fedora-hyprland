@@ -3,6 +3,7 @@
 
 import QtQuick
 import Quickshell
+import qs.services
 import qs.modules.barre
 import qs.modules.notifs
 import qs.modules.osd
@@ -41,6 +42,10 @@ ShellRoot {
 
     Verrou {}
     Extinction {}
-    Polkit {}
+    // Agent polkit maison sous niri ; sous Hyprland c'est hyprpolkitagent (lancé par hyprland.lua)
+    LazyLoader {
+        active: !Compositeur.hyprland
+        Polkit {}
+    }
     MotDePasseWifi {}
 }
