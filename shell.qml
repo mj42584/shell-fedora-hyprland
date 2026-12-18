@@ -11,6 +11,7 @@ import qs.modules.glyphes
 import qs.modules.verrou
 import qs.modules.dialogues
 import qs.modules.fond
+import qs.modules.coin
 
 // Shell Quickshell pour Niri ou Hyprland (voir CLAUDE.md). Lancement : qs -c shell-fedora-niri
 ShellRoot {
@@ -24,6 +25,12 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
         Haut {}
+    }
+
+    // Coin actif en haut à gauche (vue d'ensemble, sous Hyprland)
+    Variants {
+        model: Quickshell.screens
+        Coin {}
     }
 
     // Sur l'écran actif (focus du compositeur)

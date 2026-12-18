@@ -61,6 +61,7 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "default
 Vue d'ensemble (Super+O, comme niri) : plugin [hyprland-scroll-overview](https://github.com/yayuuu/hyprland-scroll-overview),
 installé par `hyprpm` (paquets `hyprland-devel cmake meson gcc-c++`), chargé au démarrage par `hl.exec_cmd("hyprpm reload -n")`.
 Après chaque mise à jour de Hyprland : `hyprpm update`, sinon il ne se charge plus.
+Le shell ajoute le coin actif en haut à gauche (`modules/coin/Coin.qml`) : la souris dans le coin ouvre ou ferme la vue.
 
 ## Liens « Paramètres … »
 

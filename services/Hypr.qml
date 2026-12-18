@@ -33,6 +33,11 @@ Singleton {
         Hyprland.dispatch("hl.dsp.focus({ workspace = " + id + " })");
     }
 
+    // Vue d'ensemble : plugin hyprland-scroll-overview (docs/hyprland.md)
+    function vueEnsemble() {
+        Quickshell.execDetached(["hyprctl", "dispatch", 'hl.plugin.scrolloverview.overview("toggle all")']);
+    }
+
     function quitter() {
         Hyprland.dispatch("hl.dsp.exit()");
     }
