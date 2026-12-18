@@ -55,8 +55,8 @@ Item {
                 leftPadding: 14
                 rightPadding: 14
                 fond: Theme.bouton
-                Accessible.name: "Batterie " + Energie.pourcent + " %, paramètres d’alimentation"
-                onClicked: root.lancer(Config.commandeParametresEnergie)
+                Accessible.name: "Batterie " + Energie.pourcent + " %, mode d’alimentation"
+                onClicked: root.ouvrirPage("energie")
                 contentItem: Row {
                     spacing: 6
                     IconeBatterie {
@@ -210,7 +210,8 @@ Item {
         active: p?.active ?? false
         elements: p?.elements ?? []
         vide: p?.vide ?? ""
-        parametres: p?.parametres ?? ""
+        // Lien masqué tant qu'aucune appli n'est réglée dans config.json (commande vide)
+        parametres: (p?.commandeParametres?.length ?? 0) > 0 ? p.parametres : ""
         onRetour: root.ouvrirPage("")
         onBasculer: p.basculer()
         onOuvrirParametres: root.lancer(p.commandeParametres)

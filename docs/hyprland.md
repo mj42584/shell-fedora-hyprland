@@ -46,6 +46,12 @@ Les touches volume restent sur `wpctl` (l'OSD suit tout seul).
 - **`hyprpolkitagent`** : le shell est son propre agent polkit (`outils/agent-polkit.py`) et un seul agent peut s'enregistrer.
 - `hyprpaper`, `hyprlock`, `hypridle`, `waybar`, `mako`… : fond, verrouillage, barre et notifications sont dans le shell.
 
+## Liens « Paramètres … »
+
+Ils lancent les commandes de `~/.config/shell-fedora-niri/config.json` (gnome-control-center par défaut).
+Sans GNOME : `nm-connection-editor`, `blueman-manager`, `pavucontrol` ; une commande vide (`[]`) masque le lien.
+Le bouton batterie ouvre la page Énergie du shell (modes d'alimentation).
+
 ## Facultatif
 
 - `decoration = { rounding = 12 }` : l'arrondi des fenêtres de la maquette. Le centre de contrôle prend `12 + border_size`.
