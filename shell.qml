@@ -3,16 +3,19 @@
 
 import QtQuick
 import Quickshell
+import qs.services
 import qs.modules.barre
 import qs.modules.notifs
 import qs.modules.osd
 import qs.modules.lanceur
+import qs.modules.glyphes
 import qs.modules.verrou
 import qs.modules.dialogues
 import qs.modules.fond
 import qs.modules.capture
+import qs.modules.coin
 
-// Shell Quickshell pour Niri (voir CLAUDE.md). Lancement : qs -c shell-fedora-niri
+// Shell Quickshell pour Niri ou Hyprland (voir CLAUDE.md). Lancement : qs -c shell-fedora-niri
 ShellRoot {
     // Fond d'écran, sous tout le reste (remplace swaybg)
     Variants {
@@ -26,13 +29,25 @@ ShellRoot {
         Haut {}
     }
 
-    // Sur l'écran actif (focus Niri)
+    // Coin actif en haut à gauche (vue d'ensemble, sous Hyprland)
+    Variants {
+        model: Quickshell.screens
+        Coin {}
+    }
+
+    // Sur l'écran actif (focus du compositeur)
     Bulles {}
     Osd {}
     Lanceur {}
     Capture {}
+    PanneauGlyphes {}
 
     Verrou {}
     Extinction {}
-    Polkit {}
+    // Agent polkit maison sous niri ; sous Hyprland c'est hyprpolkitagent (lancé par hyprland.lua)
+    LazyLoader {
+        active: !Compositeur.hyprland
+        Polkit {}
+    }
+    MotDePasseWifi {}
 }

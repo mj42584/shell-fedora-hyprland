@@ -25,6 +25,7 @@ Item {
         "deranger": "notifications-disabled",
         "notifications": "notifications",
         "avion": "airplane-mode",
+        "antiveille": "caffeine-cup-full",
         "capture": "applets-screenshooter",
         "parametres": "emblem-system",
         "verrou": "system-lock-screen",

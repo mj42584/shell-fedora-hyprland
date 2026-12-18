@@ -31,6 +31,7 @@ button{font-family:inherit}
     <a href="Main.dc.html" aria-label="15:48{{privAria}}{{dotLabel}}. Survol : notifications et réglages ; clic : revenir à la barre complète" style="position: absolute; top: 0; left: 0; right: 0; height: 32px; display: flex; align-items: center; justify-content: center; color: inherit; text-decoration: none; font-size: 13px; font-weight: 600; pointer-events: {{closedPe}}">
       15:48
       <sc-if value="{{privOn}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" style="margin-left: 8px; color: {{privColor}}" width="13" height="13" viewBox="0 0 16 16"><path d="{{ic.audio_input_microphone.d}}" fill="currentColor"></path></svg></sc-if>
+      <sc-if value="{{caf}}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="Anti-veille" style="margin-left: 8px" width="14" height="14" viewBox="0 0 16 16"><path d="M 5,1 H 6 V 4.5 H 5 Z M 7.5,1 H 8.5 V 4.5 H 7.5 Z M 2,6 H 11 V 10 C 11,12.21 9.21,14 7,14 H 6 C 3.79,14 2,12.21 2,10 Z M 11,7 H 12.5 C 13.6,7 14.5,7.9 14.5,9 14.5,10.1 13.6,11 12.5,11 H 11 V 9.5 H 12.5 C 12.78,9.5 13,9.28 13,9 13,8.72 12.78,8.5 12.5,8.5 H 11 Z" fill="currentColor"></path></svg></sc-if>
       <sc-if value="{{dndBell}}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="Ne pas déranger" style="margin-left: 8px" width="14" height="14" viewBox="0 0 16 16"><path d="{{ic.notifications_disabled.f}}" fill="currentColor"></path></svg></sc-if>
       <span aria-hidden="true" style="display: inline-block; height: 8px; border-radius: 4px; background: {{accent}}; width: {{dotW}}; margin-left: {{dotM}}; opacity: {{dotOp}}; transform: scale({{dotOp}}); transition: width 700ms {{sp}} {{pillDelay}}, margin-left 700ms {{sp}} {{pillDelay}}, transform 500ms {{sp}} {{dotDelay}}, opacity 150ms ease {{dotDelay}}"></span>
     </a>
@@ -76,7 +77,7 @@ button{font-family:inherit}
         </section>
 
         <section aria-label="Réglages" aria-hidden="{{ccHidden}}" style="width: 400px">
-          <dc-import name="Centre-controle" theme="{{theme}}" accent="{{accent}}" temoin="{{temoinCc}}" dnd="{{dnd}}" on-dnd="{{setDnd}}" hint-size="400px,474px"></dc-import>
+          <dc-import name="Centre-controle" theme="{{theme}}" accent="{{accent}}" temoin="{{temoinCc}}" dnd="{{dnd}}" on-dnd="{{setDnd}}" caf="{{caf}}" on-caf="{{setCaf}}" on-height="{{setCcH}}" hint-size="400px,534px"></dc-import>
         </section>
       </div>
     </div>
@@ -162,9 +163,9 @@ class Component extends DCLogic {
     return {
       t, accent, sp: SP, theme, open, closed: !open, temoinCc: priv ? 'micro' : 'aucun',
       // Fermée : 64 px, plus 21 px pour le témoin, plus 24 px pour le point. Ouverte : 400 px de large, hauteur selon le contenu.
-      pillW: open ? '400px' : (64 + (priv ? 21 : 0) + (dnd && e !== 'urgente' ? 22 : 0) + (dot ? 24 : 0)) + 'px',
+      pillW: open ? '400px' : (64 + (priv ? 21 : 0) + (s.caf ? 22 : 0) + (dnd && e !== 'urgente' ? 22 : 0) + (dot ? 24 : 0)) + 'px',
       // Hauteur explicite pour que le ressort joue aussi au changement d'onglet : 40 (heure) + 36 (onglets) + contenu.
-      pillH: open ? (tab === 'notifs' ? 589 : (priv ? 550 : 502)) + 'px' : '32px', pillR: open ? '28px' : '16px',
+      pillH: open ? (tab === 'notifs' ? 589 : 78 + (s.ccH ?? (priv ? 532 : 484))) + 'px' : '32px', pillR: open ? '28px' : '16px',
       ic: PI, tabX: tab === 'notifs' ? '0px' : '-400px', notifHidden: tab !== 'notifs', ccHidden: tab === 'notifs',
       tabs: [['notifs', 'Notifications', live.length], ['reglages', 'Réglages', 0]].map(([id, label, c]) => ({ label, on: tab === id, hasCount: c > 0, count: c,
         bg: tab === id ? t.tabOn : 'transparent', fg: tab === id ? t.text : t.sub, pick: () => this.setState({ tab: id }) })),
@@ -172,7 +173,8 @@ class Component extends DCLogic {
       countText: live.length ? live.length + (live.length > 1 ? ' non lues' : ' non lue') : 'aucune',
       clearAll: () => this.setState({ gone: s.gone.concat(live.map((x) => x.id)) }),
       weekdays: ['L', 'M', 'M', 'J', 'V', 'S', 'D'], days,
-      dnd, setDnd: (v) => this.setState({ dndOn: v }), dndBell: dnd && e !== 'urgente',
+      dnd, setDnd: (v) => this.setState({ dndOn: v }),
+      caf: !!s.caf, setCaf: (v) => this.setState({ caf: v }), setCcH: (v) => this.setState({ ccH: v }), dndBell: dnd && e !== 'urgente',
       // Survol : ouverture après 400 ms, fermeture 300 ms après la sortie. Onglet par défaut : Notifications s'il y a des non lues, sinon Réglages.
       hoverIn: () => { clearTimeout(this.tOut); if (!open) this.tIn = setTimeout(() => this.setState({ open: true, tab: dot ? 'notifs' : 'reglages' }), 400); },
       hoverOut: () => { clearTimeout(this.tIn); this.tOut = setTimeout(() => this.setState({ open: false }), 300); },

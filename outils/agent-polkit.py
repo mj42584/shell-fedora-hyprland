@@ -3,6 +3,8 @@
 
 Quickshell 0.2 n'a pas encore de module polkit : ce petit agent s'enregistre auprès de polkit
 pour la session et dialogue avec le shell en JSON, une ligne par message.
+L'interface D-Bus de l'agent est servie directement (comme gnome-shell) : PolkitAgent.Listener
+sous-classé en Python plantait dans auth_cb (le user_data C de son rappel asynchrone ne passe pas PyGObject).
   agent → shell (stdout) : demande, erreur, info, fini
   shell → agent (stdin)  : reponse, annuler
 Dépendances Fedora : python3-gobject et polkit-libs (fournit PolkitAgent-1.0.typelib).
@@ -19,6 +21,15 @@ gi.require_version("PolkitAgent", "1.0")
 from gi.repository import Gio, GLib, Polkit, PolkitAgent  # noqa: E402
 
 CHEMIN = "/org/shellfedoraniri/PolicyKit1/AuthenticationAgent"
+INTERFACE = """<node><interface name="org.freedesktop.PolicyKit1.AuthenticationAgent">
+  <method name="BeginAuthentication">
+    <arg type="s" name="action_id" direction="in"/><arg type="s" name="message" direction="in"/>
+    <arg type="s" name="icon_name" direction="in"/><arg type="a{ss}" name="details" direction="in"/>
+    <arg type="s" name="cookie" direction="in"/><arg type="a(sa{sv})" name="identities" direction="in"/>
+  </method>
+  <method name="CancelAuthentication"><arg type="s" name="cookie" direction="in"/></method>
+</interface></node>"""
+demandes = {}
 
 
 def envoyer(**message):
@@ -29,11 +40,10 @@ def envoyer(**message):
 class Demande:
     """Une authentification en cours (une par cookie)."""
 
-    def __init__(self, agent, cookie, identite, tache, infos):
-        self.agent = agent
+    def __init__(self, cookie, identite, invocation, infos):
         self.cookie = cookie
         self.identite = identite
-        self.tache = tache
+        self.invocation = invocation
         self.infos = infos
         self.session = None
         self.terminee = False
@@ -77,45 +87,47 @@ class Demande:
             self.session.cancel()
         envoyer(type="fini", cookie=self.cookie, succes=succes)
         if succes:
-            self.tache.return_boolean(True)
+            self.invocation.return_value(None)
         else:
-            self.tache.return_error(GLib.Error.new_literal(Polkit.error_quark(), "Annulé", Polkit.Error.CANCELLED))
-        self.agent.demandes.pop(self.cookie, None)
+            self.invocation.return_dbus_error("org.freedesktop.PolicyKit1.Error.Cancelled", "Annulé")
+        demandes.pop(self.cookie, None)
 
 
-class Agent(PolkitAgent.Listener):
-    def __init__(self):
-        super().__init__()
-        self.demandes = {}
-
-    def do_initiate_authentication(self, action_id, message, icon_name, details, cookie, identities, cancellable, callback, *donnees):
-        tache = Gio.Task.new(self, cancellable, callback, donnees[0] if donnees else None)
-        # L'utilisateur courant s'il fait partie des identités proposées, sinon la première (root…)
-        uid = os.getuid()
-        identite = next((i for i in identities if isinstance(i, Polkit.UnixUser) and i.get_uid() == uid), identities[0])
-        try:
-            nom = pwd.getpwuid(identite.get_uid())
-            utilisateur = (nom.pw_gecos.split(",")[0] or nom.pw_name) if isinstance(identite, Polkit.UnixUser) else str(identite.to_string())
-        except (KeyError, AttributeError):
-            utilisateur = identite.to_string()
-        infos = {
-            "message": message,
-            "action": action_id,
-            "icone": icon_name,
-            "utilisateur": utilisateur,
-            "programme": (details.lookup("command_line") or details.lookup("program") or "") if details else "",
-        }
-        demande = Demande(self, cookie, identite, tache, infos)
-        self.demandes[cookie] = demande
-        if cancellable:
-            cancellable.connect(lambda *_: GLib.idle_add(demande.terminer, False))
-        demande.demarrer()
-
-    def do_initiate_authentication_finish(self, resultat):
-        return resultat.propagate_boolean()
+def commencer(action_id, message, icon_name, details, cookie, identites, invocation):
+    # L'utilisateur courant s'il fait partie des identités proposées, sinon le premier (root…)
+    uids = [int(d["uid"]) for genre, d in identites if genre == "unix-user"]
+    if not uids:
+        invocation.return_dbus_error("org.freedesktop.PolicyKit1.Error.Failed", "Aucun utilisateur à authentifier")
+        return
+    uid = os.getuid() if os.getuid() in uids else uids[0]
+    try:
+        nom = pwd.getpwuid(uid)
+        utilisateur = nom.pw_gecos.split(",")[0] or nom.pw_name
+    except KeyError:
+        utilisateur = str(uid)
+    infos = {
+        "message": message,
+        "action": action_id,
+        "icone": icon_name,
+        "utilisateur": utilisateur,
+        "programme": details.get("command_line") or details.get("program") or "",
+    }
+    demande = Demande(cookie, Polkit.UnixUser.new(uid), invocation, infos)
+    demandes[cookie] = demande
+    demande.demarrer()
 
 
-def lire_stdin(source, _condition, agent):
+def appel(_connexion, _expediteur, _chemin, _interface, methode, params, invocation):
+    if methode == "BeginAuthentication":
+        commencer(*params.unpack(), invocation)
+    elif methode == "CancelAuthentication":
+        demande = demandes.get(params.unpack()[0])
+        if demande:
+            demande.terminer(False)
+        invocation.return_value(None)
+
+
+def lire_stdin(source, _condition):
     ligne = source.readline()
     if not ligne:
         GLib.idle_add(boucle.quit)
@@ -124,7 +136,7 @@ def lire_stdin(source, _condition, agent):
         m = json.loads(ligne)
     except ValueError:
         return True
-    demande = agent.demandes.get(m.get("cookie"))
+    demande = demandes.get(m.get("cookie"))
     if demande:
         if m.get("type") == "reponse":
             demande.repondre(m.get("motDePasse", ""))
@@ -134,14 +146,16 @@ def lire_stdin(source, _condition, agent):
 
 
 if __name__ == "__main__":
-    agent = Agent()
     try:
+        bus = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+        interface = Gio.DBusNodeInfo.new_for_xml(INTERFACE).interfaces[0]
+        bus.register_object(CHEMIN, interface, appel, None, None)
         sujet = Polkit.UnixSession.new_for_process_sync(os.getpid(), None)
-        agent.register(PolkitAgent.RegisterFlags.NONE, sujet, CHEMIN, None)
+        Polkit.Authority.get_sync(None).register_authentication_agent_sync(sujet, os.environ.get("LANG", "C"), CHEMIN, None)
     except GLib.Error as e:
         envoyer(type="echec", message=e.message)
         sys.exit(1)
     envoyer(type="pret")
     boucle = GLib.MainLoop()
-    GLib.io_add_watch(sys.stdin, GLib.IO_IN | GLib.IO_HUP, lire_stdin, agent)
+    GLib.io_add_watch(sys.stdin, GLib.IO_IN | GLib.IO_HUP, lire_stdin)
     boucle.run()

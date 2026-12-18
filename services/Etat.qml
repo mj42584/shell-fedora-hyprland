@@ -18,10 +18,12 @@ Singleton {
     property bool captureOuverte: false
     // Enregistrement d'écran en cours (wf-recorder ne passe pas par PipeWire : le témoin le lit ici)
     property bool enregistrementEcran: false
+    // Panneau Super+V, par son onglet ouvert : "" | "presse" | "emojis" | "caracteres"
+    property string glyphes: ""
     // "" | "eteindre" | "redemarrer"
     property string extinction: ""
     property bool verrouille: false
-    // Sous-page du centre de contrôle : "" | "wifi" | "bluetooth" | "energie" | "son" | "eteindre"
+    // Sous-page du centre de contrôle : "" | "wifi" | "bluetooth" | "energie" | "son" | "antiveille" | "eteindre"
     property string page: ""
     onPanneauChanged: page = ""
     // Mode plein écran (Super+Z) : ni barre ni pastille ; elles reviennent au bord haut de l'écran. Non persisté.
@@ -38,6 +40,7 @@ Singleton {
 
     function ouvrir(nom, ecran) {
         lanceurOuvert = false;
+        glyphes = "";
         ecranPanneau = ecran;
         panneau = nom;
     }
@@ -72,8 +75,8 @@ Singleton {
         onTriggered: root.changerBarre()
     }
 
-    // Écran actif (focus Niri) ; repli sur le premier écran
-    readonly property var ecranActif: Quickshell.screens.find(s => s.name === Niri.ecranActif) ?? Quickshell.screens[0] ?? null
+    // Écran actif (focus du compositeur) ; repli sur le premier écran
+    readonly property var ecranActif: Quickshell.screens.find(s => s.name === Compositeur.ecranActif) ?? Quickshell.screens[0] ?? null
 
     function lancer(commande) {
         Quickshell.execDetached(commande);
@@ -108,17 +111,17 @@ Singleton {
     IpcHandler {
         target: "panneau"
         function centre(): void {
-            root.basculer("centre", Niri.ecranActif);
+            root.basculer("centre", Compositeur.ecranActif);
         }
         function notifications(): void {
-            root.basculer("notifs", Niri.ecranActif);
+            root.basculer("notifs", Compositeur.ecranActif);
         }
         function fermer(): void {
             root.fermer();
         }
-        // Sous-page du centre de contrôle : wifi, bluetooth, energie, son, eteindre
+        // Sous-page du centre de contrôle : wifi, bluetooth, energie, son, antiveille, eteindre
         function page(nom: string): void {
-            root.ouvrir("centre", Niri.ecranActif);
+            root.ouvrir("centre", Compositeur.ecranActif);
             root.page = nom;
         }
     }

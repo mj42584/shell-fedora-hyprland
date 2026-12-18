@@ -34,14 +34,18 @@ Singleton {
     property alias commandeEclairageNocturne: json.commandeEclairageNocturne
     property alias terminal: json.terminal
 
-    // Les « gaps » de Niri (layout { gaps N }) s'ajoutent sous la zone réservée par la barre :
-    // on les lit dans config.kdl pour garder 8 px entre la barre (ou la pastille) et les fenêtres.
+    // Les « gaps » du compositeur s'ajoutent sous la zone réservée par la barre :
+    // on les lit dans sa config pour garder 8 px entre la barre (ou la pastille) et les fenêtres.
+    readonly property bool hyprland: (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "") !== ""
+    // Niri dessine l'anneau de focus hors de la fenêtre, dans les gaps ; Hyprland place la bordure
+    // au bout de gaps_out. Comptée dans les deux pour que l'écart visible (fond d'écran) soit de 8 px jusqu'à elle.
+    readonly property real gaps: hyprland ? gapsHypr + anneau : gapsNiri
+    readonly property real anneau: hyprland ? bordureHypr : anneauNiri
+
     readonly property real gapsNiri: {
         const m = kdl.text().match(/^\s*gaps\s+([\d.]+)/m);
         return m ? parseFloat(m[1]) : 16; // 16 : valeur par défaut de Niri
     }
-    // L'anneau de focus de Niri est dessiné hors de la fenêtre, dans les gaps : on le compte aussi,
-    // pour que l'écart visible (fond d'écran) soit de 8 px jusqu'à l'anneau.
     readonly property real anneauNiri: {
         const bloc = kdl.text().match(/focus-ring\s*\{([^}]*)\}/)?.[1] ?? "";
         if (/^\s*off\s*$/m.test(bloc))
@@ -57,8 +61,31 @@ Singleton {
         onFileChanged: reload()
     }
 
+    // hyprland.lua : general = { gaps_out = 12, border_size = 2 } (gaps_out en texte « 12 12 12 12 » : le haut d'abord)
+    // shortcut: lu dans le fichier principal seulement ; passer par `hyprctl getoption` si la config est découpée.
+    readonly property real gapsHypr: {
+        const m = lua.text().match(/^\s*gaps_out\s*=\s*["{]?\s*([\d.]+)/m);
+        return m ? parseFloat(m[1]) : 20; // 20 : valeur par défaut de Hyprland
+    }
+    readonly property real bordureHypr: {
+        const m = lua.text().match(/^\s*border_size\s*=\s*([\d.]+)/m);
+        return m ? parseFloat(m[1]) : 1; // 1 : valeur par défaut de Hyprland
+    }
     FileView {
+        id: lua
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/hypr/hyprland.lua"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+    }
+
+    // Lu avant le premier affichage : sinon le fond, le thème et la barre par défaut s'affichent un instant.
+    // blockLoading ne bloque que text() / data() : il faut donc les appeler ici, le JsonAdapter suit aussitôt.
+    Component.onCompleted: fichier.text()
+    FileView {
+        id: fichier
         path: root.dossier + "/config.json"
+        blockLoading: true
         watchChanges: true
         printErrors: false // fichier absent au premier lancement : on le crée ci-dessous
         onFileChanged: reload()

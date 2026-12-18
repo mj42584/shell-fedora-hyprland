@@ -27,8 +27,13 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Curseur de volume (et muet) ; flèche → sous-page Sortie son : changer de sortie marche.
 - [ ] Curseur du micro visible seulement quand une appli l'utilise.
 - [ ] Curseur de luminosité (portable uniquement).
-- [ ] 7 tuiles : Wi-Fi, Bluetooth, Énergie (sous-titre Performance / Équilibré / Économie), Éclairage nocturne, Style sombre, Ne pas déranger, Mode avion.
-- [ ] Flèche de Wi-Fi, Bluetooth, Énergie, bouton Éteindre : sous-page qui glisse et remplace le panneau (même hauteur) ;
+- [ ] 8 tuiles : Wi-Fi, Bluetooth, Énergie (sous-titre Performance / Équilibré / Économie), Éclairage nocturne, Style sombre, Ne pas déranger, Mode avion, Anti-veille.
+- [ ] Anti-veille : l'icône tasse s'affiche (sinon changer le nom dans `Icone.qml`) ; clic : coché, « Activé » ;
+      flèche → sous-page des durées, « 30 minutes » : coché, on reste sur la sous-page ; sous-titre « 30 min » qui décompte, puis il se décoche tout seul ;
+      actif : tasse à droite de l'heure (barre) et dans la pastille, qui s'élargit ;
+      actif, `systemd-inhibit --list` montre « shell-fedora-niri » ; plus de verrouillage après 5 min ;
+      le bouton Mettre en veille marche toujours.
+- [ ] Flèche de Wi-Fi, Bluetooth, Énergie, bouton Éteindre : sous-page qui glisse et remplace le panneau (pas plus haute que la vue principale, réduite à son contenu, sans espace vide) ;
       retour par ‹ ou Échap ; interrupteur Wi-Fi / Bluetooth ; liste défilante, l'élément actif en tête et coché ; lien « Paramètres … ».
 - [ ] Wi-Fi : connexion à un réseau connu ; Bluetooth : connexion du casque.
 - [ ] Éteindre : Mettre en veille, Redémarrer…, Éteindre… (dialogue + compte à rebours, Annuler), Se déconnecter….
@@ -69,7 +74,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 
 ## 6. Finitions
 - [ ] Verrouillage : bouton Verrouiller, puis mot de passe faux (message rouge) puis juste.
-- [ ] Après 5 min sans rien toucher, l'écran se verrouille (swayidle).
+- [ ] Après 5 min sans rien toucher, l'écran se verrouille (swayidle), sauf si l'anti-veille est actif.
 - [ ] `pkexec true` : dialogue « Authentification requise », Détails, Annuler / Authentifier.
 - [ ] Témoins : orange près de l'heure pendant un appel micro, la caméra, un partage d'écran.
 - [ ] Deux écrans : une barre chacun ; bulles, OSD et lanceur sur l'écran qui a le focus.
@@ -78,6 +83,21 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
       survol ou flèches ; en pied « Ctrl+W Définir comme fond d'écran » ; Ctrl+W change le fond en fondu, le lanceur reste ouvert,
       puis l'accent suit (matugen) ; ↵ ouvre l'image ; le fond suit au verrouillage et dans la vue d'ensemble de Niri.
 - [ ] matugen : générer `couleurs.json` (voir `matugen/README.md`) ; l'accent et les fonds suivent.
+
+## 7. Presse-papiers, émojis et caractères (`Super+V`)
+- [ ] Copier deux textes et une image (capture d'écran), puis `Super+V` : panneau centré, onglet Presse-papiers,
+      le plus récent en haut, l'image en miniature.
+- [ ] ↑↓ puis ↵ (ou clic) : le panneau se ferme et l'élément est collé dans la fenêtre active (wtype) ;
+      Ctrl+C le copie seulement ; Suppr ou la corbeille le supprime ; la recherche filtre les textes.
+- [ ] Épingle (ou Ctrl+P) : l'élément passe en tête, garde son épingle accent ; « Tout effacer » vide le reste,
+      l'épinglé reste, même après un redémarrage du shell.
+- [ ] Ctrl+Tab : onglet Émojis, le contenu arrive en fondu avec un léger glissement (pareil en changeant de catégorie) ; grille en couleur (police Noto Color Emoji), catégories en haut, Tab pour la suivante ;
+      flèches pour se déplacer, nom en français en pied ; « coeur » ou « chat » trouve les bons émojis ; ↵ insère l'émoji.
+- [ ] Main du bouton de ton : chaque clic change le ton ; 👋 et les autres mains suivent ; la catégorie Récents se remplit.
+- [ ] Onglet Caractères : « arrow » ou « U+2192 » trouve →, « euro » trouve € ; ↵ insère le caractère.
+- [ ] Un second `Super+V`, Échap ou un clic à côté ferme ; `Super+D` ferme le panneau et ouvre le lanceur.
+- [ ] Dans un terminal (Ctrl+Maj+V pour coller), les émojis et caractères s'insèrent bien ; l'historique
+      se colle avec Ctrl+V : noter si le terminal ne le prend pas.
 
 ## À me signaler
 Les messages `WARN` ou `ERROR` du terminal, et une capture de ce qui ne ressemble pas à la maquette.

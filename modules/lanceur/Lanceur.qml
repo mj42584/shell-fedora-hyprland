@@ -42,6 +42,7 @@ PanelWindow {
         target: "lanceur"
         function basculer(): void {
             Etat.fermer();
+            Etat.glyphes = "";
             Etat.lanceurOuvert = !Etat.lanceurOuvert;
         }
     }

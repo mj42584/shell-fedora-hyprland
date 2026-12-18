@@ -127,9 +127,9 @@ Singleton {
     readonly property QtObject centre: QtObject {
         readonly property int largeur: 400
         readonly property int marge: 18
-        // Posé au même retrait que l'anneau de focus de Niri, dans le coin d'une fenêtre :
+        // Posé au même retrait que l'anneau de focus (Niri) ou la bordure (Hyprland), dans le coin d'une fenêtre :
         // même rayon que lui (fenêtre + anneau = 16), sinon l'anneau dépasse du coin.
-        readonly property int arrondi: root.arrondi.fenetre + Config.anneauNiri
+        readonly property int arrondi: root.arrondi.fenetre + Config.anneau
         readonly property int boutonRond: 36      // ligne système
         readonly property int colonnes: 2
         readonly property int ecart: 12
@@ -164,6 +164,7 @@ Singleton {
     // Les fenêtres suivent : sombre = prefer-dark ; mixte et clair = fenêtres claires (comme GNOME)
     onFenetresClairesChanged: appliquerFenetres()
     Component.onCompleted: {
+        fichierCouleurs.text(); // lecture bloquante : onLoaded s'exécute avant le premier affichage
         appliquerFenetres();
         niriAccentPlusTard.restart();
         dossiersAccent.restart();
@@ -185,7 +186,10 @@ Singleton {
     property var couleurs: null
 
     FileView {
+        id: fichierCouleurs
         path: Config.dossier + "/couleurs.json"
+        // Lu avant le premier affichage (text() dans Component.onCompleted) : on démarre avec les couleurs du dernier fond
+        blockLoading: true
         watchChanges: true
         printErrors: false
         onFileChanged: reload()

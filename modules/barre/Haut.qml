@@ -17,7 +17,7 @@ PanelWindow {
 
     required property ShellScreen modelData
     screen: modelData
-    readonly property string sortie: modelData.name
+    readonly property string sortie: modelData?.name ?? ""
 
     readonly property bool pastille: Etat.pastille
     readonly property bool panneauIci: Etat.panneau !== "" && Etat.ecranPanneau === sortie
@@ -73,11 +73,11 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: modelData.height
+    implicitHeight: modelData?.height ?? 0
     color: "transparent"
-    // 8 px de fond d'écran entre la barre (ou la pastille) et l'anneau de focus : Niri ajoute ses gaps sous la zone réservée,
+    // 8 px de fond d'écran entre la barre (ou la pastille) et l'anneau de focus : le compositeur ajoute ses gaps sous la zone réservée,
     // et dessine l'anneau dans ces gaps
-    exclusiveZone: masque ? 0 : Math.max(0, (pastille ? Theme.ecartHaut + Theme.hauteurPastille : Theme.hauteurBarre) + Theme.ecartHaut + Config.anneauNiri - Config.gapsNiri)
+    exclusiveZone: masque ? 0 : Math.max(0, (pastille ? Theme.ecartHaut + Theme.hauteurPastille : Theme.hauteurBarre) + Theme.ecartHaut + Config.anneau - Config.gaps)
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "shell-fedora-niri-haut"
     WlrLayershell.keyboardFocus: panneauIci ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -144,7 +144,7 @@ PanelWindow {
         Rectangle {
             id: fond
 
-            readonly property real largeurPastille: 64 + (Audio.temoin !== "" ? 21 : 0) + (fenetre.deranger ? 22 : Notifs.point ? 24 : 0)
+            readonly property real largeurPastille: 64 + (Audio.temoin !== "" ? 21 : 0) + (AntiVeille.actif ? 22 : 0) + (fenetre.deranger ? 22 : Notifs.point ? 24 : 0)
             readonly property real largeurCible: !fenetre.pastille ? parent.width : fenetre.pastilleOuverte ? Theme.centre.largeur : fenetre.masqueVisuel ? 32 : largeurPastille
             readonly property real hauteurOnglet: Etat.panneau === "notifs" ? notifsPastille.implicitHeight : centrePastille.implicitHeight
 
@@ -259,6 +259,13 @@ PanelWindow {
                         }
                         Icone {
                             anchors.verticalCenter: parent.verticalCenter
+                            visible: AntiVeille.actif
+                            nom: "antiveille"
+                            taille: 14
+                            Accessible.name: "Anti-veille"
+                        }
+                        Icone {
+                            anchors.verticalCenter: parent.verticalCenter
                             visible: fenetre.deranger
                             nom: "deranger"
                             taille: 14
@@ -321,6 +328,19 @@ PanelWindow {
                             nom: Audio.temoin || "micro"
                             taille: 13
                             couleur: Theme.temoin
+                        }
+                    }
+                    Item {
+                        visible: AntiVeille.actif
+                        width: 22
+                        height: 21
+                        anchors.verticalCenter: parent.verticalCenter
+                        Icone {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            nom: "antiveille"
+                            taille: 14
+                            couleur: Theme.texte
                         }
                     }
                     Item {

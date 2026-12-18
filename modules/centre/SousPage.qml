@@ -20,6 +20,10 @@ Item {
     signal basculer
     signal ouvrirParametres
 
+    // Hauteur du contenu seul (en-tête, liste entière, pied) : le panneau s'y réduit si elle est plus petite que la vue principale
+    readonly property real hauteurContenu: haut.y + haut.height + Theme.espace.s
+        + (elements.length > 0 ? liste.contentHeight : 40) + Theme.espace.s + pied.height + Theme.centre.marge
+
     Column {
         id: haut
         x: Theme.centre.marge

@@ -128,9 +128,11 @@ Scope {
                 enregistreur.command = ["sh", Quickshell.shellPath("outils/enregistrer.sh"), son].concat(root.cible());
                 enregistreur.running = true;
             } else if (root.mode === 2) {
-                // Niri capture la fenêtre active dans le presse-papiers ; le script l'enregistre sous le même nom que les autres
-                Niri.action("ScreenshotWindow", { write_to_disk: false });
-                capture.command = ["sh", Quickshell.shellPath("outils/capture.sh"), "fenetre"];
+                // Fenêtre active. Niri la met dans le presse-papiers et le script l'enregistre sous le même nom que les autres ;
+                // sous Hyprland, le script lit sa position avec hyprctl et passe par grim.
+                if (!Compositeur.hyprland)
+                    Niri.action("ScreenshotWindow", { write_to_disk: false });
+                capture.command = ["sh", Quickshell.shellPath("outils/capture.sh"), Compositeur.hyprland ? "fenetre-hyprland" : "fenetre"];
                 capture.running = true;
             } else {
                 capture.command = ["sh", Quickshell.shellPath("outils/capture.sh"), "zone"].concat(root.pointeur ? ["-c"] : []).concat(root.cible());

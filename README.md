@@ -2,7 +2,7 @@
 
 # 🌙 shell-fedora-niri
 
-**Un shell de bureau pour [Niri](https://github.com/YaLTeR/niri) sur Fedora, écrit en [Quickshell](https://quickshell.org) (QML).**
+**Un shell de bureau pour [Niri](https://github.com/YaLTeR/niri) ou [Hyprland](https://hypr.land) sur Fedora, écrit en [Quickshell](https://quickshell.org) (QML).**
 La structure et le comportement de GNOME, en panneaux opaques, sans rien d'autre à l'écran.
 
 ![Bureau avec le centre de contrôle ouvert](docs/captures/centre.png)
@@ -19,6 +19,7 @@ La structure et le comportement de GNOME, en panneaux opaques, sans rien d'autre
 - **Notifications** : bulle 5 s puis un point près de l'heure ; les urgentes restent tant que le problème dure.
 - **Lanceur** (`Super+D`) : applis et fichiers ; tapez « wallpaper » pour changer de fond d'écran (`Ctrl+W`).
 - **Capture d'écran** (`Impr. écran`) : image, vidéo avec le son, texte (OCR) ou pipette ; zone modifiable, écran ou fenêtre, comme GNOME.
+- **Presse-papiers, émojis et caractères** (`Super+V`) : historique avec épingles, émojis en français et tons de peau, caractères spéciaux, comme Win+V de Windows 11.
 - **Plein écran** (`Super+Z` ou clic du milieu sur l'heure) : la barre se cache, revient au bord haut.
 - **Verrouillage**, **mot de passe administrateur** (polkit), **OSD** volume / luminosité, **témoins** micro / caméra / écran.
 - **Couleurs du fond d'écran** avec matugen : accent, panneaux, bordure de la fenêtre active et dossiers Papirus suivent.
@@ -43,7 +44,7 @@ Toutes les captures sont dans [`docs/captures/`](docs/captures/). La maquette d'
 
 ## Installation
 
-Fedora avec Niri 25.11 ou plus récent.
+Fedora avec Niri 25.11 ou plus récent, ou Hyprland 0.55 ou plus récent (config en Lua).
 
 ```bash
 git clone https://github.com/mj42584/shell-fedora-niri ~/.config/quickshell/shell-fedora-niri
@@ -55,7 +56,7 @@ prépare Papirus pour les dossiers colorés et ajoute deux `include` à la fin d
 (avec une sauvegarde). Il ne supprime rien : il liste les lignes de l'ancien shell (waybar, mako…) à retirer.
 Se déconnecter puis se reconnecter.
 
-Pour tout faire à la main : [`docs/niri.md`](docs/niri.md). Raccourcis et démarrage : [`niri/shell-fedora-niri.kdl`](niri/shell-fedora-niri.kdl).
+Pour tout faire à la main : [`docs/niri.md`](docs/niri.md), ou [`docs/hyprland.md`](docs/hyprland.md) sous Hyprland. Raccourcis et démarrage : [`niri/shell-fedora-niri.kdl`](niri/shell-fedora-niri.kdl).
 
 ## Réglages
 

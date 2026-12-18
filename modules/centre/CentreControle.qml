@@ -26,8 +26,13 @@ Item {
     }
 
     implicitWidth: Theme.centre.largeur
-    implicitHeight: colonne.implicitHeight + 2 * Theme.centre.marge
+    // Sous-page : au plus la hauteur de la vue principale, au moins son contenu (pas d'espace vide)
+    readonly property real hauteurPrincipale: colonne.implicitHeight + 2 * Theme.centre.marge
+    implicitHeight: page !== "" ? Math.min(hauteurPrincipale, sousPage.hauteurContenu) : hauteurPrincipale
     clip: true
+    Behavior on implicitHeight {
+        Anim {}
+    }
 
     Column {
         id: colonne
@@ -55,8 +60,8 @@ Item {
                 leftPadding: 14
                 rightPadding: 14
                 fond: Theme.bouton
-                Accessible.name: "Batterie " + Energie.pourcent + " %, paramètres d’alimentation"
-                onClicked: root.lancer(Config.commandeParametresEnergie)
+                Accessible.name: "Batterie " + Energie.pourcent + " %, mode d’alimentation"
+                onClicked: root.ouvrirPage("energie")
                 contentItem: Row {
                     spacing: 6
                     IconeBatterie {
@@ -210,7 +215,8 @@ Item {
         active: p?.active ?? false
         elements: p?.elements ?? []
         vide: p?.vide ?? ""
-        parametres: p?.parametres ?? ""
+        // Lien masqué tant qu'aucune appli n'est réglée dans config.json (commande vide)
+        parametres: (p?.commandeParametres?.length ?? 0) > 0 ? p.parametres : ""
         onRetour: root.ouvrirPage("")
         onBasculer: p.basculer()
         onOuvrirParametres: root.lancer(p.commandeParametres)
@@ -253,13 +259,21 @@ Item {
                 vide: "Aucune sortie",
                 parametres: "Paramètres son", commandeParametres: Config.commandeParametresSon
             },
+            antiveille: {
+                titre: "Anti-veille", active: AntiVeille.actif, basculer: AntiVeille.basculer,
+                elements: AntiVeille.durees.map(d => ({
+                    nom: d.nom, icone: "antiveille",
+                    coche: AntiVeille.actif && AntiVeille.minutes === d.minutes,
+                    choisir: () => AntiVeille.activer(d.minutes)
+                }))
+            },
             eteindre: {
                 titre: "Éteindre",
                 elements: [
                     { nom: "Mettre en veille", icone: "veille", choisir: () => root.lancer(["systemctl", "suspend"]) },
                     { nom: "Redémarrer…", icone: "redemarrer", choisir: () => { Etat.fermer(); Etat.extinction = "redemarrer"; } },
                     { nom: "Éteindre…", icone: "eteindre", choisir: () => { Etat.fermer(); Etat.extinction = "eteindre"; } },
-                    { nom: "Se déconnecter…", icone: "deconnecter", choisir: () => { Etat.fermer(); Niri.action("Quit", { skip_confirmation: false }); } }
+                    { nom: "Se déconnecter…", icone: "deconnecter", choisir: () => { Etat.fermer(); Compositeur.quitter(); } }
                 ]
             }
         })
@@ -298,6 +312,11 @@ Item {
             {
                 id: "avion", icone: "avion", titre: "Mode avion",
                 coche: Reseau.avion, basculer: Reseau.basculerAvion
+            },
+            {
+                id: "antiveille", icone: "antiveille", titre: "Anti-veille",
+                sousTitre: AntiVeille.sousTitre,
+                coche: AntiVeille.actif, basculer: AntiVeille.basculer, page: true
             }
         ]
     }

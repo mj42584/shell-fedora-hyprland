@@ -6,8 +6,9 @@ import Quickshell.Services.Pam
 import qs
 import qs.services
 
-// Verrouillage (WlSessionLock + PAM). swayidle l'appelle après 5 min d'inactivité :
-//   qs -c shell-fedora-niri ipc call verrou verrouiller
+// Verrouillage (WlSessionLock + PAM). swayidle l'appelle après 5 min d'inactivité
+// (ignoré quand l'anti-veille est actif) :
+//   qs -c shell-fedora-niri ipc call verrou inactivite
 Scope {
     id: root
 
@@ -33,6 +34,10 @@ Scope {
         target: "verrou"
         function verrouiller(): void {
             root.verrouiller();
+        }
+        function inactivite(): void {
+            if (!AntiVeille.actif)
+                root.verrouiller();
         }
     }
 
