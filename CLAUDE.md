@@ -136,7 +136,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     Image | Vidéo (segmenté) · Zone / Écran / Fenêtre (segmenté, icônes seules) · en image Texte, pipette, pointeur ; en vidéo micro, son du PC ·
     bouton accent « Capturer » (ou « Démarrer ») · fermer. Coché = accent ; séparateurs 1×24. Fenêtre seulement en image ; Texte pas sur une fenêtre.
     Clavier : ← / →, V (vidéo), T (copier le texte), C (pipette), P (pointeur), Entrée, Échap.
-    Image : `outils/capture.sh` (grim ; Fenêtre = fenêtre active via Niri) → presse-papiers + Images › Screenshots (`xdg-user-dir`) + notification
+    Image : `outils/capture.sh` (grim ; Fenêtre = fenêtre active, par Niri ou `hyprctl activewindow`) → presse-papiers + Images › Screenshots (`xdg-user-dir`) + notification
     dont le clic ouvre le fichier (comme GNOME).
     Texte : OCR (tesseract, fra + eng) de la zone ou de l'écran → presse-papiers. Pipette : viseur, un clic copie `#rrggbb`.
     Vidéo : `outils/enregistrer.sh` (wf-recorder, micro et / ou son du PC mélangés par pactl) → Vidéos › Screencasts, notification qui ouvre la vidéo ;
