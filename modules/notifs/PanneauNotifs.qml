@@ -4,7 +4,7 @@ import qs
 import qs.services
 import qs.composants
 
-// Sous l'heure : notifications non lues (défilantes) + calendrier.
+// Sous l'heure : lecture en cours, notifications non lues (défilantes) + calendrier.
 // L'ouvrir éteint le point de notification.
 // Compact (onglet Notifications de la pastille, 400 px) : la liste puis le calendrier, l'un sous l'autre.
 Item {
@@ -29,6 +29,11 @@ Item {
         y: root.compact ? Theme.espace.m : Theme.espace.l
         width: root.compact ? root.width - 2 * Theme.centre.marge : 391
         spacing: Theme.espace.s
+
+        // Lecture en cours (MPRIS), au-dessus des notifications, comme GNOME
+        CarteMedia {
+            width: parent.width
+        }
 
         Item {
             width: parent.width

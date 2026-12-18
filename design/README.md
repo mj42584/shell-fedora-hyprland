@@ -30,3 +30,4 @@ C'est elle qui fait foi ; ce dossier en garde une copie dans le dépôt.
 | Mode plein écran (`Super+Z`) | `Plein-ecran` |
 | Capture d'écran (`Impr. écran`) | `Capture` (pas encore d'image dans `captures/`) |
 | Lanceur · rubrique Wallpaper · sombre / clair | `FondEcran`, `FondEcran-clair` |
+| Lecteur multimédia (MPRIS) · bureau, puis états, pastille, touches média | `Lecteur`, `Lecteur-etats` (pas encore d'image dans `captures/`) |

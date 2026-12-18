@@ -112,7 +112,6 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
      Les non lues sont gardées et listées dans le panneau sous l'heure (défilement).
    - **Urgente** (ex. batterie 5 %) : bulle sur fond accent en haut à droite, qui **reste tant que le problème n'est pas réglé**
      (jusqu'au branchement du chargeur), en barre complète comme en pastille. Pas de bouton Ignorer ; action « Activer l'économie d'énergie ».
-   - Musique : pas pour l'instant.
 8. **Témoins de confidentialité** (comme GNOME) : icône orange (micro, caméra ou partage d'écran) entre l'heure et le point de notification.
 9. **OSD** volume / luminosité : pilule 320×56 en bas au centre, icône + jauge, même couleur que les panneaux.
 10. **Verrouillage** (`WlSessionLock`) : date, heure 120 px, avatar, champ mot de passe en pilule avec bouton accent, message d'erreur,
@@ -145,6 +144,11 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     Animations : le fond accent des sélecteurs glisse (250 ms) ;
     éclair blanc sur la zone après une capture réussie (0,8 → 0 en 250 ms) ; compte à rebours 3, 2, 1 (120 px, chaque chiffre arrive de 1,4 à 1)
     avant la vidéo ; la pilule d'enregistrement monte en fondu.
+14. **Lecteur multimédia** (18 déc., comme GNOME ; planches « Lecteur » de la maquette) : MPRIS natif de Quickshell (`Quickshell.Services.Mpris`, service `Media`).
+    Carte « Lecture en cours » en tête du panneau de l'heure, au-dessus des notifications (et dans l'onglet Notifications de la pastille) :
+    pochette 56 (ou une note), appli · état, titre en gras, artiste · album, ⏮ (au-delà de 3 s : début du morceau), ⏯ rond accent 40, ⏭ ;
+    piste 4 px à l'accent avec les temps (cliquable si le lecteur le permet, cachée sans durée). Lecteur suivi : celui qui joue, sinon le dernier qui a joué.
+    Rien dans la barre. Touches média → `qs ipc call media basculer|pause|suivant|precedent`. Pas encore tranché : note ♪ près de l'heure, OSD du morceau.
 
 Pas de dock, pas d'icônes d'applis dans la barre, pas de widgets de bureau. Niri fournit déjà la vue d'ensemble.
 

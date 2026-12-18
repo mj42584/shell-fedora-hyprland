@@ -29,6 +29,13 @@ binds {
     XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
     XF86AudioMicMute     allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
 
+    // Lecture : le shell pilote le lecteur MPRIS affiché dans le panneau de l'heure
+    XF86AudioPlay  allow-when-locked=true { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "media" "basculer"; }
+    XF86AudioPause allow-when-locked=true { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "media" "pause"; }
+    XF86AudioStop  allow-when-locked=true { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "media" "pause"; }
+    XF86AudioNext  allow-when-locked=true { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "media" "suivant"; }
+    XF86AudioPrev  allow-when-locked=true { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "media" "precedent"; }
+
     // Luminosité : le shell règle (brightnessctl) et affiche l'OSD
     XF86MonBrightnessUp   allow-when-locked=true { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "luminosite" "monter"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn "qs" "-c" "shell-fedora-niri" "ipc" "call" "luminosite" "baisser"; }

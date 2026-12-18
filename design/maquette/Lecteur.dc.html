@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Lecteur dans le panneau de l'heure</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.wall{background:#3f6c7f url(/_blob/d950f3ace4af3ca724c8f9be69282151) center / cover no-repeat}
+@font-face{font-family:'Adwaita Sans';font-weight:400;font-style:normal;font-display:swap;src:url(/_blob/ad737cae735aa22a02340ce2796aa6b3) format('woff2')}
+@font-face{font-family:'Adwaita Sans';font-weight:600;font-style:normal;font-display:swap;src:url(/_blob/ad48c66701de481e215339004ca1b0fa) format('woff2')}
+body{margin:0}
+button{font-family:inherit}
+.btn{transition:background-color 150ms ease}
+.btn:hover{background:var(--survol) !important}
+:focus-visible{outline:2px solid var(--accent,#bb4f4f);outline-offset:2px}
+</style>
+</helmet>
+<div class="wall" style="--accent: {{accent}}; --survol: {{t.hover}}; width: 1440px; height: 900px; position: relative; overflow: hidden; font-family: 'Adwaita Sans', system-ui, sans-serif; color: {{t.text}}">
+
+  <div style="position: absolute; top: 36px; left: 16px; width: 540px; height: 848px; border-radius: 12px; background: {{t.winAlt}}; border: 1px solid {{t.winBorder}}"></div>
+  <div style="position: absolute; top: 36px; left: 572px; width: 720px; height: 848px; border-radius: 12px; background: {{t.win}}; border: 1px solid {{t.winBorder}}"></div>
+  <div style="position: absolute; top: 36px; left: 1308px; width: 600px; height: 848px; border-radius: 12px; background: {{t.winAlt}}; border: 1px solid {{t.winBorder}}"></div>
+
+  <div style="position: absolute; top: 0; left: 0; right: 0; height: 28px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; background: {{t.bar}}; border-bottom: 1px solid {{t.barBorder}}; font-size: 13px; font-weight: 600">
+    <div style="width: 200px; display: flex"><div style="display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 10px">
+      <span style="width: 22px; height: 8px; border-radius: 4px; background: {{t.text}}"></span>
+      <span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.wsOff}}"></span>
+      <span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.wsOff}}"></span>
+    </div></div>
+    <button onClick="{{toggleOpen}}" aria-expanded="{{open}}" aria-label="vendredi 18 décembre, 16:48, lecture en cours, 2 notifications non lues" style="display: flex; align-items: center; gap: 8px; height: 22px; padding: 0 10px; border: 0; border-radius: 11px; color: inherit; font-size: 13px; font-weight: 600; cursor: pointer; background: {{clockBg}}">
+      ven. 18 déc. 16:48
+      <sc-if value="{{showNote}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 14 1v9.5a2.2 2.2 0 1 1-1.5-2.1V4.3L7.5 5.2v7.3A2.2 2.2 0 1 1 6 10.4Z" fill="currentColor"></path></svg></sc-if>
+      <span style="width: 6px; height: 6px; border-radius: 3px; background: {{accent}}"></span>
+    </button>
+    <div style="width: 200px; display: flex; justify-content: flex-end">
+      <span style="display: flex; align-items: center; gap: 8px; height: 22px; padding: 0 10px; font-size: 12px; font-weight: 400">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 4C2.1 2.1 4.9 1 8 1s5.9 1.1 8 3L8 15Z" fill="currentColor"></path></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 4 5H1v6h3l4 4ZM10 5v6c1.06-.58 1.79-1.7 1.79-3S11.07 5.58 10 5Z" fill="currentColor"></path></svg>
+        <span style="display: flex; align-items: center; gap: 4px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1v1H3v12c0 .55.45 1 1 1h8c.55 0 1-.45 1-1V2h-3V1Z" fill="currentColor" opacity="0.35"></path><path d="M3 5v9c0 .55.45 1 1 1h8c.55 0 1-.45 1-1V5Z" fill="currentColor"></path></svg>78 %</span>
+      </span>
+    </div>
+  </div>
+
+  <sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+  <div style="position: absolute; top: 36px; left: 360px; width: 720px; box-sizing: border-box; padding: 16px; display: flex; gap: 16px; border-radius: 20px; background: {{t.panel}}; border: 1px solid {{t.panelBorder}}; box-shadow: {{t.shadow}}">
+
+    <section aria-label="Lecture et notifications" style="width: 392px; display: flex; flex-direction: column; gap: 8px">
+
+      <div role="region" aria-label="Lecture en cours" style="display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 16px; background: {{t.card}}">
+        <div style="display: flex; gap: 12px; align-items: center">
+          <div aria-hidden="true" style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 4px; position: relative; overflow: hidden; background: {{track.coverBg}}">
+            <span style="position: absolute; width: 26px; height: 26px; border-radius: 13px; top: 9px; right: 9px; background: {{track.coverDot}}"></span>
+            <span style="position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: {{track.coverBase}}"></span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1">
+            <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: {{t.sub}}"><img src="/_blob/5e28e3b727aec8b3a47e8b94b0f70ca7" alt="" style="width: 14px; height: 14px">Firefox · {{stateText}}</div>
+            <div style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{track.title}}</div>
+            <div style="font-size: 13px; color: {{t.sub}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{track.artist}}</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0">
+            <button class="btn" onClick="{{prev}}" aria-label="Morceau précédent" style="width: 32px; height: 32px; border: 0; border-radius: 16px; background: transparent; color: {{t.text}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h2v12H3ZM14 2v12L6 8Z" fill="currentColor"></path></svg></button>
+            <button onClick="{{togglePlay}}" aria-label="{{playLabel}}" style="width: 40px; height: 40px; border: 0; border-radius: 20px; background: {{accent}}; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer">
+              <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3ZM9 2h4v12H9Z" fill="currentColor"></path></svg></sc-if>
+              <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6Z" fill="currentColor"></path></svg></sc-if>
+            </button>
+            <button class="btn" onClick="{{next}}" aria-label="Morceau suivant" style="width: 32px; height: 32px; border: 0; border-radius: 16px; background: transparent; color: {{t.text}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2h2v12h-2ZM2 2v12l8-6Z" fill="currentColor"></path></svg></button>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: {{t.sub}}; font-variant-numeric: tabular-nums">
+          <span style="width: 32px">{{posText}}</span>
+          <div role="slider" tabindex="0" aria-label="Position dans le morceau" aria-valuemin="0" aria-valuemax="{{track.len}}" aria-valuenow="{{pos}}" aria-valuetext="{{posText}} sur {{lenText}}" style="flex: 1; height: 20px; display: flex; align-items: center; position: relative">
+            <div style="width: 100%; height: 4px; border-radius: 2px; background: {{t.off}}"></div>
+            <div style="position: absolute; left: 0; height: 4px; border-radius: 2px; width: {{pct}}; background: {{accent}}"></div>
+          </div>
+          <span style="width: 32px; text-align: right">{{lenText}}</span>
+        </div>
+      </div>
+
+      <div style="height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; margin-top: 4px">
+        <span style="font-size: 15px; font-weight: 600">Notifications <span style="font-weight: 400; color: {{t.sub}}">· 2 non lues</span></span>
+        <button class="btn" style="height: 32px; padding: 0 16px; border: 0; border-radius: 16px; background: {{t.off}}; color: {{t.text}}; font-size: 13px; cursor: pointer">Tout effacer</button>
+      </div>
+      <div style="display: flex; gap: 12px; padding: 12px; border-radius: 16px; background: {{t.card}}">
+        <img src="/_blob/779584869ae2fb372275fff9a4ae6318" alt="" style="width: 32px; height: 32px; flex-shrink: 0">
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+          <div style="font-size: 12px; color: {{t.sub}}">Signal · maintenant</div>
+          <div style="font-size: 13px; font-weight: 600">Camille</div>
+          <div style="font-size: 13px; color: {{t.sub}}">On se retrouve à 18 h ?</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 12px; padding: 12px; border-radius: 16px; background: {{t.card}}">
+        <img src="/_blob/5e28e3b727aec8b3a47e8b94b0f70ca7" alt="" style="width: 32px; height: 32px; flex-shrink: 0">
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+          <div style="font-size: 12px; color: {{t.sub}}">Firefox · il y a 1 h</div>
+          <div style="font-size: 13px; font-weight: 600">Téléchargement terminé</div>
+          <div style="font-size: 13px; color: {{t.sub}}">papirus-icon-theme.tar.gz</div>
+        </div>
+      </div>
+      <div style="height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 13px">
+        <span>Ne pas déranger</span>
+        <span aria-hidden="true" style="width: 44px; height: 24px; box-sizing: border-box; border-radius: 12px; padding: 2px; background: {{t.wsOff}}"><span style="display: block; width: 20px; height: 20px; border-radius: 10px; background: #ffffff"></span></span>
+      </div>
+    </section>
+
+    <div style="width: 1px; background: {{t.panelBorder}}"></div>
+
+    <section aria-label="Calendrier" style="width: 263px; display: flex; flex-direction: column; gap: 8px">
+      <div style="height: 32px; display: flex; align-items: center; padding-left: 4px; font-size: 15px; font-weight: 600">Décembre 2026</div>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums">
+        <sc-for list="{{weekdays}}" as="w" hint-placeholder-count="7">
+          <span style="height: 32px; line-height: 32px; font-size: 12px; font-weight: 600; color: {{t.sub}}">{{w}}</span>
+        </sc-for>
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="35">
+          <span style="height: 36px; display: flex; align-items: center; justify-content: center"><span style="width: 32px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: {{d.bg}}; color: {{d.color}}; font-weight: {{d.weight}}">{{d.label}}</span></span>
+        </sc-for>
+      </div>
+      <div style="margin-top: 8px; padding: 12px; border-radius: 16px; background: {{t.card}}; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: {{t.sub}}">Aujourd'hui</span>
+        <span style="font-size: 13px">Aucun événement</span>
+      </div>
+    </section>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#bb4f4f","options":["#bb4f4f","#3f6c7f","#3584e4","#94652a"]},"theme":{"editor":"enum","default":"sombre","options":["sombre","clair"]},"noteDansBarre":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+// Proposition : le lecteur MPRIS en tête du panneau de l'heure, au-dessus des notifications (comme GNOME).
+const T = {
+  sombre: { panel: '#18232b', panelBorder: 'rgba(255,255,255,0.1)', shadow: '0 20px 50px rgba(0,0,0,0.45)', text: 'rgba(255,255,255,0.92)', sub: 'rgba(255,255,255,0.72)', off: 'rgba(255,255,255,0.08)', card: 'rgba(255,255,255,0.06)', bar: '#18232b', barBorder: 'rgba(255,255,255,0.1)', wsOff: 'rgba(255,255,255,0.35)', pillOn: 'rgba(255,255,255,0.16)', hover: 'rgba(255,255,255,0.1)', win: '#1b1c21', winAlt: '#15161a', winBorder: 'rgba(255,255,255,0.06)' },
+  clair: { panel: '#f5f0e7', panelBorder: 'rgba(0,0,0,0.08)', shadow: '0 20px 50px rgba(0,0,0,0.18)', text: 'rgba(0,0,0,0.87)', sub: 'rgba(0,0,0,0.6)', off: 'rgba(0,0,0,0.06)', card: '#ffffff', bar: '#f5f0e7', barBorder: 'rgba(0,0,0,0.08)', wsOff: 'rgba(0,0,0,0.3)', pillOn: 'rgba(0,0,0,0.08)', hover: 'rgba(0,0,0,0.06)', win: '#ffffff', winAlt: '#fafafb', winBorder: 'rgba(0,0,0,0.08)' }
+};
+const TRACKS = [
+  { title: 'Clair de lune', artist: 'Claude Debussy · Suite bergamasque', len: 301, coverBg: '#24384a', coverDot: '#e9e4d4', coverBase: '#16222d' },
+  { title: 'Gymnopédie n° 1', artist: 'Erik Satie', len: 213, coverBg: '#7a4b3a', coverDot: '#f0c98a', coverBase: '#4d2e24' },
+  { title: 'Arabesque n° 1', artist: 'Claude Debussy', len: 278, coverBg: '#3f6c7f', coverDot: '#cfe3e8', coverBase: '#2a4a57' }
+];
+const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: true, playing: true, i: 0, pos: 107 }; }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.timer = setInterval(() => {
+      if (!this.state.playing || this.mq.matches) return;
+      const len = TRACKS[this.state.i].len;
+      if (this.state.pos + 1 >= len) this.setState({ i: (this.state.i + 1) % TRACKS.length, pos: 0 });
+      else this.setState({ pos: this.state.pos + 1 });
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const s = this.state, accent = this.props.accent ?? '#bb4f4f';
+    const t = T[this.props.theme === 'clair' ? 'clair' : 'sombre'];
+    const track = TRACKS[s.i];
+    const days = [];
+    for (let d = 0; d < 35; d++) {
+      const inMonth = d >= 1 && d <= 31, today = d === 18;
+      days.push({ label: inMonth ? String(d) : (d === 0 ? '30' : String(d - 31)), bg: today ? accent : 'transparent', color: today ? '#ffffff' : (inMonth ? t.text : t.sub), weight: today ? 600 : 400 });
+    }
+    return {
+      accent, t, track, open: s.open, playing: s.playing, paused: !s.playing,
+      toggleOpen: () => this.setState({ open: !s.open }),
+      clockBg: s.open ? t.pillOn : 'transparent',
+      showNote: !!this.props.noteDansBarre && s.playing,
+      stateText: s.playing ? 'Lecture en cours' : 'En pause',
+      playLabel: s.playing ? 'Mettre en pause' : 'Lire',
+      togglePlay: () => this.setState({ playing: !s.playing }),
+      // Comme la plupart des lecteurs : « précédent » après 3 s revient au début du morceau.
+      prev: () => s.pos > 3 ? this.setState({ pos: 0 }) : this.setState({ i: (s.i + TRACKS.length - 1) % TRACKS.length, pos: 0 }),
+      next: () => this.setState({ i: (s.i + 1) % TRACKS.length, pos: 0 }),
+      pos: s.pos, posText: mmss(s.pos), lenText: mmss(track.len), pct: (100 * s.pos / track.len).toFixed(2) + '%',
+      weekdays: ['L', 'M', 'M', 'J', 'V', 'S', 'D'], days
+    };
+  }
+}
+</script>
+</body>
+</html>

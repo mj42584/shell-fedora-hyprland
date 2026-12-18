@@ -99,5 +99,14 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Dans un terminal (Ctrl+Maj+V pour coller), les émojis et caractères s'insèrent bien ; l'historique
       se colle avec Ctrl+V : noter si le terminal ne le prend pas.
 
+## 8. Lecteur multimédia (MPRIS)
+- [ ] Lancer une musique (Spotify, Firefox, VLC…) : une carte « Lecture en cours » apparaît en tête du panneau de l'heure, au-dessus des notifications (et dans l'onglet Notifications de la pastille).
+- [ ] Pochette, titre, artiste justes ; sans pochette, une note de musique.
+- [ ] ⏯ met en pause et reprend ; ⏭ passe au suivant ; ⏮ revient au début après 3 s, sinon au morceau précédent.
+- [ ] La barre de progression avance chaque seconde ; un clic dessus déplace la lecture (si le lecteur le permet). Radio sans durée : pas de barre.
+- [ ] En pause, la carte reste ; l'appli fermée, la carte disparaît.
+- [ ] Touches Lecture/Pause, Suivant, Précédent, Arrêt du clavier (aussi écran verrouillé). Si rien ne se passe : un raccourci de la config Niri (ou Hyprland) ne prend-il pas déjà ces touches (`playerctl`) ?
+- [ ] Deux lecteurs : la carte suit celui qui joue.
+
 ## À me signaler
 Les messages `WARN` ou `ERROR` du terminal, et une capture de ce qui ne ressemble pas à la maquette.
