@@ -17,7 +17,7 @@ PanelWindow {
 
     required property ShellScreen modelData
     screen: modelData
-    readonly property string sortie: modelData.name
+    readonly property string sortie: modelData?.name ?? ""
 
     readonly property bool pastille: Etat.pastille
     readonly property bool panneauIci: Etat.panneau !== "" && Etat.ecranPanneau === sortie
@@ -73,7 +73,7 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: modelData.height
+    implicitHeight: modelData?.height ?? 0
     color: "transparent"
     // 8 px de fond d'écran entre la barre (ou la pastille) et l'anneau de focus : le compositeur ajoute ses gaps sous la zone réservée,
     // et dessine l'anneau dans ces gaps
