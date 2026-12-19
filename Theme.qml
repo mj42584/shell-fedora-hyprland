@@ -178,6 +178,16 @@ Singleton {
         interval: 2000
         onTriggered: Quickshell.execDetached(["python3", Quickshell.shellPath("outils/dossiers-accent.py"), root.accent.toString()])
     }
+    // Greeter (écran de connexion) : même accent, même fond, recopiés là où l'utilisateur greetd peut les lire
+    // (outils/greeter-sync.sh, sans effet tant que le greeter n'est pas installé).
+    readonly property string signatureGreeter: [accent, surAccent, panneau, fondEcran].join("|")
+    onSignatureGreeterChanged: greeterSync.restart()
+    Timer {
+        id: greeterSync
+        interval: 3000
+        onTriggered: Quickshell.execDetached([Quickshell.shellPath("outils/greeter-sync.sh"), root.accent.toString(), root.surAccent.toString(), root.panneau.toString(), root.fondEcran])
+    }
+
     function appliquerFenetres() {
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", fenetresClaires ? "default" : "prefer-dark"]);
     }

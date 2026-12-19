@@ -1,0 +1,38 @@
+// Niri minimal du greeter : pas de raccourcis, pas de fenêtres, seulement l'écran de connexion Quickshell.
+// Installé dans /etc/greetd/shell-fedora-niri/ par greeter/installer.sh ; lancé par lancer.sh
+// (installé en /usr/local/bin/shell-fedora-niri-greeter : SELinux interdit à greetd d'exécuter un fichier de /etc).
+
+input {
+    keyboard {
+        // Vide : Niri prend la disposition de localectl (org.freedesktop.locale1)
+        xkb {
+        }
+        numlock
+    }
+    touchpad {
+        tap
+        natural-scroll
+    }
+}
+
+cursor {
+    xcursor-theme "Adwaita"
+    xcursor-size 24
+}
+
+layout {
+    background-color "#000000"
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+prefer-no-csd
+
+spawn-at-startup "/usr/local/bin/shell-fedora-niri-greeter-session"
+
+binds {
+    // Secours : quitte le greeter graphique, lancer.sh repasse sur tuigreet
+    Ctrl+Alt+BackSpace allow-when-locked=true { spawn "sh" "-c" "touch /var/lib/greetd/.greeter-echec; niri msg action quit --skip-confirmation"; }
+}

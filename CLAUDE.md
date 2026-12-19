@@ -159,6 +159,16 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     Fenêtres par `ToplevelManager` (wlr-foreign-toplevel, Hyprland et Niri). Épingles dans `~/.local/state/shell-fedora-niri/dock.json`.
     Lanceur : **Ctrl+D** épingle ou retire l'appli de la ligne active (aide en pied), « Dans le dock » sur les lignes épinglées.
     Plus tard (liste des idées : `docs/dock.md`) : réordonner en glissant, badges et progression (`LauncherEntry`), grille d'applis.
+16. **Écran de connexion** (18 déc., greeter Quickshell pour greetd, à la place de tuigreet) : même composition que le verrouillage
+    (date, heure 120 px, avatar, nom, champ en pilule, erreur ; le champ tremble après un échec, comme GNOME) ; en bas à gauche la session
+    (liste des `wayland-sessions`, Niri par défaut), en bas à droite Éteindre ; ‹ › quand il y a plusieurs comptes. Fondu vers le noir au lancement.
+    Code dans `greeter/` (config Quickshell à part, `Theme.qml` réduit, toujours sombre ; composants partagés par liens), lancé par greetd
+    dans un Niri minimal (`greeter/niri.kdl`). Le greeter tourne sous `greetd`, qui ne lit pas `~/.config` : le shell recopie accent, fond des
+    panneaux, fond d'écran et `~/.face` dans `/etc/greetd/shell-fedora-niri/theme` (`outils/greeter-sync.sh`, depuis `Theme.qml`).
+    Dernier compte et dernière session : `/var/lib/greetd/shell-fedora-niri.json`. Installation : `greeter/installer.sh` (`--retour` remet tuigreet) ;
+    essai sans rien installer : `outils/essai-greeter.sh` (fenêtre + faux greetd, mot de passe `test`).
+    Secours : si Quickshell plante ou sur Ctrl+Alt+Retour arrière, `lancer.sh` repasse sur tuigreet ; si le script ne démarre pas, la commande de greetd passe à tuigreet.
+    SELinux : greetd (`xdm_t`) lit `/etc/greetd` mais ne peut pas y exécuter : les scripts vont dans `/usr/local/bin/shell-fedora-niri-greeter*` (`bin_t`).
 
 Pas d'icônes d'applis dans la barre, pas de widgets de bureau. Niri fournit déjà la vue d'ensemble.
 
