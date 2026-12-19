@@ -200,6 +200,22 @@
    "h": 900,
    "title": "Presse-papiers, émojis et caractères (Super+V, façon Win+V de Windows 11)",
    "is_interactive": true
+  },
+  "Lecteur.dc.html": {
+   "x": 0,
+   "y": 5500,
+   "w": 1440,
+   "h": 900,
+   "title": "Lecteur multimédia (MPRIS) dans le panneau de l'heure (18 déc., proposition)",
+   "is_interactive": true
+  },
+  "Lecteur-etats.dc.html": {
+   "x": 1520,
+   "y": 5500,
+   "w": 1440,
+   "h": 900,
+   "title": "Lecteur multimédia · états, pastille, touches média et OSD",
+   "is_interactive": true
   }
  },
  "order": [
@@ -227,7 +243,9 @@
   "FondEcran.dc.html",
   "FondEcran-clair.dc.html",
   "Capture.dc.html",
-  "Presse-papiers.dc.html"
+  "Presse-papiers.dc.html",
+  "Lecteur.dc.html",
+  "Lecteur-etats.dc.html"
  ],
  "notes": {
   "fond-ecran": {
