@@ -112,7 +112,6 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
      Les non lues sont gardées et listées dans le panneau sous l'heure (défilement).
    - **Urgente** (ex. batterie 5 %) : bulle sur fond accent en haut à droite, qui **reste tant que le problème n'est pas réglé**
      (jusqu'au branchement du chargeur), en barre complète comme en pastille. Pas de bouton Ignorer ; action « Activer l'économie d'énergie ».
-   - Musique : pas pour l'instant.
 8. **Témoins de confidentialité** (comme GNOME) : icône orange (micro, caméra ou partage d'écran) entre l'heure et le point de notification.
 9. **OSD** volume / luminosité : pilule 320×56 en bas au centre, icône + jauge, même couleur que les panneaux.
 10. **Verrouillage** (`WlSessionLock`) : date, heure 120 px, avatar, champ mot de passe en pilule avec bouton accent, message d'erreur,
@@ -145,7 +144,22 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     Animations : le fond accent des sélecteurs glisse (250 ms) ;
     éclair blanc sur la zone après une capture réussie (0,8 → 0 en 250 ms) ; compte à rebours 3, 2, 1 (120 px, chaque chiffre arrive de 1,4 à 1)
     avant la vidéo ; la pilule d'enregistrement monte en fondu.
-14. **Écran de connexion** (18 déc., greeter Quickshell pour greetd, à la place de tuigreet) : même composition que le verrouillage
+14. **Lecteur multimédia** (18 déc., comme GNOME ; planches « Lecteur » de la maquette) : MPRIS natif de Quickshell (`Quickshell.Services.Mpris`, service `Media`).
+    Carte « Lecture en cours » en tête du panneau de l'heure, au-dessus des notifications (et dans l'onglet Notifications de la pastille) :
+    pochette 56 (ou une note), appli · état, titre en gras, artiste · album, ⏮ (au-delà de 3 s : début du morceau), ⏯ rond accent 40, ⏭ ;
+    piste 4 px à l'accent avec les temps (cliquable si le lecteur le permet, cachée sans durée). Lecteur suivi : celui qui joue, sinon le dernier qui a joué.
+    Rien dans la barre. Touches média → `qs ipc call media basculer|pause|suivant|precedent`. Pas encore tranché : note ♪ près de l'heure, OSD du morceau.
+15. **Dock** (19 déc., comme le dock de GNOME ; planches « Dock » et « Lanceur : épingler au dock » de la maquette ; service `Dock`, module `modules/dock/DockEcran.qml`) :
+    un par écran, en bas au centre à 8 px du bord, opaque comme les panneaux (arrondi 20), cases 48 avec icônes 36.
+    **Masquage automatique** : les fenêtres vont jusqu'en bas ; la souris au bord bas fait monter le dock (250 ms sans rebond), il repart 400 ms après la sortie, et reste tant qu'un menu est ouvert.
+    Ordre : épinglées | applis ouvertes non épinglées | « Afficher les applications » (ouvre le lanceur en attendant une grille d'applis, plus tard).
+    Points sous l'icône = fenêtres ouvertes (3 au plus) ; appli active = pilule accent 14×4 ; pulsation entre le lancement et la fenêtre ; infobulle avec le nom au survol.
+    Clic : lance, ou va à la fenêtre ; sur l'appli active, passe à sa fenêtre suivante (pas de réduction sous Hyprland ni Niri). Clic du milieu : nouvelle fenêtre.
+    Clic droit : fenêtres (point accent sur l'active), actions du `.desktop`, Épingler / Retirer du dock, Infos de l'application (Logiciels), Quitter.
+    Fenêtres par `ToplevelManager` (wlr-foreign-toplevel, Hyprland et Niri). Épingles dans `~/.local/state/shell-fedora-niri/dock.json`.
+    Lanceur : **Ctrl+D** épingle ou retire l'appli de la ligne active (aide en pied), « Dans le dock » sur les lignes épinglées.
+    Plus tard (liste des idées : `docs/dock.md`) : réordonner en glissant, badges et progression (`LauncherEntry`), grille d'applis.
+16. **Écran de connexion** (18 déc., greeter Quickshell pour greetd, à la place de tuigreet) : même composition que le verrouillage
     (date, heure 120 px, avatar, nom, champ en pilule, erreur ; le champ tremble après un échec, comme GNOME) ; en bas à gauche la session
     (liste des `wayland-sessions`, Niri par défaut), en bas à droite Éteindre ; ‹ › quand il y a plusieurs comptes. Fondu vers le noir au lancement.
     Code dans `greeter/` (config Quickshell à part, `Theme.qml` réduit, toujours sombre ; composants partagés par liens), lancé par greetd
@@ -156,7 +170,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     Secours : si Quickshell plante ou sur Ctrl+Alt+Retour arrière, `lancer.sh` repasse sur tuigreet ; si le script ne démarre pas, la commande de greetd passe à tuigreet.
     SELinux : greetd (`xdm_t`) lit `/etc/greetd` mais ne peut pas y exécuter : les scripts vont dans `/usr/local/bin/shell-fedora-niri-greeter*` (`bin_t`).
 
-Pas de dock, pas d'icônes d'applis dans la barre, pas de widgets de bureau. Niri fournit déjà la vue d'ensemble.
+Pas d'icônes d'applis dans la barre, pas de widgets de bureau. Niri fournit déjà la vue d'ensemble.
 
 ## Mouvement
 - Ouvrir : 250 ms ; fermer : 150 ms. Fondu avec 8 px de déplacement au plus, ou échelle depuis 0,96. Les panneaux partent de l'élément cliqué.

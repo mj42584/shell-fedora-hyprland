@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>États du lecteur, pastille et touches média</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.wall{background:#3f6c7f url(/_blob/d950f3ace4af3ca724c8f9be69282151) center / cover no-repeat}
+@font-face{font-family:'Adwaita Sans';font-weight:400;font-style:normal;font-display:swap;src:url(/_blob/ad737cae735aa22a02340ce2796aa6b3) format('woff2')}
+@font-face{font-family:'Adwaita Sans';font-weight:600;font-style:normal;font-display:swap;src:url(/_blob/ad48c66701de481e215339004ca1b0fa) format('woff2')}
+body{margin:0}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent,#bb4f4f);outline-offset:2px}
+</style>
+</helmet>
+<div style="--accent: {{accent}}; width: 1440px; height: 900px; box-sizing: border-box; padding: 48px; display: flex; gap: 48px; background: #0f171c; font-family: 'Adwaita Sans', system-ui, sans-serif; color: rgba(255,255,255,0.92)">
+
+  <section aria-label="États de la carte" style="width: 440px; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 600">La carte, dans tous ses états</h2>
+    <sc-for list="{{cards}}" as="c" hint-placeholder-count="5">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 12px; color: rgba(255,255,255,0.72)">{{c.label}}</span>
+        <div style="padding: 12px; border-radius: 20px; background: {{c.t.panel}}; border: 1px solid {{c.t.panelBorder}}">
+          <div style="display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 16px; background: {{c.t.card}}; color: {{c.t.text}}">
+            <div style="display: flex; gap: 12px; align-items: center">
+              <div aria-hidden="true" style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 4px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; background: {{c.coverBg}}; color: {{c.t.sub}}">
+                <sc-if value="{{c.hasArt}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; width: 26px; height: 26px; border-radius: 13px; top: 9px; right: 9px; background: {{c.coverDot}}"></span><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: {{c.coverBase}}"></span></sc-if>
+                <sc-if value="{{c.noArt}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 16 16"><path d="M6 2.5 14 1v9.5a2.2 2.2 0 1 1-1.5-2.1V4.3L7.5 5.2v7.3A2.2 2.2 0 1 1 6 10.4Z" fill="currentColor"></path></svg></sc-if>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1">
+                <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: {{c.t.sub}}"><img src="{{c.icon}}" alt="" style="width: 14px; height: 14px">{{c.app}} · {{c.state}}</div>
+                <div style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.title}}</div>
+                <div style="font-size: 13px; color: {{c.t.sub}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.artist}}</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0">
+                <button aria-label="Morceau précédent" disabled="{{c.noPrev}}" style="width: 32px; height: 32px; border: 0; border-radius: 16px; background: transparent; color: {{c.t.text}}; opacity: {{c.prevOpacity}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h2v12H3ZM14 2v12L6 8Z" fill="currentColor"></path></svg></button>
+                <button aria-label="{{c.playLabel}}" style="width: 40px; height: 40px; border: 0; border-radius: 20px; background: {{accent}}; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{c.playPath}}" fill="currentColor"></path></svg></button>
+                <button aria-label="Morceau suivant" style="width: 32px; height: 32px; border: 0; border-radius: 16px; background: transparent; color: {{c.t.text}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2h2v12h-2ZM2 2v12l8-6Z" fill="currentColor"></path></svg></button>
+              </div>
+            </div>
+            <sc-if value="{{c.hasLen}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: {{c.t.sub}}; font-variant-numeric: tabular-nums">
+                <span style="width: 32px">{{c.pos}}</span>
+                <div style="flex: 1; height: 4px; border-radius: 2px; position: relative; background: {{c.t.off}}"><div style="position: absolute; left: 0; top: 0; height: 4px; border-radius: 2px; width: {{c.pct}}; background: {{accent}}"></div></div>
+                <span style="width: 32px; text-align: right">{{c.len}}</span>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+  </section>
+
+  <section aria-label="Pastille ouverte" style="width: 440px; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 600">En mode pastille</h2>
+    <span style="font-size: 12px; color: rgba(255,255,255,0.72)">Onglet Notifications : la carte passe en tête, comme dans la barre.</span>
+    <div class="wall" style="height: 440px; border-radius: 12px; position: relative; overflow: hidden">
+      <div style="position: absolute; top: 8px; left: 20px; width: 400px; box-sizing: border-box; padding: 12px; border-radius: 20px; background: #18232b; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 50px rgba(0,0,0,0.45); display: flex; flex-direction: column; gap: 12px">
+        <div style="text-align: center; font-size: 13px; font-weight: 600">16:48</div>
+        <div style="height: 32px; display: flex; padding: 2px; box-sizing: border-box; border-radius: 16px; background: rgba(255,255,255,0.08); font-size: 13px">
+          <span style="flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: {{accent}}; color: #ffffff; font-weight: 600">Notifications</span>
+          <span style="flex: 1; display: flex; align-items: center; justify-content: center">Réglages</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,0.06)">
+          <div style="display: flex; gap: 12px; align-items: center">
+            <div aria-hidden="true" style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 4px; position: relative; overflow: hidden; background: #24384a"><span style="position: absolute; width: 26px; height: 26px; border-radius: 13px; top: 9px; right: 9px; background: #e9e4d4"></span><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #16222d"></span></div>
+            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1">
+              <div style="font-size: 12px; color: rgba(255,255,255,0.72)">Firefox · Lecture en cours</div>
+              <div style="font-size: 13px; font-weight: 600">Clair de lune</div>
+              <div style="font-size: 13px; color: rgba(255,255,255,0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Claude Debussy</div>
+            </div>
+            <span style="width: 40px; height: 40px; border-radius: 20px; background: {{accent}}; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3ZM9 2h4v12H9Z" fill="currentColor"></path></svg></span>
+          </div>
+          <div style="height: 4px; border-radius: 2px; background: rgba(255,255,255,0.08); position: relative"><div style="position: absolute; left: 0; top: 0; height: 4px; width: 36%; border-radius: 2px; background: {{accent}}"></div></div>
+        </div>
+        <div style="display: flex; gap: 12px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,0.06)">
+          <img src="/_blob/779584869ae2fb372275fff9a4ae6318" alt="" style="width: 32px; height: 32px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <div style="font-size: 12px; color: rgba(255,255,255,0.72)">Signal · maintenant</div>
+            <div style="font-size: 13px; font-weight: 600">Camille</div>
+            <div style="font-size: 13px; color: rgba(255,255,255,0.72)">On se retrouve à 18 h ?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <span style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 1.5">Pas de 2ᵉ onglet « Musique » : la carte vit avec les notifications. En pastille fermée, rien ne change (la note ♪ reste une option, voir l'autre planche).</span>
+  </section>
+
+  <section aria-label="Touches média et OSD" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 600">Touches média et OSD</h2>
+    <span style="font-size: 12px; color: rgba(255,255,255,0.72); line-height: 1.5">Option : au changement de morceau par une touche, la pilule de l'OSD (320×56, en bas au centre) montre le morceau pendant 2 s.</span>
+    <div style="width: 320px; height: 56px; box-sizing: border-box; padding: 0 12px; border-radius: 28px; background: #18232b; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 50px rgba(0,0,0,0.45); display: flex; align-items: center; gap: 12px">
+      <div aria-hidden="true" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 16px; position: relative; overflow: hidden; background: #7a4b3a"><span style="position: absolute; width: 14px; height: 14px; border-radius: 7px; top: 5px; right: 5px; background: #f0c98a"></span></div>
+      <div style="display: flex; flex-direction: column; min-width: 0">
+        <span style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Gymnopédie n° 1</span>
+        <span style="font-size: 12px; color: rgba(255,255,255,0.72)">Erik Satie</span>
+      </div>
+      <svg style="margin-left: auto; flex-shrink: 0" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2h2v12h-2ZM2 2v12l8-6Z" fill="currentColor"></path></svg>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; font-size: 13px; margin-top: 8px">
+      <sc-for list="{{keys}}" as="k" hint-placeholder-count="6">
+        <span style="display: flex; align-items: center"><span style="padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,0.08); font-size: 12px; font-weight: 600">{{k.key}}</span></span>
+        <span style="color: rgba(255,255,255,0.72)">{{k.what}}</span>
+      </sc-for>
+    </div>
+    <span style="font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.5">Les touches passent par le shell (<code>qs ipc call media …</code>) : même code sous Niri et Hyprland, et le lecteur visé est celui de la carte.</span>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#bb4f4f","options":["#bb4f4f","#3f6c7f","#3584e4","#94652a"]},"$preview":{"width":1440,"height":900}}'>
+const SOMBRE = { panel: '#18232b', panelBorder: 'rgba(255,255,255,0.1)', text: 'rgba(255,255,255,0.92)', sub: 'rgba(255,255,255,0.72)', off: 'rgba(255,255,255,0.08)', card: 'rgba(255,255,255,0.06)' };
+const CLAIR = { panel: '#f5f0e7', panelBorder: 'rgba(0,0,0,0.08)', text: 'rgba(0,0,0,0.87)', sub: 'rgba(0,0,0,0.6)', off: 'rgba(0,0,0,0.06)', card: '#ffffff' };
+const FF = '/_blob/5e28e3b727aec8b3a47e8b94b0f70ca7';
+const PAUSE = 'M3 2h4v12H3ZM9 2h4v12H9Z', PLAY = 'M4 2v12l10-6Z';
+const base = { t: SOMBRE, app: 'Firefox', icon: FF, hasArt: true, noArt: false, hasLen: true, noPrev: false, prevOpacity: 1, coverBg: '#24384a', coverDot: '#e9e4d4', coverBase: '#16222d', title: 'Clair de lune', artist: 'Claude Debussy · Suite bergamasque', pos: '1:47', len: '5:01', pct: '36%' };
+class Component extends DCLogic {
+  renderVals() {
+    const cards = [
+      { label: 'Lecture · sombre et mixte', state: 'Lecture en cours', playPath: PAUSE, playLabel: 'Mettre en pause' },
+      { label: 'En pause : la carte reste tant que le lecteur est ouvert', state: 'En pause', playPath: PLAY, playLabel: 'Lire' },
+      { label: 'Sans pochette ni durée (radio, flux) : note de musique, pas de barre', state: 'Lecture en cours', playPath: PAUSE, playLabel: 'Mettre en pause', hasArt: false, noArt: true, hasLen: false, coverBg: 'rgba(255,255,255,0.08)', title: 'FIP', artist: 'En direct', noPrev: true, prevOpacity: 0.35 },
+      { label: 'Thème clair', t: CLAIR, state: 'Lecture en cours', playPath: PAUSE, playLabel: 'Mettre en pause', coverBg: '#3f6c7f', coverDot: '#cfe3e8', coverBase: '#2a4a57', title: 'Arabesque n° 1', artist: 'Claude Debussy', pos: '0:12', len: '4:38', pct: '4%' }
+    ].map((c) => Object.assign({}, base, c, c.noArt ? { coverBg: c.coverBg } : {}));
+    return {
+      accent: this.props.accent ?? '#bb4f4f', cards,
+      keys: [
+        { key: 'Lecture/Pause', what: 'lecture ou pause' },
+        { key: 'Suivant', what: 'morceau suivant' },
+        { key: 'Précédent', what: 'morceau précédent' },
+        { key: 'Arrêt', what: 'pause (comme GNOME)' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -99,5 +99,23 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Dans un terminal (Ctrl+Maj+V pour coller), les émojis et caractères s'insèrent bien ; l'historique
       se colle avec Ctrl+V : noter si le terminal ne le prend pas.
 
+## 8. Lecteur multimédia (MPRIS)
+- [ ] Lancer une musique (Spotify, Firefox, VLC…) : une carte « Lecture en cours » apparaît en tête du panneau de l'heure, au-dessus des notifications (et dans l'onglet Notifications de la pastille).
+- [ ] Pochette, titre, artiste justes ; sans pochette, une note de musique.
+- [ ] ⏯ met en pause et reprend ; ⏭ passe au suivant ; ⏮ revient au début après 3 s, sinon au morceau précédent.
+- [ ] La barre de progression avance chaque seconde ; un clic dessus déplace la lecture (si le lecteur le permet). Radio sans durée : pas de barre.
+- [ ] En pause, la carte reste ; l'appli fermée, la carte disparaît.
+- [ ] Touches Lecture/Pause, Suivant, Précédent, Arrêt du clavier (aussi écran verrouillé). Si rien ne se passe : un raccourci de la config Niri (ou Hyprland) ne prend-il pas déjà ces touches (`playerctl`) ?
+- [ ] Deux lecteurs : la carte suit celui qui joue.
+
+## 9. Dock
+- [ ] Au démarrage, pas de dock : la souris tout en bas, au centre, le fait monter ; il repart 400 ms après qu'elle l'a quitté.
+- [ ] Firefox, Fichiers et Terminal (Ptyxis) sont épinglés ; une appli ouverte non épinglée s'ajoute après un trait ; le bouton à neuf points ouvre le lanceur.
+- [ ] Points sous les applis ouvertes (un par fenêtre, 3 au plus), pilule accent sous l'appli active ; l'icône pulse entre le clic et l'ouverture.
+- [ ] Clic sur une appli ouverte : sa fenêtre prend le focus, même sur un autre espace ; second clic : fenêtre suivante. Clic du milieu : nouvelle fenêtre.
+- [ ] Clic droit : liste des fenêtres, actions (Firefox : « Nouvelle fenêtre de navigation privée »), Épingler / Retirer du dock, Quitter ; Échap ou un clic à côté ferme le menu.
+- [ ] Lanceur : taper « thun », Ctrl+D épingle Thunderbird (aide en pied « Épingler au dock ») ; la ligne affiche « Dans le dock » ; Ctrl+D de nouveau le retire. Les épingles restent après un redémarrage du shell.
+- [ ] Deux écrans : un dock par écran.
+
 ## À me signaler
 Les messages `WARN` ou `ERROR` du terminal, et une capture de ce qui ne ressemble pas à la maquette.

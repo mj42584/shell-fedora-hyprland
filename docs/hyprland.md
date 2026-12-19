@@ -39,6 +39,11 @@ hl.bind("SUPER + Z", hl.dsp.exec_cmd(shell .. " ipc call pleinecran basculer"))
 hl.bind("Print",     hl.dsp.exec_cmd(shell .. " ipc call capture ouvrir"))   -- outil de capture ; arrête aussi un enregistrement
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(shell .. " ipc call luminosite monter"),  { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(shell .. " ipc call luminosite baisser"), { locked = true, repeating = true })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd(shell .. " ipc call media basculer"),  { locked = true })   -- lecteur MPRIS du panneau de l'heure
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd(shell .. " ipc call media pause"),     { locked = true })
+hl.bind("XF86AudioStop",  hl.dsp.exec_cmd(shell .. " ipc call media pause"),     { locked = true })
+hl.bind("XF86AudioNext",  hl.dsp.exec_cmd(shell .. " ipc call media suivant"),   { locked = true })
+hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd(shell .. " ipc call media precedent"), { locked = true })
 ```
 
 Les touches volume restent sur `wpctl` (l'OSD suit tout seul).
