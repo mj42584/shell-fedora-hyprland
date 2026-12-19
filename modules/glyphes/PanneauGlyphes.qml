@@ -77,7 +77,8 @@ PanelWindow {
     onOngletChanged: {
         const avant = ongletPrecedent;
         ongletPrecedent = onglet;
-        if (!ouvert)
+        // onglet et non ouvert : ce gestionnaire peut passer avant la mise à jour de la liaison de ouvert
+        if (onglet === "")
             return;
         // À l'ouverture, c'est le panneau qui s'anime ; ensuite, le contenu
         if (avant !== "") {
@@ -516,7 +517,7 @@ PanelWindow {
                     spacing: 10
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: fenetre.actif ? Glyphes.glyphe(fenetre.actif) : ""
+                        text: fenetre.surGrille && fenetre.actif ? Glyphes.glyphe(fenetre.actif) : ""
                         font.family: fenetre.onglet === "emojis" ? "Noto Color Emoji" : Theme.police
                         font.pixelSize: 20
                         color: Theme.texte
