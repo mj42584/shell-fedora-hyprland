@@ -20,7 +20,6 @@ PanelWindow {
     // 16 px sous la barre complète ; en pastille et en plein écran (pas de barre), 16 px sous le bord de l'écran.
     // À 12 px du bord droit.
     exclusionMode: ExclusionMode.Ignore
-    exclusiveZone: 0
     readonly property int haut: (Etat.pastille || Etat.pleinEcran ? 0 : Theme.hauteurBarre) + Theme.espace.l
     implicitWidth: 360 + Theme.espace.m + marge
     implicitHeight: Math.max(1, colonne.height + haut + marge)
