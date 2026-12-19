@@ -104,7 +104,8 @@ Singleton {
             property bool eclairageNocturne: false
             property string fondEcran: ""
             property string dossierFonds: "~/Pictures/Wallpapers"
-            property list<string> commandeCouleurs: ["matugen", "image"]
+            // matugen 4 refuse de choisir seul entre plusieurs couleurs sans terminal : on prend la dominante, comme avant
+            property list<string> commandeCouleurs: ["matugen", "image", "--source-color-index", "0"]
             property list<string> commandeParametres: ["gnome-control-center"]
             property list<string> commandeParametresWifi: ["gnome-control-center", "wifi"]
             property list<string> commandeParametresBluetooth: ["gnome-control-center", "bluetooth"]
