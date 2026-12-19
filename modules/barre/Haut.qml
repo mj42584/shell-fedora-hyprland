@@ -103,7 +103,7 @@ PanelWindow {
             onClicked: Etat.fermer()
         }
 
-        // Plein écran : bande de 4 px au bord haut ; la barre revient au survol et repart 400 ms après la sortie.
+        // Plein écran : bande de 4 px au bord haut (en pastille, seulement au-dessus de la pastille) ; la barre revient au survol et repart 400 ms après la sortie.
         // Deux bandes de taille fixe, échangées dans le masque : la région de saisie ne suit pas
         // toujours un changement de taille, et la barre revenue restait alors impossible à cliquer.
         // Le survol est suivi par toute la surface : le masque la limite déjà à la bande, et un parent garde
@@ -111,14 +111,18 @@ PanelWindow {
         HoverHandler {
             onHoveredChanged: hovered ? (sortieBord.stop(), fenetre.bordSurvole = true) : sortieBord.restart()
         }
+        // En pastille, les bandes se limitent à la largeur de la pastille (19 déc.), centrées comme elle
+        readonly property real largeurBord: fenetre.pastille ? fond.largeurPastille : width
         Item {
             id: bordFin
-            width: parent.width
+            x: Math.round((parent.width - width) / 2)
+            width: parent.largeurBord
             height: 4
         }
         Item {
             id: bord
-            width: parent.width
+            x: Math.round((parent.width - width) / 2)
+            width: parent.largeurBord
             height: fenetre.pastille ? 48 : 40
             Timer {
                 id: sortieBord
