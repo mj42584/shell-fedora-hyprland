@@ -80,6 +80,8 @@ PanelWindow {
     property int choix: 0
     onResultatsChanged: choix = 0
     readonly property bool surFond: resultats[choix]?.type === "fond"
+    // Ctrl+D : épingle au dock (ou en retire) l'appli active ; le lanceur reste ouvert
+    readonly property var appliActive: resultats[choix]?.type === "appli" ? resultats[choix].entree : null
 
     // Ctrl+W : la ligne Wallpaper active devient le fond d'écran ; le lanceur reste ouvert pour comparer
     function appliquerFond() {
@@ -91,10 +93,7 @@ PanelWindow {
         if (!r)
             return;
         if (r.type === "appli") {
-            if (r.entree.runInTerminal)
-                Quickshell.execDetached({ command: Config.terminal.concat(r.entree.command), workingDirectory: r.entree.workingDirectory || Quickshell.env("HOME") });
-            else
-                r.entree.execute();
+            Dock.lancer(r.entree);
         } else {
             Quickshell.execDetached(["xdg-open", r.fichier.chemin]);
         }
@@ -204,6 +203,9 @@ PanelWindow {
                         if (evenement.key === Qt.Key_W && (evenement.modifiers & Qt.ControlModifier) && fenetre.surFond) {
                             fenetre.appliquerFond();
                             evenement.accepted = true;
+                        } else if (evenement.key === Qt.Key_D && (evenement.modifiers & Qt.ControlModifier) && fenetre.appliActive) {
+                            Dock.basculerEpingle(fenetre.appliActive.id);
+                            evenement.accepted = true;
                         }
                     }
                     Keys.onDownPressed: fenetre.choix = Math.min(fenetre.choix + 1, fenetre.resultats.length - 1)
@@ -272,6 +274,7 @@ PanelWindow {
                             tailleIcone: r.type === "appli" ? 32 : 24
                             titre: r.type === "appli" ? r.entree.name : r.fichier.nom
                             sousTitre: r.type === "appli" ? (r.entree.genericName || r.entree.comment) : r.type === "fond" && r.fichier.chemin === Fonds.actuel ? "Fond d'écran actuel" : r.fichier.dossier
+                            epingle: r.type === "appli" && Dock.estEpingle(r.entree.id)
                             onClicked: fenetre.ouvrir(r)
                             onSurvole: fenetre.choix = ligne.index
                         }
@@ -299,7 +302,7 @@ PanelWindow {
                 leftPadding: 22
                 spacing: 18
                 Repeater {
-                    model: [["↑↓", "Naviguer"], ["↵", "Ouvrir"], ["Échap", "Fermer"]].concat(fenetre.surFond ? [["Ctrl+W", "Définir comme fond d'écran"]] : [])
+                    model: [["↑↓", "Naviguer"], ["↵", "Ouvrir"], ["Échap", "Fermer"]].concat(fenetre.surFond ? [["Ctrl+W", "Définir comme fond d'écran"]] : []).concat(fenetre.appliActive ? [["Ctrl+D", Dock.estEpingle(fenetre.appliActive.id) ? "Retirer du dock" : "Épingler au dock"]] : [])
                     Row {
                         required property var modelData
                         anchors.verticalCenter: parent.verticalCenter
