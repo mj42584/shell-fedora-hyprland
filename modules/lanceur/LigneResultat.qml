@@ -15,6 +15,8 @@ MouseArea {
     property string sousTitre
     // Chemin d'une image à montrer en miniature (rubrique Wallpaper) au lieu de l'icône
     property string miniature
+    // Appli épinglée au dock : « Dans le dock » à droite (hors ligne active)
+    property bool epingle: false
     signal survole
 
     height: 44
@@ -84,8 +86,8 @@ MouseArea {
         anchors.right: parent.right
         anchors.rightMargin: 14
         anchors.verticalCenter: parent.verticalCenter
-        visible: root.actif
-        text: "↵ Ouvrir"
+        visible: root.actif || root.epingle
+        text: root.actif ? "↵ Ouvrir" : "Dans le dock"
         font.pixelSize: Theme.taille.secondaire
         color: root.avantPlan
     }
