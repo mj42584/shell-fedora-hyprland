@@ -30,19 +30,38 @@ PanelWindow {
 
     readonly property string voulu: Theme.source(Theme.fondEcran)
     onVouluChanged: changer()
-    Component.onCompleted: changer()
+    Component.onCompleted: {
+        Quickshell.execDetached(["mkdir", "-p", dossierCache]);
+        changer();
+    }
+
+    // Copie du fond à la taille de l'écran : au démarrage de la session, elle se décode bien plus vite
+    // que l'original (souvent un gros JPEG), ce qui raccourcit le noir après l'écran de connexion.
+    // shortcut: la copie ne voit pas qu'un fichier est modifié sous le même nom ; effacer ~/.cache/shell-fedora-niri/fond si besoin.
+    readonly property string dossierCache: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/shell-fedora-niri/fond"
+    // Taille de l'écran, connue dès la création (celle de la fenêtre ne l'est qu'après coup)
+    readonly property size taillePixels: Qt.size(Math.round(modelData.width * modelData.devicePixelRatio), Math.round(modelData.height * modelData.devicePixelRatio))
+    function cache(source) {
+        return dossierCache + "/" + Qt.md5(source + "|" + modelData.name) + ".jpg";
+    }
+    property bool premiere: true
 
     function changer() {
         sansImage = voulu === "";
-        if (dessous.source.toString() === voulu)
+        if (dessous.voulu === voulu)
             return;
         dessus.opacity = 0;
+        dessus.voulu = voulu;
         dessus.source = ""; // si c'était déjà cette image, le statut doit repasser par Ready
-        dessus.source = voulu;
+        // Premier affichage : la copie d'abord ; si elle manque, l'original (et on fera la copie)
+        dessus.depuisCache = premiere && voulu !== "";
+        dessus.source = dessus.depuisCache ? "file://" + cache(voulu) : voulu;
     }
 
     component Calque: Image {
         id: calque
+        property string voulu: ""
+        property bool depuisCache: false
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
@@ -53,12 +72,19 @@ PanelWindow {
         Behavior on opacity {
             enabled: fenetre.dessous === calque
             NumberAnimation {
-                duration: 600
+                // La toute première image arrive au rythme d'ouverture du shell, un changement de fond plus lentement
+                duration: fenetre.premiere ? Theme.dureeOuvrir : 600
                 easing.type: Easing.InOutQuad
             }
         }
         // Image illisible : on garde l'ancienne
         onStatusChanged: {
+            // Pas encore de copie : on charge l'original
+            if (calque === fenetre.dessus && depuisCache && status === Image.Error) {
+                depuisCache = false;
+                source = voulu;
+                return;
+            }
             if (calque === fenetre.dessus && status === Image.Error && fenetre.dessous.status !== Image.Ready)
                 fenetre.sansImage = true;
             if (calque !== fenetre.dessus || status !== Image.Ready)
@@ -69,6 +95,20 @@ PanelWindow {
             calque.z = 1;
             ancien.z = 0;
             calque.opacity = 1;
+            fenetre.premiere = false;
+            if (!depuisCache && source.toString().startsWith("file://"))
+                copie.start();
+        }
+    }
+
+    // Écrit la copie une fois le fondu fini (l'image est alors entièrement opaque)
+    Timer {
+        id: copie
+        interval: 800
+        onTriggered: {
+            const calque = fenetre.dessous;
+            const chemin = fenetre.cache(calque.voulu);
+            calque.grabToImage(r => r.saveToFile(chemin), fenetre.taillePixels);
         }
     }
 

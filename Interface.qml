@@ -1,0 +1,45 @@
+import QtQuick
+import Quickshell
+import qs.services
+import qs.modules.barre
+import qs.modules.notifs
+import qs.modules.osd
+import qs.modules.lanceur
+import qs.modules.glyphes
+import qs.modules.verrou
+import qs.modules.dialogues
+import qs.modules.capture
+import qs.modules.coin
+import qs.modules.dock
+
+// Tout le shell sauf le fond d'écran, chargé en arrière-plan par shell.qml
+Scope {
+    // Une barre (ou une pastille) par écran ; ses panneaux s'ouvrent sur cet écran
+    Variants {
+        model: Quickshell.screens
+        Haut {}
+    }
+
+    // Coin actif en haut à gauche (vue d'ensemble, sous Hyprland)
+    Variants {
+        model: Quickshell.screens
+        Coin {}
+    }
+
+    // Dock en bas, masqué : il monte quand la souris touche le bord bas
+    Variants {
+        model: Quickshell.screens
+        DockEcran {}
+    }
+
+    // Sur l'écran actif (focus du compositeur)
+    Bulles {}
+    Osd {}
+    Lanceur {}
+    Capture {}
+    PanneauGlyphes {}
+
+    Verrou {}
+    Extinction {}
+    MotDePasseWifi {}
+}

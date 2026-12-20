@@ -11,7 +11,12 @@ hl.layer_rule({
 })
 
 -- Démarrage de la session : noir, comme la fin de l'écran de connexion, jusqu'au fondu du fond d'écran du shell
--- (ni logo ni fond d'écran par défaut de Hyprland entre les deux).
+-- (ni logo, ni fond d'écran par défaut, ni citation en bas de l'écran, et un fond noir au lieu du gris de Hyprland).
 hl.config({
-    misc = { disable_hyprland_logo = true, force_default_wallpaper = 0 },
+    misc = {
+        disable_hyprland_logo    = true,
+        force_default_wallpaper  = 0,
+        disable_splash_rendering = true,
+        background_color         = "rgb(000000)",
+    },
 })

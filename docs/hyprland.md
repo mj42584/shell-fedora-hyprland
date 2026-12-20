@@ -67,7 +67,20 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "default
 ```
 
 Vue d'ensemble (Super+O) : plugin [hyprland-scroll-overview](https://github.com/yayuuu/hyprland-scroll-overview),
-installé par `hyprpm` (paquets `hyprland-devel cmake meson gcc-c++`), chargé au démarrage par `hl.exec_cmd("hyprpm reload")`.
+installé par `hyprpm` (paquets `hyprland-devel cmake meson gcc-c++`), chargé au démarrage par `hl.exec_cmd("hyprpm reload; hyprctl reload")`.
+Ses options ne se posent qu'une fois le plugin chargé, sinon Hyprland affiche au démarrage « unknown config key 'plugin.scrolloverview…' » :
+
+```lua
+local function pluginCharge(nom)
+    for _, p in ipairs(hl.get_loaded_plugins() or {}) do
+        if p.name == nom then return true end
+    end
+    return false
+end
+if pluginCharge("scrolloverview") then
+    hl.config({ plugin = { scrolloverview = { --[[ … ]] } } })
+end
+```
 Après chaque mise à jour de Hyprland : `hyprpm update`, sinon il ne se charge plus.
 Le shell ajoute le coin actif en haut à gauche (`modules/coin/Coin.qml`) : la souris dans le coin ouvre ou ferme la vue.
 
