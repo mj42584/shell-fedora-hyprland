@@ -7,7 +7,7 @@ import qs.modules.centre
 import qs.modules.notifs
 
 // Pastille ouverte (20 déc., planche « Pastille ouverte : en-tête fixe, pages verticales aimantées ») :
-// - en-tête fixe : batterie | date + heure (clic : refermer) | Éteindre (menu) ;
+// - en-tête fixe : batterie | date + heure et icônes de la pastille, qui y glissent (clic : refermer) | Éteindre (menu) ;
 // - dessous, une page à la fois, empilées verticalement comme le centre de contrôle de l'iPhone :
 //   Notifications, Réglages, Lecture (seulement s'il y a un lecteur). La page affichée est Etat.panneau.
 // Molette ou deux doigts : le contenu suit le geste, puis s'aimante sur une page avec un léger rebond
@@ -19,6 +19,9 @@ Item {
     property bool ouvert: false
     property string ecran
     signal cliquerHeure(int bouton)
+    // L'heure et ses icônes viennent de la pastille (Haut.qml) : l'en-tête leur garde la place, à droite de la date
+    property real largeurHeure: 0
+    readonly property real decalageHeure: (dateEntete.width + ligneHeure.spacing) / 2
 
     readonly property real hauteurEntete: 40
     readonly property var ids: Media.actif ? ["notifs", "centre", "lecture"] : ["notifs", "centre"]
@@ -249,17 +252,14 @@ Item {
                 anchors.centerIn: parent
                 spacing: Theme.espace.s
                 Texte {
+                    id: dateEntete
                     anchors.verticalCenter: parent.verticalCenter
                     text: Horloge.dateCourte
                     color: Theme.texteSecondaire
                 }
-                Texte {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: Horloge.heure
-                    font.weight: Theme.poidsFort
-                }
-                Temoin {
-                    anchors.verticalCenter: parent.verticalCenter
+                Item {
+                    width: root.largeurHeure
+                    height: 1
                 }
             }
         }

@@ -296,14 +296,28 @@ PanelWindow {
                 }
             }
 
-            // ---- Pastille fermée : l'heure, le témoin, le point (ou la cloche). Ouverte, l'en-tête du panneau prend le relais. ----
+            // ---- L'heure, le témoin, la tasse, le point (ou la cloche) ----
+            // Ils restent affichés à l'ouverture : ils glissent au rythme du ressort jusqu'à leur place dans l'en-tête,
+            // à droite de la date (qui, elle, apparaît en fondu avec le panneau).
             MouseArea {
                 id: contenuPastille
+                property real decalX: fenetre.pastilleOuverte ? panneauPastille.decalageHeure : 0
+                property real decalY: fenetre.pastilleOuverte ? (panneauPastille.hauteurEntete - Theme.hauteurPastille) / 2 : 0
+                Behavior on decalX {
+                    Ressort {}
+                }
+                Behavior on decalY {
+                    Ressort {}
+                }
                 width: Math.max(fond.largeurPastille, 64)
                 height: Theme.hauteurPastille
-                x: Math.round((fond.width - width) / 2)
+                x: Math.round((fond.width - width) / 2 + decalX)
+                y: Math.round(decalY)
+                z: 1
+                // Ouverte, les clics passent à l'en-tête du panneau
+                enabled: !fenetre.pastilleOuverte
                 visible: opacity > 0
-                opacity: fenetre.pastille && !fenetre.masqueVisuel && !fenetre.pastilleOuverte ? 1 : 0
+                opacity: fenetre.pastille && !fenetre.masqueVisuel ? 1 : 0
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
@@ -317,6 +331,7 @@ PanelWindow {
                 }
 
                 Row {
+                    id: rangeeHeure
                     anchors.centerIn: parent
                     spacing: 0
                     Texte {
@@ -386,6 +401,7 @@ PanelWindow {
                 height: fond.height
                 ouvert: fenetre.pastilleOuverte
                 ecran: fenetre.sortie
+                largeurHeure: rangeeHeure.width
                 onCliquerHeure: bouton => fenetre.cliquer(bouton, Etat.panneau)
                 opacity: fenetre.pastilleOuverte ? 1 : 0
                 visible: opacity > 0
