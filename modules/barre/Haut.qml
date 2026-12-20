@@ -389,11 +389,11 @@ PanelWindow {
                 onCliquerHeure: bouton => fenetre.cliquer(bouton, Etat.panneau)
                 opacity: fenetre.pastilleOuverte ? 1 : 0
                 visible: opacity > 0
-                // Ouverture : la pastille s'étire d'abord, le contenu apparaît 150 ms après (fermeture : tout de suite)
+                // Ouverture : la pastille s'étire d'abord, le contenu apparaît 250 ms après (fermeture : tout de suite)
                 Behavior on opacity {
                     SequentialAnimation {
                         PauseAnimation {
-                            duration: fenetre.pastilleOuverte ? 150 : 0
+                            duration: fenetre.pastilleOuverte ? 250 : 0
                         }
                         Anim {
                             ouverture: fenetre.pastilleOuverte

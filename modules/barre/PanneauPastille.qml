@@ -144,6 +144,7 @@ Item {
                 width: parent.width
                 ligneSysteme: false
                 delaiAgrandir: 350
+                animerHauteur: false
                 margeHaut: Theme.espace.s
                 actif: root.ouvert && Etat.panneau === "centre"
                 ecran: root.ecran

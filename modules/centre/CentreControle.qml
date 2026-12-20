@@ -21,6 +21,9 @@ Item {
     // Retour d'une sous-page à la vue principale (plus haute) : le panneau s'agrandit d'abord, puis le contenu apparaît.
     // Pastille : son ressort est plus lent que le panneau de la barre, d'où un délai plus long.
     property int delaiAgrandir: Theme.dureeOuvrir
+    // La pastille anime déjà sa propre hauteur (ressort) : si celle-ci suivait une hauteur elle-même animée,
+    // le ressort repartirait à chaque image et le panneau grandirait très lentement, après le contenu.
+    property bool animerHauteur: true
     readonly property string page: actif ? Etat.page : ""
 
     function ouvrirPage(p) {
@@ -37,6 +40,7 @@ Item {
     implicitHeight: page !== "" ? Math.min(hauteurPrincipale, sousPage.hauteurContenu) : hauteurPrincipale
     clip: true
     Behavior on implicitHeight {
+        enabled: root.animerHauteur
         Anim {}
     }
 
