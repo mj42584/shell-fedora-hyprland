@@ -23,19 +23,19 @@ if [ "${1:-}" = "--retour" ]; then
     exit 0
 fi
 
-for c in qs niri greetd tuigreet; do
+for c in qs Hyprland hyprctl greetd tuigreet; do
     command -v "$c" >/dev/null || { echo "$c introuvable : installer d'abord le paquet."; exit 1; }
 done
 
 echo "== Fichiers du greeter dans $cible"
 sudo install -d -m 755 "$cible" "$cible/composants" "$cible/services"
-sudo install -m 644 "$depot/greeter/shell.qml" "$depot/greeter/Ecran.qml" "$depot/greeter/Theme.qml" "$depot/greeter/niri.kdl" "$cible/"
+sudo install -m 644 "$depot/greeter/shell.qml" "$depot/greeter/Ecran.qml" "$depot/greeter/Theme.qml" "$depot/greeter/hyprland.lua" "$cible/"
 sudo install -m 755 "$depot/greeter/installer.sh" "$cible/"
 # Les scripts lancés par greetd vont dans /usr/local/bin (type SELinux bin_t) :
 # greetd (domaine xdm_t) peut lire /etc/greetd mais pas y exécuter quoi que ce soit.
 sudo install -m 755 "$depot/greeter/lancer.sh" /usr/local/bin/shell-fedora-niri-greeter
 sudo install -m 755 "$depot/greeter/greeter.sh" /usr/local/bin/shell-fedora-niri-greeter-session
-sudo rm -f "$cible/lancer.sh" "$cible/greeter.sh"
+sudo rm -f "$cible/lancer.sh" "$cible/greeter.sh" "$cible/niri.kdl"
 sudo restorecon /usr/local/bin/shell-fedora-niri-greeter /usr/local/bin/shell-fedora-niri-greeter-session
 for f in Texte ChampMotDePasse Icone Bouton BoutonRond AnneauFocus; do
     sudo install -m 644 "$depot/composants/$f.qml" "$cible/composants/"
@@ -51,7 +51,7 @@ sudo -u "$moi" GREETER_THEME="$cible/theme" "$depot/outils/greeter-sync.sh"
 echo "== greetd"
 [ -f "$conf.tuigreet" ] || sudo cp -p "$conf" "$conf.tuigreet"
 # Si le greeter ne peut même pas démarrer, sh passe directement à tuigreet
-commande="/bin/sh -c '/usr/local/bin/shell-fedora-niri-greeter || exec tuigreet --time --remember --remember-session --cmd niri-session'"
+commande="/bin/sh -c '/usr/local/bin/shell-fedora-niri-greeter || exec tuigreet --time --remember --remember-session --cmd start-hyprland'"
 sudo sed -i "/^\[default_session\]/,/^\[/ s#^command = .*#command = \"$commande\"#" "$conf"
 echo "branché (ancienne config : $conf.tuigreet)."
 grep '^command' "$conf"

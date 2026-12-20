@@ -5,7 +5,7 @@ import qs
 import qs.services
 import qs.composants
 
-// Bulles en haut à droite de l'écran actif (focus Niri).
+// Bulles en haut à droite de l'écran actif (focus du compositeur).
 // Normale : 5 s puis rangée (point accent). Urgente et batterie critique : restent.
 PanelWindow {
     id: fenetre

@@ -3,12 +3,10 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 
-// Coin actif en haut à gauche (comme niri et GNOME) : y pousser la souris ouvre ou ferme la vue d'ensemble.
-// Seulement sous Hyprland : niri a déjà le sien.
+// Coin actif en haut à gauche (comme GNOME) : y pousser la souris ouvre ou ferme la vue d'ensemble de Hyprland.
 PanelWindow {
     required property var modelData
     screen: modelData
-    visible: Compositeur.hyprland
 
     anchors {
         top: true

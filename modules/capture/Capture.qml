@@ -9,7 +9,7 @@ import qs.composants
 // Outil de capture d'écran (fonctions de GNOME et de Windows 11, disposition de Windows 11) : Impr. écran ou le bouton Capture du centre de contrôle.
 // Barre d'outils sur une ligne en bas au centre : Image | Vidéo · Zone, Écran, Fenêtre · Texte, pipette, pointeur (ou micro, son du PC) · Capturer · fermer.
 // Zone (modifiable : poignées, déplacement, nouvelle sélection) / Écran / Fenêtre ; Image, Vidéo ou Texte ; pointeur, pipette, son.
-// Image : grim (zone, écran) ou Niri (fenêtre active) → presse-papiers + ~/Pictures/Screenshots + notification, puis un éclair.
+// Image : grim (zone, écran, fenêtre active) → presse-papiers + ~/Pictures/Screenshots + notification, puis un éclair.
 // Texte : grim + tesseract → presse-papiers. Pipette : clic sur un pixel → « #rrggbb » dans le presse-papiers.
 // Vidéo : compte à rebours 3, 2, 1 puis outils/enregistrer.sh (wf-recorder, micro et / ou son du PC) → ~/Videos/Screencasts ;
 // arrêt par la pilule d'enregistrement ou Impr. écran.
@@ -128,11 +128,8 @@ Scope {
                 enregistreur.command = ["sh", Quickshell.shellPath("outils/enregistrer.sh"), son].concat(root.cible());
                 enregistreur.running = true;
             } else if (root.mode === 2) {
-                // Fenêtre active. Niri la met dans le presse-papiers et le script l'enregistre sous le même nom que les autres ;
-                // sous Hyprland, le script lit sa position avec hyprctl et passe par grim.
-                if (!Compositeur.hyprland)
-                    Niri.action("ScreenshotWindow", { write_to_disk: false });
-                capture.command = ["sh", Quickshell.shellPath("outils/capture.sh"), Compositeur.hyprland ? "fenetre-hyprland" : "fenetre"];
+                // Fenêtre active : le script lit sa position avec hyprctl et passe par grim.
+                capture.command = ["sh", Quickshell.shellPath("outils/capture.sh"), "fenetre"];
                 capture.running = true;
             } else {
                 capture.command = ["sh", Quickshell.shellPath("outils/capture.sh"), "zone"].concat(root.pointeur ? ["-c"] : []).concat(root.cible());

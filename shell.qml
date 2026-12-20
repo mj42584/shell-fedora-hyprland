@@ -16,7 +16,7 @@ import qs.modules.capture
 import qs.modules.coin
 import qs.modules.dock
 
-// Shell Quickshell pour Niri ou Hyprland (voir CLAUDE.md). Lancement : qs -c shell-fedora-niri
+// Shell Quickshell pour Hyprland (voir CLAUDE.md). Lancement : qs -c shell-fedora-niri
 ShellRoot {
     // Fond d'écran, sous tout le reste (remplace swaybg)
     Variants {
@@ -51,10 +51,5 @@ ShellRoot {
 
     Verrou {}
     Extinction {}
-    // Agent polkit maison sous niri ; sous Hyprland c'est hyprpolkitagent (lancé par hyprland.lua)
-    LazyLoader {
-        active: !Compositeur.hyprland
-        Polkit {}
-    }
     MotDePasseWifi {}
 }

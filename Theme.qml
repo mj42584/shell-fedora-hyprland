@@ -127,8 +127,8 @@ Singleton {
     readonly property QtObject centre: QtObject {
         readonly property int largeur: 400
         readonly property int marge: 18
-        // Posé au même retrait que l'anneau de focus (Niri) ou la bordure (Hyprland), dans le coin d'une fenêtre :
-        // même rayon que lui (fenêtre + anneau = 16), sinon l'anneau dépasse du coin.
+        // Posé au même retrait que la bordure de Hyprland, dans le coin d'une fenêtre :
+        // même rayon qu'elle (fenêtre + bordure), sinon la bordure dépasse du coin.
         readonly property int arrondi: root.arrondi.fenetre + Config.anneau
         readonly property int boutonRond: 36      // ligne système
         readonly property int colonnes: 2
@@ -166,7 +166,6 @@ Singleton {
     Component.onCompleted: {
         fichierCouleurs.text(); // lecture bloquante : onLoaded s'exécute avant le premier affichage
         appliquerFenetres();
-        niriAccentPlusTard.restart();
         dossiersAccent.restart();
     }
 
@@ -212,27 +211,5 @@ Singleton {
             }
         }
         onLoadFailed: root.couleurs = null
-    }
-
-    // Bordure de la fenêtre active (focus-ring de Niri) à la couleur de l'accent :
-    // fichier inclus par config.kdl (include "../shell-fedora-niri/niri-accent.kdl"), rechargé à chaud par Niri.
-    FileView {
-        id: niriAccent
-        path: Config.dossier + "/niri-accent.kdl"
-        printErrors: false
-        blockLoading: true
-    }
-    readonly property string texteNiriAccent: 'layout {\n    focus-ring {\n        active-color "' + accent.toString().toUpperCase() + '"\n    }\n    border {\n        active-color "' + accent.toString().toUpperCase() + '"\n    }\n}\n'
-    // Écrit un peu plus tard : au rechargement, écrire tout de suite le défaut pouvait croiser le chargement
-    // de couleurs.json et des fichiers, et le bon accent n'était plus réécrit.
-    onTexteNiriAccentChanged: niriAccentPlusTard.restart()
-    Timer {
-        id: niriAccentPlusTard
-        interval: 500
-        onTriggered: root.ecrireNiriAccent()
-    }
-    function ecrireNiriAccent() {
-        if (niriAccent.text() !== texteNiriAccent)
-            niriAccent.setText(texteNiriAccent);
     }
 }

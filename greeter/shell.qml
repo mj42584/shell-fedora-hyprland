@@ -6,7 +6,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Greetd
 
 // Greeter de shell-fedora-niri : l'écran de connexion, dans le style du verrouillage.
-// Lancé par greetd dans un Niri minimal (greeter/niri.kdl, greeter/lancer.sh).
+// Lancé par greetd dans un Hyprland minimal (greeter/hyprland.lua, greeter/lancer.sh).
 // Essai sans greetd : outils/essai-greeter.sh (fenêtre + faux greetd).
 ShellRoot {
     id: racine
@@ -107,8 +107,9 @@ ShellRoot {
                         bureaux: c[3].replace(/;+$/, "").replace(/;/g, ":")
                     });
                 }
-                // Niri d'abord, puis l'ordre alphabétique
-                liste.sort((a, b) => (b.fichier === "niri") - (a.fichier === "niri") || a.nom.localeCompare(b.nom));
+                // Hyprland d'abord, puis l'ordre alphabétique
+                const h = s => s.fichier.startsWith("hyprland");
+                liste.sort((a, b) => h(b) - h(a) || a.nom.localeCompare(b.nom));
                 racine.sessions = liste;
                 racine.choisirDefauts();
             }

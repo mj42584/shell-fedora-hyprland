@@ -38,15 +38,14 @@ PanelWindow {
         interval: 300
         onTriggered: fenetre.demarre = true
     }
-    // En plein écran, la barre part et revient au rythme des fenêtres : Niri les déplace avec son ressort
-    // par défaut (raideur 800, amortissement 1 : ~250 ms, sans dépassement), approché par 250 ms OutCubic.
+    // En plein écran, la barre part et revient au rythme des fenêtres : 250 ms OutCubic, sans dépassement.
     // La pastille et son panneau gardent leur ressort à dépassement.
     // Le visuel suit `masque` par une copie posée APRÈS le choix de l'animation : sinon les Behavior
-    // peuvent démarrer avant le changement de commeNiri et garder le ressort lent de la pastille.
-    property bool commeNiri: true
+    // peuvent démarrer avant le changement de rythmeFenetres et garder le ressort lent de la pastille.
+    property bool rythmeFenetres: true
     property bool masqueVisuel: true
     onMasqueChanged: {
-        commeNiri = true;
+        rythmeFenetres = true;
         masqueVisuel = masque;
         retourRessort.restart();
     }
@@ -54,7 +53,7 @@ PanelWindow {
     Timer {
         id: retourRessort
         interval: Theme.dureeOuvrir + 50
-        onTriggered: fenetre.commeNiri = false
+        onTriggered: fenetre.rythmeFenetres = false
     }
 
     // ---- Clics (15 déc., le survol n'ouvre plus rien) : gauche = panneau, droit = barre ↔ pastille,
@@ -173,26 +172,26 @@ PanelWindow {
             Behavior on largeurAnim {
                 enabled: fenetre.demarre
                 Ressort {
-                    duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
-                    easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
+                    duration: fenetre.rythmeFenetres ? Theme.dureeOuvrir : 700
+                    easing.type: fenetre.rythmeFenetres ? Easing.OutCubic : Easing.OutBack
                 }
             }
             Behavior on yAnim {
                 Ressort {
-                    duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
-                    easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
+                    duration: fenetre.rythmeFenetres ? Theme.dureeOuvrir : 700
+                    easing.type: fenetre.rythmeFenetres ? Easing.OutCubic : Easing.OutBack
                 }
             }
             Behavior on hauteurAnim {
                 Ressort {
-                    duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
-                    easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
+                    duration: fenetre.rythmeFenetres ? Theme.dureeOuvrir : 700
+                    easing.type: fenetre.rythmeFenetres ? Easing.OutCubic : Easing.OutBack
                 }
             }
             Behavior on radius {
                 Ressort {
-                    duration: fenetre.commeNiri ? Theme.dureeOuvrir : 700
-                    easing.type: fenetre.commeNiri ? Easing.OutCubic : Easing.OutBack
+                    duration: fenetre.rythmeFenetres ? Theme.dureeOuvrir : 700
+                    easing.type: fenetre.rythmeFenetres ? Easing.OutCubic : Easing.OutBack
                 }
             }
             Behavior on color {

@@ -7,7 +7,7 @@ import Quickshell.Hyprland
 import qs
 
 // Hyprland (0.57, config en Lua) par le module natif de Quickshell.
-// Même interface que Niri.qml : espaces au format de niri, écran actif, disposition clavier, actions.
+// Espaces (champs is_active, output… repris de l'ancien service Niri), écran actif, disposition clavier, actions.
 // Les dispatchers sont en Lua depuis Hyprland 0.55 : « hl.dsp.… », envoyés tels quels par Hyprland.dispatch.
 Singleton {
     id: root

@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // Luminosité de l'écran interne (brightnessctl). Absente sur un PC fixe : le curseur est alors masqué.
-// Les touches luminosité de Niri appellent `qs -c shell-fedora-niri ipc call luminosite monter|baisser`,
+// Les touches luminosité de Hyprland appellent `qs -c shell-fedora-niri ipc call luminosite monter|baisser`,
 // ce qui règle la valeur et affiche l'OSD.
 Singleton {
     id: root
