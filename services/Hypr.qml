@@ -12,13 +12,14 @@ import qs
 Singleton {
     id: root
 
-    // [{ id, idx, output, is_active, is_focused }] ; espaces spéciaux (id < 0) exclus
+    // [{ id, idx, output, is_active, is_focused, vide }] ; espaces spéciaux (id < 0) exclus
     readonly property var espaces: Hyprland.workspaces.values.filter(w => w.id > 0).map(w => ({
         id: w.id,
         idx: w.id,
         output: w.monitor?.name ?? "",
         is_active: w.active,
-        is_focused: w.focused
+        is_focused: w.focused,
+        vide: w.toplevels.values.length === 0
     }))
     readonly property string ecranActif: Hyprland.focusedMonitor?.name ?? ""
 

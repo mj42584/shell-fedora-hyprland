@@ -71,6 +71,10 @@ Singleton {
             root.dispositionActive = ev.KeyboardLayoutSwitched.idx;
         } else if (ev.WorkspacesChanged) {
             root.espaces = ev.WorkspacesChanged.workspaces;
+        } else if (ev.WorkspaceActiveWindowChanged) {
+            // null : plus aucune fenêtre sur l'espace (le dock s'affiche)
+            const c = ev.WorkspaceActiveWindowChanged;
+            root.espaces = root.espaces.map(e => e.id === c.workspace_id ? Object.assign({}, e, { active_window_id: c.active_window_id }) : e);
         } else if (ev.WorkspaceActivated) {
             const id = ev.WorkspaceActivated.id;
             const focus = ev.WorkspaceActivated.focused;
