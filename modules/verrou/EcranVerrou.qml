@@ -218,7 +218,8 @@ Item {
                     // Calés à gauche : chaque point s'ajoute à droite, dans le sens de l'écriture.
                     // Plus large que la place (pastille encore étroite, long mot de passe en clair) : on voit la fin, ce qu'on vient de taper.
                     Row {
-                        x: Math.min(0, parent.width - width)
+                        // Largeur FINALE de la place, pas celle qui s'anime : sinon les points sautent à gauche à chaque touche.
+                        x: Math.min(0, pastille.contenu + (root.majuscules ? 20 : 0) - width)
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 6
 
