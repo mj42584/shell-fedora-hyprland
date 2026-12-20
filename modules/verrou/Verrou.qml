@@ -15,6 +15,8 @@ Scope {
     // Partagés entre les écrans
     property string motDePasse: ""
     property string erreur: ""
+    property bool panne: false        // PAM inutilisable (pas un mauvais mot de passe) : affiché en clair
+    property bool reussi: false       // le cadenas s'ouvre, puis on déverrouille
     readonly property bool verification: pam.active
 
     function verrouiller() {
@@ -27,6 +29,7 @@ Scope {
         if (pam.active || motDePasse === "")
             return;
         erreur = "";
+        panne = false;
         pam.start();
     }
 
@@ -51,7 +54,8 @@ Scope {
         }
         onCompleted: resultat => {
             if (resultat === PamResult.Success) {
-                Etat.verrouille = false;
+                root.reussi = true;
+                ouverture.start();
             } else {
                 root.erreur = "Mot de passe incorrect. Veuillez réessayer.";
             }
@@ -59,8 +63,16 @@ Scope {
         }
         onError: e => {
             root.erreur = "Authentification impossible (" + PamError.toString(e) + ")";
+            root.panne = true;
             root.motDePasse = "";
         }
+    }
+
+    // Le temps de voir le cadenas s'ouvrir dans la pastille
+    Timer {
+        id: ouverture
+        interval: 350
+        onTriggered: Etat.verrouille = false
     }
 
     // Un rechargement du shell ne doit pas déverrouiller
@@ -79,7 +91,11 @@ Scope {
 
     WlSessionLock {
         locked: Etat.verrouille
-        onLockedChanged: if (!locked) root.erreur = ""
+        onLockedChanged: if (!locked) {
+            root.erreur = "";
+            root.panne = false;
+            root.reussi = false;
+        }
 
         WlSessionLockSurface {
             color: Theme.fondRepli

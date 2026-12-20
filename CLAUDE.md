@@ -48,7 +48,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 | Erreur mot de passe | `#FF7B72` | `#C01C28` |
 | Ombre panneau | `0 20 50 noir 45 %` | `0 20 50 noir 18 %` |
 
-- Police : **Adwaita Sans** (400 et 600), **Adwaita Mono** pour le terminal. Tailles : 120 (heure du verrouillage), 28 (titre/heure), 18 (titre de dialogue), 15 (libellé), 13 (courant, barre), 12 (secondaire).
+- Police : **Adwaita Sans** (400 et 600), **Adwaita Mono** pour le terminal. Tailles : 120 (heure de l'écran de connexion), 28 (titre/heure), 18 (titre de dialogue), 15 (libellé), 13 (courant, barre), 12 (secondaire).
 - Arrondis : 12 (fenêtres), 16 (blocs, sous-menus), 20 (panneaux dont le centre de contrôle et la pastille ouverte, bulles, dialogues),
   pilule (boutons du centre de contrôle, pilule d'état, pastille, champs, curseurs, interrupteurs, points).
   **Concentriques, à la Apple** : un élément posé dans un autre a pour rayon celui du contenant moins la marge qui les sépare
@@ -127,8 +127,15 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
      (jusqu'au branchement du chargeur), en barre complète comme en pastille. Pas de bouton Ignorer ; action « Activer l'économie d'énergie ».
 8. **Témoins de confidentialité** (comme GNOME) : icône orange (micro, caméra ou partage d'écran) entre l'heure et le point de notification.
 9. **OSD** volume / luminosité : pilule 320×56 en bas au centre, icône + jauge, même couleur que les panneaux.
-10. **Verrouillage** (`WlSessionLock`) : date, heure 120 px, avatar, champ mot de passe en pilule avec bouton accent, message d'erreur,
-    en bas : nombre de notifications, clavier, Wi-Fi, batterie, éteindre.
+10. **Verrouillage épuré** (`WlSessionLock` ; 20 déc., planche « Verrouillage épuré » ; `modules/verrou/EcranVerrou.qml`) : **le fond d'écran seul**,
+    ni heure ni notifications (sur un PC, le verrouillage vient de l'inactivité, on ne s'en sert pas pour lire).
+    Souris (un vrai mouvement) ou touche : la pastille descend à sa place (8 px du haut) au ressort, avec un cadenas (Papirus `changes-prevent`) ;
+    la première touche compte déjà. En saisie, un point par caractère (8 px, écart 6, 16 au plus) remplace le cadenas et la pastille s'élargit au ressort ;
+    à droite, un **œil** (`view-reveal` / `view-conceal`) affiche le mot de passe en clair (Adwaita Mono) ou le masque, fixé au bord droit
+    (pendant l'élargissement, c'est le premier point qui déborde à gauche, jamais l'œil) ; flèche Verr. Maj après les points (LED du clavier).
+    Erreur : vibration 400 ms, points à l'accent, puis effacés (800 ms) et le cadenas revient. Succès : le cadenas s'ouvre (350 ms), puis on déverrouille.
+    10 s sans rien, ou Échap : la pastille remonte et le champ se vide. Seul texte possible : PAM inutilisable, sous la pastille.
+    Plus de bouton Éteindre à l'écran verrouillé (le bouton physique reste).
 11. **Mot de passe administrateur** : 20 déc., retiré du shell (il ne servait que sous Niri) ; c'est `hyprpolkitagent` qui le demande.
     La planche « Authentification » de la maquette n'est plus codée.
 12. **Presse-papiers, émojis et caractères** (16 déc., `Super+V`, inspiré de Win+V de Windows 11 et de l'extension Glyphous ; planche « Presse-papiers » de la maquette) :
@@ -172,7 +179,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     Fenêtres par `ToplevelManager` (wlr-foreign-toplevel). Épingles dans `~/.local/state/shell-fedora-niri/dock.json`.
     Lanceur : **Ctrl+D** épingle ou retire l'appli de la ligne active (aide en pied), « Dans le dock » sur les lignes épinglées.
     Plus tard (liste des idées : `docs/dock.md`) : réordonner en glissant, badges et progression (`LauncherEntry`), grille d'applis.
-16. **Écran de connexion** (18 déc., greeter Quickshell pour greetd, à la place de tuigreet) : même composition que le verrouillage
+16. **Écran de connexion** (18 déc., greeter Quickshell pour greetd, à la place de tuigreet) : même composition que l'ancien verrouillage
     (date, heure 120 px, avatar, nom, champ en pilule, erreur ; le champ tremble après un échec, comme GNOME) ; en bas à gauche la session
     (liste des `wayland-sessions`, Hyprland par défaut), en bas à droite Éteindre ; ‹ › quand il y a plusieurs comptes. Fondu vers le noir au lancement ; la session en sort en fondu (le fond d'écran du shell part du noir, la barre descend), sans texte entre les deux (20 déc. : sortie de la session au journal par `systemd-cat -t session`, pas de logo Hyprland).
     Code dans `greeter/` (config Quickshell à part, `Theme.qml` réduit, toujours sombre ; composants partagés par liens), lancé par greetd

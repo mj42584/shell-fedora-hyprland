@@ -1,14 +1,42 @@
 import QtQuick
+import QtQuick.Effects
+import Quickshell.Io
 import qs
 import qs.services
 import qs.composants
 
-// Contenu de l'écran de verrouillage (un par écran) :
-// date, heure 120 px, avatar, champ mot de passe, erreur ; en bas : notifications, clavier, Wi-Fi, batterie, éteindre.
+// Écran de verrouillage épuré (20 déc., planche « Verrouillage épuré ») : le fond d'écran seul.
+// Souris ou touche : la pastille descend à sa place (8 px) avec un cadenas ; on tape, des points remplacent le cadenas ;
+// l'œil affiche ou masque le mot de passe ; erreur : vibration et points à l'accent. 10 s sans rien : la pastille remonte.
 Item {
     id: root
 
     property var verrou
+
+    property bool eveil: false
+    property bool revele: false
+    property bool enErreur: false
+    property bool majuscules: false
+    readonly property int nb: saisie.text.length
+    readonly property bool saisieVisible: nb > 0 && !verrou.reussi
+
+    function reveil() {
+        if (verrou.reussi)
+            return;
+        eveil = true;
+        repos.restart();
+    }
+    function endormir() {
+        eveil = false;
+        revele = false;
+        saisie.text = "";
+    }
+    function valider() {
+        if (saisie.text === "" || verrou.verification || enErreur || verrou.reussi)
+            return;
+        verrou.motDePasse = saisie.text;
+        verrou.deverrouiller();
+    }
 
     Image {
         anchors.fill: parent
@@ -16,177 +44,267 @@ Item {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
     }
-    // Voile pour la lisibilité
-    Rectangle {
+
+    // Saisie invisible : elle a le clavier dès l'affichage ; la première touche réveille ET compte.
+    TextInput {
+        id: saisie
+        width: 1
+        height: 1
+        opacity: 0
+        focus: true
+        echoMode: TextInput.Password
+        readOnly: root.verrou.verification || root.enErreur || root.verrou.reussi
+        Accessible.name: "Mot de passe"
+        Accessible.description: root.verrou.panne ? root.verrou.erreur : (root.enErreur ? "Mot de passe incorrect" : "Session verrouillée")
+        onTextChanged: if (text !== "") root.reveil()
+        onAccepted: root.valider()
+        Keys.onPressed: event => {
+            root.reveil();
+            capsLock.running = true;
+            if (event.key === Qt.Key_Escape) {
+                root.endormir();
+                repos.stop();
+                event.accepted = true;
+            }
+        }
+        Component.onCompleted: forceActiveFocus()
+    }
+
+    // Verr. Maj : QML ne le donne pas, on lit la LED du clavier à chaque touche.
+    Process {
+        id: capsLock
+        command: ["sh", "-c", "cat /sys/class/leds/*::capslock/brightness 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: root.majuscules = text.split("\n").some(l => Number(l) > 0)
+        }
+    }
+
+    Timer {
+        id: repos
+        interval: 10000
+        running: root.eveil && !root.verrou.verification
+        onTriggered: root.endormir()
+    }
+
+    // Mauvais mot de passe : vibration, points à l'accent, puis ils s'effacent et le cadenas revient.
+    Connections {
+        target: root.verrou
+        function onErreurChanged() {
+            if (root.verrou.erreur === "" || root.verrou.panne)
+                return;
+            root.enErreur = true;
+            vibration.restart();
+            effacer.restart();
+        }
+    }
+    Timer {
+        id: effacer
+        interval: 800
+        onTriggered: {
+            root.enErreur = false;
+            saisie.text = "";
+            root.reveil();
+        }
+    }
+
+    // Souris : un vrai mouvement réveille (l'entrée du pointeur à l'affichage ne compte pas).
+    MouseArea {
         anchors.fill: parent
-        color: Qt.rgba(0, 0, 0, 0.25)
-    }
-
-    Column {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.18
-        spacing: 0
-
-        Texte {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Horloge.dateLongue
-            font.pixelSize: Theme.taille.libelle
-            font.weight: Theme.poidsFort
-            color: Qt.rgba(1, 1, 1, 0.85)
+        hoverEnabled: true
+        property point dernier: Qt.point(-1, -1)
+        onPositionChanged: mouse => {
+            if (dernier.x >= 0 && (mouse.x !== dernier.x || mouse.y !== dernier.y))
+                root.reveil();
+            dernier = Qt.point(mouse.x, mouse.y);
         }
-        Texte {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Horloge.heure
-            font.pixelSize: Theme.taille.verrou
-            font.weight: Theme.poidsFort
-            color: "#FFFFFF"
+        onPressed: {
+            root.reveil();
+            saisie.forceActiveFocus();
         }
     }
 
-    Column {
+    // La pastille
+    Item {
+        id: pastille
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.58
-        spacing: Theme.espace.m
-
-        Avatar {
-            anchors.horizontalCenter: parent.horizontalCenter
-        }
-        Texte {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Utilisateur.nom
-            font.pixelSize: Theme.taille.libelle
-            font.weight: Theme.poidsFort
-            color: "#FFFFFF"
-        }
-        ChampMotDePasse {
-            id: champ
-            anchors.horizontalCenter: parent.horizontalCenter
-            fond: Qt.rgba(0.09, 0.14, 0.17, 0.85)
-            occupe: root.verrou.verification
-            onValide: {
-                root.verrou.motDePasse = texte;
-                texte = "";
-                root.verrou.deverrouiller();
+        width: boite.width
+        height: Theme.hauteurPastille
+        y: root.eveil ? Theme.ecartHaut : -Theme.hauteurPastille - Theme.ombreFlou
+        Behavior on y {
+            NumberAnimation {
+                // Descente au ressort de la pastille, remontée au rythme de fermeture
+                duration: root.eveil ? 700 : Theme.dureeOuvrir
+                easing.type: root.eveil ? Easing.OutBack : Easing.InCubic
+                easing.overshoot: 0.75
             }
-            Component.onCompleted: champ.champ.forceActiveFocus()
         }
-        Texte {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: root.verrou.erreur || (root.verrou.verification ? "Vérification…" : "Entrée pour déverrouiller")
-            font.pixelSize: Theme.taille.secondaire
-            font.weight: root.verrou.erreur ? Theme.poidsFort : Theme.poidsNormal
-            color: root.verrou.erreur ? "#FF7B72" : Qt.rgba(1, 1, 1, 0.8)
-        }
-    }
 
-    // Bas gauche : notifications reçues
-    Rectangle {
-        visible: Notifs.liste.length > 0
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.margins: 24
-        width: ligneNotifs.implicitWidth + 32
-        height: 32
-        radius: height / 2
-        color: Qt.rgba(0.09, 0.14, 0.17, 0.75)
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.1)
-        Row {
-            id: ligneNotifs
-            anchors.centerIn: parent
-            spacing: 8
+        transform: Translate {
+            id: decalage
+        }
+        SequentialAnimation {
+            id: vibration
+            // 400 ms, amplitude décroissante
+            NumberAnimation { target: decalage; property: "x"; to: -10; duration: 57 }
+            NumberAnimation { target: decalage; property: "x"; to: 9; duration: 57 }
+            NumberAnimation { target: decalage; property: "x"; to: -7; duration: 57 }
+            NumberAnimation { target: decalage; property: "x"; to: 5; duration: 57 }
+            NumberAnimation { target: decalage; property: "x"; to: -3; duration: 57 }
+            NumberAnimation { target: decalage; property: "x"; to: 1; duration: 57 }
+            NumberAnimation { target: decalage; property: "x"; to: 0; duration: 58 }
+        }
+
+        // Largeur : cadenas 48 ; en saisie, marge 16 + points (8, écart 6) ou texte + Verr. Maj 20 + œil 24 et ses marges.
+        readonly property real contenu: Math.min(root.revele ? mesure.advanceWidth : root.nbPoints * 8 + (root.nbPoints - 1) * 6, 16 * 14 - 6)
+        readonly property real largeur: root.saisieVisible ? 16 + contenu + (root.majuscules ? 20 : 0) + 6 + 24 + 3 + 2 : 48
+
+        RectangularShadow {
+            anchors.fill: boite
+            radius: boite.radius
+            offset.y: Theme.ombreY
+            blur: Theme.ombreFlou
+            color: Theme.ombre
+        }
+
+        Rectangle {
+            id: boite
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: pastille.largeur
+            height: parent.height
+            radius: height / 2
+            color: Theme.pastille
+            border.width: 1
+            border.color: Theme.panneauBordure
+            clip: true
+            Behavior on width {
+                Ressort {}
+            }
+
             Icone {
-                anchors.verticalCenter: parent.verticalCenter
-                nom: "bulle"
-                taille: 14
-                couleur: "#FFFFFF"
+                anchors.centerIn: parent
+                nom: root.verrou.reussi ? "cadenas-ouvert" : "cadenas"
+                opacity: root.saisieVisible ? 0 : 1
+                Behavior on opacity {
+                    Anim {}
+                }
             }
-            Texte {
-                text: Notifs.liste.length + (Notifs.liste.length > 1 ? " notifications" : " notification")
-                color: "#FFFFFF"
-            }
-        }
-    }
 
-    // Bas droite : clavier, Wi-Fi, batterie, éteindre
-    Row {
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: 24
-        spacing: 16
+            // L'œil est fixé au bord droit et les points calés contre lui : pendant que la pastille
+            // s'élargit au ressort, c'est le premier point qui déborde à gauche, jamais l'œil.
+            Item {
+                anchors.fill: parent
+                opacity: root.saisieVisible ? 1 : 0
+                Behavior on opacity {
+                    Anim {}
+                }
 
-        Texte {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: Compositeur.disposition !== ""
-            text: Compositeur.disposition
-            color: "#FFFFFF"
-        }
-        Icone {
-            anchors.verticalCenter: parent.verticalCenter
-            nom: Reseau.icone
-            couleur: "#FFFFFF"
-            visible: Reseau.wifiActive || Reseau.filaire
-        }
-        Row {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: Energie.presente
-            spacing: 6
-            IconeBatterie {
-                anchors.verticalCenter: parent.verticalCenter
-                niveau: Energie.niveau
-                enCharge: Energie.enCharge
-                couleur: "#FFFFFF"
-            }
-            Texte {
-                text: Energie.pourcent + " %"
-                color: "#FFFFFF"
-            }
-        }
-        BoutonRond {
-            id: boutonEteindre
-            fond: Qt.rgba(0.09, 0.14, 0.17, 0.75)
-            icone: "eteindre"
-            Accessible.name: "Éteindre"
-            onClicked: menuEteindre.visible = !menuEteindre.visible
-        }
-    }
+                Item {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 16
+                    anchors.right: oeil.left
+                    anchors.rightMargin: 6
+                    height: parent.height
+                    clip: true
 
-    // Menu Éteindre de l'écran verrouillé
-    Rectangle {
-        id: menuEteindre
-        visible: false
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.rightMargin: 24
-        anchors.bottomMargin: 72
-        width: 220
-        height: colonneMenu.implicitHeight + 16
-        radius: Theme.arrondi.bloc
-        color: Theme.panneau
-        border.width: 1
-        border.color: Theme.panneauBordure
-        Column {
-            id: colonneMenu
-            x: 8
-            y: 8
-            width: parent.width - 16
-            Repeater {
-                model: [["Mettre en veille", "suspend"], ["Redémarrer", "reboot"], ["Éteindre", "poweroff"]]
-                Bouton {
-                    required property var modelData
-                    width: colonneMenu.width
-                    height: 36
-                    arrondi: Theme.interieur(Theme.arrondi.bloc, 8)
-                    leftPadding: 12
-                    onClicked: {
-                        menuEteindre.visible = false;
-                        Etat.lancer(["systemctl", modelData[1]]);
+                    Row {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 6
+                        opacity: root.verrou.verification ? 0.6 : 1
+
+                        Texte {
+                            visible: root.revele
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: saisie.text
+                            font.family: Theme.policeMono
+                            color: root.enErreur ? Theme.accent : Theme.texte
+                        }
+                        Repeater {
+                            model: root.revele ? 0 : root.nbPoints
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 8
+                                height: 8
+                                radius: 4
+                                color: root.enErreur ? Theme.accent : Theme.texte
+                                Behavior on color {
+                                    ColorAnimation { duration: Theme.dureeFermer }
+                                }
+                                NumberAnimation on scale {
+                                    from: 0
+                                    to: 1
+                                    duration: Theme.dureeFermer
+                                    easing.type: Easing.OutCubic
+                                }
+                            }
+                        }
+                        Icone {
+                            visible: root.majuscules
+                            anchors.verticalCenter: parent.verticalCenter
+                            nom: "majuscules"
+                            taille: 14
+                            couleur: Theme.texteDiscret
+                        }
                     }
-                    contentItem: Texte {
-                        text: modelData[0]
+                }
+
+                Rectangle {
+                    id: oeil
+                    anchors.right: parent.right
+                    anchors.rightMargin: 3
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 24
+                    height: 24
+                    radius: height / 2
+                    color: zoneOeil.containsMouse ? Theme.zoneSurvol : "transparent"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: root.revele ? "Masquer le mot de passe" : "Afficher le mot de passe"
+                    Icone {
+                        anchors.centerIn: parent
+                        nom: root.revele ? "oeil-barre" : "oeil"
+                        couleur: Theme.texteDiscret
+                    }
+                    MouseArea {
+                        id: zoneOeil
+                        anchors.fill: parent
+                        enabled: root.saisieVisible
+                        hoverEnabled: true
+                        onClicked: {
+                            root.revele = !root.revele;
+                            root.reveil();
+                            saisie.forceActiveFocus();
+                        }
                     }
                 }
             }
+        }
+    }
+    readonly property int nbPoints: Math.min(nb, 16)
+
+    TextMetrics {
+        id: mesure
+        text: saisie.text
+        font.family: Theme.policeMono
+        font.pixelSize: Theme.taille.courant
+    }
+
+    // PAM inutilisable : seul cas où l'on écrit quelque chose, sous la pastille.
+    Rectangle {
+        visible: root.verrou.panne && root.eveil
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Theme.ecartHaut + Theme.hauteurPastille + Theme.espace.s
+        width: message.implicitWidth + 2 * Theme.espace.l
+        height: Theme.hauteurPastille
+        radius: height / 2
+        color: Theme.panneau
+        border.width: 1
+        border.color: Theme.panneauBordure
+        Texte {
+            id: message
+            anchors.centerIn: parent
+            text: root.verrou.erreur
+            font.pixelSize: Theme.taille.secondaire
+            color: Theme.erreur
         }
     }
 }
