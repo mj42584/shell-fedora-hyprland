@@ -98,10 +98,12 @@ Scope {
         }
 
         WlSessionLockSurface {
+            id: surface
             color: Theme.fondRepli
             EcranVerrou {
                 anchors.fill: parent
                 verrou: root
+                ecran: surface.screen
             }
         }
     }

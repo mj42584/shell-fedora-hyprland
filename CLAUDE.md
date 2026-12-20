@@ -132,8 +132,9 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     Souris (un vrai mouvement) ou touche : la pastille descend à sa place (8 px du haut) au ressort, avec un cadenas (Papirus `changes-prevent`) ;
     la première touche compte déjà. En saisie, un point par caractère (8 px, écart 6, 16 au plus) remplace le cadenas et la pastille s'élargit au ressort ;
     à droite, un **œil** (`view-reveal` / `view-conceal`) affiche le mot de passe en clair (Adwaita Mono) ou le masque, fixé au bord droit
-    (pendant l'élargissement, c'est le premier point qui déborde à gauche, jamais l'œil) ; flèche Verr. Maj après les points (LED du clavier).
-    Erreur : vibration 400 ms, points à l'accent, puis effacés (800 ms) et le cadenas revient. Succès : le cadenas s'ouvre (350 ms), puis on déverrouille.
+    (les points s'ajoutent à droite, dans le sens de l'écriture ; l'œil n'est jamais coupé) ; flèche Verr. Maj après les points (LED du clavier).
+    Erreur : vibration 400 ms, points à l'accent d'un coup (sans fondu), puis effacés (800 ms) et le cadenas revient. Succès : le cadenas s'ouvre (350 ms), puis on déverrouille.
+    Le fond est décodé avant la première image (copie à la taille de l'écran de `Fond.qml`, chargement synchrone) : pas d'aplat au verrouillage.
     10 s sans rien, ou Échap : la pastille remonte et le champ se vide. Seul texte possible : PAM inutilisable, sous la pastille.
     Plus de bouton Éteindre à l'écran verrouillé (le bouton physique reste).
 11. **Mot de passe administrateur** : 20 déc., retiré du shell (il ne servait que sous Niri) ; c'est `hyprpolkitagent` qui le demande.

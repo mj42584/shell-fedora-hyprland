@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Quickshell
 import Quickshell.Io
 import qs
 import qs.services
@@ -38,11 +39,20 @@ Item {
         verrou.deverrouiller();
     }
 
+    property var ecran
+
+    // Le fond est décodé AVANT la première image de l'écran verrouillé (sinon on voit la couleur unie un instant) :
+    // chargement synchrone, depuis la copie à la taille de l'écran que fait modules/fond/Fond.qml (bien plus rapide).
+    readonly property string fondVoulu: Theme.source(Theme.fondEcran)
+    readonly property string fondCopie: ecran && fondVoulu !== "" ? "file://" + (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/shell-fedora-niri/fond/" + Qt.md5(fondVoulu + "|" + ecran.name) + ".jpg" : ""
     Image {
         anchors.fill: parent
-        source: Theme.source(Theme.fondEcran)
+        source: root.fondCopie || root.fondVoulu
         fillMode: Image.PreserveAspectCrop
-        asynchronous: true
+        asynchronous: false
+        sourceSize: Qt.size(root.width * (root.ecran?.devicePixelRatio ?? 1), root.height * (root.ecran?.devicePixelRatio ?? 1))
+        // Pas encore de copie : l'original
+        onStatusChanged: if (status === Image.Error && source.toString() !== root.fondVoulu) source = root.fondVoulu
     }
 
     // Saisie invisible : elle a le clavier dès l'affichage ; la première touche réveille ET compte.
@@ -189,8 +199,7 @@ Item {
                 }
             }
 
-            // L'œil est fixé au bord droit et les points calés contre lui : pendant que la pastille
-            // s'élargit au ressort, c'est le premier point qui déborde à gauche, jamais l'œil.
+            // L'œil est fixé au bord droit, au-dessus de la zone des points, qui est coupée avant lui.
             Item {
                 anchors.fill: parent
                 opacity: root.saisieVisible ? 1 : 0
@@ -206,11 +215,12 @@ Item {
                     height: parent.height
                     clip: true
 
+                    // Calés à gauche : chaque point s'ajoute à droite, dans le sens de l'écriture.
+                    // Si la pastille est encore étroite, c'est le dernier point qui passe sous l'œil, jamais l'œil.
                     Row {
-                        anchors.right: parent.right
+                        anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 6
-                        opacity: root.verrou.verification ? 0.6 : 1
 
                         Texte {
                             visible: root.revele
@@ -227,9 +237,6 @@ Item {
                                 height: 8
                                 radius: 4
                                 color: root.enErreur ? Theme.accent : Theme.texte
-                                Behavior on color {
-                                    ColorAnimation { duration: Theme.dureeFermer }
-                                }
                                 NumberAnimation on scale {
                                     from: 0
                                     to: 1
