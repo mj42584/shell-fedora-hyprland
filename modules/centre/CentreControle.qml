@@ -28,6 +28,7 @@ Item {
     // (200 ms, vide), puis son contenu arrive en fondu (200 ms) ; le reste du panneau s'assombrit (-40 %, 400 ms).
     // Fermeture : le contenu s'efface, puis la carte se replie. Une seule carte à la fois, dans la fente de sa rangée.
     property string fente: ""
+    readonly property Component composantCarte: carte
     property real deplie: 0
     property real contenu: 0
     property real hauteurContenuCarte: 0
@@ -198,6 +199,7 @@ Item {
                 }
             }
             Fente {
+                cc: root
                 nom: "systeme"
             }
         }
@@ -230,6 +232,7 @@ Item {
                 }
             }
             Fente {
+                cc: root
                 nom: "son"
             }
         }
@@ -303,6 +306,7 @@ Item {
                     }
                 }
                 Fente {
+                    cc: root
                     nom: "rang" + rang.index
                 }
             }
@@ -313,9 +317,11 @@ Item {
     component Fente: Item {
         id: f
         required property string nom
-        readonly property bool ici: root.fente === nom
+        // Un composant en ligne ne voit pas les id du fichier : le centre de contrôle lui est passé
+        required property Item cc
+        readonly property bool ici: f.cc.fente === nom
         width: parent ? parent.width : 0
-        height: ici ? root.deplie * (Theme.centre.ecart + root.hauteurCarte) : 0
+        height: ici ? f.cc.deplie * (Theme.centre.ecart + f.cc.hauteurCarte) : 0
         visible: ici
         Rectangle {
             y: Theme.centre.ecart
@@ -328,13 +334,13 @@ Item {
                 id: chargeur
                 active: f.ici
                 width: parent.width
-                height: root.hauteurCarte
-                sourceComponent: carte
+                height: f.cc.hauteurCarte
+                sourceComponent: f.cc.composantCarte
             }
         }
         Binding {
             when: f.ici && chargeur.item
-            target: root
+            target: f.cc
             property: "hauteurContenuCarte"
             value: chargeur.item ? chargeur.item.hauteurContenu : 0
         }
