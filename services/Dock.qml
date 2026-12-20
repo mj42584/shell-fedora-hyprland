@@ -27,6 +27,9 @@ Singleton {
 
     // [{ id, entree, fenetres, epingle, active }] : épinglées dans leur ordre, puis les autres dans l'ordre d'ouverture
     readonly property var applis: {
+        // Quickshell lit les .desktop en arrière-plan au démarrage : byId() rend null jusque-là et ne prévient pas.
+        // Lire la liste ici refait le calcul quand la lecture se termine (sinon les épinglées restaient cachées).
+        DesktopEntries.applications.values;
         const parId = {};
         const ordre = [];
         for (const t of ToplevelManager.toplevels.values) {
@@ -98,6 +101,8 @@ Singleton {
     FileView {
         path: root.dossierEtat + "/dock.json"
         printErrors: false
+        // Petit fichier : lu tout de suite, pour ne pas montrer les épingles par défaut puis les siennes
+        blockLoading: true
         onAdapterUpdated: writeAdapter()
         onLoadFailed: erreur => {
             if (erreur === FileViewError.FileNotFound)

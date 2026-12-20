@@ -151,7 +151,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     Rien dans la barre. Touches média → `qs ipc call media basculer|pause|suivant|precedent`. Pas encore tranché : note ♪ près de l'heure, OSD du morceau.
 15. **Dock** (19 déc., comme le dock de GNOME ; planches « Dock » et « Lanceur : épingler au dock » de la maquette ; service `Dock`, module `modules/dock/DockEcran.qml`) :
     un par écran, en bas au centre à 8 px du bord, opaque comme les panneaux (arrondi 20), cases 48 avec icônes 36.
-    **Masquage automatique** : les fenêtres vont jusqu'en bas ; la souris au bord bas fait monter le dock (250 ms sans rebond), il repart 400 ms après la sortie, et reste tant qu'un menu est ouvert.
+    **Masquage automatique** : les fenêtres vont jusqu'en bas ; la souris au bord bas fait monter le dock (250 ms sans rebond), il repart 400 ms après la sortie, et reste tant qu'un menu est ouvert ou que l'espace de travail affiché n'a aucune fenêtre (20 déc.).
     Ordre : épinglées | applis ouvertes non épinglées | « Afficher les applications » (ouvre le lanceur en attendant une grille d'applis, plus tard).
     Points sous l'icône = fenêtres ouvertes (3 au plus) ; appli active = pilule accent 14×4 ; pulsation entre le lancement et la fenêtre ; infobulle avec le nom au survol.
     Clic : lance, ou va à la fenêtre ; sur l'appli active, passe à sa fenêtre suivante (pas de réduction sous Hyprland ni Niri). Clic du milieu : nouvelle fenêtre.

@@ -24,6 +24,11 @@ Singleton {
     function espacesDe(sortie) {
         return hyprland ? Hypr.espacesDe(sortie) : Niri.espacesDe(sortie);
     }
+    // Aucune fenêtre sur l'espace affiché de cet écran (le dock reste alors visible)
+    function espaceVide(sortie) {
+        const e = espacesDe(sortie).find(e => e.is_active);
+        return e ? (hyprland ? e.vide : e.active_window_id == null) : false;
+    }
     function allerA(id) {
         hyprland ? Hypr.allerA(id) : Niri.allerA(id);
     }

@@ -9,6 +9,7 @@ import qs.composants
 
 // Dock (19 déc., comme celui de GNOME ; planches « Dock » de la maquette), un par écran.
 // En bas au centre, 8 px du bord, masqué : la souris au bord bas le fait monter, il repart 400 ms après la sortie.
+// Toujours visible sur un espace de travail sans fenêtre.
 // Épinglées | ouvertes non épinglées | Afficher les applications. Clic droit : fenêtres, actions, épingler, quitter.
 PanelWindow {
     id: fenetre
@@ -23,7 +24,8 @@ PanelWindow {
     // Id de l'appli dont le menu est ouvert
     property string menu: ""
     property bool survole: false
-    readonly property bool montre: survole || menu !== ""
+    // Visible aussi tant que l'espace de travail affiché n'a aucune fenêtre
+    readonly property bool montre: survole || menu !== "" || Compositeur.espaceVide(modelData.name)
 
     anchors {
         top: true
