@@ -188,6 +188,7 @@ PanelWindow {
                 }
             }
             Behavior on hauteurAnim {
+                enabled: !panneauPastille.carteEnMouvement
                 Ressort {
                     duration: fenetre.rythmeFenetres ? Theme.dureeOuvrir : 700
                     easing.type: fenetre.rythmeFenetres ? Easing.OutCubic : Easing.OutBack

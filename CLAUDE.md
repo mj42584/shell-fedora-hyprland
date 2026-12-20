@@ -105,11 +105,13 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
      Ne pas déranger, Mode avion, **Anti-veille** (16 déc., inspiré de Caffeine : ni verrouillage ni veille automatiques ;
      sous-titre = temps restant ; sa flèche ouvre la sous-page des durées : jusqu'à désactivation, 30 min, 1 h, 2 h ;
      choisir une durée la coche et reste sur la sous-page ; actif, une tasse s'affiche à droite de l'heure ; non enregistré).
-   - **Sous-pages (écart assumé avec GNOME, façon Windows 11)** : la flèche de Wi-Fi, Bluetooth, Énergie, Anti-veille, Sortie son, et le bouton Éteindre
-     ouvrent une sous-page qui remplace tout le contenu du panneau (20 déc., zoom-fondu comme le centre de contrôle de l'iPhone : la sous-page sort de l'élément cliqué, de 0,5 à 1 depuis son centre, pendant que la vue principale grossit à 1,05 en s'effaçant ; fondu croisé très court ; l'inverse au retour ; 250 ms / 150 ms) ; hauteur (16 déc.) : au plus celle de la vue principale, et le panneau se réduit au contenu
-     de la sous-page quand il est plus court (pas d'espace vide) ; au-delà, la liste défile.
+   - **Sous-menus (20 déc., comme GNOME, essai « solution A »)** : la flèche de Wi-Fi, Bluetooth, Énergie, Anti-veille, Sortie son, et le bouton Éteindre
+     ouvrent une **carte sous la rangée** de l'élément (fond carte, arrondi 16), et le panneau grandit d'autant (`quickSettings.js`, QuickToggleMenu) :
+     la carte se déplie vide (200 ms), puis son contenu arrive en fondu (200 ms) ; le reste du panneau s'assombrit (‑40 %, 400 ms) ;
+     à la fermeture, le contenu s'efface puis la carte se replie. Carte de 320 px au plus, au-delà la liste défile. Énergie (tuile ou batterie) s'ouvre sous la tuile Énergie.
+     Variantes gardées : zoom-fondu plein panneau (commit `a322309`) ; « solution B » prévue si A ne convient pas (sous-page pleine, fondus courts sans mouvement).
      En-tête : retour ‹ + titre 20 px + interrupteur (si la tuile en a un) ; liste défilante (lignes 40 px, l'élément actif en tête, coché,
-     barre de défilement) ; en pied, séparateur + « Paramètres … ». Retour par ‹ ou Échap. Pareil dans l'onglet Réglages de la pastille.
+     barre de défilement) ; en pied, séparateur + « Paramètres … ». Retour par ‹ ou Échap. Pareil dans la page Réglages de la pastille.
    - La limite de charge à 80 % n'est pas dans le centre de contrôle (elle est dans les paramètres d'alimentation, comme GNOME).
 5. **Dialogue d'extinction** (comme GNOME) : écran assombri à 50 %, dialogue centré 400 px. « Éteindre » / « Le système va s'éteindre
    automatiquement dans 60 secondes. » avec Annuler et Éteindre (accent). Même dialogue pour Redémarrer.
