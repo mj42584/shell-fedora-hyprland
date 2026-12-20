@@ -61,14 +61,25 @@ Item {
         menu.ouvert = false;
         pret = false;
         arriveeDate.stop();
-        apparitionDate = 0;
+        departDate.stop();
         if (ouvert) {
+            apparitionDate = 0;
             pretTimer.restart();
             arriveeDate.start();
+        } else {
+            departDate.start();
         }
     }
     // La date arrive une fois l'heure en place (ressort presque posé) : elle glisse de 8 px vers la gauche en fondu
     property real apparitionDate: 0
+    NumberAnimation {
+        id: departDate
+        target: root
+        property: "apparitionDate"
+        to: 0
+        duration: Theme.dureeFermer
+        easing.type: Easing.InCubic
+    }
     SequentialAnimation {
         id: arriveeDate
         PauseAnimation {
