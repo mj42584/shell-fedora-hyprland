@@ -3,7 +3,7 @@ import QtQuick.Templates as T
 import qs
 import qs.composants
 
-// Sous-menu du centre de contrôle, posé dans une carte sous la rangée de l'élément (comme GNOME).
+// Sous-page façon Windows 11 : elle remplace tout le contenu du centre de contrôle.
 // En-tête retour ‹ + titre (+ interrupteur), liste défilante (l'élément actif en tête), lien « Paramètres … ».
 Item {
     id: root
@@ -15,7 +15,6 @@ Item {
     property var elements: []
     property string vide: ""
     property string parametres: ""
-    property int marge: Theme.centre.marge
 
     signal retour
     signal basculer
@@ -23,13 +22,13 @@ Item {
 
     // Hauteur du contenu seul (en-tête, liste entière, pied) : le panneau s'y réduit si elle est plus petite que la vue principale
     readonly property real hauteurContenu: haut.y + haut.height + Theme.espace.s
-        + (elements.length > 0 ? liste.contentHeight : 40) + Theme.espace.s + pied.height + root.marge
+        + (elements.length > 0 ? liste.contentHeight : 40) + Theme.espace.s + pied.height + Theme.centre.marge
 
     Column {
         id: haut
-        x: root.marge
-        y: root.marge
-        width: parent.width - 2 * root.marge
+        x: Theme.centre.marge
+        y: Theme.centre.marge
+        width: parent.width - 2 * Theme.centre.marge
         spacing: Theme.espace.s
 
         Item {
@@ -63,7 +62,7 @@ Item {
 
     ListView {
         id: liste
-        x: root.marge
+        x: Theme.centre.marge
         y: haut.y + haut.height + Theme.espace.s
         width: haut.width + 10
         height: pied.y - y - Theme.espace.s
@@ -93,8 +92,8 @@ Item {
 
     Column {
         id: pied
-        x: root.marge
-        y: parent.height - root.marge - height
+        x: Theme.centre.marge
+        y: parent.height - Theme.centre.marge - height
         width: haut.width
         visible: root.parametres !== ""
         height: visible ? implicitHeight : 0

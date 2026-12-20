@@ -39,8 +39,6 @@ Item {
 
     implicitWidth: Theme.centre.largeur
     implicitHeight: hauteurEntete + pageActive.implicitHeight
-    // La carte d'un sous-menu anime déjà la hauteur : le ressort de la pastille ne doit pas la suivre en retard
-    readonly property bool carteEnMouvement: centre.carteEnMouvement
 
     function aller(i) {
         if (bloque)

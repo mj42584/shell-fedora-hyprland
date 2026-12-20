@@ -7,7 +7,8 @@ import qs.composants
 
 // Centre de contrôle = réglages rapides de GNOME (panel.js, quickSettings.js, status/system.js).
 // Ordre : ligne système, curseurs, grille de boutons.
-// Une flèche ouvre un sous-menu en carte sous sa rangée, comme GNOME (le zoom-fondu plein panneau : commit a322309).
+// Écart voulu avec GNOME : une flèche ouvre une sous-page qui remplace tout le contenu (façon Windows 11),
+// avec les fondus de GNOME. Variantes gardées : zoom-fondu (a322309), carte sous la rangée comme GNOME (ac65e01).
 // Contenu seul (400 px) : le cadre vient du panneau (barre complète) ou de la pastille.
 Item {
     id: root
@@ -21,94 +22,57 @@ Item {
     // le ressort repartirait à chaque image et le panneau grandirait très lentement, après le contenu.
     property bool animerHauteur: true
     readonly property string page: actif ? Etat.page : ""
-    // Dernière sous-page ouverte : son contenu reste en place pendant qu'elle repart en glissant
+    // Sous-page pleine au rythme de GNOME (20 déc., « solution B ») : la vue affichée s'efface (150 ms),
+    // le panneau prend la hauteur de l'autre vue (200 ms), puis celle-ci apparaît en fondu (150 ms). Aucun mouvement.
+    // vue = ce qui est affiché ("" = vue principale) ; elle ne suit page qu'une fois l'ancienne vue effacée.
+    property string vue: ""
     property string pageGardee: ""
-
-    // Sous-menus comme GNOME (quickSettings.js, QuickToggleMenu) : une carte se déplie sous la rangée de l'élément
-    // (200 ms, vide), puis son contenu arrive en fondu (200 ms) ; le reste du panneau s'assombrit (-40 %, 400 ms).
-    // Fermeture : le contenu s'efface, puis la carte se replie. Une seule carte à la fois, dans la fente de sa rangée.
-    property string fente: ""
-    readonly property Component composantCarte: carte
-    property real deplie: 0
-    property real contenu: 0
-    property real hauteurContenuCarte: 0
-    // shortcut: plafond fixe (≈ 6 lignes), à revoir si une liste doit tenir sans défiler
-    readonly property real hauteurCarte: Math.min(320, hauteurContenuCarte)
-    readonly property bool carteEnMouvement: ouvertureCarte.running || fermetureCarte.running
-    property real attenue: page !== "" ? 1 : 0
-    Behavior on attenue {
-        NumberAnimation {
-            duration: 400
-            easing.type: Easing.OutQuad
-        }
-    }
-    readonly property real estompe: 1 - 0.4 * attenue
-
-    function fenteDe(p) {
-        if (p === "eteindre")
-            return "systeme";
-        if (p === "son")
-            return "son";
-        return "rang" + Math.floor(Math.max(0, grille.boutons.findIndex(b => b.id === p)) / 2);
-    }
+    property real opaciteVue: 1
     onPageChanged: {
-        ouvertureCarte.stop();
-        fermetureCarte.stop();
+        bascule.stop();
+        reapparition.stop();
         if (!actif) {
-            fente = "";
-            deplie = 0;
-            contenu = 0;
-        } else if (page !== "") {
-            pageGardee = page;
-            const f = fenteDe(page);
-            if (fente !== f) {
-                fente = f;
-                deplie = 0;
-            }
-            contenu = 0;
-            ouvertureCarte.start();
-        } else if (fente !== "") {
-            fermetureCarte.start();
+            vue = page;
+            opaciteVue = 1;
+        } else if (page !== vue) {
+            bascule.start();
+        } else {
+            // Retour avant la fin du fondu sortant : la même vue revient
+            reapparition.start();
         }
     }
-    SequentialAnimation {
-        id: ouvertureCarte
-        NumberAnimation {
-            target: root
-            property: "deplie"
-            to: 1
-            duration: 200
-            easing.type: Easing.OutQuad
-        }
-        NumberAnimation {
-            target: root
-            property: "contenu"
-            to: 1
-            duration: 200
-            easing.type: Easing.OutQuad
-        }
+    NumberAnimation {
+        id: reapparition
+        target: root
+        property: "opaciteVue"
+        to: 1
+        duration: 150
+        easing.type: Easing.OutQuad
     }
+    onVueChanged: if (vue !== "") pageGardee = vue
     SequentialAnimation {
-        id: fermetureCarte
+        id: bascule
         NumberAnimation {
             target: root
-            property: "contenu"
+            property: "opaciteVue"
             to: 0
-            duration: 200
-            easing.type: Easing.OutQuad
-        }
-        NumberAnimation {
-            target: root
-            property: "deplie"
-            to: 0
-            duration: 200
+            duration: 150
             easing.type: Easing.OutQuad
         }
         ScriptAction {
-            script: root.fente = ""
+            script: root.vue = root.page
+        }
+        PauseAnimation {
+            duration: 200
+        }
+        NumberAnimation {
+            target: root
+            property: "opaciteVue"
+            to: 1
+            duration: 150
+            easing.type: Easing.OutQuad
         }
     }
-
     function ouvrirPage(p) {
         Etat.page = p;
     }
@@ -118,12 +82,16 @@ Item {
     }
 
     implicitWidth: Theme.centre.largeur
-    // La carte fait partie de la colonne : le panneau grandit avec elle, image par image (pas de Behavior qui la suivrait)
-    implicitHeight: colonne.implicitHeight + margeHaut + Theme.centre.marge
+    // Sous-page : au plus la hauteur de la vue principale, au moins son contenu (pas d'espace vide)
+    readonly property real hauteurPrincipale: colonne.implicitHeight + margeHaut + Theme.centre.marge
+    implicitHeight: vue !== "" ? Math.min(hauteurPrincipale, sousPage.hauteurContenu) : hauteurPrincipale
     clip: true
     Behavior on implicitHeight {
-        enabled: root.animerHauteur && !root.carteEnMouvement
-        Anim {}
+        enabled: root.animerHauteur
+        NumberAnimation {
+            duration: 200
+            easing.type: Easing.OutQuad
+        }
     }
 
     Column {
@@ -132,108 +100,94 @@ Item {
         y: root.margeHaut
         width: parent.width - 2 * Theme.centre.marge
         spacing: Theme.centre.ecart
+        visible: root.vue === ""
+        opacity: root.opaciteVue
 
         // ---- Ligne système ----
-        Column {
+        Item {
+            visible: root.ligneSysteme
             width: parent.width
-            Item {
-                visible: root.ligneSysteme
-                width: parent.width
-                height: Theme.centre.boutonRond
-                opacity: root.estompe
+            height: Theme.centre.boutonRond
 
-                Bouton {
-                    id: boutonBatterie
-                    visible: Energie.presente
-                    height: parent.height
-                    leftPadding: 14
-                    rightPadding: 14
-                    fond: Theme.bouton
-                    Accessible.name: "Batterie " + Energie.pourcent + " %, mode d’alimentation"
-                    onClicked: root.ouvrirPage("energie")
-                    contentItem: Row {
-                        spacing: 6
-                        IconeBatterie {
-                            anchors.verticalCenter: parent.verticalCenter
-                            niveau: Energie.niveau
-                            enCharge: Energie.enCharge
-                        }
-                        Texte {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: Energie.pourcent + " %"
-                            font.weight: Theme.poidsFort
-                        }
+            Bouton {
+                id: boutonBatterie
+                visible: Energie.presente
+                height: parent.height
+                leftPadding: 14
+                rightPadding: 14
+                fond: Theme.bouton
+                Accessible.name: "Batterie " + Energie.pourcent + " %, mode d’alimentation"
+                onClicked: root.ouvrirPage("energie")
+                contentItem: Row {
+                    spacing: 6
+                    IconeBatterie {
+                        anchors.verticalCenter: parent.verticalCenter
+                        niveau: Energie.niveau
+                        enCharge: Energie.enCharge
                     }
-                }
-
-                Row {
-                    anchors.right: parent.right
-                    spacing: Theme.espace.m
-                    BoutonRond {
-                        icone: "capture"
-                        Accessible.name: "Capture d’écran"
-                        onClicked: {
-                            Etat.fermer();
-                            Etat.captureOuverte = true;
-                        }
-                    }
-                    BoutonRond {
-                        icone: "parametres"
-                        Accessible.name: "Paramètres"
-                        onClicked: root.lancer(Config.commandeParametres)
-                    }
-                    BoutonRond {
-                        icone: "verrou"
-                        Accessible.name: "Verrouiller l’écran"
-                        onClicked: {
-                            Etat.fermer();
-                            Etat.verrouille = true;
-                        }
-                    }
-                    BoutonRond {
-                        id: boutonEteindre
-                        icone: "eteindre"
-                        Accessible.name: "Menu Éteindre"
-                        onClicked: root.ouvrirPage("eteindre")
+                    Texte {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Energie.pourcent + " %"
+                        font.weight: Theme.poidsFort
                     }
                 }
             }
-            Fente {
-                cc: root
-                nom: "systeme"
+
+            Row {
+                anchors.right: parent.right
+                spacing: Theme.espace.m
+                BoutonRond {
+                    icone: "capture"
+                    Accessible.name: "Capture d’écran"
+                    onClicked: {
+                        Etat.fermer();
+                        Etat.captureOuverte = true;
+                    }
+                }
+                BoutonRond {
+                    icone: "parametres"
+                    Accessible.name: "Paramètres"
+                    onClicked: root.lancer(Config.commandeParametres)
+                }
+                BoutonRond {
+                    icone: "verrou"
+                    Accessible.name: "Verrouiller l’écran"
+                    onClicked: {
+                        Etat.fermer();
+                        Etat.verrouille = true;
+                    }
+                }
+                BoutonRond {
+                    id: boutonEteindre
+                    icone: "eteindre"
+                    Accessible.name: "Menu Éteindre"
+                    onClicked: root.ouvrirPage("eteindre")
+                }
             }
         }
 
         // ---- Curseurs ----
-        Column {
+        Row {
             width: parent.width
-            Row {
-                width: parent.width
-                spacing: 6
-                opacity: root.estompe
-                BoutonRond {
-                    icone: Audio.icone
-                    fond: "transparent"
-                    Accessible.name: Audio.muet ? "Rétablir le son" : "Couper le son"
-                    onClicked: Audio.basculerMuet()
-                }
-                Curseur {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 2 * 36 - 2 * 6
-                    value: Audio.muet ? 0 : Audio.volume
-                    onMoved: Audio.regler(value)
-                    Accessible.name: "Volume"
-                }
-                BoutonRond {
-                    id: boutonSon
-                    icone: "droite"
-                    Accessible.name: "Sortie son"
-                    onClicked: root.ouvrirPage("son")
-                }
+            spacing: 6
+            BoutonRond {
+                icone: Audio.icone
+                fond: "transparent"
+                Accessible.name: Audio.muet ? "Rétablir le son" : "Couper le son"
+                onClicked: Audio.basculerMuet()
             }
-            Fente {
-                cc: root
-                nom: "son"
+            Curseur {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 2 * 36 - 2 * 6
+                value: Audio.muet ? 0 : Audio.volume
+                onMoved: Audio.regler(value)
+                Accessible.name: "Volume"
+            }
+            BoutonRond {
+                id: boutonSon
+                icone: "droite"
+                Accessible.name: "Sortie son"
+                onClicked: root.ouvrirPage("son")
             }
         }
 
@@ -242,7 +196,6 @@ Item {
             visible: Audio.microUtilise
             width: parent.width
             spacing: 6
-            opacity: root.estompe
             BoutonRond {
                 icone: "micro"
                 fond: "transparent"
@@ -262,7 +215,6 @@ Item {
             visible: Luminosite.disponible
             width: parent.width
             spacing: 6
-            opacity: root.estompe
             Item {
                 width: 36
                 height: 36
@@ -280,147 +232,103 @@ Item {
             }
         }
 
-        // ---- Grille de boutons, 2 colonnes, dans l'ordre de panel.js ; une fente sous chaque rangée ----
-        Repeater {
-            model: Math.ceil(grille.boutons.length / 2)
-            Column {
-                id: rang
-                required property int index
-                width: colonne.width
-                Row {
-                    spacing: Theme.centre.ecart
-                    opacity: root.estompe
-                    Repeater {
-                        model: grille.boutons.slice(2 * rang.index, 2 * rang.index + 2)
-                        BoutonRapide {
-                            required property var modelData
-                            width: (colonne.width - Theme.centre.ecart) / 2
-                            icone: modelData.icone
-                            titre: modelData.titre
-                            sousTitre: modelData.sousTitre ?? ""
-                            coche: modelData.coche
-                            aMenu: !!modelData.page
-                            onClicked: modelData.basculer()
-                            onOuvrirMenu: root.ouvrirPage(modelData.id)
-                        }
-                    }
-                }
-                Fente {
-                    cc: root
-                    nom: "rang" + rang.index
+        // ---- Grille de boutons, 2 colonnes, dans l'ordre de panel.js ----
+        Grid {
+            columns: 2
+            spacing: Theme.centre.ecart
+            Repeater {
+                model: grille.boutons
+                BoutonRapide {
+                    id: tuile
+                    required property var modelData
+                    width: (colonne.width - Theme.centre.ecart) / 2
+                    icone: modelData.icone
+                    titre: modelData.titre
+                    sousTitre: modelData.sousTitre ?? ""
+                    coche: modelData.coche
+                    aMenu: !!modelData.page
+                    onClicked: modelData.basculer()
+                    onOuvrirMenu: root.ouvrirPage(modelData.id)
                 }
             }
         }
     }
 
-    // Fente sous une rangée : la carte y grandit (marge haute comprise), puis son contenu arrive en fondu
-    component Fente: Item {
-        id: f
-        required property string nom
-        // Un composant en ligne ne voit pas les id du fichier : le centre de contrôle lui est passé
-        required property Item cc
-        readonly property bool ici: f.cc.fente === nom
-        width: parent ? parent.width : 0
-        height: ici ? f.cc.deplie * (Theme.centre.ecart + f.cc.hauteurCarte) : 0
-        visible: ici
-        Rectangle {
-            y: Theme.centre.ecart
-            width: parent.width
-            height: Math.max(0, parent.height - y)
-            radius: Theme.arrondi.bloc
-            color: Theme.carte
-            clip: true
-            Loader {
-                id: chargeur
-                active: f.ici
-                width: parent.width
-                height: f.cc.hauteurCarte
-                sourceComponent: f.cc.composantCarte
+    // ---- Sous-page ----
+    SousPage {
+        id: sousPage
+        readonly property var p: sousPages[root.pageGardee] ?? null
+        width: parent.width
+        height: parent.height
+        visible: root.vue !== ""
+        opacity: root.opaciteVue
+        titre: p?.titre ?? ""
+        aInterrupteur: !!p?.basculer
+        active: p?.active ?? false
+        elements: p?.elements ?? []
+        vide: p?.vide ?? ""
+        // Lien masqué tant qu'aucune appli n'est réglée dans config.json (commande vide)
+        parametres: (p?.commandeParametres?.length ?? 0) > 0 ? p.parametres : ""
+        onRetour: root.ouvrirPage("")
+        onBasculer: p.basculer()
+        onOuvrirParametres: root.lancer(p.commandeParametres)
+
+        readonly property var sousPages: ({
+            wifi: {
+                titre: "Wi-Fi", active: Reseau.wifiActive, basculer: Reseau.basculerWifi,
+                elements: Reseau.wifiActive ? Reseau.reseaux.map(r => ({
+                    nom: r.ssid, icone: Reseau.iconeSignal(r.signal), protege: r.securise,
+                    coche: r.actif, etat: r.actif ? "Connecté" : "",
+                    choisir: () => Reseau.connecter(r.ssid)
+                })) : [],
+                vide: Reseau.wifiActive ? "Aucun réseau" : "Wi-Fi désactivé",
+                parametres: "Paramètres Wi-Fi", commandeParametres: Config.commandeParametresWifi
+            },
+            bluetooth: {
+                titre: "Bluetooth", active: Bt.actif, basculer: Bt.basculer,
+                elements: Bt.actif ? Bt.appareils.map(d => ({
+                    nom: d.name, icone: (d.icon || "bluetooth-active"),
+                    coche: d.connected, etat: d.connected ? "Connecté" : "",
+                    choisir: () => Bt.basculerAppareil(d)
+                })) : [],
+                vide: !Bt.disponible ? "Pas d’adaptateur Bluetooth" : Bt.actif ? "Aucun appareil appairé" : "Bluetooth désactivé",
+                parametres: "Paramètres Bluetooth", commandeParametres: Config.commandeParametresBluetooth
+            },
+            energie: {
+                titre: "Mode d’alimentation",
+                elements: Energie.profils.map(p => ({
+                    nom: p.nom, icone: p.icone, coche: Energie.profil === p.valeur,
+                    choisir: () => Energie.choisirProfil(p.valeur)
+                })),
+                parametres: "Paramètres d’alimentation", commandeParametres: Config.commandeParametresEnergie
+            },
+            son: {
+                titre: "Sortie son",
+                elements: Audio.sorties.slice().sort((a, b) => (b === Audio.sortie) - (a === Audio.sortie)).map(n => ({
+                    nom: Audio.nomNoeud(n), icone: (n.name ?? "").startsWith("bluez") ? "casque" : "haut-parleurs",
+                    coche: n === Audio.sortie, choisir: () => Audio.choisirSortie(n)
+                })),
+                vide: "Aucune sortie",
+                parametres: "Paramètres son", commandeParametres: Config.commandeParametresSon
+            },
+            antiveille: {
+                titre: "Anti-veille", active: AntiVeille.actif, basculer: AntiVeille.basculer,
+                elements: AntiVeille.durees.map(d => ({
+                    nom: d.nom, icone: "antiveille",
+                    coche: AntiVeille.actif && AntiVeille.minutes === d.minutes,
+                    choisir: () => AntiVeille.activer(d.minutes)
+                }))
+            },
+            eteindre: {
+                titre: "Éteindre",
+                elements: [
+                    { nom: "Mettre en veille", icone: "veille", choisir: () => root.lancer(["systemctl", "suspend"]) },
+                    { nom: "Redémarrer…", icone: "redemarrer", choisir: () => { Etat.fermer(); Etat.extinction = "redemarrer"; } },
+                    { nom: "Éteindre…", icone: "eteindre", choisir: () => { Etat.fermer(); Etat.extinction = "eteindre"; } },
+                    { nom: "Se déconnecter…", icone: "deconnecter", choisir: () => { Etat.fermer(); Compositeur.quitter(); } }
+                ]
             }
-        }
-        Binding {
-            when: f.ici && chargeur.item
-            target: f.cc
-            property: "hauteurContenuCarte"
-            value: chargeur.item ? chargeur.item.hauteurContenu : 0
-        }
-    }
-
-    // ---- Contenu de la carte ----
-    Component {
-        id: carte
-        SousPage {
-            readonly property var p: sousPages[root.pageGardee] ?? null
-            marge: Theme.espace.m
-            opacity: root.contenu
-            titre: p?.titre ?? ""
-            aInterrupteur: !!p?.basculer
-            active: p?.active ?? false
-            elements: p?.elements ?? []
-            vide: p?.vide ?? ""
-            // Lien masqué tant qu'aucune appli n'est réglée dans config.json (commande vide)
-            parametres: (p?.commandeParametres?.length ?? 0) > 0 ? p.parametres : ""
-            onRetour: root.ouvrirPage("")
-            onBasculer: p.basculer()
-            onOuvrirParametres: root.lancer(p.commandeParametres)
-
-            readonly property var sousPages: ({
-                wifi: {
-                    titre: "Wi-Fi", active: Reseau.wifiActive, basculer: Reseau.basculerWifi,
-                    elements: Reseau.wifiActive ? Reseau.reseaux.map(r => ({
-                        nom: r.ssid, icone: Reseau.iconeSignal(r.signal), protege: r.securise,
-                        coche: r.actif, etat: r.actif ? "Connecté" : "",
-                        choisir: () => Reseau.connecter(r.ssid)
-                    })) : [],
-                    vide: Reseau.wifiActive ? "Aucun réseau" : "Wi-Fi désactivé",
-                    parametres: "Paramètres Wi-Fi", commandeParametres: Config.commandeParametresWifi
-                },
-                bluetooth: {
-                    titre: "Bluetooth", active: Bt.actif, basculer: Bt.basculer,
-                    elements: Bt.actif ? Bt.appareils.map(d => ({
-                        nom: d.name, icone: (d.icon || "bluetooth-active"),
-                        coche: d.connected, etat: d.connected ? "Connecté" : "",
-                        choisir: () => Bt.basculerAppareil(d)
-                    })) : [],
-                    vide: !Bt.disponible ? "Pas d’adaptateur Bluetooth" : Bt.actif ? "Aucun appareil appairé" : "Bluetooth désactivé",
-                    parametres: "Paramètres Bluetooth", commandeParametres: Config.commandeParametresBluetooth
-                },
-                energie: {
-                    titre: "Mode d’alimentation",
-                    elements: Energie.profils.map(p => ({
-                        nom: p.nom, icone: p.icone, coche: Energie.profil === p.valeur,
-                        choisir: () => Energie.choisirProfil(p.valeur)
-                    })),
-                    parametres: "Paramètres d’alimentation", commandeParametres: Config.commandeParametresEnergie
-                },
-                son: {
-                    titre: "Sortie son",
-                    elements: Audio.sorties.slice().sort((a, b) => (b === Audio.sortie) - (a === Audio.sortie)).map(n => ({
-                        nom: Audio.nomNoeud(n), icone: (n.name ?? "").startsWith("bluez") ? "casque" : "haut-parleurs",
-                        coche: n === Audio.sortie, choisir: () => Audio.choisirSortie(n)
-                    })),
-                    vide: "Aucune sortie",
-                    parametres: "Paramètres son", commandeParametres: Config.commandeParametresSon
-                },
-                antiveille: {
-                    titre: "Anti-veille", active: AntiVeille.actif, basculer: AntiVeille.basculer,
-                    elements: AntiVeille.durees.map(d => ({
-                        nom: d.nom, icone: "antiveille",
-                        coche: AntiVeille.actif && AntiVeille.minutes === d.minutes,
-                        choisir: () => AntiVeille.activer(d.minutes)
-                    }))
-                },
-                eteindre: {
-                    titre: "Éteindre",
-                    elements: [
-                        { nom: "Mettre en veille", icone: "veille", choisir: () => root.lancer(["systemctl", "suspend"]) },
-                        { nom: "Redémarrer…", icone: "redemarrer", choisir: () => { Etat.fermer(); Etat.extinction = "redemarrer"; } },
-                        { nom: "Éteindre…", icone: "eteindre", choisir: () => { Etat.fermer(); Etat.extinction = "eteindre"; } },
-                        { nom: "Se déconnecter…", icone: "deconnecter", choisir: () => { Etat.fermer(); Compositeur.quitter(); } }
-                    ]
-                }
-            })
-        }
+        })
     }
 
     QtObject {
