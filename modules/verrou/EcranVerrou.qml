@@ -216,9 +216,9 @@ Item {
                     clip: true
 
                     // Calés à gauche : chaque point s'ajoute à droite, dans le sens de l'écriture.
-                    // Si la pastille est encore étroite, c'est le dernier point qui passe sous l'œil, jamais l'œil.
+                    // Plus large que la place (pastille encore étroite, long mot de passe en clair) : on voit la fin, ce qu'on vient de taper.
                     Row {
-                        anchors.left: parent.left
+                        x: Math.min(0, parent.width - width)
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 6
 
