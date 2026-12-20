@@ -26,7 +26,18 @@ Item {
     property string pageGardee: ""
     onPageChanged: if (page !== "") pageGardee = page
 
-    function ouvrirPage(p) {
+    // Zoom-fondu (20 déc., comme le centre de contrôle de l'iPhone) : la sous-page sort de l'élément cliqué
+    // (de 0,5 à 1 depuis son centre) pendant que la vue principale grossit un peu (1 → 1,05) en s'effaçant ; l'inverse au retour.
+    property point origine: Qt.point(width / 2, 0)
+    property real zoom: page !== "" ? 1 : 0
+    Behavior on zoom {
+        Anim {
+            ouverture: root.page !== ""
+        }
+    }
+    function ouvrirPage(p, depuis) {
+        if (depuis)
+            origine = depuis.mapToItem(root, depuis.width / 2, depuis.height / 2);
         Etat.page = p;
     }
     function lancer(cmd) {
@@ -46,14 +57,18 @@ Item {
 
     Column {
         id: colonne
-        // Glissement sans fondu (20 déc.) : vue principale et sous-page glissent côte à côte sur toute la largeur
-        x: Theme.centre.marge + (root.page !== "" ? -root.width : 0)
+        x: Theme.centre.marge
         y: root.margeHaut
         width: parent.width - 2 * Theme.centre.marge
         spacing: Theme.centre.ecart
-        visible: x + width > 0
-        Behavior on x {
-            Anim {}
+        // Fondu court : effacée dans les premiers 40 % du zoom
+        opacity: 1 - Math.min(1, root.zoom / 0.4)
+        visible: opacity > 0
+        transform: Scale {
+            origin.x: root.origine.x - colonne.x
+            origin.y: root.origine.y - colonne.y
+            xScale: 1 + 0.05 * root.zoom
+            yScale: xScale
         }
 
         // ---- Ligne système ----
@@ -63,13 +78,14 @@ Item {
             height: Theme.centre.boutonRond
 
             Bouton {
+                id: boutonBatterie
                 visible: Energie.presente
                 height: parent.height
                 leftPadding: 14
                 rightPadding: 14
                 fond: Theme.bouton
                 Accessible.name: "Batterie " + Energie.pourcent + " %, mode d’alimentation"
-                onClicked: root.ouvrirPage("energie")
+                onClicked: root.ouvrirPage("energie", boutonBatterie)
                 contentItem: Row {
                     spacing: 6
                     IconeBatterie {
@@ -110,9 +126,10 @@ Item {
                     }
                 }
                 BoutonRond {
+                    id: boutonEteindre
                     icone: "eteindre"
                     Accessible.name: "Menu Éteindre"
-                    onClicked: root.ouvrirPage("eteindre")
+                    onClicked: root.ouvrirPage("eteindre", boutonEteindre)
                 }
             }
         }
@@ -135,9 +152,10 @@ Item {
                 Accessible.name: "Volume"
             }
             BoutonRond {
+                id: boutonSon
                 icone: "droite"
                 Accessible.name: "Sortie son"
-                onClicked: root.ouvrirPage("son")
+                onClicked: root.ouvrirPage("son", boutonSon)
             }
         }
 
@@ -189,6 +207,7 @@ Item {
             Repeater {
                 model: grille.boutons
                 BoutonRapide {
+                    id: tuile
                     required property var modelData
                     width: (colonne.width - Theme.centre.ecart) / 2
                     icone: modelData.icone
@@ -197,7 +216,7 @@ Item {
                     coche: modelData.coche
                     aMenu: !!modelData.page
                     onClicked: modelData.basculer()
-                    onOuvrirMenu: root.ouvrirPage(modelData.id)
+                    onOuvrirMenu: root.ouvrirPage(modelData.id, tuile)
                 }
             }
         }
@@ -209,10 +228,14 @@ Item {
         readonly property var p: sousPages[root.pageGardee] ?? null
         width: parent.width
         height: parent.height
-        x: root.page !== "" ? 0 : root.width
-        visible: x < root.width
-        Behavior on x {
-            Anim {}
+        // Apparaît entre 20 et 60 % du zoom : le croisement avec la vue principale reste très court
+        opacity: Math.max(0, Math.min(1, (root.zoom - 0.2) / 0.4))
+        visible: opacity > 0
+        transform: Scale {
+            origin.x: root.origine.x
+            origin.y: root.origine.y
+            xScale: 0.5 + 0.5 * root.zoom
+            yScale: xScale
         }
         titre: p?.titre ?? ""
         aInterrupteur: !!p?.basculer
