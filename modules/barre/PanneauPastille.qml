@@ -209,9 +209,10 @@ Item {
         height: root.hauteurEntete
         z: 3
 
+        // Boutons de 32 px à 4 px du haut et du bord : concentriques avec le coin (Theme.interieur(20, 4) = 16)
         Bouton {
             visible: Energie.presente
-            x: 10
+            x: (root.hauteurEntete - height) / 2
             anchors.verticalCenter: parent.verticalCenter
             height: 32
             leftPadding: Theme.espace.m
@@ -266,7 +267,7 @@ Item {
 
         BoutonRond {
             anchors.right: parent.right
-            anchors.rightMargin: 10
+            anchors.rightMargin: (root.hauteurEntete - implicitHeight) / 2
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: 32
             implicitHeight: 32
@@ -290,7 +291,7 @@ Item {
         id: menu
         property bool ouvert: false
         z: 5
-        x: parent.width - width - 10
+        x: parent.width - width - 4
         y: root.hauteurEntete
         width: 220
         height: lignes.implicitHeight + 2 * 6

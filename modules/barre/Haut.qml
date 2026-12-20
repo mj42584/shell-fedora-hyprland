@@ -172,7 +172,9 @@ PanelWindow {
             // surtout sur un écran à l'échelle 1.
             property real largeurAnim: largeurCible
             property real hauteurAnim: !fenetre.pastille ? Theme.hauteurBarre : fenetre.pastilleOuverte ? panneauPastille.implicitHeight : Theme.hauteurPastille
-            property real yAnim: !fenetre.pastille ? (fenetre.masqueVisuel ? -Theme.hauteurBarre - 4 : 0) : fenetre.masqueVisuel ? -44 : Theme.ecartHaut
+            // Ouverte, la pastille grandit aussi vers le haut (4 px) : la ligne de l'en-tête reste celle de la pastille,
+            // et l'heure ne glisse qu'à l'horizontale (decalY compense exactement, au même ressort)
+            property real yAnim: !fenetre.pastille ? (fenetre.masqueVisuel ? -Theme.hauteurBarre - 4 : 0) : fenetre.masqueVisuel ? -44 : fenetre.pastilleOuverte ? Theme.ecartHaut - (panneauPastille.hauteurEntete - Theme.hauteurPastille) / 2 : Theme.ecartHaut
             // Pas d'animation tant que la fenêtre prend sa taille (sinon la barre pousse de gauche à droite)
             Behavior on largeurAnim {
                 enabled: fenetre.demarre
