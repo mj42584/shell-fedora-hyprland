@@ -3,20 +3,11 @@
 
 import QtQuick
 import Quickshell
-import qs.services
-import qs.modules.barre
-import qs.modules.notifs
-import qs.modules.osd
-import qs.modules.lanceur
-import qs.modules.glyphes
-import qs.modules.verrou
-import qs.modules.dialogues
 import qs.modules.fond
-import qs.modules.capture
-import qs.modules.coin
-import qs.modules.dock
 
 // Shell Quickshell pour Hyprland (voir CLAUDE.md). Lancement : qs -c shell-fedora-niri
+// Au démarrage de la session, le fond d'écran s'affiche d'abord ; le reste (Interface.qml) se charge
+// ensuite en arrière-plan, pour raccourcir le noir entre l'écran de connexion et le bureau.
 ShellRoot {
     // Fond d'écran, sous tout le reste (remplace swaybg)
     Variants {
@@ -24,32 +15,8 @@ ShellRoot {
         Fond {}
     }
 
-    // Une barre (ou une pastille) par écran ; ses panneaux s'ouvrent sur cet écran
-    Variants {
-        model: Quickshell.screens
-        Haut {}
+    LazyLoader {
+        source: Quickshell.shellPath("Interface.qml")
+        activeAsync: true
     }
-
-    // Coin actif en haut à gauche (vue d'ensemble, sous Hyprland)
-    Variants {
-        model: Quickshell.screens
-        Coin {}
-    }
-
-    // Dock en bas, masqué : il monte quand la souris touche le bord bas
-    Variants {
-        model: Quickshell.screens
-        DockEcran {}
-    }
-
-    // Sur l'écran actif (focus du compositeur)
-    Bulles {}
-    Osd {}
-    Lanceur {}
-    Capture {}
-    PanneauGlyphes {}
-
-    Verrou {}
-    Extinction {}
-    MotDePasseWifi {}
 }
