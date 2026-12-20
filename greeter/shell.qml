@@ -177,7 +177,9 @@ ShellRoot {
             const env = ["XDG_SESSION_TYPE=wayland", "XDG_SESSION_DESKTOP=" + racine.session.fichier];
             if (racine.session.bureaux)
                 env.push("XDG_CURRENT_DESKTOP=" + racine.session.bureaux);
-            Greetd.launch(racine.session.commande, env);
+            // La sortie du compositeur part au journal (journalctl -t session) au lieu de défiler, lentement,
+            // en texte sur la console pendant le démarrage (Hyprland en écrit des pages)
+            Greetd.launch(["systemd-cat", "-t", "session"].concat(racine.session.commande), env);
         }
     }
 

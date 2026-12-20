@@ -18,7 +18,9 @@ PanelWindow {
         right: true
     }
     exclusionMode: ExclusionMode.Ignore
-    color: Theme.fondRepli
+    // Noir jusqu'à la première image : la session sort en fondu du noir où l'écran de connexion s'est effacé
+    property bool sansImage: false
+    color: sansImage ? Theme.fondRepli : "black"
     WlrLayershell.layer: WlrLayer.Background
     // Vue d'ensemble de Niri : layer-rule « place-within-backdrop » + espaces de travail transparents (docs/niri.md)
     WlrLayershell.namespace: "shell-fedora-niri-fond"
@@ -29,12 +31,10 @@ PanelWindow {
 
     readonly property string voulu: Theme.source(Theme.fondEcran)
     onVouluChanged: changer()
-    Component.onCompleted: {
-        a.source = voulu;
-        a.opacity = 1;
-    }
+    Component.onCompleted: changer()
 
     function changer() {
+        sansImage = voulu === "";
         if (dessous.source.toString() === voulu)
             return;
         dessus.opacity = 0;
@@ -60,6 +60,8 @@ PanelWindow {
         }
         // Image illisible : on garde l'ancienne
         onStatusChanged: {
+            if (calque === fenetre.dessus && status === Image.Error && fenetre.dessous.status !== Image.Ready)
+                fenetre.sansImage = true;
             if (calque !== fenetre.dessus || status !== Image.Ready)
                 return;
             const ancien = fenetre.dessous;
