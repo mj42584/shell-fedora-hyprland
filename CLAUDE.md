@@ -106,7 +106,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
      sous-titre = temps restant ; sa flèche ouvre la sous-page des durées : jusqu'à désactivation, 30 min, 1 h, 2 h ;
      choisir une durée la coche et reste sur la sous-page ; actif, une tasse s'affiche à droite de l'heure ; non enregistré).
    - **Sous-pages (écart assumé avec GNOME, façon Windows 11)** : la flèche de Wi-Fi, Bluetooth, Énergie, Anti-veille, Sortie son, et le bouton Éteindre
-     ouvrent une sous-page qui remplace tout le contenu du panneau (glissement latéral 250 ms) ; hauteur (16 déc.) : au plus celle de la vue principale, et le panneau se réduit au contenu
+     ouvrent une sous-page qui remplace tout le contenu du panneau (glissement latéral 250 ms, pleine largeur et sans fondu, comme un carrousel : 20 déc.) ; hauteur (16 déc.) : au plus celle de la vue principale, et le panneau se réduit au contenu
      de la sous-page quand il est plus court (pas d'espace vide) ; au-delà, la liste défile.
      En-tête : retour ‹ + titre 20 px + interrupteur (si la tuile en a un) ; liste défilante (lignes 40 px, l'élément actif en tête, coché,
      barre de défilement) ; en pied, séparateur + « Paramètres … ». Retour par ‹ ou Échap. Pareil dans l'onglet Réglages de la pastille.

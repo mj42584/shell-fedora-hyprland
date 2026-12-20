@@ -18,13 +18,13 @@ Item {
     // Pastille à pages : la batterie et Éteindre sont dans son en-tête fixe, la ligne système disparaît
     property bool ligneSysteme: true
     property real margeHaut: Theme.centre.marge
-    // Retour d'une sous-page à la vue principale (plus haute) : le panneau s'agrandit d'abord, puis le contenu apparaît.
-    // Pastille : son ressort est plus lent que le panneau de la barre, d'où un délai plus long.
-    property int delaiAgrandir: Theme.dureeOuvrir
     // La pastille anime déjà sa propre hauteur (ressort) : si celle-ci suivait une hauteur elle-même animée,
     // le ressort repartirait à chaque image et le panneau grandirait très lentement, après le contenu.
     property bool animerHauteur: true
     readonly property string page: actif ? Etat.page : ""
+    // Dernière sous-page ouverte : son contenu reste en place pendant qu'elle repart en glissant
+    property string pageGardee: ""
+    onPageChanged: if (page !== "") pageGardee = page
 
     function ouvrirPage(p) {
         Etat.page = p;
@@ -46,27 +46,14 @@ Item {
 
     Column {
         id: colonne
-        x: Theme.centre.marge + (root.page !== "" ? -24 : 0)
+        // Glissement sans fondu (20 déc.) : vue principale et sous-page glissent côte à côte sur toute la largeur
+        x: Theme.centre.marge + (root.page !== "" ? -root.width : 0)
         y: root.margeHaut
         width: parent.width - 2 * Theme.centre.marge
         spacing: Theme.centre.ecart
-        opacity: root.page !== "" ? 0 : 1
-        visible: opacity > 0
+        visible: x + width > 0
         Behavior on x {
-            SequentialAnimation {
-                PauseAnimation {
-                    duration: root.page === "" ? root.delaiAgrandir : 0
-                }
-                Anim {}
-            }
-        }
-        Behavior on opacity {
-            SequentialAnimation {
-                PauseAnimation {
-                    duration: root.page === "" ? root.delaiAgrandir : 0
-                }
-                Anim {}
-            }
+            Anim {}
         }
 
         // ---- Ligne système ----
@@ -219,16 +206,12 @@ Item {
     // ---- Sous-page ----
     SousPage {
         id: sousPage
-        readonly property var p: sousPages[root.page] ?? null
+        readonly property var p: sousPages[root.pageGardee] ?? null
         width: parent.width
         height: parent.height
-        x: root.page !== "" ? 0 : 24
-        opacity: root.page !== "" ? 1 : 0
-        visible: opacity > 0
+        x: root.page !== "" ? 0 : root.width
+        visible: x < root.width
         Behavior on x {
-            Anim {}
-        }
-        Behavior on opacity {
             Anim {}
         }
         titre: p?.titre ?? ""
