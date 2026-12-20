@@ -60,8 +60,27 @@ Item {
     onOuvertChanged: {
         menu.ouvert = false;
         pret = false;
-        if (ouvert)
+        arriveeDate.stop();
+        apparitionDate = 0;
+        if (ouvert) {
             pretTimer.restart();
+            arriveeDate.start();
+        }
+    }
+    // La date arrive une fois l'heure en place (ressort presque posé) : elle glisse de 8 px vers la gauche en fondu
+    property real apparitionDate: 0
+    SequentialAnimation {
+        id: arriveeDate
+        PauseAnimation {
+            duration: 450
+        }
+        NumberAnimation {
+            target: root
+            property: "apparitionDate"
+            to: 1
+            duration: Theme.dureeOuvrir
+            easing.type: Easing.OutCubic
+        }
     }
     Timer {
         id: pretTimer
@@ -255,6 +274,10 @@ Item {
                 Texte {
                     id: dateEntete
                     anchors.verticalCenter: parent.verticalCenter
+                    opacity: root.apparitionDate
+                    transform: Translate {
+                        x: 8 * (1 - root.apparitionDate)
+                    }
                     text: Horloge.dateCourte
                     color: Theme.texteSecondaire
                 }
