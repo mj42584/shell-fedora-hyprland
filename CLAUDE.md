@@ -63,8 +63,11 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
    au centre date + heure, le témoin de confidentialité, la tasse quand l'anti-veille est actif, puis le point de notification (ou la cloche barrée en Ne pas déranger) ;
    à droite une pilule Wi-Fi / son / batterie avec le pourcentage.
    Chaque zone (espaces, heure, pilule) prend un fond en pilule au survol, comme GNOME, et le garde tant que son panneau est ouvert.
-   **Tout au clic, plus rien au survol** (15 déc., 2ᵉ série) : clic gauche sur la pilule → centre de contrôle ; sur l'heure →
-   notifications non lues + calendrier ; un second clic, un clic à côté ou Échap referme.
+   **Survol et clic** (20 déc. : le survol revient) : 400 ms de survol sur la pilule → centre de contrôle ; sur l'heure →
+   notifications non lues + calendrier ; sur la pastille → son panneau (page de `Etat.pageAuto`). Ouvert au survol, le panneau se referme
+   300 ms après que la souris a quitté la zone et le panneau, et ne prend le clavier qu'au premier clic ; un clic sur la zone le garde ouvert.
+   Le clic gauche ouvre aussi directement ; un second clic, un clic à côté ou Échap referme. Après une bascule barre ↔ pastille,
+   rien ne se rouvre au survol tant que la souris n'a pas quitté la zone.
    Clic droit sur l'heure → pastille : un panneau ouvert se ferme d'abord, puis la barre change.
    Clic du milieu (molette, ou tap à trois doigts sur le pavé tactile) sur l'heure → plein écran, ou sortie du plein écran.
 2. **Mode pastille** (variante) : pas de barre. Une pastille centrée en haut (8 px du bord, 8 px jusqu'aux fenêtres) qui ne montre que l'heure,

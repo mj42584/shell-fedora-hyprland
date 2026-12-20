@@ -21,7 +21,8 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Bordure de la fenêtre active à la couleur de l'accent (posée par `hyprctl eval`).
 
 ## 2. Centre de contrôle (clic sur la pilule)
-- [ ] Clic : il s'ouvre ; le survol seul n'ouvre rien.
+- [ ] Clic : il s'ouvre. Survol 400 ms : il s'ouvre aussi, et se referme 300 ms après la sortie de la pilule et du panneau ; un clic sur la pilule pendant le survol le garde ouvert.
+- [ ] Pareil sur l'heure (notifications) et sur la pastille ; après un clic droit (bascule), rien ne se rouvre avant d'avoir quitté la zone.
 - [ ] Un second clic sur la pilule, Échap ou un clic à côté le ferme.
 - [ ] Batterie à gauche ; Capture, Paramètres, Verrouiller, Éteindre à droite.
 - [ ] Curseur de volume (et muet) ; flèche → sous-page Sortie son : changer de sortie marche.

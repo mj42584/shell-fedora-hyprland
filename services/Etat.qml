@@ -53,22 +53,30 @@ Singleton {
 
     readonly property bool pastille: Config.barre === "pastille"
 
+    // Panneau ouvert au survol : il se referme quand la souris s'en va (ouvert au clic ou par IPC, il reste)
+    property bool parSurvol: false
+
+    // Clic sur une zone : ouvert au survol, le panneau reste (il ne se ferme plus à la sortie) ; ouvert au clic, il se ferme
     function basculer(nom, ecran) {
-        if (panneau === nom && ecranPanneau === ecran)
+        if (panneau === nom && ecranPanneau === ecran && parSurvol)
+            parSurvol = false;
+        else if (panneau === nom && ecranPanneau === ecran)
             fermer();
         else
             ouvrir(nom, ecran);
     }
 
-    function ouvrir(nom, ecran) {
+    function ouvrir(nom, ecran, survol) {
         lanceurOuvert = false;
         glyphes = "";
+        parSurvol = survol === true;
         ecranPanneau = ecran;
         panneau = nom;
     }
 
     function fermer() {
         panneau = "";
+        parSurvol = false;
     }
 
     // Échap : d'abord la sous-page, puis le panneau

@@ -56,12 +56,53 @@ PanelWindow {
         onTriggered: fenetre.rythmeFenetres = false
     }
 
-    // ---- Clics (15 déc., le survol n'ouvre plus rien) : gauche = panneau, droit = barre ↔ pastille,
+    // ---- Survol (20 déc., de retour) : ouvre après 400 ms ; ouvert au survol, se referme 300 ms après la sortie ----
+    readonly property string zoneSous: masqueVisuel ? "" : pastille ? (survolFond.hovered ? "pastille" : "") : boutonHeure.hovered ? "notifs" : pilule.hovered ? "centre" : ""
+    readonly property string zoneSurvolee: survolBloque ? "" : zoneSous
+    readonly property bool survole: zoneSurvolee !== "" || (pastille ? survolFond.hovered : survolCentre.hovered || survolNotifs.hovered)
+    onZoneSurvoleeChanged: zoneSurvolee !== "" ? ouvrirAuSurvol.restart() : ouvrirAuSurvol.stop()
+
+    // Après une bascule barre ↔ pastille, rien ne se rouvre tant que la souris n'est pas sortie de la zone
+    // (on attend la fin du ressort, pendant lequel la zone change de forme sous la souris)
+    property bool survolBloque: false
+    Timer {
+        interval: 100
+        repeat: true
+        running: fenetre.survolBloque
+        property real debut: 0
+        onRunningChanged: debut = Date.now()
+        onTriggered: if (fenetre.zoneSous === "" && Date.now() - debut > 800) fenetre.survolBloque = false
+    }
+
+    Timer {
+        id: ouvrirAuSurvol
+        interval: 400
+        onTriggered: {
+            const z = fenetre.zoneSurvolee;
+            if (z === "" || (Etat.panneau !== "" && !Etat.parSurvol))
+                return;
+            if (z === "pastille") {
+                if (!fenetre.panneauIci)
+                    Etat.ouvrir(Etat.pageAuto(), fenetre.sortie, true);
+            } else if (!(fenetre.panneauIci && Etat.panneau === z)) {
+                Etat.ouvrir(z, fenetre.sortie, true);
+            }
+        }
+    }
+    Timer {
+        interval: 300
+        running: fenetre.panneauIci && Etat.parSurvol && !fenetre.survole
+        onTriggered: Etat.fermer()
+    }
+
+    // ---- Clics : gauche = panneau (ouvert au survol, un clic le garde ouvert), droit = barre ↔ pastille,
     // milieu (ou tap à trois doigts sur le pavé tactile) = plein écran ----
     function cliquer(bouton, nom) {
-        if (bouton === Qt.RightButton)
+        if (bouton === Qt.RightButton) {
+            ouvrirAuSurvol.stop();
+            survolBloque = true;
             Etat.basculerBarre();
-        else if (bouton === Qt.MiddleButton)
+        } else if (bouton === Qt.MiddleButton)
             Etat.pleinEcran = !Etat.pleinEcran;
         else
             Etat.basculer(nom, fenetre.sortie);
@@ -79,7 +120,8 @@ PanelWindow {
     exclusiveZone: masque ? 0 : Math.max(0, (pastille ? Theme.ecartHaut + Theme.hauteurPastille : Theme.hauteurBarre) + Theme.ecartHaut + Config.anneau - Config.gaps)
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "shell-fedora-niri-haut"
-    WlrLayershell.keyboardFocus: panneauIci ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    // Ouvert au survol, le panneau ne prend pas le clavier à la fenêtre (il le prend au premier clic)
+    WlrLayershell.keyboardFocus: !panneauIci ? WlrKeyboardFocus.None : Etat.parSurvol ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
 
     // Hors panneau, seule la barre (ou la pastille, ou le bord en plein écran) reçoit la souris
     mask: Region {
@@ -158,6 +200,11 @@ PanelWindow {
 
             // Centrée ; cachée, la barre glisse au-dessus de l'écran, la pastille aussi
             x: Math.round((parent.width - width) / 2)
+
+            // Survol de la pastille (et de la pastille ouverte, qui est la même boîte)
+            HoverHandler {
+                id: survolFond
+            }
             y: Math.round(yAnim)
             width: Math.min(parent.width, 2 * Math.round(largeurAnim / 2))
             height: Math.round(hauteurAnim)
@@ -404,7 +451,8 @@ PanelWindow {
                 ouvert: fenetre.pastilleOuverte
                 ecran: fenetre.sortie
                 largeurHeure: rangeeHeure.width
-                onCliquerHeure: bouton => fenetre.cliquer(bouton, Etat.panneau)
+                // Un clic gauche sur l'heure de l'en-tête referme, même ouverte au survol
+                onCliquerHeure: bouton => bouton === Qt.LeftButton ? Etat.fermer() : fenetre.cliquer(bouton, Etat.panneau)
                 opacity: fenetre.pastilleOuverte ? 1 : 0
                 visible: opacity > 0
                 // Ouverture : la pastille s'étire d'abord, le contenu apparaît 250 ms après (fermeture : tout de suite)
@@ -436,6 +484,9 @@ PanelWindow {
                 actif: panneauCentre.ouvert
                 ecran: fenetre.sortie
             }
+            HoverHandler {
+                id: survolCentre
+            }
         }
 
         Panneau {
@@ -447,6 +498,9 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             PanneauNotifs {
                 actif: panneauNotifs.ouvert
+            }
+            HoverHandler {
+                id: survolNotifs
             }
         }
     }
