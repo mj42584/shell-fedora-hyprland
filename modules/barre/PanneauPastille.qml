@@ -23,7 +23,16 @@ Item {
     readonly property real hauteurEntete: 40
     readonly property var ids: Media.actif ? ["notifs", "centre", "lecture"] : ["notifs", "centre"]
     readonly property var noms: ({ notifs: "Notifications", centre: "Réglages", lecture: "Lecture" })
-    readonly property int index: Math.max(0, ids.indexOf(Etat.panneau))
+    // Page affichée : suit Etat.panneau, mais garde la dernière pendant la fermeture (sinon on voit glisser vers Notifications)
+    property string affichee: "centre"
+    Connections {
+        target: Etat
+        function onPanneauChanged() {
+            if (Etat.panneau !== "")
+                root.affichee = Etat.panneau;
+        }
+    }
+    readonly property int index: Math.max(0, ids.indexOf(affichee))
     readonly property Item pageActive: ({ notifs: notifs, centre: centre, lecture: lecture })[ids[index]]
     readonly property bool bloque: Etat.panneau === "centre" && Etat.page !== ""
     readonly property bool menuOuvert: menu.ouvert
@@ -38,8 +47,27 @@ Item {
         Etat.panneau = ids[Math.max(0, Math.min(ids.length - 1, i))];
     }
     // Plus de lecteur pendant qu'on est sur sa page : retour aux Réglages
-    onIdsChanged: if (Etat.panneau === "lecture" && !ids.includes("lecture")) Etat.panneau = "centre"
-    onOuvertChanged: menu.ouvert = false
+    onIdsChanged: if (affichee === "lecture" && !ids.includes("lecture")) {
+        affichee = "centre";
+        if (Etat.panneau === "lecture")
+            Etat.panneau = "centre";
+    }
+    // À l'ouverture, la page choisie s'affiche d'emblée, sans glisser depuis la précédente
+    property bool pret: false
+    onOuvertChanged: {
+        menu.ouvert = false;
+        pret = false;
+        if (ouvert)
+            pretTimer.restart();
+    }
+    Timer {
+        id: pretTimer
+        interval: 50
+        onTriggered: root.pret = true
+    }
+    // Les pages voisines ne se montrent que pendant un geste ou un glissement :
+    // sinon le ressort du panneau (dépassement) ou une sous-page plus courte laissent voir la page suivante
+    readonly property bool enMouvement: pages.suit || aimant.running
     function fermerMenu() {
         menu.ouvert = false;
     }
@@ -93,13 +121,14 @@ Item {
             property bool suit: false
             width: parent.width
             y: -root.pageActive.y + glisse
-            // Aimantation : ~600 ms avec un léger rebond (~3 %)
+            // Aimantation : ~600 ms avec un léger rebond (~1,5 %)
             Behavior on y {
-                enabled: !pages.suit
+                enabled: !pages.suit && root.pret
                 NumberAnimation {
+                    id: aimant
                     duration: 600
                     easing.type: Easing.OutBack
-                    easing.overshoot: 1.2
+                    easing.overshoot: 0.6
                 }
             }
 
@@ -108,6 +137,7 @@ Item {
                 compact: true
                 width: parent.width
                 actif: root.ouvert && Etat.panneau === "notifs"
+                opacity: root.affichee === "notifs" || root.enMouvement ? 1 : 0
             }
             CentreControle {
                 id: centre
@@ -116,11 +146,13 @@ Item {
                 margeHaut: Theme.espace.s
                 actif: root.ouvert && Etat.panneau === "centre"
                 ecran: root.ecran
+                opacity: root.affichee === "centre" || root.enMouvement ? 1 : 0
             }
             PageLecture {
                 id: lecture
                 width: parent.width
                 visible: !!Media.actif
+                opacity: root.affichee === "lecture" || root.enMouvement ? 1 : 0
             }
         }
     }

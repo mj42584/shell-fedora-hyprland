@@ -77,7 +77,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
    - Dessous, une page à la fois : 1 **Notifications** (non lues + calendrier, sans la carte du lecteur ni barre de défilement : fondu en haut et en bas),
      2 **Réglages** (centre de contrôle), 3 **Lecture** (le lecteur en grand, seulement s'il y a un lecteur MPRIS). La page affichée est `Etat.panneau`.
    - Points verticaux dans la marge droite, l'actif s'étire en pilule 6×18 ; un clic y va.
-   - **Aimantation** : la molette ou les deux doigts font suivre le contenu, puis il se cale sur une page avec un léger rebond (600 ms) ;
+   - **Aimantation** : la molette ou les deux doigts font suivre le contenu, puis il se cale sur une page avec un léger rebond (600 ms, ~1,5 % ; 20 déc. : moitié du premier essai) ;
      petit geste (50 à 360 px) = 1 page, grand geste = 2 ; résistance aux extrémités. Une liste qui peut encore défiler défile d'abord ; ↑ ↓, Pg préc. / Pg suiv.
    - Dans une **sous-page des Réglages**, pas de changement de page (molette, glissement, flèches) et les points s'effacent.
    - **Page à l'ouverture** (`Etat.pageAuto`) : urgence → Notifications ; nouvelles depuis la dernière ouverture → Notifications ; un morceau en lecture → Lecture ;
