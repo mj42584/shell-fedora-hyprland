@@ -70,13 +70,22 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 2. **Mode pastille** (variante) : pas de barre. Une pastille centrée en haut (8 px du bord, 8 px jusqu'aux fenêtres) qui ne montre que l'heure,
    le témoin de confidentialité, la tasse de l'anti-veille et le point de notification (ou la cloche barrée en Ne pas déranger) ;
    sa largeur s'adapte (64 px, +21 pour le témoin, +22 pour la tasse, +24 pour le point, +22 pour la cloche).
-   Clic gauche : la pastille **s'étire en panneau** (même boîte, 400 px, ressort), l'heure reste visible en haut ;
-   deux onglets segmentés « Notifications » (non lues + calendrier) et « Réglages » (centre de contrôle) ; par défaut Notifications
-   s'il y a des non lues, sinon Réglages ; changement au clic ou avec ← / → ; le contenu glisse et la hauteur suit.
-   Un clic sur l'heure en haut du panneau, un clic à côté ou Échap la referme. Clic droit → retour à la barre complète
+   Clic gauche : la pastille **s'étire en panneau** (même boîte, 400 px, ressort). **Pages verticales** (20 déc., à la place des onglets,
+   inspiré du centre de contrôle de l'iPhone ; planche « Pastille ouverte : en-tête fixe, pages verticales aimantées » ; module `modules/barre/PanneauPastille.qml`) :
+   - **En-tête fixe**, hors du défilement : batterie (vers Mode d'alimentation) | date + heure et toutes les icônes de la pastille (témoin, tasse, point ou cloche ; à l'ouverture elles glissent depuis la pastille au rythme du ressort, puis, l'heure en place (450 ms), la date arrive en glissant de 8 px vers la gauche avec un fondu (250 ms) ; clic : refermer). Ouverte, la pastille grandit aussi de 4 px vers le haut (à 4 px du bord) : l'heure ne glisse qu'à l'horizontale ; batterie et ⏻ (32 px) sont à 4 px du haut et du bord, concentriques avec le coin | ⏻ qui ouvre un menu
+     (Verrouiller, Mettre en veille, Redémarrer…, Éteindre…, Se déconnecter…). La page Réglages n'a donc plus de ligne système (ni Capture ni Paramètres).
+   - Dessous, une page à la fois : 1 **Notifications** (non lues + calendrier, sans la carte du lecteur ni barre de défilement : fondu en haut et en bas),
+     2 **Réglages** (centre de contrôle), 3 **Lecture** (le lecteur en grand, seulement s'il y a un lecteur MPRIS). La page affichée est `Etat.panneau`.
+   - Points verticaux dans la marge droite, l'actif s'étire en pilule 6×18 ; un clic y va.
+   - **Aimantation** : la molette ou les deux doigts font suivre le contenu, puis il se cale sur une page avec un léger rebond (600 ms, ~1,5 % ; 20 déc. : moitié du premier essai) ;
+     petit geste (50 à 360 px) = 1 page, grand geste = 2 ; résistance aux extrémités. Une liste qui peut encore défiler défile d'abord ; ↑ ↓, Pg préc. / Pg suiv.
+   - Dans une **sous-page des Réglages**, pas de changement de page (molette, glissement, flèches) et les points s'effacent.
+   - **Page à l'ouverture** (`Etat.pageAuto`) : urgence → Notifications ; nouvelles depuis la dernière ouverture → Notifications ; un morceau en lecture → Lecture ;
+     rouverte dans les 30 s → la dernière page vue ; sinon Réglages. Les non lues déjà vues ne comptent pas.
+   - La hauteur suit la page au ressort, sans espace vide. Retour possible aux onglets : étiquette Git `pastille-onglets` (commit `14a6338`).
+   Un clic sur l'heure de l'en-tête, un clic à côté ou Échap la referme (Échap ferme d'abord le menu ⏻ ou la sous-page). Clic droit → retour à la barre complète
    (même règle : le panneau se ferme d'abord) ; clic du milieu → plein écran.
-   En mode pastille, le centre de contrôle de droite est désactivé.
-   Pas d'espaces de travail ni de batterie dans la pastille (la batterie est dans le centre de contrôle).
+   En mode pastille, le centre de contrôle de droite est désactivé. Pas d'espaces de travail dans la pastille.
 3. **Bascule barre / pastille** : clic droit sur l'heure (barre) ou sur la pastille ; plus tard aussi un raccourci Hyprland.
    L'animation barre → pastille garde un écart constant et les fenêtres suivent (voir planche « Animation : barre complète → pastille »).
    **Plein écran** (`Super+Z`, ou clic du milieu sur l'heure / la pastille) : ni barre ni pastille, les fenêtres prennent la place (les gaps de Hyprland) ; la souris au bord haut
@@ -97,10 +106,12 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
      sous-titre = temps restant ; sa flèche ouvre la sous-page des durées : jusqu'à désactivation, 30 min, 1 h, 2 h ;
      choisir une durée la coche et reste sur la sous-page ; actif, une tasse s'affiche à droite de l'heure ; non enregistré).
    - **Sous-pages (écart assumé avec GNOME, façon Windows 11)** : la flèche de Wi-Fi, Bluetooth, Énergie, Anti-veille, Sortie son, et le bouton Éteindre
-     ouvrent une sous-page qui remplace tout le contenu du panneau (glissement latéral 250 ms) ; hauteur (16 déc.) : au plus celle de la vue principale, et le panneau se réduit au contenu
-     de la sous-page quand il est plus court (pas d'espace vide) ; au-delà, la liste défile.
+     ouvrent une sous-page qui remplace tout le contenu du panneau. **Au rythme de GNOME** (20 déc., « solution B ») : la vue affichée s'efface (150 ms),
+     le panneau prend la nouvelle hauteur (200 ms), puis l'autre vue apparaît en fondu (150 ms) ; aucun glissement ni zoom ; pareil au retour.
+     Hauteur (16 déc.) : au plus celle de la vue principale, et le panneau se réduit au contenu de la sous-page quand il est plus court (pas d'espace vide) ; au-delà, la liste défile.
+     Variantes gardées dans Git : zoom-fondu (commit `a322309`), carte sous la rangée comme GNOME (« solution A », commit `ac65e01`).
      En-tête : retour ‹ + titre 20 px + interrupteur (si la tuile en a un) ; liste défilante (lignes 40 px, l'élément actif en tête, coché,
-     barre de défilement) ; en pied, séparateur + « Paramètres … ». Retour par ‹ ou Échap. Pareil dans l'onglet Réglages de la pastille.
+     barre de défilement) ; en pied, séparateur + « Paramètres … ». Retour par ‹ ou Échap. Pareil dans la page Réglages de la pastille.
    - La limite de charge à 80 % n'est pas dans le centre de contrôle (elle est dans les paramètres d'alimentation, comme GNOME).
 5. **Dialogue d'extinction** (comme GNOME) : écran assombri à 50 %, dialogue centré 400 px. « Éteindre » / « Le système va s'éteindre
    automatiquement dans 60 secondes. » avec Annuler et Éteindre (accent). Même dialogue pour Redémarrer.
@@ -144,7 +155,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     éclair blanc sur la zone après une capture réussie (0,8 → 0 en 250 ms) ; compte à rebours 3, 2, 1 (120 px, chaque chiffre arrive de 1,4 à 1)
     avant la vidéo ; la pilule d'enregistrement monte en fondu.
 14. **Lecteur multimédia** (18 déc., comme GNOME ; planches « Lecteur » de la maquette) : MPRIS natif de Quickshell (`Quickshell.Services.Mpris`, service `Media`).
-    Carte « Lecture en cours » en tête du panneau de l'heure, au-dessus des notifications (et dans l'onglet Notifications de la pastille) :
+    Carte « Lecture en cours » en tête du panneau de l'heure, au-dessus des notifications (en pastille : sa page Lecture, voir 2) :
     pochette 56 (ou une note), appli · état, titre en gras, artiste · album, ⏮ (au-delà de 3 s : début du morceau), ⏯ rond accent 40, ⏭ ;
     piste 4 px à l'accent avec les temps (cliquable si le lecteur le permet, cachée sans durée). Lecteur suivi : celui qui joue, sinon le dernier qui a joué.
     Rien dans la barre. Touches média → `qs ipc call media basculer|pause|suivant|precedent`. Pas encore tranché : note ♪ près de l'heure, OSD du morceau.

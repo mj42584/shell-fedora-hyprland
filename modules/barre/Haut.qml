@@ -23,7 +23,7 @@ PanelWindow {
     readonly property bool panneauIci: Etat.panneau !== "" && Etat.ecranPanneau === sortie
     readonly property bool centreIci: panneauIci && Etat.panneau === "centre"
     readonly property bool notifsIci: panneauIci && Etat.panneau === "notifs"
-    // En mode pastille, la pastille elle-même devient le panneau (onglets Notifications / Réglages)
+    // En mode pastille, la pastille elle-même devient le panneau (pages Notifications / Réglages / Lecture)
     readonly property bool pastilleOuverte: pastille && panneauIci
     readonly property bool deranger: Notifs.nePasDeranger
 
@@ -90,10 +90,16 @@ PanelWindow {
         id: plein
         anchors.fill: parent
         focus: true
-        Keys.onEscapePressed: Etat.retour()
-        // Onglets de la pastille au clavier
-        Keys.onLeftPressed: if (fenetre.pastilleOuverte && Etat.page === "") Etat.panneau = "notifs"
-        Keys.onRightPressed: if (fenetre.pastilleOuverte && Etat.page === "") Etat.panneau = "centre"
+        Keys.onEscapePressed: panneauPastille.menuOuvert ? panneauPastille.fermerMenu() : Etat.retour()
+        // Pages de la pastille au clavier (pas dans une sous-page des Réglages)
+        Keys.onUpPressed: if (fenetre.pastilleOuverte) panneauPastille.aller(panneauPastille.index - 1)
+        Keys.onDownPressed: if (fenetre.pastilleOuverte) panneauPastille.aller(panneauPastille.index + 1)
+        Keys.onPressed: event => {
+            if (fenetre.pastilleOuverte && (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown)) {
+                panneauPastille.aller(panneauPastille.index + (event.key === Qt.Key_PageDown ? 1 : -1));
+                event.accepted = true;
+            }
+        }
 
         // Clic à côté d'un panneau : il se ferme
         MouseArea {
@@ -149,7 +155,6 @@ PanelWindow {
 
             readonly property real largeurPastille: 64 + (Audio.temoin !== "" ? 21 : 0) + (AntiVeille.actif ? 22 : 0) + (fenetre.deranger ? 22 : Notifs.point ? 24 : 0)
             readonly property real largeurCible: !fenetre.pastille ? parent.width : fenetre.pastilleOuverte ? Theme.centre.largeur : fenetre.masqueVisuel ? 32 : largeurPastille
-            readonly property real hauteurOnglet: Etat.panneau === "notifs" ? notifsPastille.implicitHeight : centrePastille.implicitHeight
 
             // Centrée ; cachée, la barre glisse au-dessus de l'écran, la pastille aussi
             x: Math.round((parent.width - width) / 2)
@@ -166,8 +171,10 @@ PanelWindow {
             // (largeur paire, centre fixe) : sinon ses bords et son contenu tremblent d'un demi-pixel,
             // surtout sur un écran à l'échelle 1.
             property real largeurAnim: largeurCible
-            property real hauteurAnim: !fenetre.pastille ? Theme.hauteurBarre : fenetre.pastilleOuverte ? onglets.y + onglets.height + hauteurOnglet : Theme.hauteurPastille
-            property real yAnim: !fenetre.pastille ? (fenetre.masqueVisuel ? -Theme.hauteurBarre - 4 : 0) : fenetre.masqueVisuel ? -44 : Theme.ecartHaut
+            property real hauteurAnim: !fenetre.pastille ? Theme.hauteurBarre : fenetre.pastilleOuverte ? panneauPastille.implicitHeight : Theme.hauteurPastille
+            // Ouverte, la pastille grandit aussi vers le haut (4 px) : la ligne de l'en-tête reste celle de la pastille,
+            // et l'heure ne glisse qu'à l'horizontale (decalY compense exactement, au même ressort)
+            property real yAnim: !fenetre.pastille ? (fenetre.masqueVisuel ? -Theme.hauteurBarre - 4 : 0) : fenetre.masqueVisuel ? -44 : fenetre.pastilleOuverte ? Theme.ecartHaut - (panneauPastille.hauteurEntete - Theme.hauteurPastille) / 2 : Theme.ecartHaut
             // Pas d'animation tant que la fenêtre prend sa taille (sinon la barre pousse de gauche à droite)
             Behavior on largeurAnim {
                 enabled: fenetre.demarre
@@ -291,20 +298,34 @@ PanelWindow {
                 }
             }
 
-            // ---- Pastille : l'heure, le témoin, le point (ou la cloche). Reste visible en haut du panneau. ----
+            // ---- L'heure, le témoin, la tasse, le point (ou la cloche) ----
+            // Ils restent affichés à l'ouverture : ils glissent au rythme du ressort jusqu'à leur place dans l'en-tête,
+            // à droite de la date (qui, elle, apparaît en fondu avec le panneau).
             MouseArea {
                 id: contenuPastille
+                property real decalX: fenetre.pastilleOuverte ? panneauPastille.decalageHeure : 0
+                property real decalY: fenetre.pastilleOuverte ? (panneauPastille.hauteurEntete - Theme.hauteurPastille) / 2 : 0
+                Behavior on decalX {
+                    Ressort {}
+                }
+                Behavior on decalY {
+                    Ressort {}
+                }
                 width: Math.max(fond.largeurPastille, 64)
                 height: Theme.hauteurPastille
-                x: Math.round((fond.width - width) / 2)
+                x: Math.round((fond.width - width) / 2 + decalX)
+                y: Math.round(decalY)
+                z: 1
+                // Ouverte, les clics passent à l'en-tête du panneau
+                enabled: !fenetre.pastilleOuverte
                 visible: opacity > 0
                 opacity: fenetre.pastille && !fenetre.masqueVisuel ? 1 : 0
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
                 Accessible.name: Horloge.heure + ". Notifications et réglages"
-                // Ouverte : un clic gauche sur l'heure la referme ; fermée : onglet Notifications s'il y a des non lues
-                onClicked: mouse => fenetre.cliquer(mouse.button, fenetre.pastilleOuverte ? Etat.panneau : Notifs.point ? "notifs" : "centre")
+                // La page d'ouverture dépend de la situation (Etat.pageAuto : urgence, nouvelles, lecture, 30 s)
+                onClicked: mouse => fenetre.cliquer(mouse.button, Etat.pageAuto())
                 Behavior on opacity {
                     Anim {
                         ouverture: contenuPastille.opacity < 0.5
@@ -312,6 +333,7 @@ PanelWindow {
                 }
 
                 Row {
+                    id: rangeeHeure
                     anchors.centerIn: parent
                     spacing: 0
                     Texte {
@@ -373,104 +395,27 @@ PanelWindow {
                 }
             }
 
-            // ---- Pastille ouverte : onglets Notifications / Réglages ----
-            Rectangle {
-                id: onglets
-                x: Theme.centre.marge
-                y: 40
-                width: Theme.centre.largeur - 2 * Theme.centre.marge
-                height: 36
-                radius: height / 2
-                color: Theme.inactif
-                opacity: fenetre.pastilleOuverte ? 1 : 0
-                visible: opacity > 0
-                Behavior on opacity {
-                    Anim {
-                        ouverture: fenetre.pastilleOuverte
-                    }
-                }
-
-                Row {
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    Repeater {
-                        model: [
-                            { id: "notifs", nom: "Notifications", nombre: Notifs.liste.length },
-                            { id: "centre", nom: "Réglages", nombre: 0 }
-                        ]
-                        Bouton {
-                            required property var modelData
-                            readonly property bool choisi: Etat.panneau === modelData.id
-                            width: parent.width / 2
-                            height: parent.height
-                            arrondi: height / 2
-                            fond: choisi ? (Theme.shellClair ? "#FFFFFF" : Theme.zoneOuverte) : "transparent"
-                            Accessible.role: Accessible.PageTab
-                            Accessible.name: modelData.nom
-                            onClicked: Etat.panneau = modelData.id
-                            contentItem: Item {
-                                Row {
-                                    anchors.centerIn: parent
-                                    spacing: 6
-                                    Texte {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: modelData.nom
-                                        font.weight: Theme.poidsFort
-                                        color: choisi ? Theme.texte : Theme.texteSecondaire
-                                    }
-                                    Rectangle {
-                                        visible: modelData.nombre > 0
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: Math.max(18, compte.implicitWidth + 10)
-                                        height: 18
-                                        radius: height / 2
-                                        color: Theme.accent
-                                        Texte {
-                                            id: compte
-                                            anchors.centerIn: parent
-                                            text: modelData.nombre
-                                            font.pixelSize: 11
-                                            color: Theme.surAccent
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Les deux onglets côte à côte ; le contenu glisse d'un onglet à l'autre
-            Item {
-                y: onglets.y + onglets.height
-                width: Theme.centre.largeur
-                height: fond.hauteurOnglet
+            // ---- Pastille ouverte : en-tête fixe et pages verticales (20 déc.) ----
+            PanneauPastille {
+                id: panneauPastille
                 x: Math.round((fond.width - width) / 2)
-                clip: true
+                width: Theme.centre.largeur
+                height: fond.height
+                ouvert: fenetre.pastilleOuverte
+                ecran: fenetre.sortie
+                largeurHeure: rangeeHeure.width
+                onCliquerHeure: bouton => fenetre.cliquer(bouton, Etat.panneau)
                 opacity: fenetre.pastilleOuverte ? 1 : 0
                 visible: opacity > 0
+                // Ouverture : la pastille s'étire d'abord, le contenu apparaît 250 ms après (fermeture : tout de suite)
                 Behavior on opacity {
-                    Anim {
-                        ouverture: fenetre.pastilleOuverte
-                    }
-                }
-
-                Row {
-                    x: Etat.panneau === "centre" ? -Theme.centre.largeur : 0
-                    Behavior on x {
-                        Anim {}
-                    }
-                    PanneauNotifs {
-                        id: notifsPastille
-                        compact: true
-                        width: Theme.centre.largeur
-                        actif: fenetre.pastilleOuverte && Etat.panneau === "notifs"
-                    }
-                    CentreControle {
-                        id: centrePastille
-                        width: Theme.centre.largeur
-                        actif: fenetre.pastilleOuverte && Etat.panneau === "centre"
-                        ecran: fenetre.sortie
+                    SequentialAnimation {
+                        PauseAnimation {
+                            duration: fenetre.pastilleOuverte ? 250 : 0
+                        }
+                        Anim {
+                            ouverture: fenetre.pastilleOuverte
+                        }
                     }
                 }
             }

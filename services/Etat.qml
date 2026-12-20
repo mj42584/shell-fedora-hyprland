@@ -9,7 +9,7 @@ import qs
 Singleton {
     id: root
 
-    // "" | "centre" | "notifs"
+    // "" | "centre" | "notifs" ; en pastille, c'est aussi la page affichée : "notifs" | "centre" | "lecture"
     property string panneau: ""
     // Nom de l'écran (sortie) où le panneau a été ouvert
     property string ecranPanneau: ""
@@ -25,7 +25,29 @@ Singleton {
     property bool verrouille: false
     // Sous-page du centre de contrôle : "" | "wifi" | "bluetooth" | "energie" | "son" | "antiveille" | "eteindre"
     property string page: ""
-    onPanneauChanged: page = ""
+    onPanneauChanged: {
+        page = "";
+        if (panneau !== "")
+            pageQuittee = panneau;
+        else
+            fermeA = Date.now();
+    }
+    // Dernière page de la pastille et heure de sa fermeture (règle des 30 s de pageAuto)
+    property string pageQuittee: ""
+    property real fermeA: 0
+
+    // Page de la pastille à l'ouverture (20 déc.) : urgence → Notifications ; nouvelles depuis la dernière ouverture → Notifications ;
+    // un morceau en lecture → Lecture ; rouverte dans les 30 s → la dernière page vue ; sinon Réglages.
+    // Les non lues déjà vues ne comptent pas, sinon on retomberait toujours sur Notifications.
+    function pageAuto() {
+        if (Energie.critique || Notifs.liste.some(n => Notifs.critique(n)) || Notifs.point)
+            return "notifs";
+        if (Media.actif?.isPlaying)
+            return "lecture";
+        if (Date.now() - fermeA < 30000 && (pageQuittee !== "lecture" || Media.actif))
+            return pageQuittee || "centre";
+        return "centre";
+    }
     // Mode plein écran (Super+Z) : ni barre ni pastille ; elles reviennent au bord haut de l'écran. Non persisté.
     property bool pleinEcran: false
 
