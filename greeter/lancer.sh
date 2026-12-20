@@ -4,7 +4,9 @@
 etat="${HOME:-/var/lib/greetd}"
 marque="$etat/.greeter-echec"
 rm -f "$marque"
-Hyprland -c /etc/greetd/shell-fedora-niri/hyprland.lua >"$etat/greeter.log" 2>&1
+# HYPRLAND_NO_SD_VARS : pas de cibles systemd de session (hyprland-session.target…) pour le compte greetd,
+# que SELinux refuse de toute façon (xdm_t) ; l'écran de connexion n'en a pas besoin
+HYPRLAND_NO_SD_VARS=1 Hyprland -c /etc/greetd/shell-fedora-niri/hyprland.lua >"$etat/greeter.log" 2>&1
 code=$?
 # Entre le greeter et la session, l'écran repasse un instant sur la console : on l'efface et on cache le curseur,
 # pour rester dans le noir du fondu de sortie au lieu de montrer le texte du démarrage
