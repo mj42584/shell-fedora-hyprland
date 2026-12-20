@@ -27,6 +27,7 @@ local verrou = shell .. " ipc call verrou verrouiller"
 local inactif = shell .. " ipc call verrou inactivite"   -- ignoré tant que l'anti-veille est actif
 
 hl.on("hyprland.start", function()
+    hl.exec_cmd("systemctl --user reset-failed")   -- efface les échecs de la session d'avant (alerte « Failed units » à la reconnexion)
     hl.exec_cmd(shell)
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
@@ -66,7 +67,7 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "default
 ```
 
 Vue d'ensemble (Super+O, comme niri) : plugin [hyprland-scroll-overview](https://github.com/yayuuu/hyprland-scroll-overview),
-installé par `hyprpm` (paquets `hyprland-devel cmake meson gcc-c++`), chargé au démarrage par `hl.exec_cmd("hyprpm reload -n")`.
+installé par `hyprpm` (paquets `hyprland-devel cmake meson gcc-c++`), chargé au démarrage par `hl.exec_cmd("hyprpm reload")`.
 Après chaque mise à jour de Hyprland : `hyprpm update`, sinon il ne se charge plus.
 Le shell ajoute le coin actif en haut à gauche (`modules/coin/Coin.qml`) : la souris dans le coin ouvre ou ferme la vue.
 
