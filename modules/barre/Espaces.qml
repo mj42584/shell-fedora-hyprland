@@ -4,7 +4,7 @@ import qs
 import qs.services
 import qs.composants
 
-// Espaces de travail (Niri ou Hyprland) de cet écran, en points ; l'actif s'étire en pilule 22×8.
+// Espaces de travail de cet écran, en points ; l'actif s'étire en pilule 22×8.
 // Le modèle ne contient que les identifiants : les points restent en place quand l'espace actif change,
 // si bien que l'ancienne pilule rétrécit pendant que la nouvelle s'étire, au moment où le compositeur change d'espace.
 Rectangle {

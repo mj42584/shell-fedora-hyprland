@@ -22,7 +22,6 @@ PanelWindow {
     property bool sansImage: false
     color: sansImage ? Theme.fondRepli : "black"
     WlrLayershell.layer: WlrLayer.Background
-    // Vue d'ensemble de Niri : layer-rule « place-within-backdrop » + espaces de travail transparents (docs/niri.md)
     WlrLayershell.namespace: "shell-fedora-niri-fond"
 
     // Deux images qui alternent : « dessus » reçoit le nouveau fond et apparaît en fondu

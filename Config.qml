@@ -36,30 +36,9 @@ Singleton {
 
     // Les « gaps » du compositeur s'ajoutent sous la zone réservée par la barre :
     // on les lit dans sa config pour garder 8 px entre la barre (ou la pastille) et les fenêtres.
-    readonly property bool hyprland: (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "") !== ""
-    // Niri dessine l'anneau de focus hors de la fenêtre, dans les gaps ; Hyprland place la bordure
-    // au bout de gaps_out. Comptée dans les deux pour que l'écart visible (fond d'écran) soit de 8 px jusqu'à elle.
-    readonly property real gaps: hyprland ? gapsHypr + anneau : gapsNiri
-    readonly property real anneau: hyprland ? bordureHypr : anneauNiri
-
-    readonly property real gapsNiri: {
-        const m = kdl.text().match(/^\s*gaps\s+([\d.]+)/m);
-        return m ? parseFloat(m[1]) : 16; // 16 : valeur par défaut de Niri
-    }
-    readonly property real anneauNiri: {
-        const bloc = kdl.text().match(/focus-ring\s*\{([^}]*)\}/)?.[1] ?? "";
-        if (/^\s*off\s*$/m.test(bloc))
-            return 0;
-        const m = bloc.match(/^\s*width\s+([\d.]+)/m);
-        return m ? parseFloat(m[1]) : 4; // 4 : valeur par défaut de Niri
-    }
-    FileView {
-        id: kdl
-        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/niri/config.kdl"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-    }
+    // Hyprland place la bordure au bout de gaps_out : comptée pour que l'écart visible (fond d'écran) soit de 8 px jusqu'à elle.
+    readonly property real gaps: gapsHypr + anneau
+    readonly property real anneau: bordureHypr
 
     // hyprland.lua : general = { gaps_out = 12, border_size = 2 } (gaps_out en texte « 12 12 12 12 » : le haut d'abord)
     // shortcut: lu dans le fichier principal seulement ; passer par `hyprctl getoption` si la config est découpée.

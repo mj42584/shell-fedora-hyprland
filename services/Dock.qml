@@ -7,7 +7,7 @@ import Quickshell.Wayland
 import qs
 
 // Dock (19 déc., comme celui de GNOME) : applis épinglées, puis applis ouvertes non épinglées.
-// Fenêtres : protocole wlr-foreign-toplevel (ToplevelManager), le même sous Hyprland et sous Niri.
+// Fenêtres : protocole wlr-foreign-toplevel (ToplevelManager), fourni par Hyprland.
 // Épingles dans ~/.local/state/shell-fedora-niri/dock.json (ids des fichiers .desktop).
 Singleton {
     id: root
@@ -77,7 +77,7 @@ Singleton {
     }
 
     // Clic : lance l'appli fermée, va à la fenêtre d'une appli ouverte ; sur l'appli active, passe à sa fenêtre suivante
-    // (pas de réduction sous Hyprland ni Niri)
+    // (pas de réduction sous Hyprland)
     function activer(a) {
         const n = a.fenetres.length;
         if (n === 0) {

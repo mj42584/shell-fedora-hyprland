@@ -6,7 +6,7 @@ import Quickshell.Io
 import qs
 
 // Historique du presse-papiers (onglet Presse-papiers de Super+V), façon Win+V de Windows 11.
-// L'historique est celui de cliphist (wl-paste --watch cliphist store, lancé par niri/shell-fedora-niri.kdl).
+// L'historique est celui de cliphist (wl-paste --watch cliphist store, lancé par hyprland.lua).
 // Les éléments épinglés sont copiés dans ~/.local/state/shell-fedora-niri/epingles/ : ils survivent à « Tout effacer ».
 Singleton {
     id: root

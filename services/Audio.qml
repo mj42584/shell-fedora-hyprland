@@ -47,14 +47,14 @@ Singleton {
     }
 
     // Témoins : un lien Pipewire actif depuis le micro, une caméra ou une capture d'écran.
-    // shortcut: le partage d'écran est reconnu au nom du nœud créé par niri ou xdg-desktop-portal-hyprland ; à revoir si les témoins se trompent.
+    // shortcut: le partage d'écran est reconnu au nom du nœud créé par xdg-desktop-portal-hyprland ; à revoir si les témoins se trompent.
     readonly property var _liens: Pipewire.linkGroups.values
     readonly property bool microUtilise: _liens.some(l => l.target?.type === PwNodeType.AudioInStream && l.source && !l.source.isSink)
     readonly property bool ecranPartage: _liens.some(l => l.source?.type === PwNodeType.VideoSource && root._estCapture(l.source))
     readonly property bool cameraUtilisee: _liens.some(l => l.source?.type === PwNodeType.VideoSource && !root._estCapture(l.source))
     function _estCapture(n) {
         const nom = ((n.name ?? "") + " " + (n.description ?? "")).toLowerCase();
-        return nom.includes("niri") || nom.includes("xdph") || nom.includes("screen") || nom.includes("xdpw");
+        return nom.includes("xdph") || nom.includes("screen") || nom.includes("xdpw");
     }
     // Un seul témoin à la fois, par ordre d'importance (comme GNOME)
     readonly property string temoin: ecranPartage || Etat.enregistrementEcran ? "ecran" : cameraUtilisee ? "camera" : microUtilise ? "micro" : ""

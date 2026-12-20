@@ -1,9 +1,9 @@
 # Dock : tour des fonctionnalités (19 déc. 2026)
 
 Sources : Dash to Dock / Ubuntu Dock, dock de GNOME, dock de macOS (Tahoe/27), Plank, Latte Dock, gestionnaire de tâches de KDE Plasma, dock de COSMIC, nwg-dock-hyprland, Dash2Dock Animated.
-Légende : ★ = recommandé pour le shell · ◇ = possible plus tard · ✗ = déconseillé (contraire aux principes du shell ou à Niri).
-Contrainte Niri **et Hyprland** (vérifié le 19 déc., mj est sous Hyprland en layout `scrolling`) : **pas de vraie fenêtre réduite** (Niri n'a rien ; Hyprland seulement l'astuce d'un espace spécial, que le shell masque). Les fonctions basées sur la réduction s'adaptent en « aller à la fenêtre » ou sautent.
-Liste des fenêtres : `ToplevelManager` de Quickshell (wlr-foreign-toplevel) marche sur les deux compositeurs (appli, titre, activer, fermer) ; l'espace de travail vient de `Hyprland.toplevels` ou de Niri.
+Légende : ★ = recommandé pour le shell · ◇ = possible plus tard · ✗ = déconseillé (contraire aux principes du shell ou à Hyprland).
+Contrainte Hyprland (vérifié le 19 déc., mj est en layout `scrolling`) : **pas de vraie fenêtre réduite** (seulement l'astuce d'un espace spécial, que le shell masque). Les fonctions basées sur la réduction s'adaptent en « aller à la fenêtre » ou sautent.
+Liste des fenêtres : `ToplevelManager` de Quickshell (wlr-foreign-toplevel) (appli, titre, activer, fermer) ; l'espace de travail vient de `Hyprland.toplevels`.
 
 ## 1. Contenu du dock
 - ★ Applis épinglées (favoris), dans un ordre choisi ; épingler / désépingler depuis le lanceur (demande de mj), le menu contextuel du dock ou en glissant.
@@ -24,13 +24,13 @@ Liste des fenêtres : `ToplevelManager` de Quickshell (wlr-foreign-toplevel) mar
 
 ## 3. Clics et gestes
 - ★ Clic sur une appli fermée : la lancer.
-- ★ Clic sur une appli ouverte : aller à sa fenêtre (Niri : `focus-window`, même sur un autre espace) ; un second clic passe à la fenêtre suivante de l'appli (à la place de « minimiser », impossible sous Niri).
+- ★ Clic sur une appli ouverte : aller à sa fenêtre (même sur un autre espace) ; un second clic passe à la fenêtre suivante de l'appli (à la place de « minimiser », impossible sous Hyprland).
 - ★ Clic du milieu : nouvelle fenêtre (Dash to Dock, GNOME). Ctrl+clic pareil.
 - ★ Molette sur une icône : faire défiler les fenêtres de l'appli (Dash to Dock, Dash2Dock).
 - ★ Glisser pour réordonner les épinglées ; glisser hors du dock pour désépingler (macOS « pouf »).
 - ◇ Glisser un fichier sur une icône : l'ouvrir avec cette appli (macOS, Plank).
 - ◇ Maj+clic du milieu : quitter l'appli (Dash to Dock).
-- ✗ Molette sur le dock vide = changer d'espace (Dash to Dock) : doublon de Niri.
+- ✗ Molette sur le dock vide = changer d'espace (Dash to Dock) : doublon des gestes de Hyprland.
 
 ## 4. Menu contextuel (clic droit)
 - ★ Liste des fenêtres ouvertes (titre), clic = y aller.
@@ -43,8 +43,8 @@ Liste des fenêtres : `ToplevelManager` de Quickshell (wlr-foreign-toplevel) mar
 - ◇ Si un lecteur MPRIS : précédent / lecture / suivant dans le menu (KDE).
 
 ## 5. Aperçus
-- ◇ Aperçu des fenêtres au survol ou au clic d'une appli multi-fenêtres (Dash to Dock, KDE, Latte). Le shell est « tout au clic » : plutôt au clic sur une appli à plusieurs fenêtres. Niri ne fournit pas de miniatures : capture via `ScreencopyView` de Quickshell.
-- ◇ « Afficher toutes les fenêtres » de l'appli (macOS App Exposé) → la vue d'ensemble de Niri suffit.
+- ◇ Aperçu des fenêtres au survol ou au clic d'une appli multi-fenêtres (Dash to Dock, KDE, Latte). Le shell est « tout au clic » : plutôt au clic sur une appli à plusieurs fenêtres. Hyprland ne fournit pas de miniatures : capture via `ScreencopyView` de Quickshell.
+- ◇ « Afficher toutes les fenêtres » de l'appli (macOS App Exposé) → la vue d'ensemble (Super+O) suffit.
 
 ## 6. Affichage et masquage
 - ★ Masquage intelligent (« intellihide », Dash to Dock, Plank) : visible tant qu'aucune fenêtre ne le recouvre, sinon caché ; revient quand la souris touche le bord bas.
@@ -64,7 +64,7 @@ Liste des fenêtres : `ToplevelManager` de Quickshell (wlr-foreign-toplevel) mar
 - ✗ Thèmes de dock (Plank, Latte) : le shell suit matugen.
 
 ## 8. Clavier
-- ★ Super+1…9 lance ou va à l'appli épinglée n (Dash to Dock, Windows) — à arbitrer avec les raccourcis d'espaces (Super+1…9 par défaut sous Hyprland comme dans la config type de Niri) : Super+Alt+1…9 ?
+- ★ Super+1…9 lance ou va à l'appli épinglée n (Dash to Dock, Windows) — à arbitrer avec les raccourcis d'espaces (Super+1…9 par défaut sous Hyprland) : Super+Alt+1…9 ?
 - ◇ Navigation au clavier dans le dock (flèches, Entrée, menu), anneau de focus accent.
 
 ## 9. Lien avec le lanceur (demande de mj)

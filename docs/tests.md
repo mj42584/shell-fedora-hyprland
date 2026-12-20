@@ -1,10 +1,10 @@
 # Checklist de test sur le PC
 
-Avant de commencer : appliquer [niri.md](niri.md), puis lancer le shell à la main dans un terminal
+Avant de commencer : appliquer [hyprland.md](hyprland.md), puis lancer le shell à la main dans un terminal
 pour voir les messages : `qs -c shell-fedora-niri` (Ctrl+C pour l'arrêter).
 Le shell se recharge tout seul quand un fichier `.qml` change.
 
-**Sécurité verrouillage.** Si le shell plante pendant que l'écran est verrouillé, Niri garde l'écran noir
+**Sécurité verrouillage.** Si le shell plante pendant que l'écran est verrouillé, Hyprland garde l'écran noir
 (c'est voulu). Passer sur un TTY (Ctrl+Alt+F3), puis :
 `WAYLAND_DISPLAY=wayland-1 qs -c shell-fedora-niri -d` et `WAYLAND_DISPLAY=wayland-1 qs -c shell-fedora-niri ipc call verrou verrouiller`,
 revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
@@ -18,7 +18,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Survol de chaque zone (espaces, heure, pilule) : fond en pilule ; il reste allumé tant que son panneau est ouvert.
 - [ ] Ne pas déranger : cloche barrée à côté de l'heure, à la place du point.
 - [ ] Toutes les icônes sont celles de Papirus (Papirus-Dark en sombre et mixte, Papirus en clair).
-- [ ] Bordure de la fenêtre active à la couleur de l'accent (voir niri.md, include).
+- [ ] Bordure de la fenêtre active à la couleur de l'accent (posée par `hyprctl eval`).
 
 ## 2. Centre de contrôle (clic sur la pilule)
 - [ ] Clic : il s'ouvre ; le survol seul n'ouvre rien.
@@ -75,13 +75,13 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 ## 6. Finitions
 - [ ] Verrouillage : bouton Verrouiller, puis mot de passe faux (message rouge) puis juste.
 - [ ] Après 5 min sans rien toucher, l'écran se verrouille (swayidle), sauf si l'anti-veille est actif.
-- [ ] `pkexec true` : dialogue « Authentification requise », Détails, Annuler / Authentifier.
+- [ ] `pkexec true` : la fenêtre de mot de passe de hyprpolkitagent s'ouvre.
 - [ ] Témoins : orange près de l'heure pendant un appel micro, la caméra, un partage d'écran.
 - [ ] Deux écrans : une barre chacun ; bulles, OSD et lanceur sur l'écran qui a le focus.
 - [ ] Fond d'écran : au démarrage la lune (ou le fond choisi) apparaît en fondu, swaybg n'est plus lancé ;
       dans le lanceur, « fond d'écran » ou « wallpaper » : rubrique Wallpaper sous Fichiers, tout `~/Pictures/Wallpapers` avec miniatures ;
       survol ou flèches ; en pied « Ctrl+W Définir comme fond d'écran » ; Ctrl+W change le fond en fondu, le lanceur reste ouvert,
-      puis l'accent suit (matugen) ; ↵ ouvre l'image ; le fond suit au verrouillage et dans la vue d'ensemble de Niri.
+      puis l'accent suit (matugen) ; ↵ ouvre l'image ; le fond suit au verrouillage.
 - [ ] matugen : générer `couleurs.json` (voir `matugen/README.md`) ; l'accent et les fonds suivent.
 
 ## 7. Presse-papiers, émojis et caractères (`Super+V`)
@@ -105,7 +105,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] ⏯ met en pause et reprend ; ⏭ passe au suivant ; ⏮ revient au début après 3 s, sinon au morceau précédent.
 - [ ] La barre de progression avance chaque seconde ; un clic dessus déplace la lecture (si le lecteur le permet). Radio sans durée : pas de barre.
 - [ ] En pause, la carte reste ; l'appli fermée, la carte disparaît.
-- [ ] Touches Lecture/Pause, Suivant, Précédent, Arrêt du clavier (aussi écran verrouillé). Si rien ne se passe : un raccourci de la config Niri (ou Hyprland) ne prend-il pas déjà ces touches (`playerctl`) ?
+- [ ] Touches Lecture/Pause, Suivant, Précédent, Arrêt du clavier (aussi écran verrouillé). Si rien ne se passe : un raccourci de la config Hyprland ne prend-il pas déjà ces touches (`playerctl`) ?
 - [ ] Deux lecteurs : la carte suit celui qui joue.
 
 ## 9. Dock

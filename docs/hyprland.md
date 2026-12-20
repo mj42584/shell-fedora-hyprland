@@ -1,20 +1,20 @@
 # Shell sous Hyprland (`~/.config/hypr/hyprland.lua`)
 
-Le shell marche sous Niri **et** sous Hyprland (18 déc. 2026) : il regarde `HYPRLAND_INSTANCE_SIGNATURE` au démarrage
-(`services/Compositeur.qml`). Sous Hyprland il utilise le module natif `Quickshell.Hyprland` (`services/Hypr.qml`).
+Le shell tourne sous Hyprland seulement (20 déc. 2026 : Niri n'est plus géré). Il passe par le module natif
+`Quickshell.Hyprland` (`services/Hypr.qml`, derrière la façade `services/Compositeur.qml`).
 Cible : **Hyprland 0.55 ou plus, config en Lua** (dispatchers `hl.dsp.…`). L'ancien format `hyprland.conf` n'est pas géré.
 
-## Ce qui change par rapport à Niri
-
-| | Niri | Hyprland |
-|---|---|---|
-| Espaces de travail | `niri msg event-stream` | `Hyprland.workspaces` (espaces spéciaux masqués) |
-| Écart de 8 px sous la barre | `gaps` + `focus-ring width` de `config.kdl` | `gaps_out` + `border_size` de `hyprland.lua` |
-| Bordure à l'accent | fichier `niri-accent.kdl` inclus | `hyprctl eval` au démarrage, au changement d'accent et après chaque rechargement |
-| Capture d'écran (`Impr. écran`, centre de contrôle) | outil du shell ; Fenêtre par Niri | outil du shell ; Fenêtre par `hyprctl activewindow` + `grim` |
-| Se déconnecter | `Quit` | `hl.dsp.exit()` |
-| Disposition clavier (verrouillage) | événements Niri | `hyprctl devices` puis l'événement `activelayout` |
-| Animations des surfaces du shell | — | coupées par `hl.layer_rule` (`hyprland/shell-fedora-niri.lua`) |
+| | Hyprland |
+|---|---|
+| Espaces de travail | `Hyprland.workspaces` (espaces spéciaux masqués) |
+| Écart de 8 px sous la barre | `gaps_out` + `border_size` de `hyprland.lua` |
+| Bordure à l'accent | `hyprctl eval` au démarrage, au changement d'accent et après chaque rechargement |
+| Capture d'écran, Fenêtre | `hyprctl activewindow` + `grim` |
+| Se déconnecter | `hl.dsp.exit()` |
+| Disposition clavier (verrouillage) | `hyprctl devices` puis l'événement `activelayout` |
+| Animations des surfaces du shell | coupées par `hl.layer_rule` (`hyprland/shell-fedora-niri.lua`) |
+| Mot de passe administrateur | `hyprpolkitagent` (le shell n'a plus d'agent polkit à lui) |
+| Écran de connexion | greeter Quickshell dans un Hyprland minimal (`greeter/hyprland.lua`) |
 
 ## À mettre dans `hyprland.lua`
 
@@ -28,6 +28,7 @@ local inactif = shell .. " ipc call verrou inactivite"   -- ignoré tant que l'a
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user reset-failed")   -- efface les échecs de la session d'avant (alerte « Failed units » à la reconnexion)
+    hl.exec_cmd("systemctl --user start hyprpolkitagent")   -- mot de passe administrateur (polkit)
     hl.exec_cmd(shell)
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
@@ -51,10 +52,9 @@ Les touches volume restent sur `wpctl` (l'OSD suit tout seul).
 
 ## À retirer
 
-- **`hyprpolkitagent`** : le shell est son propre agent polkit (`outils/agent-polkit.py`) et un seul agent peut s'enregistrer.
 - `hyprpaper`, `hyprlock`, `hypridle`, `waybar`, `mako`… : fond, verrouillage, barre et notifications sont dans le shell.
 
-## Comme niri : colonnes défilantes et espaces empilés verticalement
+## Colonnes défilantes et espaces empilés verticalement
 
 ```lua
 hl.config({
@@ -66,7 +66,7 @@ hl.gesture({ fingers = 3, direction = "vertical",   action = "workspace" })    -
 hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "default", style = "slidevert" })
 ```
 
-Vue d'ensemble (Super+O, comme niri) : plugin [hyprland-scroll-overview](https://github.com/yayuuu/hyprland-scroll-overview),
+Vue d'ensemble (Super+O) : plugin [hyprland-scroll-overview](https://github.com/yayuuu/hyprland-scroll-overview),
 installé par `hyprpm` (paquets `hyprland-devel cmake meson gcc-c++`), chargé au démarrage par `hl.exec_cmd("hyprpm reload")`.
 Après chaque mise à jour de Hyprland : `hyprpm update`, sinon il ne se charge plus.
 Le shell ajoute le coin actif en haut à gauche (`modules/coin/Coin.qml`) : la souris dans le coin ouvre ou ferme la vue.

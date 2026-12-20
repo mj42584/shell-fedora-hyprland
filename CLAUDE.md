@@ -1,4 +1,4 @@
-# Shell Quickshell pour Niri (Fedora)
+# Shell Quickshell pour Hyprland (Fedora)
 
 Maquette de référence (à jour, 14 déc. 2026) : https://claude.ai/artifact/TGtSowpXGjhxfunEod16j6
 Ce fichier décrit l'interface telle qu'elle est dessinée dans la maquette. En cas de doute, la maquette fait foi.
@@ -6,19 +6,18 @@ Ce fichier décrit l'interface telle qu'elle est dessinée dans la maquette. En 
 Réponds toujours en français.
 
 ## Stack
-- Fedora, compositeur **Niri** ou **Hyprland** (18 déc. : passage à Hyprland 0.57, config Lua ; Niri reste géré), shell en **Quickshell** (QML), lancé avec `qs`
-- Hyprland : module natif `Quickshell.Hyprland` (`services/Hypr.qml`), choisi par `services/Compositeur.qml` ; voir `docs/hyprland.md`
-- Config : `~/.config/quickshell/` ; démarrage via `spawn-at-startup "qs"` dans `~/.config/niri/config.kdl`
-- Pas de module Niri natif dans Quickshell : lire `niri msg --json event-stream` avec `Process` + `SplitParser`
-  (événements utiles : `WorkspacesChanged`, `WorkspaceActivated`, focus de fenêtre/écran ; vérifier les champs avec `niri msg --json workspaces`)
+- Fedora, compositeur **Hyprland** 0.57 (config Lua), shell en **Quickshell** (QML), lancé avec `qs`.
+  **20 déc. : Niri n'est plus géré** (code, config et doc retirés ; le dépôt garde son nom `shell-fedora-niri`).
+- Module natif `Quickshell.Hyprland` (`services/Hypr.qml`, derrière la façade `services/Compositeur.qml`) ; voir `docs/hyprland.md`
+- Config : `~/.config/quickshell/` ; démarrage et raccourcis dans `~/.config/hypr/hyprland.lua` (`hl.on("hyprland.start", …)`)
 - Services : Pipewire (son, témoins micro/caméra/écran), NetworkManager, Bluetooth, UPower + power-profiles-daemon,
-  notifications freedesktop (avec le niveau d'urgence), verrouillage `WlSessionLock`, agent polkit (vérifier le module disponible dans la version installée de Quickshell)
+  notifications freedesktop (avec le niveau d'urgence), verrouillage `WlSessionLock`, agent polkit `hyprpolkitagent` (20 déc. : plus de dialogue polkit dans le shell)
 
 ## Décisions (14 déc. 2026)
 - **On repart de zéro** : aucune reprise de l'ancien dépôt monshell.
 - **Remplacement direct** de l'ancien shell (waybar, fuzzel…), sans période de transition.
 - **Barre ou pastille** : le choix est enregistré dans un fichier de config du shell ; un clic droit sur l'heure (barre ou pastille) passe de l'une à l'autre (15 déc. : la tuile « Barre » est retirée).
-- **Raccourcis Niri** : `Super+D` ouvre le lanceur, `Super+Z` bascule le mode plein écran, `Super+V` le presse-papiers, `Impr. écran` l'outil de capture (16 déc.). Le centre de contrôle s'ouvre à la souris. Pas de raccourci pour la bascule barre / pastille ni pour le verrouillage pour l'instant.
+- **Raccourcis Hyprland** : `Super+D` ouvre le lanceur, `Super+Z` bascule le mode plein écran, `Super+V` le presse-papiers, `Impr. écran` l'outil de capture (16 déc.). Le centre de contrôle s'ouvre à la souris. Pas de raccourci pour la bascule barre / pastille ni pour le verrouillage pour l'instant.
 - **Verrouillage automatique** après 5 minutes d'inactivité.
 - **Couleurs du fond d'écran** : le shell suit les couleurs produites par l'outil qui recolore depuis le fond d'écran (matugen dans la config actuelle).
   Les tokens ci-dessous sont les valeurs par défaut quand aucune palette n'est générée.
@@ -60,7 +59,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 
 ## Éléments
 1. **Barre complète** (28 px, opaque) : à gauche les espaces de travail en points (l'actif s'étire en pilule 22×8 ;
-   au changement d'espace, l'ancienne pilule rétrécit pendant que la nouvelle s'étire, pendant l'animation de Niri) ;
+   au changement d'espace, l'ancienne pilule rétrécit pendant que la nouvelle s'étire, pendant l'animation du compositeur) ;
    au centre date + heure, le témoin de confidentialité, la tasse quand l'anti-veille est actif, puis le point de notification (ou la cloche barrée en Ne pas déranger) ;
    à droite une pilule Wi-Fi / son / batterie avec le pourcentage.
    Chaque zone (espaces, heure, pilule) prend un fond en pilule au survol, comme GNOME, et le garde tant que son panneau est ouvert.
@@ -78,15 +77,15 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
    (même règle : le panneau se ferme d'abord) ; clic du milieu → plein écran.
    En mode pastille, le centre de contrôle de droite est désactivé.
    Pas d'espaces de travail ni de batterie dans la pastille (la batterie est dans le centre de contrôle).
-3. **Bascule barre / pastille** : clic droit sur l'heure (barre) ou sur la pastille ; plus tard aussi un raccourci Niri.
+3. **Bascule barre / pastille** : clic droit sur l'heure (barre) ou sur la pastille ; plus tard aussi un raccourci Hyprland.
    L'animation barre → pastille garde un écart constant et les fenêtres suivent (voir planche « Animation : barre complète → pastille »).
-   **Plein écran** (`Super+Z`, ou clic du milieu sur l'heure / la pastille) : ni barre ni pastille, les fenêtres prennent la place (16 px du bord, les gaps de Niri) ; la souris au bord haut
+   **Plein écran** (`Super+Z`, ou clic du milieu sur l'heure / la pastille) : ni barre ni pastille, les fenêtres prennent la place (les gaps de Hyprland) ; la souris au bord haut
    fait revenir la barre (ou la pastille), qui repousse les fenêtres, puis repart 400 ms après la sortie. Bulles et OSD restent visibles.
    Un second `Super+Z` sort du mode. Non enregistré (planche « Mode plein écran »). La barre part et revient au rythme des fenêtres
-   de Niri (250 ms sans rebond, comme son ressort par défaut), pas avec le ressort de la pastille.
+   (250 ms sans rebond), pas avec le ressort de la pastille.
    Au démarrage de la session, la barre (ou la pastille) descend depuis le haut de la même façon, et les fenêtres descendent avec elle.
 4. **Centre de contrôle = réglages rapides de GNOME, à l'identique** (gnome-shell `panel.js`, `quickSettings.js`, `status/system.js`, `_quick-settings.scss`) :
-   - Panneau 400 px, marge 18, arrondi 16 = coin des fenêtres + anneau de Niri (15 déc. ; il se pose au même retrait que l’anneau, qui sinon dépasse du coin), en haut à droite. Ordre : ligne système, curseurs, grille de boutons.
+   - Panneau 400 px, marge 18, arrondi = coin des fenêtres + bordure de Hyprland (il se pose au même retrait que la bordure, qui sinon dépasse du coin), en haut à droite. Ordre : ligne système, curseurs, grille de boutons.
    - Ligne système : à gauche la batterie (« 78 % », vers les paramètres d'alimentation) ; à droite Capture d'écran, Paramètres, Verrouiller, Éteindre (boutons ronds 36 px).
      Éteindre ouvre la sous-page : Mettre en veille, Redémarrer…, Éteindre…, Se déconnecter….
    - Curseurs fins (piste 4 px remplie en accent, poignée ronde 20 px) : volume (bouton muet à gauche, flèche → sous-page Sortie son à droite),
@@ -116,8 +115,8 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 9. **OSD** volume / luminosité : pilule 320×56 en bas au centre, icône + jauge, même couleur que les panneaux.
 10. **Verrouillage** (`WlSessionLock`) : date, heure 120 px, avatar, champ mot de passe en pilule avec bouton accent, message d'erreur,
     en bas : nombre de notifications, clavier, Wi-Fi, batterie, éteindre.
-11. **Mot de passe administrateur** (agent polkit) : même base que le verrouillage dans un dialogue modal (comme GNOME) :
-    « Authentification requise », message de l'appli, avatar + nom, champ mot de passe, erreur, Détails (action, programme), Annuler / Authentifier.
+11. **Mot de passe administrateur** : 20 déc., retiré du shell (il ne servait que sous Niri) ; c'est `hyprpolkitagent` qui le demande.
+    La planche « Authentification » de la maquette n'est plus codée.
 12. **Presse-papiers, émojis et caractères** (16 déc., `Super+V`, inspiré de Win+V de Windows 11 et de l'extension Glyphous ; planche « Presse-papiers » de la maquette) :
     panneau centré 400×520 comme le lanceur, onglets segmentés « Presse-papiers », « Émojis », « Caractères » (Ctrl+Tab), champ de recherche en pilule.
     - Presse-papiers : historique de **cliphist** (le plus récent en haut, images en miniature), cartes dont l'active est en accent ;
@@ -127,7 +126,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
       flèches, maths, nombres, formes, technique), recherche par nom anglais ou `U+…`.
     - ↵ ou clic : le panneau se ferme et le contenu est collé / inséré dans la fenêtre active (`wtype`) ; Ctrl+C copie seulement.
       Données : `outils/glyphes.py` (paquets `unicode-emoji`, `cldr-emoji-annotation`), police `google-noto-color-emoji-fonts`.
-13. **Capture d'écran** (16 déc., comme GNOME, dont l'outil fait partie de gnome-shell et ne tourne pas sous Niri, plus des idées de Windows 11) :
+13. **Capture d'écran** (16 déc., comme GNOME, dont l'outil fait partie de gnome-shell et ne tourne pas ailleurs, plus des idées de Windows 11) :
     `Impr. écran` ou le bouton Capture du centre de contrôle.
     Zone : écran assombri à 50 % autour d'une zone **modifiable** (cadre blanc, poignées aux coins ; un bord ou un coin redimensionne,
     l'intérieur déplace, ailleurs on trace une nouvelle zone ; gardée d'une fois sur l'autre). Écran : cadre blanc autour de l'écran.
@@ -135,7 +134,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     Image | Vidéo (segmenté) · Zone / Écran / Fenêtre (segmenté, icônes seules) · en image Texte, pipette, pointeur ; en vidéo micro, son du PC ·
     bouton accent « Capturer » (ou « Démarrer ») · fermer. Coché = accent ; séparateurs 1×24. Fenêtre seulement en image ; Texte pas sur une fenêtre.
     Clavier : ← / →, V (vidéo), T (copier le texte), C (pipette), P (pointeur), Entrée, Échap.
-    Image : `outils/capture.sh` (grim ; Fenêtre = fenêtre active, par Niri ou `hyprctl activewindow`) → presse-papiers + Images › Screenshots (`xdg-user-dir`) + notification
+    Image : `outils/capture.sh` (grim ; Fenêtre = fenêtre active, par `hyprctl activewindow`) → presse-papiers + Images › Screenshots (`xdg-user-dir`) + notification
     dont le clic ouvre le fichier (comme GNOME).
     Texte : OCR (tesseract, fra + eng) de la zone ou de l'écran → presse-papiers. Pipette : viseur, un clic copie `#rrggbb`.
     Vidéo : `outils/enregistrer.sh` (wf-recorder, micro et / ou son du PC mélangés par pactl) → Vidéos › Screencasts, notification qui ouvre la vidéo ;
@@ -154,23 +153,23 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     **Masquage automatique** : les fenêtres vont jusqu'en bas ; la souris au bord bas fait monter le dock (250 ms sans rebond), il repart 400 ms après la sortie, et reste tant qu'un menu est ouvert ou que l'espace de travail affiché n'a aucune fenêtre (20 déc. ; pas en plein écran).
     Ordre : épinglées | applis ouvertes non épinglées | « Afficher les applications » (ouvre le lanceur en attendant une grille d'applis, plus tard).
     Points sous l'icône = fenêtres ouvertes (3 au plus) ; appli active = pilule accent 14×4 ; pulsation entre le lancement et la fenêtre ; infobulle avec le nom au survol.
-    Clic : lance, ou va à la fenêtre ; sur l'appli active, passe à sa fenêtre suivante (pas de réduction sous Hyprland ni Niri). Clic du milieu : nouvelle fenêtre.
+    Clic : lance, ou va à la fenêtre ; sur l'appli active, passe à sa fenêtre suivante (pas de réduction sous Hyprland). Clic du milieu : nouvelle fenêtre.
     Clic droit : fenêtres (point accent sur l'active), actions du `.desktop`, Épingler / Retirer du dock, Infos de l'application (Logiciels), Quitter.
-    Fenêtres par `ToplevelManager` (wlr-foreign-toplevel, Hyprland et Niri). Épingles dans `~/.local/state/shell-fedora-niri/dock.json`.
+    Fenêtres par `ToplevelManager` (wlr-foreign-toplevel). Épingles dans `~/.local/state/shell-fedora-niri/dock.json`.
     Lanceur : **Ctrl+D** épingle ou retire l'appli de la ligne active (aide en pied), « Dans le dock » sur les lignes épinglées.
     Plus tard (liste des idées : `docs/dock.md`) : réordonner en glissant, badges et progression (`LauncherEntry`), grille d'applis.
 16. **Écran de connexion** (18 déc., greeter Quickshell pour greetd, à la place de tuigreet) : même composition que le verrouillage
     (date, heure 120 px, avatar, nom, champ en pilule, erreur ; le champ tremble après un échec, comme GNOME) ; en bas à gauche la session
-    (liste des `wayland-sessions`, Niri par défaut), en bas à droite Éteindre ; ‹ › quand il y a plusieurs comptes. Fondu vers le noir au lancement ; la session en sort en fondu (le fond d'écran du shell part du noir, la barre descend), sans texte entre les deux (20 déc. : sortie de la session au journal par `systemd-cat -t session`, pas de logo Hyprland).
+    (liste des `wayland-sessions`, Hyprland par défaut), en bas à droite Éteindre ; ‹ › quand il y a plusieurs comptes. Fondu vers le noir au lancement ; la session en sort en fondu (le fond d'écran du shell part du noir, la barre descend), sans texte entre les deux (20 déc. : sortie de la session au journal par `systemd-cat -t session`, pas de logo Hyprland).
     Code dans `greeter/` (config Quickshell à part, `Theme.qml` réduit, toujours sombre ; composants partagés par liens), lancé par greetd
-    dans un Niri minimal (`greeter/niri.kdl`). Le greeter tourne sous `greetd`, qui ne lit pas `~/.config` : le shell recopie accent, fond des
+    dans un Hyprland minimal (`greeter/hyprland.lua`, 20 déc., à la place de Niri ; lancé sans `start-hyprland` pour que le secours marche). Le greeter tourne sous `greetd`, qui ne lit pas `~/.config` : le shell recopie accent, fond des
     panneaux, fond d'écran et `~/.face` dans `/etc/greetd/shell-fedora-niri/theme` (`outils/greeter-sync.sh`, depuis `Theme.qml`).
     Dernier compte et dernière session : `/var/lib/greetd/shell-fedora-niri.json`. Installation : `greeter/installer.sh` (`--retour` remet tuigreet) ;
     essai sans rien installer : `outils/essai-greeter.sh` (fenêtre + faux greetd, mot de passe `test`).
     Secours : si Quickshell plante ou sur Ctrl+Alt+Retour arrière, `lancer.sh` repasse sur tuigreet ; si le script ne démarre pas, la commande de greetd passe à tuigreet.
     SELinux : greetd (`xdm_t`) lit `/etc/greetd` mais ne peut pas y exécuter : les scripts vont dans `/usr/local/bin/shell-fedora-niri-greeter*` (`bin_t`).
 
-Pas d'icônes d'applis dans la barre, pas de widgets de bureau. Niri fournit déjà la vue d'ensemble.
+Pas d'icônes d'applis dans la barre, pas de widgets de bureau. La vue d'ensemble vient de Hyprland (plugin, coin actif du shell).
 
 ## Mouvement
 - Ouvrir : 250 ms ; fermer : 150 ms. Fondu avec 8 px de déplacement au plus, ou échelle depuis 0,96. Les panneaux partent de l'élément cliqué.
@@ -180,7 +179,7 @@ Pas d'icônes d'applis dans la barre, pas de widgets de bureau. Niri fournit dé
 ## Clavier et écrans
 - Contour clavier : anneau 2 px couleur accent, décalé de 2 px, uniquement en navigation clavier (jamais au clic).
 - Plusieurs écrans : une barre (ou une pastille) par écran ; un panneau s'ouvre sur l'écran où l'on a cliqué ;
-  bulles et OSD sur l'écran actif (focus Niri).
+  bulles et OSD sur l'écran actif (focus du compositeur).
 
 ## Icônes
 - Shell : **toutes en Papirus symboliques** (Papirus-Dark en sombre et mixte, Papirus en clair), recolorées dans la couleur du texte
@@ -191,13 +190,12 @@ Pas d'icônes d'applis dans la barre, pas de widgets de bureau. Niri fournit dé
   (teinte Papirus la plus proche ; copie perso de Papirus dans `~/.local/share/icons`, sans sudo ; faite par `install.sh`).
 
 ## Code (état au 15 déc. 2026)
-Tout est codé, pas encore testé sur le PC (checklist : `docs/tests.md`, config Niri : `docs/niri.md`).
-- Installation : `install.sh` (paquets, matugen, Papirus, includes Niri) ; démarrage et raccourcis dans `niri/shell-fedora-niri.kdl`.
+Tout est codé, pas encore testé sur le PC (checklist : `docs/tests.md`, config Hyprland : `docs/hyprland.md`).
+- Installation : `install.sh` (paquets, matugen, Papirus, `require` dans `hyprland.lua`) ; démarrage et raccourcis : `docs/hyprland.md`.
 - Cible : **Quickshell 0.2.1** (dépôts Fedora) et Qt 6.12. Imports `qs.*` ; services en singletons dans `services/`.
 - Une surface par écran pour le haut (`modules/barre/Haut.qml`) : barre, pastille et panneaux, avec un masque de saisie ;
   c'est ce qui permet la transformation barre → pastille → centre de contrôle.
-- Quickshell 0.2 n'a ni module réseau ni polkit : réseau par `nmcli` (+ `nmcli monitor`), polkit par `outils/agent-polkit.py`
-  (JSON par ligne avec le shell). À remplacer par `Quickshell.Networking` / `Quickshell.Services.Polkit` quand Fedora passera en 0.3.
+- Quickshell 0.2 n'a pas de module réseau : réseau par `nmcli` (+ `nmcli monitor`). À remplacer par `Quickshell.Networking` quand Fedora passera en 0.3.
 - Commandes externes (paramètres, éclairage nocturne, terminal) réglables dans `~/.config/shell-fedora-niri/config.json`.
 - Commandes IPC : `qs -c shell-fedora-niri ipc show`.
 - Fond d'écran (15 déc.) : dessiné par le shell sur la couche du fond (`modules/fond/Fond.qml`, fondu au changement), à la place de swaybg.
@@ -205,7 +203,7 @@ Tout est codé, pas encore testé sur le PC (checklist : `docs/tests.md`, config
   de `~/Pictures/Wallpapers` (lignes comme Fichiers, miniature à la place de l'icône, « Fond d'écran actuel » en sous-titre).
   Survol ou flèches pour la ligne active ; ↵ ouvre l'image ; **Ctrl+W** en fait le fond d'écran et le lanceur reste ouvert
   (aide en pied : « Ctrl+W Définir comme fond d'écran », seulement sur une ligne Wallpaper) ; puis `matugen image` recolore.
-  Pas de raccourci Niri dédié (l'ancien outil de `Super+Maj+W` est supprimé). Dossier et commande dans `config.json`.
+  Pas de raccourci dédié (l'ancien outil de `Super+Maj+W` est supprimé). Dossier et commande dans `config.json`.
 - Retouches du 15 déc. (12 points + plein écran) : barre 28, zones au survol, ouverture au survol, sous-pages, pastille à onglets,
-  icônes Papirus. Les gaps de Niri sont lus dans `config.kdl` pour l'écart de 8 px ; le shell écrit `niri-accent.kdl`
-  (focus-ring à l'accent), inclus par `config.kdl` (voir `docs/niri.md`).
+  icônes Papirus. Les gaps (`gaps_out` + `border_size`) sont lus dans `hyprland.lua` pour l'écart de 8 px ; la bordure
+  de la fenêtre active passe à l'accent par `hyprctl eval`.

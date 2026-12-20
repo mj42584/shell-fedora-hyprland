@@ -2,7 +2,7 @@
 
 # 🌙 shell-fedora-niri
 
-**Un shell de bureau pour [Niri](https://github.com/YaLTeR/niri) ou [Hyprland](https://hypr.land) sur Fedora, écrit en [Quickshell](https://quickshell.org) (QML).**
+**Un shell de bureau pour [Hyprland](https://hypr.land) sur Fedora, écrit en [Quickshell](https://quickshell.org) (QML).**
 La structure et le comportement de GNOME, en panneaux opaques, sans rien d'autre à l'écran.
 
 ![Bureau avec le centre de contrôle ouvert](docs/captures/centre.png)
@@ -21,7 +21,7 @@ La structure et le comportement de GNOME, en panneaux opaques, sans rien d'autre
 - **Capture d'écran** (`Impr. écran`) : image, vidéo avec le son, texte (OCR) ou pipette ; zone modifiable, écran ou fenêtre, comme GNOME.
 - **Presse-papiers, émojis et caractères** (`Super+V`) : historique avec épingles, émojis en français et tons de peau, caractères spéciaux, comme Win+V de Windows 11.
 - **Plein écran** (`Super+Z` ou clic du milieu sur l'heure) : la barre se cache, revient au bord haut.
-- **Verrouillage**, **mot de passe administrateur** (polkit), **OSD** volume / luminosité, **témoins** micro / caméra / écran.
+- **Verrouillage**, **OSD** volume / luminosité, **témoins** micro / caméra / écran.
 - **Couleurs du fond d'écran** avec matugen : accent, panneaux, bordure de la fenêtre active et dossiers Papirus suivent.
 - Trois thèmes (sombre, mixte, clair), plusieurs écrans, navigation au clavier.
 
@@ -44,7 +44,7 @@ Toutes les captures sont dans [`docs/captures/`](docs/captures/). La maquette d'
 
 ## Installation
 
-Fedora avec Niri 25.11 ou plus récent, ou Hyprland 0.55 ou plus récent (config en Lua).
+Fedora avec Hyprland 0.55 ou plus récent (config en Lua).
 
 ```bash
 git clone https://github.com/mj42584/shell-fedora-niri ~/.config/quickshell/shell-fedora-niri
@@ -52,11 +52,11 @@ git clone https://github.com/mj42584/shell-fedora-niri ~/.config/quickshell/shel
 ```
 
 Le script installe les paquets (dnf), branche matugen, met la lune dans `~/Pictures/Wallpapers`,
-prépare Papirus pour les dossiers colorés et ajoute deux `include` à la fin de `~/.config/niri/config.kdl`
+prépare Papirus pour les dossiers colorés et ajoute `require("shell-fedora-niri")` à la fin de `~/.config/hypr/hyprland.lua`
 (avec une sauvegarde). Il ne supprime rien : il liste les lignes de l'ancien shell (waybar, mako…) à retirer.
 Se déconnecter puis se reconnecter.
 
-Pour tout faire à la main : [`docs/niri.md`](docs/niri.md), ou [`docs/hyprland.md`](docs/hyprland.md) sous Hyprland. Raccourcis et démarrage : [`niri/shell-fedora-niri.kdl`](niri/shell-fedora-niri.kdl).
+Pour tout faire à la main, raccourcis et démarrage : [`docs/hyprland.md`](docs/hyprland.md).
 
 ## Réglages
 

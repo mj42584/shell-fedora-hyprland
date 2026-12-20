@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installation de shell-fedora-niri sur Fedora + Niri ou Hyprland.
+# Installation de shell-fedora-niri sur Fedora + Hyprland.
 #
 #   git clone https://github.com/mj42584/shell-fedora-niri ~/.config/quickshell/shell-fedora-niri
 #   ~/.config/quickshell/shell-fedora-niri/install.sh
@@ -9,15 +9,13 @@
 #   2. met le shell dans ~/.config/quickshell/shell-fedora-niri (lien vers ce dossier s'il est ailleurs) ;
 #   3. branche matugen, crée ~/Pictures/Wallpapers avec le fond de la lune ;
 #   4. prépare Papirus pour les dossiers à la couleur d'accent (copie perso, sans sudo) ;
-#   5. Niri : ajoute deux lignes include à la fin de ~/.config/niri/config.kdl (sauvegarde .bak avant) ;
-#   6. Hyprland : ajoute require("shell-fedora-niri") à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant).
+#   5. Hyprland : ajoute require("shell-fedora-niri") à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant).
 # Il ne supprime rien : l'ancien shell (waybar, mako…) se retire à la main, le script dit quoi.
 set -euo pipefail
 
 DEPOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CIBLE="$HOME/.config/quickshell/shell-fedora-niri"
 CONF="$HOME/.config/shell-fedora-niri"
-NIRI="$HOME/.config/niri/config.kdl"
 HYPR="$HOME/.config/hypr/hyprland.lua"
 
 etape() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
@@ -29,7 +27,7 @@ etape "1. Paquets"
 sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkManager bluez upower \
   power-profiles-daemon brightnessctl polkit xdg-desktop-portal-gnome \
   adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme \
-  matugen swayidle gammastep python3-gobject qt6-qtimageformats \
+  matugen swayidle gammastep hyprpolkitagent qt6-qtimageformats \
   wl-clipboard cliphist wtype grim slurp xdg-user-dirs unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts \
   wf-recorder libnotify tesseract tesseract-langpack-fra pulseaudio-utils
 for c in qs matugen swayidle gammastep brightnessctl cliphist wtype grim wf-recorder wl-copy notify-send tesseract pactl; do
@@ -46,17 +44,6 @@ if [ "$DEPOT" != "$CIBLE" ]; then
   note "lien $CIBLE -> $DEPOT"
 fi
 mkdir -p "$CONF"
-# Niri lit ce fichier dès le premier démarrage ; le shell le réécrit ensuite avec l'accent courant.
-[ -f "$CONF/niri-accent.kdl" ] || cat > "$CONF/niri-accent.kdl" <<'EOF'
-layout {
-    focus-ring {
-        active-color "#BB4F4F"
-    }
-    border {
-        active-color "#BB4F4F"
-    }
-}
-EOF
 
 etape "3. Couleurs (matugen) et fond d'écran"
 MATU="$HOME/.config/matugen/config.toml"
@@ -85,29 +72,7 @@ for t in Papirus Papirus-Dark; do
 done
 note "copie perso dans ~/.local/share/icons (à refaire après une mise à jour de papirus-icon-theme)"
 
-etape "5. Niri"
-if [ -f "$NIRI" ]; then
-  if ! grep -q 'shell-fedora-niri/niri/shell-fedora-niri.kdl' "$NIRI"; then
-    cp "$NIRI" "$NIRI.bak.$(date +%Y%m%d-%H%M%S)"
-    cat >> "$NIRI" <<'EOF'
-
-// shell-fedora-niri (ajouté par install.sh) : à garder à la fin du fichier
-include "../quickshell/shell-fedora-niri/niri/shell-fedora-niri.kdl"
-include "../shell-fedora-niri/niri-accent.kdl"
-EOF
-    note "includes ajoutés à la fin de $NIRI (sauvegarde .bak à côté)"
-  fi
-  command -v niri >/dev/null && niri validate -c "$NIRI" || true
-  ANCIENS=$(grep -nE '^[^/]*(waybar|mako|swaync|swayosd|swaybg|swaylock|polkit-mate|"swayidle"|cliphist)' "$NIRI" | grep -v 'shell-fedora-niri' || true)
-  if [ -n "$ANCIENS" ]; then
-    echo; echo "   À retirer ou commenter (//) dans $NIRI, l'ancien shell :"
-    printf '%s\n' "$ANCIENS" | sed 's/^/     /'
-  fi
-else
-  note "$NIRI introuvable : voir docs/niri.md"
-fi
-
-etape "6. Hyprland"
+etape "5. Hyprland"
 if [ -f "$HYPR" ]; then
   ln -sfn "$CIBLE/hyprland/shell-fedora-niri.lua" "$(dirname "$HYPR")/shell-fedora-niri.lua"
   if ! grep -q 'require("shell-fedora-niri")' "$HYPR"; then
@@ -116,7 +81,7 @@ if [ -f "$HYPR" ]; then
     note "require ajouté à la fin de $HYPR (sauvegarde .bak à côté)"
   fi
   grep -q 'qs -c shell-fedora-niri\|"qs"' "$HYPR" || note "le shell n'est pas lancé par $HYPR : voir docs/hyprland.md"
-  ANCIENS=$(grep -nE '^[^-]*(waybar|mako|swaync|swayosd|swaybg|swaylock|hyprpaper|hyprlock|hypridle|hyprpolkitagent|polkit-mate)' "$HYPR" || true)
+  ANCIENS=$(grep -nE '^[^-]*(waybar|mako|swaync|swayosd|swaybg|swaylock|hyprpaper|hyprlock|hypridle|polkit-mate)' "$HYPR" || true)
   if [ -n "$ANCIENS" ]; then
     echo; echo "   À retirer ou commenter (--) dans $HYPR, l'ancien shell :"
     printf '%s\n' "$ANCIENS" | sed 's/^/     /'
