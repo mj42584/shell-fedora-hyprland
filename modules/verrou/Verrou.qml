@@ -7,8 +7,9 @@ import qs
 import qs.services
 
 // Verrouillage (WlSessionLock + PAM). swayidle l'appelle après 5 min d'inactivité
-// (ignoré quand l'anti-veille est actif) :
+// (ignoré quand l'anti-veille est actif ; animé, voir Etat.verrouiller) :
 //   qs -c shell-fedora-niri ipc call verrou inactivite
+// « verrou verrouiller » (signal lock, avant la veille) verrouille tout de suite, sans animation.
 Scope {
     id: root
 
@@ -40,7 +41,7 @@ Scope {
         }
         function inactivite(): void {
             if (!AntiVeille.actif)
-                root.verrouiller();
+                Etat.verrouiller();     // animé : rien ne presse
         }
     }
 
@@ -55,6 +56,7 @@ Scope {
         onCompleted: resultat => {
             if (resultat === PamResult.Success) {
                 root.reussi = true;
+                Etat.retourVerrou = true;
                 ouverture.start();
             } else {
                 root.erreur = "Mot de passe incorrect. Veuillez réessayer.";

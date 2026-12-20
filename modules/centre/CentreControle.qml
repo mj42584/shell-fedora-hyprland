@@ -152,10 +152,7 @@ Item {
                 BoutonRond {
                     icone: "verrou"
                     Accessible.name: "Verrouiller l’écran"
-                    onClicked: {
-                        Etat.fermer();
-                        Etat.verrouille = true;
-                    }
+                    onClicked: Etat.verrouiller()
                 }
                 BoutonRond {
                     id: boutonEteindre

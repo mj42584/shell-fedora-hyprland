@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import Quickshell
 import Quickshell.Io
 import qs
 import qs.services
@@ -24,6 +23,8 @@ Item {
     function reveil() {
         if (verrou.reussi)
             return;
+        if (!eveil)
+            capsLock.running = true;
         eveil = true;
         repos.restart();
     }
@@ -44,7 +45,7 @@ Item {
     // Le fond est décodé AVANT la première image de l'écran verrouillé (sinon on voit la couleur unie un instant) :
     // chargement synchrone, depuis la copie à la taille de l'écran que fait modules/fond/Fond.qml (bien plus rapide).
     readonly property string fondVoulu: Theme.source(Theme.fondEcran)
-    readonly property string fondCopie: ecran && fondVoulu !== "" ? "file://" + (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/shell-fedora-niri/fond/" + Qt.md5(fondVoulu + "|" + ecran.name) + ".jpg" : ""
+    readonly property string fondCopie: Theme.copieFond(ecran?.name ?? "")
     Image {
         anchors.fill: parent
         source: root.fondCopie || root.fondVoulu
@@ -70,7 +71,9 @@ Item {
         onAccepted: root.valider()
         Keys.onPressed: event => {
             root.reveil();
-            capsLock.running = true;
+            // La LED change après la touche : on la relit un instant plus tard
+            if (event.key === Qt.Key_CapsLock)
+                lireCaps.restart();
             if (event.key === Qt.Key_Escape) {
                 root.endormir();
                 repos.stop();
@@ -87,6 +90,12 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: root.majuscules = text.split("\n").some(l => Number(l) > 0)
         }
+    }
+
+    Timer {
+        id: lireCaps
+        interval: 50
+        onTriggered: capsLock.running = true
     }
 
     Timer {
@@ -186,8 +195,14 @@ Item {
             border.width: 1
             border.color: Theme.panneauBordure
             clip: true
+            // Ressort qui garde sa vitesse quand la cible change (une touche toutes les ~100 ms) :
+            // la pastille s'élargit d'un seul mouvement, sans repartir de zéro à chaque point.
             Behavior on width {
-                Ressort {}
+                SpringAnimation {
+                    spring: 4
+                    damping: 0.4
+                    epsilon: 0.25
+                }
             }
 
             Icone {
@@ -230,19 +245,24 @@ Item {
                             font.family: Theme.policeMono
                             color: root.enErreur ? Theme.accent : Theme.texte
                         }
+                        // 16 points créés une fois, montrés au fil de la saisie (un modèle qui change les recrée tous)
                         Repeater {
-                            model: root.revele ? 0 : root.nbPoints
+                            model: 16
                             Rectangle {
+                                required property int index
+                                readonly property bool montre: !root.revele && index < root.nbPoints
+                                visible: montre || scale > 0
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 8
                                 height: 8
                                 radius: 4
                                 color: root.enErreur ? Theme.accent : Theme.texte
-                                NumberAnimation on scale {
-                                    from: 0
-                                    to: 1
-                                    duration: Theme.dureeFermer
-                                    easing.type: Easing.OutCubic
+                                scale: montre ? 1 : 0
+                                Behavior on scale {
+                                    NumberAnimation {
+                                        duration: Theme.dureeFermer
+                                        easing.type: Easing.OutCubic
+                                    }
                                 }
                             }
                         }

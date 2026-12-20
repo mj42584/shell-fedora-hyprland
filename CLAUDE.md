@@ -137,6 +137,10 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     Le fond est décodé avant la première image (copie à la taille de l'écran de `Fond.qml`, chargement synchrone) : pas d'aplat au verrouillage.
     10 s sans rien, ou Échap : la pastille remonte et le champ se vide. Seul texte possible : PAM inutilisable, sous la pastille.
     Plus de bouton Éteindre à l'écran verrouillé (le bouton physique reste).
+    **Entrée et sortie** (20 déc.) : bouton Verrouiller ou inactivité → la barre (ou la pastille) remonte et le fond d'écran recouvre les fenêtres en fondu (250 ms,
+    dans la surface du haut, sous la barre ; la place réservée ne bouge pas), puis on verrouille sur le même fond (`Etat.verrouiller()`).
+    Au déverrouillage, ce voile s'efface (les fenêtres réapparaissent) et la barre redescend ; en pastille, la pastille est déjà en place.
+    L'IPC `verrou verrouiller` (signal lock, avant la veille) verrouille tout de suite, sans animation. La largeur suit un ressort continu (`SpringAnimation`).
 11. **Mot de passe administrateur** : 20 déc., retiré du shell (il ne servait que sous Niri) ; c'est `hyprpolkitagent` qui le demande.
     La planche « Authentification » de la maquette n'est plus codée.
 12. **Presse-papiers, émojis et caractères** (16 déc., `Super+V`, inspiré de Win+V de Windows 11 et de l'extension Glyphous ; planche « Presse-papiers » de la maquette) :

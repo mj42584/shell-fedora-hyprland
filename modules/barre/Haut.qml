@@ -32,7 +32,10 @@ PanelWindow {
     readonly property bool cache: Etat.pleinEcran && !bordSurvole && !panneauIci
     // Au démarrage de la session, la barre (ou la pastille) descend depuis le haut, comme au retour du plein écran
     property bool demarre: false
-    readonly property bool masque: cache || !demarre
+    // Verrouillage : la barre remonte avant, et redescend au retour ; en pastille, la pastille est déjà en place
+    // au déverrouillage (sous celle du verrouillage), elle ne redescend pas.
+    readonly property bool masqueVerrou: Etat.voileVerrou && !(pastille && Etat.retourVerrou)
+    readonly property bool masque: cache || !demarre || masqueVerrou
     Timer {
         running: true
         interval: 300
@@ -117,7 +120,8 @@ PanelWindow {
     color: "transparent"
     // 8 px de fond d'écran entre la barre (ou la pastille) et l'anneau de focus : le compositeur ajoute ses gaps sous la zone réservée,
     // et dessine l'anneau dans ces gaps
-    exclusiveZone: masque ? 0 : Math.max(0, (pastille ? Theme.ecartHaut + Theme.hauteurPastille : Theme.hauteurBarre) + Theme.ecartHaut + Config.anneau - Config.gaps)
+    // (pendant le verrouillage, la place reste réservée : les fenêtres ne bougent pas sous le voile)
+    exclusiveZone: cache || !demarre ? 0 : Math.max(0, (pastille ? Theme.ecartHaut + Theme.hauteurPastille : Theme.hauteurBarre) + Theme.ecartHaut + Config.anneau - Config.gaps)
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "shell-fedora-niri-haut"
     // Ouvert au survol, le panneau ne prend pas le clavier à la fenêtre (il le prend au premier clic)
@@ -132,6 +136,30 @@ PanelWindow {
         id: plein
         anchors.fill: parent
         focus: true
+
+        // Verrouillage : le fond d'écran recouvre les fenêtres en fondu (sous la barre, qui remonte), puis l'écran
+        // verrouillé, identique, prend la place ; au retour, ce voile s'efface et les fenêtres réapparaissent.
+        // Hors de la région de saisie : il ne prend pas la souris.
+        Loader {
+            anchors.fill: parent
+            active: Etat.voileVerrou || (item?.opacity ?? 0) > 0
+            sourceComponent: Image {
+                // Chargé d'un coup (copie à la taille de l'écran) : le fondu part d'une image prête
+                source: Theme.copieFond(fenetre.sortie) || Theme.source(Theme.fondEcran)
+                asynchronous: false
+                fillMode: Image.PreserveAspectCrop
+                sourceSize: Qt.size(width * (fenetre.screen?.devicePixelRatio ?? 1), height * (fenetre.screen?.devicePixelRatio ?? 1))
+                onStatusChanged: if (status === Image.Error && source.toString() !== Theme.source(Theme.fondEcran)) source = Theme.source(Theme.fondEcran)
+                opacity: 0
+                // L'opacité part de 0 à la création, puis suit le voile (le Behavior anime ce premier changement)
+                Component.onCompleted: opacity = Qt.binding(() => Etat.voileVerrou ? 1 : 0)
+                Behavior on opacity {
+                    Anim {
+                        ouverture: Etat.voileVerrou
+                    }
+                }
+            }
+        }
         Keys.onEscapePressed: panneauPastille.menuOuvert ? panneauPastille.fermerMenu() : Etat.retour()
         // Pages de la pastille au clavier (pas dans une sous-page des Réglages)
         Keys.onUpPressed: if (fenetre.pastilleOuverte) panneauPastille.aller(panneauPastille.index - 1)
