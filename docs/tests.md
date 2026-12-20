@@ -66,6 +66,12 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Panneau ouvert pendant la bascule : il se ferme d'abord, puis la barre change ; il ne se rouvre pas tant que la souris ne sort pas.
 - [ ] Le choix reste après `qs` relancé (`~/.config/shell-fedora-niri/config.json`).
 - [ ] Pastille : 8 px au-dessus et 8 px au-dessous jusqu'aux fenêtres.
+- [ ] Pastille ouverte (pages verticales) : en-tête fixe batterie | date + heure | ⏻ ; le menu ⏻ s'ouvre et ses lignes marchent ; Échap le ferme d'abord.
+- [ ] Molette, puis deux doigts : le contenu suit, se cale sur une page avec un léger rebond ; petit geste = 1 page, grand = 2 ; pas de saut de deux pages avec un cran de molette.
+- [ ] La liste des notifications défile d'abord (fondu en haut / en bas, pas de barre) ; en bout de liste, la molette change de page.
+- [ ] Dans une sous-page des Réglages (Wi-Fi…), ni molette ni ↑ ↓ ne changent de page ; les points disparaissent.
+- [ ] Page à l'ouverture : nouvelle notification → Notifications ; musique en cours sans rien de neuf → Lecture ; rien → Réglages ; rouverte dans les 30 s → la dernière page.
+- [ ] Page Lecture : pochette, ⏮ ⏯ ⏭, progression, volume du lecteur, « Sortie son » ouvre la sous-page des Réglages ; deux lecteurs → choix en bas.
 - [ ] Elle montre l'heure, le témoin, le point (ou la cloche) ; sa largeur s'adapte.
 - [ ] Clic gauche : elle s'étire en panneau (ressort), l'heure reste en haut ; onglet Notifications s'il y a des non lues, sinon Réglages.
 - [ ] Onglets au clic ou avec ← → ; le contenu glisse et la hauteur suit ; sous-pages aussi dans Réglages ; Échap.
@@ -100,7 +106,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
       se colle avec Ctrl+V : noter si le terminal ne le prend pas.
 
 ## 8. Lecteur multimédia (MPRIS)
-- [ ] Lancer une musique (Spotify, Firefox, VLC…) : une carte « Lecture en cours » apparaît en tête du panneau de l'heure, au-dessus des notifications (et dans l'onglet Notifications de la pastille).
+- [ ] Lancer une musique (Spotify, Firefox, VLC…) : une carte « Lecture en cours » apparaît en tête du panneau de l'heure, au-dessus des notifications (en pastille : la page Lecture).
 - [ ] Pochette, titre, artiste justes ; sans pochette, une note de musique.
 - [ ] ⏯ met en pause et reprend ; ⏭ passe au suivant ; ⏮ revient au début après 3 s, sinon au morceau précédent.
 - [ ] La barre de progression avance chaque seconde ; un clic dessus déplace la lecture (si le lecteur le permet). Radio sans durée : pas de barre.

@@ -28,12 +28,6 @@ Rectangle {
         onTriggered: root.lecteur.positionChanged()
     }
 
-    function mmss(s) {
-        s = Math.max(0, Math.floor(s));
-        const ms = String(Math.floor(s / 60) % 60).padStart(s >= 3600 ? 2 : 1, "0") + ":" + String(s % 60).padStart(2, "0");
-        return s >= 3600 ? Math.floor(s / 3600) + ":" + ms : ms;
-    }
-
     Column {
         id: contenu
         x: Theme.espace.m
@@ -146,7 +140,7 @@ Rectangle {
             Texte {
                 id: debut
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.mmss(root.lecteur?.position ?? 0)
+                text: Media.mmss(root.lecteur?.position ?? 0)
                 font.pixelSize: Theme.taille.secondaire
                 font.features: ({ "tnum": 1 })
                 color: Theme.texteDiscret
@@ -178,7 +172,7 @@ Rectangle {
             Texte {
                 id: fin
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.mmss(root.lecteur?.length ?? 0)
+                text: Media.mmss(root.lecteur?.length ?? 0)
                 font.pixelSize: Theme.taille.secondaire
                 font.features: ({ "tnum": 1 })
                 color: Theme.texteDiscret

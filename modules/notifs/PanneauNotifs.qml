@@ -6,7 +6,8 @@ import qs.composants
 
 // Sous l'heure : lecture en cours, notifications non lues (défilantes) + calendrier.
 // L'ouvrir éteint le point de notification.
-// Compact (onglet Notifications de la pastille, 400 px) : la liste puis le calendrier, l'un sous l'autre.
+// Compact (page Notifications de la pastille, 400 px) : la liste puis le calendrier, l'un sous l'autre ;
+// sans la carte du lecteur (la pastille a sa page Lecture) ni barre de défilement (un fondu en haut et en bas montre la suite).
 Item {
     id: root
 
@@ -33,6 +34,7 @@ Item {
         // Lecture en cours (MPRIS), au-dessus des notifications, comme GNOME
         CarteMedia {
             width: parent.width
+            visible: !root.compact && !!Media.actif
         }
 
         Item {
@@ -77,11 +79,36 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
             // L'alerte batterie, puis les critiques (épinglées), puis les autres
             model: (Energie.critique ? ["batterie"] : []).concat(Notifs.liste.filter(n => Notifs.critique(n))).concat(Notifs.liste.filter(n => !Notifs.critique(n)))
-            T.ScrollBar.vertical: BarreDefilement {}
+            T.ScrollBar.vertical: BarreDefilement {
+                visible: !root.compact
+            }
+
+            // Fondus de 24 px : il reste des notifications au-dessus / en dessous
+            Rectangle {
+                visible: root.compact && !liste.atYBeginning
+                width: parent.width
+                height: 24
+                z: 2
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Theme.panneau }
+                    GradientStop { position: 1; color: Theme.alpha(Theme.panneau, 0) }
+                }
+            }
+            Rectangle {
+                visible: root.compact && !liste.atYEnd
+                y: parent.height - height
+                width: parent.width
+                height: 24
+                z: 2
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Theme.alpha(Theme.panneau, 0) }
+                    GradientStop { position: 1; color: Theme.panneau }
+                }
+            }
 
             delegate: Loader {
                 required property var modelData
-                width: liste.width - 10
+                width: liste.width - (root.compact ? 0 : 10)
                 sourceComponent: modelData === "batterie" ? carteBatterie : carteNotif
                 property var notif: modelData
             }

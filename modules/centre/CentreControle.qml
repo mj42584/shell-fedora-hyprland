@@ -15,6 +15,9 @@ Item {
 
     property bool actif: false
     property string ecran
+    // Pastille à pages : la batterie et Éteindre sont dans son en-tête fixe, la ligne système disparaît
+    property bool ligneSysteme: true
+    property real margeHaut: Theme.centre.marge
     readonly property string page: actif ? Etat.page : ""
 
     function ouvrirPage(p) {
@@ -27,7 +30,7 @@ Item {
 
     implicitWidth: Theme.centre.largeur
     // Sous-page : au plus la hauteur de la vue principale, au moins son contenu (pas d'espace vide)
-    readonly property real hauteurPrincipale: colonne.implicitHeight + 2 * Theme.centre.marge
+    readonly property real hauteurPrincipale: colonne.implicitHeight + margeHaut + Theme.centre.marge
     implicitHeight: page !== "" ? Math.min(hauteurPrincipale, sousPage.hauteurContenu) : hauteurPrincipale
     clip: true
     Behavior on implicitHeight {
@@ -37,7 +40,7 @@ Item {
     Column {
         id: colonne
         x: Theme.centre.marge + (root.page !== "" ? -24 : 0)
-        y: Theme.centre.marge
+        y: root.margeHaut
         width: parent.width - 2 * Theme.centre.marge
         spacing: Theme.centre.ecart
         opacity: root.page !== "" ? 0 : 1
@@ -51,6 +54,7 @@ Item {
 
         // ---- Ligne système ----
         Item {
+            visible: root.ligneSysteme
             width: parent.width
             height: Theme.centre.boutonRond
 

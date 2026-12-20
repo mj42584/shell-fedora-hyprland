@@ -70,13 +70,22 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 2. **Mode pastille** (variante) : pas de barre. Une pastille centrée en haut (8 px du bord, 8 px jusqu'aux fenêtres) qui ne montre que l'heure,
    le témoin de confidentialité, la tasse de l'anti-veille et le point de notification (ou la cloche barrée en Ne pas déranger) ;
    sa largeur s'adapte (64 px, +21 pour le témoin, +22 pour la tasse, +24 pour le point, +22 pour la cloche).
-   Clic gauche : la pastille **s'étire en panneau** (même boîte, 400 px, ressort), l'heure reste visible en haut ;
-   deux onglets segmentés « Notifications » (non lues + calendrier) et « Réglages » (centre de contrôle) ; par défaut Notifications
-   s'il y a des non lues, sinon Réglages ; changement au clic ou avec ← / → ; le contenu glisse et la hauteur suit.
-   Un clic sur l'heure en haut du panneau, un clic à côté ou Échap la referme. Clic droit → retour à la barre complète
+   Clic gauche : la pastille **s'étire en panneau** (même boîte, 400 px, ressort). **Pages verticales** (20 déc., à la place des onglets,
+   inspiré du centre de contrôle de l'iPhone ; planche « Pastille ouverte : en-tête fixe, pages verticales aimantées » ; module `modules/barre/PanneauPastille.qml`) :
+   - **En-tête fixe**, hors du défilement : batterie (vers Mode d'alimentation) | date + heure + témoin (clic : refermer) | ⏻ qui ouvre un menu
+     (Verrouiller, Mettre en veille, Redémarrer…, Éteindre…, Se déconnecter…). La page Réglages n'a donc plus de ligne système (ni Capture ni Paramètres).
+   - Dessous, une page à la fois : 1 **Notifications** (non lues + calendrier, sans la carte du lecteur ni barre de défilement : fondu en haut et en bas),
+     2 **Réglages** (centre de contrôle), 3 **Lecture** (le lecteur en grand, seulement s'il y a un lecteur MPRIS). La page affichée est `Etat.panneau`.
+   - Points verticaux dans la marge droite, l'actif s'étire en pilule 6×18 ; un clic y va.
+   - **Aimantation** : la molette ou les deux doigts font suivre le contenu, puis il se cale sur une page avec un léger rebond (600 ms) ;
+     petit geste (50 à 360 px) = 1 page, grand geste = 2 ; résistance aux extrémités. Une liste qui peut encore défiler défile d'abord ; ↑ ↓, Pg préc. / Pg suiv.
+   - Dans une **sous-page des Réglages**, pas de changement de page (molette, glissement, flèches) et les points s'effacent.
+   - **Page à l'ouverture** (`Etat.pageAuto`) : urgence → Notifications ; nouvelles depuis la dernière ouverture → Notifications ; un morceau en lecture → Lecture ;
+     rouverte dans les 30 s → la dernière page vue ; sinon Réglages. Les non lues déjà vues ne comptent pas.
+   - La hauteur suit la page au ressort, sans espace vide. Retour possible aux onglets : étiquette Git `pastille-onglets` (commit `14a6338`).
+   Un clic sur l'heure de l'en-tête, un clic à côté ou Échap la referme (Échap ferme d'abord le menu ⏻ ou la sous-page). Clic droit → retour à la barre complète
    (même règle : le panneau se ferme d'abord) ; clic du milieu → plein écran.
-   En mode pastille, le centre de contrôle de droite est désactivé.
-   Pas d'espaces de travail ni de batterie dans la pastille (la batterie est dans le centre de contrôle).
+   En mode pastille, le centre de contrôle de droite est désactivé. Pas d'espaces de travail dans la pastille.
 3. **Bascule barre / pastille** : clic droit sur l'heure (barre) ou sur la pastille ; plus tard aussi un raccourci Hyprland.
    L'animation barre → pastille garde un écart constant et les fenêtres suivent (voir planche « Animation : barre complète → pastille »).
    **Plein écran** (`Super+Z`, ou clic du milieu sur l'heure / la pastille) : ni barre ni pastille, les fenêtres prennent la place (les gaps de Hyprland) ; la souris au bord haut
@@ -144,7 +153,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     éclair blanc sur la zone après une capture réussie (0,8 → 0 en 250 ms) ; compte à rebours 3, 2, 1 (120 px, chaque chiffre arrive de 1,4 à 1)
     avant la vidéo ; la pilule d'enregistrement monte en fondu.
 14. **Lecteur multimédia** (18 déc., comme GNOME ; planches « Lecteur » de la maquette) : MPRIS natif de Quickshell (`Quickshell.Services.Mpris`, service `Media`).
-    Carte « Lecture en cours » en tête du panneau de l'heure, au-dessus des notifications (et dans l'onglet Notifications de la pastille) :
+    Carte « Lecture en cours » en tête du panneau de l'heure, au-dessus des notifications (en pastille : sa page Lecture, voir 2) :
     pochette 56 (ou une note), appli · état, titre en gras, artiste · album, ⏮ (au-delà de 3 s : début du morceau), ⏯ rond accent 40, ⏭ ;
     piste 4 px à l'accent avec les temps (cliquable si le lecteur le permet, cachée sans durée). Lecteur suivi : celui qui joue, sinon le dernier qui a joué.
     Rien dans la barre. Touches média → `qs ipc call media basculer|pause|suivant|precedent`. Pas encore tranché : note ♪ près de l'heure, OSD du morceau.
