@@ -161,7 +161,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     Plus tard (liste des idées : `docs/dock.md`) : réordonner en glissant, badges et progression (`LauncherEntry`), grille d'applis.
 16. **Écran de connexion** (18 déc., greeter Quickshell pour greetd, à la place de tuigreet) : même composition que le verrouillage
     (date, heure 120 px, avatar, nom, champ en pilule, erreur ; le champ tremble après un échec, comme GNOME) ; en bas à gauche la session
-    (liste des `wayland-sessions`, Niri par défaut), en bas à droite Éteindre ; ‹ › quand il y a plusieurs comptes. Fondu vers le noir au lancement.
+    (liste des `wayland-sessions`, Niri par défaut), en bas à droite Éteindre ; ‹ › quand il y a plusieurs comptes. Fondu vers le noir au lancement ; la session en sort en fondu (le fond d'écran du shell part du noir, la barre descend), sans texte entre les deux (20 déc. : sortie de la session au journal par `systemd-cat -t session`, pas de logo Hyprland).
     Code dans `greeter/` (config Quickshell à part, `Theme.qml` réduit, toujours sombre ; composants partagés par liens), lancé par greetd
     dans un Niri minimal (`greeter/niri.kdl`). Le greeter tourne sous `greetd`, qui ne lit pas `~/.config` : le shell recopie accent, fond des
     panneaux, fond d'écran et `~/.face` dans `/etc/greetd/shell-fedora-niri/theme` (`outils/greeter-sync.sh`, depuis `Theme.qml`).

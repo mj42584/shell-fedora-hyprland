@@ -9,3 +9,9 @@ hl.layer_rule({
     match   = { namespace = "^shell-fedora-niri-" },
     no_anim = true,
 })
+
+-- Démarrage de la session : noir, comme la fin de l'écran de connexion, jusqu'au fondu du fond d'écran du shell
+-- (ni logo ni fond d'écran par défaut de Hyprland entre les deux).
+hl.config({
+    misc = { disable_hyprland_logo = true, force_default_wallpaper = 0 },
+})
