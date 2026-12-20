@@ -18,6 +18,9 @@ Item {
     // Pastille à pages : la batterie et Éteindre sont dans son en-tête fixe, la ligne système disparaît
     property bool ligneSysteme: true
     property real margeHaut: Theme.centre.marge
+    // Retour d'une sous-page à la vue principale (plus haute) : le panneau s'agrandit d'abord, puis le contenu apparaît.
+    // Pastille : son ressort est plus lent que le panneau de la barre, d'où un délai plus long.
+    property int delaiAgrandir: Theme.dureeOuvrir
     readonly property string page: actif ? Etat.page : ""
 
     function ouvrirPage(p) {
@@ -46,10 +49,20 @@ Item {
         opacity: root.page !== "" ? 0 : 1
         visible: opacity > 0
         Behavior on x {
-            Anim {}
+            SequentialAnimation {
+                PauseAnimation {
+                    duration: root.page === "" ? root.delaiAgrandir : 0
+                }
+                Anim {}
+            }
         }
         Behavior on opacity {
-            Anim {}
+            SequentialAnimation {
+                PauseAnimation {
+                    duration: root.page === "" ? root.delaiAgrandir : 0
+                }
+                Anim {}
+            }
         }
 
         // ---- Ligne système ----

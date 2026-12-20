@@ -143,6 +143,7 @@ Item {
                 id: centre
                 width: parent.width
                 ligneSysteme: false
+                delaiAgrandir: 350
                 margeHaut: Theme.espace.s
                 actif: root.ouvert && Etat.panneau === "centre"
                 ecran: root.ecran
