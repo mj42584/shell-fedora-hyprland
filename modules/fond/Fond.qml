@@ -39,18 +39,15 @@ PanelWindow {
     // que l'original (souvent un gros JPEG), ce qui raccourcit le noir après l'écran de connexion.
     // shortcut: la copie ne voit pas qu'un fichier est modifié sous le même nom ; effacer ~/.cache/shell-fedora-niri/fond si besoin.
     readonly property string dossierCache: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/shell-fedora-niri/fond"
-    readonly property size taillePixels: Qt.size(Math.round(width * (screen?.devicePixelRatio ?? 1)), Math.round(height * (screen?.devicePixelRatio ?? 1)))
+    // Taille de l'écran, connue dès la création (celle de la fenêtre ne l'est qu'après coup)
+    readonly property size taillePixels: Qt.size(Math.round(modelData.width * modelData.devicePixelRatio), Math.round(modelData.height * modelData.devicePixelRatio))
     function cache(source) {
-        return dossierCache + "/" + Qt.md5(source) + "-" + taillePixels.width + "x" + taillePixels.height + ".jpg";
+        return dossierCache + "/" + Qt.md5(source + "|" + modelData.name) + ".jpg";
     }
     property bool premiere: true
-    // La taille de l'écran n'est connue qu'après coup : le premier chargement l'attend, pour viser la bonne copie
-    onTaillePixelsChanged: if (premiere) changer()
 
     function changer() {
         sansImage = voulu === "";
-        if (premiere && width <= 0)
-            return;
         if (dessous.voulu === voulu)
             return;
         dessus.opacity = 0;
