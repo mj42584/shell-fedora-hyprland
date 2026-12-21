@@ -1,71 +1,64 @@
 <div align="center">
 
-# 🌙 shell-fedora-niri
+# 🌙 shell-fedora-hyprland
 
-**Un shell de bureau pour [Hyprland](https://hypr.land) sur Fedora, écrit en [Quickshell](https://quickshell.org) (QML).**
-La structure et le comportement de GNOME, en panneaux opaques, sans rien d'autre à l'écran.
+**Un shell minimal pour [Hyprland](https://hypr.land) sur Fedora, qui sait se faire oublier, en beauté.**
 
 ![Bureau avec le centre de contrôle ouvert](docs/captures/centre.png)
 
 </div>
 
-> **État : jeune, tourne depuis peu sur le PC de l'auteur.** Captures prises sur Fedora, accent tiré du fond d'écran par matugen.
+## L'idée
 
-## Ce qu'il y a dedans
+Un bureau, c'est d'abord les fenêtres. Le shell reste en retrait : une barre fine ou une simple pastille,
+qui disparaît en plein écran, un dock qui ne monte que quand on va le chercher. Quand on a besoin de lui,
+il est là, soigné et sans surprise : la structure et les gestes de GNOME, des panneaux opaques,
+des animations douces, les couleurs tirées du fond d'écran. Rien de plus.
 
-- **Barre de 28 px** : espaces de travail en points, date et heure, pilule Wi-Fi / son / batterie.
-- **Ou une pastille** : clic droit sur l'heure, la barre devient une pastille centrée qui s'étire en panneau (Notifications / Réglages).
-- **Centre de contrôle** à la GNOME : curseurs, tuiles, sous-pages Wi-Fi, Bluetooth, énergie, son, extinction.
-- **Notifications** : bulle 5 s puis un point près de l'heure ; les urgentes restent tant que le problème dure.
-- **Lanceur** (`Super+D`) : applis et fichiers ; tapez « wallpaper » pour changer de fond d'écran (`Ctrl+W`).
-- **Capture d'écran** (`Impr. écran`) : image, vidéo avec le son, texte (OCR) ou pipette ; zone modifiable, écran ou fenêtre, comme GNOME.
-- **Presse-papiers, émojis et caractères** (`Super+V`) : historique avec épingles, émojis en français et tons de peau, caractères spéciaux, comme Win+V de Windows 11.
-- **Plein écran** (`Super+Z` ou clic du milieu sur l'heure) : la barre se cache, revient au bord haut.
-- **Verrouillage**, **OSD** volume / luminosité, **témoins** micro / caméra / écran.
-- **Couleurs du fond d'écran** avec matugen : accent, panneaux, bordure de la fenêtre active et dossiers Papirus suivent.
-- Trois thèmes (sombre, mixte, clair), plusieurs écrans, navigation au clavier.
+Écrit en [Quickshell](https://quickshell.org) (QML).
+
+## Ce qu'il fait
+
+- **Une barre de 28 px, ou une pastille** (clic droit sur l'heure) qui s'étire en panneau : notifications, réglages, lecture.
+- **Plein écran** (`Super+Z`) : plus rien, la barre revient au bord haut.
+- **Centre de contrôle** à la GNOME : son, luminosité, Wi-Fi, Bluetooth, énergie, anti-veille…
+- **Notifications** discrètes : une bulle, puis un point près de l'heure.
+- **Lanceur** (`Super+D`), **presse-papiers et émojis** (`Super+V`), **capture d'écran** (`Impr. écran`).
+- **Dock** masqué, **lecteur multimédia**, **verrouillage**, **écran de connexion** assorti.
+- Couleurs du fond d'écran (matugen), trois thèmes, plusieurs écrans, tout au clavier.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/captures/pastille-ouverte.png" alt="Pastille ouverte sur les réglages"><br><sub>Mode pastille : elle s'étire en panneau (Notifications / Réglages)</sub></td>
-    <td width="50%"><img src="docs/captures/notifications.png" alt="Notifications et calendrier"><br><sub>Notifications non lues et calendrier, au clic sur l'heure</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/captures/fond.png" alt="Choix du fond d'écran dans le lanceur"><br><sub>« wallpaper » dans le lanceur, <code>Ctrl+W</code> pour l'appliquer</sub></td>
-    <td><img src="docs/captures/lanceur.png" alt="Lanceur"><br><sub>Lanceur (<code>Super+D</code>)</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/captures/bulle.png" alt="Bulle de notification"><br><sub>Bulle de notification</sub></td>
-    <td><img src="docs/captures/pleinecran.png" alt="Plein écran"><br><sub>Plein écran (<code>Super+Z</code>)</sub></td>
+    <td width="50%"><img src="docs/captures/pastille-ouverte.png" alt="Pastille ouverte"><br><sub>La pastille, ouverte</sub></td>
+    <td width="50%"><img src="docs/captures/pleinecran.png" alt="Plein écran"><br><sub>Plein écran : rien que les fenêtres</sub></td>
   </tr>
 </table>
 
-Toutes les captures sont dans [`docs/captures/`](docs/captures/). La maquette d'origine (thèmes clair et mixte, verrouillage, polkit, extinction…) est dans [`design/`](design/).
+Plus de captures dans [`docs/captures/`](docs/captures/).
 
 ## Installation
 
-Fedora avec Hyprland 0.55 ou plus récent (config en Lua).
+Fedora, Hyprland 0.55 ou plus (config en Lua).
 
 ```bash
-git clone https://github.com/mj42584/shell-fedora-niri ~/.config/quickshell/shell-fedora-niri
+git clone https://github.com/mj42584/shell-fedora-hyprland ~/.config/quickshell/shell-fedora-niri
 ~/.config/quickshell/shell-fedora-niri/install.sh
 ```
 
-Le script installe les paquets (dnf), branche matugen, met la lune dans `~/Pictures/Wallpapers`,
-prépare Papirus pour les dossiers colorés et ajoute `require("shell-fedora-niri")` à la fin de `~/.config/hypr/hyprland.lua`
-(avec une sauvegarde). Il ne supprime rien : il liste les lignes de l'ancien shell (waybar, mako…) à retirer.
-Se déconnecter puis se reconnecter.
+Le script installe les paquets, branche matugen et Papirus, et ajoute le shell à `~/.config/hypr/hyprland.lua`
+(avec une sauvegarde). Il ne supprime rien et liste les lignes de l'ancien shell (waybar, mako…) à retirer.
+Puis se déconnecter et se reconnecter. Installation à la main : [`docs/hyprland.md`](docs/hyprland.md).
 
-Pour tout faire à la main, raccourcis et démarrage : [`docs/hyprland.md`](docs/hyprland.md).
+> Le dossier et la config gardent l'ancien nom `shell-fedora-niri`.
 
 ## Réglages
 
-`~/.config/shell-fedora-niri/config.json` : barre ou pastille, thème, accent, dossier des fonds, commandes
-(paramètres, éclairage nocturne, terminal). Commandes IPC : `qs -c shell-fedora-niri ipc show`.
+`~/.config/shell-fedora-niri/config.json` : barre ou pastille, thème, accent, dossier des fonds, commandes externes.
+Commandes IPC : `qs -c shell-fedora-niri ipc show`.
 
 ## Pour aller plus loin
 
-- [`CLAUDE.md`](CLAUDE.md) : la spécification complète (mesures, couleurs, comportements).
+- [`CLAUDE.md`](CLAUDE.md) : la spécification complète.
 - [`docs/tests.md`](docs/tests.md) : la checklist de test.
-- [`matugen/README.md`](matugen/README.md) : les couleurs du fond d'écran.
-- [`design/`](design/) : la maquette de référence et ses planches.
+- [`greeter/`](greeter/) : l'écran de connexion (greetd).
+- [`design/`](design/) : la maquette de référence.
