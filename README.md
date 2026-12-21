@@ -12,8 +12,12 @@
 
 Un bureau, c'est d'abord les fenêtres. Le shell reste en retrait : une barre fine ou une simple pastille,
 qui disparaît en plein écran, un dock qui ne monte que quand on va le chercher. Quand on a besoin de lui,
-il est là, soigné et sans surprise : la structure et les gestes de GNOME, des panneaux opaques,
-des animations douces, les couleurs tirées du fond d'écran. Rien de plus.
+il est là, soigné et sans surprise.
+
+Rien n'est réinventé pour le plaisir : pourquoi repartir de zéro quand d'autres ont déjà trouvé ce qui marche ?
+La structure et les gestes viennent de **GNOME**, la pastille et ses pages de **macOS / iOS**,
+le presse-papiers et la capture de **Windows 11**. Le reste : des panneaux opaques, des animations douces
+et les couleurs tirées du fond d'écran.
 
 Écrit en [Quickshell](https://quickshell.org) (QML).
 
