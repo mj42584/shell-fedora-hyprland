@@ -81,3 +81,7 @@ The interface and the docs are in French.
 - [`docs/tests.md`](docs/tests.md): the test checklist.
 - [`greeter/`](greeter/): the login screen (greetd).
 - [`design/`](design/): the reference mockup.
+
+## License
+
+[MIT](LICENSE). Wallpapers shown in the screenshots and `design/fond-lune.jpg` belong to their authors and are not covered.
