@@ -7,14 +7,17 @@ import qs
 import qs.services
 
 // Verrouillage (WlSessionLock + PAM). swayidle l'appelle après 5 min d'inactivité
-// (ignoré quand l'anti-veille est actif) :
+// (ignoré quand l'anti-veille est actif ; animé, voir Etat.verrouiller) :
 //   qs -c shell-fedora-niri ipc call verrou inactivite
+// « verrou verrouiller » (signal lock, avant la veille) verrouille tout de suite, sans animation.
 Scope {
     id: root
 
     // Partagés entre les écrans
     property string motDePasse: ""
     property string erreur: ""
+    property bool panne: false        // PAM inutilisable (pas un mauvais mot de passe) : affiché en clair
+    property bool reussi: false       // le cadenas s'ouvre, puis on déverrouille
     readonly property bool verification: pam.active
 
     function verrouiller() {
@@ -27,6 +30,7 @@ Scope {
         if (pam.active || motDePasse === "")
             return;
         erreur = "";
+        panne = false;
         pam.start();
     }
 
@@ -37,7 +41,7 @@ Scope {
         }
         function inactivite(): void {
             if (!AntiVeille.actif)
-                root.verrouiller();
+                Etat.verrouiller();     // animé : rien ne presse
         }
     }
 
@@ -51,7 +55,9 @@ Scope {
         }
         onCompleted: resultat => {
             if (resultat === PamResult.Success) {
-                Etat.verrouille = false;
+                root.reussi = true;
+                Etat.retourVerrou = true;
+                ouverture.start();
             } else {
                 root.erreur = "Mot de passe incorrect. Veuillez réessayer.";
             }
@@ -59,8 +65,16 @@ Scope {
         }
         onError: e => {
             root.erreur = "Authentification impossible (" + PamError.toString(e) + ")";
+            root.panne = true;
             root.motDePasse = "";
         }
+    }
+
+    // Le temps de voir le cadenas s'ouvrir dans la pastille
+    Timer {
+        id: ouverture
+        interval: 350
+        onTriggered: Etat.verrouille = false
     }
 
     // Un rechargement du shell ne doit pas déverrouiller
@@ -79,13 +93,19 @@ Scope {
 
     WlSessionLock {
         locked: Etat.verrouille
-        onLockedChanged: if (!locked) root.erreur = ""
+        onLockedChanged: if (!locked) {
+            root.erreur = "";
+            root.panne = false;
+            root.reussi = false;
+        }
 
         WlSessionLockSurface {
+            id: surface
             color: Theme.fondRepli
             EcranVerrou {
                 anchors.fill: parent
                 verrou: root
+                ecran: surface.screen
             }
         }
     }

@@ -32,7 +32,10 @@ PanelWindow {
     readonly property bool cache: Etat.pleinEcran && !bordSurvole && !panneauIci
     // Au démarrage de la session, la barre (ou la pastille) descend depuis le haut, comme au retour du plein écran
     property bool demarre: false
-    readonly property bool masque: cache || !demarre
+    // Verrouillage : la barre remonte avant, et redescend au retour ; en pastille, la pastille est déjà en place
+    // au déverrouillage (sous celle du verrouillage), elle ne redescend pas.
+    readonly property bool masqueVerrou: Etat.voileVerrou && !(pastille && Etat.retourVerrou)
+    readonly property bool masque: cache || !demarre || masqueVerrou
     Timer {
         running: true
         interval: 300
@@ -117,7 +120,8 @@ PanelWindow {
     color: "transparent"
     // 8 px de fond d'écran entre la barre (ou la pastille) et l'anneau de focus : le compositeur ajoute ses gaps sous la zone réservée,
     // et dessine l'anneau dans ces gaps
-    exclusiveZone: masque ? 0 : Math.max(0, (pastille ? Theme.ecartHaut + Theme.hauteurPastille : Theme.hauteurBarre) + Theme.ecartHaut + Config.anneau - Config.gaps)
+    // (pendant le verrouillage, la place reste réservée : les fenêtres ne bougent pas sous le voile)
+    exclusiveZone: cache || !demarre ? 0 : Math.max(0, (pastille ? Theme.ecartHaut + Theme.hauteurPastille : Theme.hauteurBarre) + Theme.ecartHaut + Config.anneau - Config.gaps)
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "shell-fedora-niri-haut"
     // Ouvert au survol, le panneau ne prend pas le clavier à la fenêtre (il le prend au premier clic)
@@ -132,6 +136,26 @@ PanelWindow {
         id: plein
         anchors.fill: parent
         focus: true
+
+        // Verrouillage : le fond d'écran recouvre les fenêtres en fondu (sous la barre, qui remonte), puis l'écran
+        // verrouillé, identique, prend la place ; au retour, ce voile s'efface et les fenêtres réapparaissent.
+        // Décodé dès le démarrage, en arrière-plan : au clic sur Verrouiller, il n'y a plus qu'à le montrer (le décoder
+        // à ce moment-là bloquait les premières images de l'animation). Hors de la région de saisie : il ne prend pas la souris.
+        Image {
+            anchors.fill: parent
+            source: Theme.copieFond(fenetre.sortie) || Theme.source(Theme.fondEcran)
+            asynchronous: true
+            fillMode: Image.PreserveAspectCrop
+            sourceSize: Qt.size(width * (fenetre.screen?.devicePixelRatio ?? 1), height * (fenetre.screen?.devicePixelRatio ?? 1))
+            onStatusChanged: if (status === Image.Error && source.toString() !== Theme.source(Theme.fondEcran)) source = Theme.source(Theme.fondEcran)
+            visible: opacity > 0
+            opacity: Etat.voileVerrou ? 1 : 0
+            Behavior on opacity {
+                Anim {
+                    ouverture: Etat.voileVerrou
+                }
+            }
+        }
         Keys.onEscapePressed: panneauPastille.menuOuvert ? panneauPastille.fermerMenu() : Etat.retour()
         // Pages de la pastille au clavier (pas dans une sous-page des Réglages)
         Keys.onUpPressed: if (fenetre.pastilleOuverte) panneauPastille.aller(panneauPastille.index - 1)
@@ -196,7 +220,7 @@ PanelWindow {
             id: fond
 
             readonly property real largeurPastille: 64 + (Audio.temoin !== "" ? 21 : 0) + (AntiVeille.actif ? 22 : 0) + (fenetre.deranger ? 22 : Notifs.point ? 24 : 0)
-            readonly property real largeurCible: !fenetre.pastille ? parent.width : fenetre.pastilleOuverte ? Theme.centre.largeur : fenetre.masqueVisuel ? 32 : largeurPastille
+            readonly property real largeurCible: !fenetre.pastille ? parent.width : fenetre.pastilleOuverte ? Theme.centre.largeur : fenetre.masqueVisuel && !Etat.voileVerrou ? 32 : largeurPastille
 
             // Centrée ; cachée, la barre glisse au-dessus de l'écran, la pastille aussi
             x: Math.round((parent.width - width) / 2)

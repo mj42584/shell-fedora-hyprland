@@ -80,7 +80,16 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
       puis repart 400 ms après la sortie ; bulles et OSD toujours visibles ; second `Super+Z` : retour normal.
 
 ## 6. Finitions
-- [ ] Verrouillage : bouton Verrouiller, puis mot de passe faux (message rouge) puis juste.
+- [ ] Verrouillage : bouton Verrouiller → le fond d'écran seul (rien ne s'affiche tant qu'on ne bouge pas la souris).
+- [ ] Bouger la souris : la pastille descend avec le cadenas ; 10 s sans rien (ou Échap) : elle remonte.
+- [ ] Taper sans bouger la souris : la pastille descend et le premier caractère est déjà un point.
+- [ ] L'œil affiche / masque le mot de passe ; en tapant vite, il reste entier à droite pendant l'élargissement.
+- [ ] Verr. Maj : la flèche apparaît après les points (sinon : `ls /sys/class/leds/` montre-t-il un `…::capslock` ?).
+- [ ] Mot de passe faux : vibration, points à l'accent, puis effacés ; juste : le cadenas s'ouvre, puis le bureau.
+- [ ] Verrouiller (menu ou centre de contrôle) : la barre remonte et le fond recouvre les fenêtres en fondu, puis l'écran verrouillé, sans à-coup.
+- [ ] Déverrouiller : le fond s'efface sur les fenêtres et la barre redescend ; en pastille, la pastille reste en place.
+- [ ] En tapant vite, la pastille s'élargit d'un seul mouvement (pas d'à-coups).
+- [ ] Icônes Papirus présentes : `changes-prevent`, `changes-allow`, `view-reveal`, `view-conceal` (symboliques).
 - [ ] Après 5 min sans rien toucher, l'écran se verrouille (swayidle), sauf si l'anti-veille est actif.
 - [ ] `pkexec true` : la fenêtre de mot de passe de hyprpolkitagent s'ouvre.
 - [ ] Témoins : orange près de l'heure pendant un appel micro, la caméra, un partage d'écran.

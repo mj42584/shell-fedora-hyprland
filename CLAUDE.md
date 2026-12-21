@@ -48,7 +48,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 | Erreur mot de passe | `#FF7B72` | `#C01C28` |
 | Ombre panneau | `0 20 50 noir 45 %` | `0 20 50 noir 18 %` |
 
-- Police : **Adwaita Sans** (400 et 600), **Adwaita Mono** pour le terminal. Tailles : 120 (heure du verrouillage), 28 (titre/heure), 18 (titre de dialogue), 15 (libellé), 13 (courant, barre), 12 (secondaire).
+- Police : **Adwaita Sans** (400 et 600), **Adwaita Mono** pour le terminal. Tailles : 120 (heure de l'écran de connexion), 28 (titre/heure), 18 (titre de dialogue), 15 (libellé), 13 (courant, barre), 12 (secondaire).
 - Arrondis : 12 (fenêtres), 16 (blocs, sous-menus), 20 (panneaux, pastille ouverte, bulles, dialogues, dock), 14 pour le centre de contrôle (voir 4),
   pilule (boutons du centre de contrôle, pilule d'état, pastille, champs, curseurs, interrupteurs, points).
   **Concentriques, à la Apple** : un élément posé dans un autre a pour rayon celui du contenant moins la marge qui les sépare
@@ -131,8 +131,19 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
      (jusqu'au branchement du chargeur), en barre complète comme en pastille. Pas de bouton Ignorer ; action « Activer l'économie d'énergie ».
 8. **Témoins de confidentialité** (comme GNOME) : icône orange (micro, caméra ou partage d'écran) entre l'heure et le point de notification.
 9. **OSD** volume / luminosité : pilule 320×56 en bas au centre, icône + jauge.
-10. **Verrouillage** (`WlSessionLock`) : date, heure 120 px, avatar, champ mot de passe en pilule avec bouton accent, message d'erreur,
-    en bas : nombre de notifications, clavier, Wi-Fi, batterie, éteindre.
+10. **Verrouillage épuré** (`WlSessionLock` ; planche « Verrouillage épuré » ; `modules/verrou/EcranVerrou.qml`) : **le fond d'écran seul**,
+    ni heure ni notifications (sur un PC, le verrouillage vient de l'inactivité, on ne s'en sert pas pour lire).
+    Souris (un vrai mouvement, pas ceux envoyés à l'apparition) ou touche : la pastille descend à sa place (8 px du haut) au ressort, avec un cadenas (Papirus `changes-prevent`) ;
+    la première touche compte déjà. En saisie, un point par caractère (8 px, écart 6, 16 au plus) remplace le cadenas : la pastille s'élargit **d'abord**
+    (180 ms, sans rebond, vitesse gardée en frappe rapide), **puis** le point apparaît en fondu (150 ms) ; effacé, il part tout de suite.
+    À droite, un **œil** (`view-reveal` / `view-conceal`) affiche le mot de passe en clair (Adwaita Mono, la largeur suit le texte) ou le masque.
+    Flèche Verr. Maj avant l'œil (état du clavier principal par `hyprctl devices -j`, relu au relâchement de la touche) ; sa place s'ouvre avec la largeur, puis elle arrive en fondu.
+    Erreur : vibration 400 ms, points à l'accent d'un coup, puis effacés (800 ms) et le cadenas revient. Succès : le cadenas s'ouvre (350 ms), puis on déverrouille.
+    10 s sans rien, ou Échap : la pastille remonte et le champ se vide. Seul texte possible : PAM inutilisable, sous la pastille. Pas de bouton Éteindre.
+    **Entrée et sortie** : bouton Verrouiller ou inactivité (`Etat.verrouiller()`) → un panneau ouvert se referme d'abord, puis la barre (ou la pastille) remonte
+    et le fond d'écran recouvre les fenêtres en fondu (250 ms, dans la surface du haut, sous la barre, décodé dès le démarrage ; la place réservée ne bouge pas),
+    puis on verrouille sur le même fond (décodé avant la première image : pas d'aplat). Au déverrouillage, ce voile s'efface et la barre redescend ;
+    en pastille, la pastille est déjà en place. L'IPC `verrou verrouiller` (signal lock, avant la veille) verrouille tout de suite, sans animation.
 11. **Presse-papiers, émojis et caractères** (`Super+V`, comme Win+V de Windows 11 et l'extension Glyphous ; planche « Presse-papiers ») :
     panneau centré 400×520, onglets segmentés « Presse-papiers », « Émojis », « Caractères » (Ctrl+Tab), champ de recherche en pilule.
     - Presse-papiers : historique de **cliphist** (le plus récent en haut, images en miniature), cartes dont l'active est en accent ;
@@ -173,7 +184,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     Fenêtres par `ToplevelManager` (wlr-foreign-toplevel). Épingles dans `~/.local/state/shell-fedora-niri/dock.json`.
     Lanceur : **Ctrl+D** épingle ou retire l'appli de la ligne active (aide en pied), « Dans le dock » sur les lignes épinglées.
     Idées pour plus tard : `docs/dock.md`.
-15. **Écran de connexion** (greeter Quickshell pour greetd, à la place de tuigreet) : même composition que le verrouillage
+15. **Écran de connexion** (greeter Quickshell pour greetd, à la place de tuigreet) : même composition que l'ancien verrouillage
     (date, heure 120 px, avatar, nom, champ en pilule, erreur ; le champ tremble après un échec, comme GNOME) ; en bas à gauche la session
     (liste des `wayland-sessions`, Hyprland par défaut), en bas à droite Éteindre ; ‹ › quand il y a plusieurs comptes.
     Fondu vers le noir au lancement ; la session en sort en fondu (le fond d'écran du shell part du noir, la barre descend), sans texte entre les deux

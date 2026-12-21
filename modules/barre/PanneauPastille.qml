@@ -348,7 +348,7 @@ Item {
             width: parent.width - 12
             Repeater {
                 model: [
-                    { nom: "Verrouiller", icone: "verrou", choisir: () => { Etat.fermer(); Etat.verrouille = true; } },
+                    { nom: "Verrouiller", icone: "verrou", choisir: () => Etat.verrouiller() },
                     { nom: "Mettre en veille", icone: "veille", choisir: () => { Etat.fermer(); Quickshell.execDetached(["systemctl", "suspend"]); } },
                     { nom: "Redémarrer…", icone: "redemarrer", choisir: () => { Etat.fermer(); Etat.extinction = "redemarrer"; } },
                     { nom: "Éteindre…", icone: "eteindre", choisir: () => { Etat.fermer(); Etat.extinction = "eteindre"; } },

@@ -159,6 +159,12 @@ Singleton {
     function source(chemin) {
         return chemin ? "file://" + chemin : "";
     }
+    // Copie du fond à la taille d'un écran, faite par modules/fond/Fond.qml (décodée bien plus vite que l'original)
+    readonly property string dossierCopiesFond: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/shell-fedora-niri/fond"
+    function copieFond(ecran) {
+        const s = source(fondEcran);
+        return s && ecran ? "file://" + dossierCopiesFond + "/" + Qt.md5(s + "|" + ecran) + ".jpg" : "";
+    }
 
     // Les fenêtres suivent : sombre = prefer-dark ; mixte et clair = fenêtres claires (comme GNOME)
     onFenetresClairesChanged: appliquerFenetres()

@@ -23,6 +23,34 @@ Singleton {
     // "" | "eteindre" | "redemarrer"
     property string extinction: ""
     property bool verrouille: false
+    // Verrouillage animé (20 déc.) : la barre (ou la pastille) remonte et le fond d'écran recouvre les fenêtres,
+    // puis on verrouille ; au retour, le fond s'efface (les fenêtres réapparaissent) et la barre redescend.
+    // L'IPC « verrou verrouiller » (swayidle, avant la veille) verrouille tout de suite, sans attendre l'animation.
+    property bool voileVerrou: false
+    // Déverrouillage réussi en pastille : la pastille de la session reprend sa place sous celle du verrouillage
+    property bool retourVerrou: false
+    function verrouiller() {
+        if (verrouille || voileVerrou || avantVoile.running)
+            return;
+        lanceurOuvert = false;
+        // Un panneau ouvert se referme D'ABORD (en pastille : le panneau redevient pastille), puis la barre
+        // ou la pastille remonte : les deux mouvements mêlés donnaient une boîte qui montait en se déformant (21 déc.).
+        if (panneau !== "") {
+            avantVoile.interval = pastille ? 400 : Theme.dureeFermer;
+            fermer();
+            avantVoile.restart();
+        } else {
+            lancerVoile();
+        }
+    }
+    function lancerVoile() {
+        voileVerrou = true;
+        attenteVerrou.restart();
+    }
+    onVerrouilleChanged: {
+        voileVerrou = verrouille;
+        retourVerrou = false;
+    }
     // Sous-page du centre de contrôle : "" | "wifi" | "bluetooth" | "energie" | "son" | "antiveille" | "eteindre"
     property string page: ""
     onPanneauChanged: {
@@ -99,6 +127,16 @@ Singleton {
     function changerBarre() {
         Config.barre = pastille ? "complete" : "pastille";
     }
+    Timer {
+        id: avantVoile
+        onTriggered: root.lancerVoile()
+    }
+    Timer {
+        id: attenteVerrou
+        interval: Theme.dureeOuvrir + 50
+        onTriggered: root.verrouille = true
+    }
+
     Timer {
         id: apresFermeture
         interval: Theme.dureeFermer

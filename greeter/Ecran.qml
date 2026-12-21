@@ -5,7 +5,7 @@ import qs
 import qs.services
 import qs.composants
 
-// Un écran du greeter : même composition que le verrouillage (modules/verrou/EcranVerrou.qml).
+// Un écran du greeter : même composition que l'ancien verrouillage (avant le verrouillage épuré du 20 déc.).
 // Date, heure 120 px ; avatar, nom, champ mot de passe, message ;
 // en bas à gauche la session, en bas à droite éteindre.
 Item {
