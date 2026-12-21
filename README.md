@@ -55,6 +55,17 @@ Puis se déconnecter et se reconnecter. Installation à la main : [`docs/hyprlan
 
 > Le dossier et la config gardent l'ancien nom `shell-fedora-niri`.
 
+## Hyprland à la Niri
+
+Le shell va de pair avec un Hyprland en **colonnes défilantes**, comme Niri : les fenêtres s'alignent
+côte à côte sur un ruban infini, et l'on défile de l'une à l'autre au lieu de les voir rétrécir.
+Les espaces de travail s'empilent **verticalement**, toujours avec un espace vide en bas.
+
+- Trois doigts à l'horizontale : défiler dans l'espace. À la verticale : changer d'espace.
+- Vue d'ensemble (`Super+O` ou coin en haut à gauche) avec le plugin hyprland-scroll-overview.
+
+La config (`layout = "scrolling"`, gestes, animation verticale, plugin) est dans [`docs/hyprland.md`](docs/hyprland.md).
+
 ## Réglages
 
 `~/.config/shell-fedora-niri/config.json` : barre ou pastille, thème, accent, dossier des fonds, commandes externes.
