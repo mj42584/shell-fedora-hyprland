@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌙 shell-fedora-hyprland
+# shell-fedora-hyprland
 
 **A minimal Hyprland desktop shell for Fedora, built with Quickshell (QML).<br>
 It knows how to disappear, beautifully.**
