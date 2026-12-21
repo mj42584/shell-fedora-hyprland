@@ -71,30 +71,41 @@ Item {
         onAccepted: root.valider()
         Keys.onPressed: event => {
             root.reveil();
-            // La LED change après la touche : on la relit un instant plus tard
-            if (event.key === Qt.Key_CapsLock)
-                lireCaps.restart();
             if (event.key === Qt.Key_Escape) {
                 root.endormir();
                 repos.stop();
                 event.accepted = true;
             }
         }
+        // Verr. Maj : l'état change après la touche, on le relit au relâchement
+        Keys.onReleased: event => {
+            if (event.key === Qt.Key_CapsLock)
+                lireCaps.restart();
+        }
         Component.onCompleted: forceActiveFocus()
     }
 
-    // Verr. Maj : QML ne le donne pas, on lit la LED du clavier à chaque touche.
+    // Verr. Maj : QML ne le donne pas ; on demande à Hyprland l'état du clavier principal (les LED de /sys
+    // ne suffisent pas : un second clavier, virtuel par exemple, peut garder la sienne allumée).
     Process {
         id: capsLock
-        command: ["sh", "-c", "cat /sys/class/leds/*::capslock/brightness 2>/dev/null"]
+        command: ["hyprctl", "devices", "-j"]
         stdout: StdioCollector {
-            onStreamFinished: root.majuscules = text.split("\n").some(l => Number(l) > 0)
+            onStreamFinished: {
+                try {
+                    const claviers = JSON.parse(text).keyboards ?? [];
+                    const principal = claviers.find(c => c.main) ?? claviers[0];
+                    root.majuscules = !!principal?.capsLock;
+                } catch (e) {
+                    root.majuscules = false;
+                }
+            }
         }
     }
 
     Timer {
         id: lireCaps
-        interval: 50
+        interval: 30
         onTriggered: capsLock.running = true
     }
 
@@ -131,8 +142,14 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         property point dernier: Qt.point(-1, -1)
+        Timer {
+            id: debutEcran
+            interval: 500
+            running: true
+        }
         onPositionChanged: mouse => {
-            if (dernier.x >= 0 && (mouse.x !== dernier.x || mouse.y !== dernier.y))
+            // Les mouvements envoyés par le compositeur à l'apparition de l'écran (avant 500 ms) ne comptent pas
+            if (dernier.x >= 0 && !debutEcran.running && (mouse.x !== dernier.x || mouse.y !== dernier.y))
                 root.reveil();
             dernier = Qt.point(mouse.x, mouse.y);
         }
@@ -310,9 +327,14 @@ Item {
                     nom: "majuscules"
                     taille: 14
                     couleur: Theme.texteDiscret
-                    opacity: root.majuscules ? 1 : 0
+                    // Comme un point : la pastille s'élargit d'abord, puis la flèche arrive en fondu ; elle part tout de suite.
+                    readonly property bool montre: root.majuscules && pastille.largeurAnim >= pastille.largeur - 1
+                    opacity: montre ? 1 : 0
                     Behavior on opacity {
-                        Anim {}
+                        NumberAnimation {
+                            duration: majuscules.montre ? 150 : 100
+                            easing.type: Easing.OutCubic
+                        }
                     }
                 }
 
