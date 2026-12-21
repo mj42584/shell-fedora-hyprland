@@ -173,9 +173,28 @@ Item {
             NumberAnimation { target: decalage; property: "x"; to: 0; duration: 58 }
         }
 
-        // Largeur : cadenas 48 ; en saisie, FIXE : marge 16 + 10 points (8, écart 6) + 6 + Verr. Maj 14 + 6 + œil 24 + 3 + bordures 2.
-        // Elle ne change qu'une fois, à la première touche (un seul mouvement de ressort).
-        readonly property real largeur: root.saisieVisible ? 206 : 48 // 205 arrondi au pair : centre au pixel près
+        // Largeur : cadenas 48 ; en saisie, marge 16 + n points (8, écart 6) + 6 + Verr. Maj 14 + 6 + œil 24 + 3 + bordures 2,
+        // arrondie au pair (centre au pixel près). 21 déc. : la pastille s'élargit D'ABORD, puis le point arrive en fondu.
+        function largeurPour(n) {
+            return n <= 0 ? 48 : 2 * Math.ceil((65 + 14 * n) / 2);
+        }
+        // En clair : la largeur suit le texte (Adwaita Mono), sans dépasser celle de 16 points ; au-delà, on en voit la fin.
+        readonly property real largeur: root.verrou.reussi || root.nb === 0 ? 48 : root.revele ? Math.min(largeurPour(16), 2 * Math.ceil((mesure.advanceWidth + 71) / 2)) : largeurPour(root.nbPoints)
+        TextMetrics {
+            id: mesure
+            text: saisie.text
+            font.family: Theme.policeMono
+            font.pixelSize: Theme.taille.courant
+        }
+        // Valeur animée, fractionnaire ; la boîte est posée au pixel pair. SmoothedAnimation garde sa vitesse quand
+        // la cible change (frappe rapide) : un seul mouvement continu, sans à-coup ni rebond.
+        property real largeurAnim: largeur
+        Behavior on largeurAnim {
+            SmoothedAnimation {
+                duration: 180
+                velocity: -1
+            }
+        }
 
         RectangularShadow {
             anchors.fill: boite
@@ -188,22 +207,13 @@ Item {
         Rectangle {
             id: boite
             anchors.horizontalCenter: parent.horizontalCenter
-            width: pastille.largeur
+            width: 2 * Math.round(pastille.largeurAnim / 2)
             height: parent.height
             radius: height / 2
             color: Theme.pastille
             border.width: 1
             border.color: Theme.panneauBordure
             clip: true
-            // Ressort qui garde sa vitesse quand la cible change (une touche toutes les ~100 ms) :
-            // la pastille s'élargit d'un seul mouvement, sans repartir de zéro à chaque point.
-            Behavior on width {
-                SpringAnimation {
-                    spring: 4
-                    damping: 0.4
-                    epsilon: 0.25
-                }
-            }
 
             Icone {
                 anchors.centerIn: parent
@@ -222,28 +232,42 @@ Item {
                     Anim {}
                 }
 
-                // Largeur fixe (21 déc.) : rien ne s'anime à chaque touche, seul le point qui arrive apparaît en fondu.
-                // Dix emplacements fixes ; au-delà, les points restent dix (le nombre exact ne se lit pas, comme macOS).
-                Row {
-                    id: points
+                // Un point n'apparaît (fondu 150 ms) qu'une fois la pastille assez large pour lui : on voit l'élargissement,
+                // puis le point. Effacé, il part tout de suite (100 ms) pendant que la pastille se resserre.
+                // La zone est coupée avant Verr. Maj et l'œil : rien ne passe jamais dessous.
+                Item {
                     visible: !root.revele
                     anchors.left: parent.left
                     anchors.leftMargin: 16
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 6
-                    Repeater {
-                        model: 10
-                        Rectangle {
-                            required property int index
-                            width: 8
-                            height: 8
-                            radius: 4
-                            color: root.enErreur ? Theme.accent : Theme.texte
-                            opacity: index < root.nbPoints ? 1 : 0
-                            Behavior on opacity {
-                                NumberAnimation {
-                                    duration: Theme.dureeFermer
-                                    easing.type: Easing.OutCubic
+                    anchors.right: majuscules.left
+                    anchors.rightMargin: 6
+                    height: parent.height
+                    clip: true
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 6
+                        Repeater {
+                            model: 16
+                            Rectangle {
+                                required property int index
+                                readonly property bool montre: index < root.nbPoints && pastille.largeurAnim >= pastille.largeurPour(index + 1) - 1
+                                width: 8
+                                height: 8
+                                radius: 4
+                                color: root.enErreur ? Theme.accent : Theme.texte
+                                opacity: montre ? 1 : 0
+                                scale: montre ? 1 : 0.6
+                                Behavior on opacity {
+                                    NumberAnimation {
+                                        duration: parent.montre ? 150 : 100
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
+                                Behavior on scale {
+                                    NumberAnimation {
+                                        duration: parent.montre ? 150 : 100
+                                        easing.type: Easing.OutCubic
+                                    }
                                 }
                             }
                         }
@@ -314,7 +338,7 @@ Item {
             }
         }
     }
-    readonly property int nbPoints: Math.min(nb, 10)
+    readonly property int nbPoints: Math.min(nb, 16)
 
 
     // PAM inutilisable : seul cas où l'on écrit quelque chose, sous la pastille.

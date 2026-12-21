@@ -135,7 +135,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     (les points s'ajoutent à droite, dans le sens de l'écriture) ; flèche Verr. Maj après les points (LED du clavier).
     Erreur : vibration 400 ms, points à l'accent d'un coup (sans fondu), puis effacés (800 ms) et le cadenas revient. Succès : le cadenas s'ouvre (350 ms), puis on déverrouille.
     Le fond est décodé avant la première image (copie à la taille de l'écran de `Fond.qml`, chargement synchrone) : pas d'aplat au verrouillage.
-    Saisie (21 déc.) : largeur FIXE dès la première touche (206 px, 10 emplacements ; au-delà, toujours 10 points), chaque point apparaît en fondu ; rien d'autre ne bouge.
+    Saisie (21 déc.) : la pastille s'élargit **d'abord** (180 ms, sans rebond, vitesse gardée en frappe rapide), **puis** le point apparaît en fondu (150 ms) une fois la place faite ; effacé, il part tout de suite pendant que la pastille se resserre. 16 points au plus ; en clair, la largeur suit le texte.
     10 s sans rien, ou Échap : la pastille remonte et le champ se vide. Seul texte possible : PAM inutilisable, sous la pastille.
     Plus de bouton Éteindre à l'écran verrouillé (le bouton physique reste).
     **Entrée et sortie** (20 déc.) : bouton Verrouiller ou inactivité → la barre (ou la pastille) remonte et le fond d'écran recouvre les fenêtres en fondu (250 ms,
