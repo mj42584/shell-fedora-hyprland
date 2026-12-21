@@ -42,8 +42,9 @@ git clone https://github.com/mj42584/shell-fedora-hyprland ~/.config/quickshell/
 ~/.config/quickshell/shell-fedora-niri/install.sh
 ```
 
-The script installs the packages, sets up matugen and Papirus, and adds the shell to `~/.config/hypr/hyprland.lua`
-(with a backup). It deletes nothing and lists the lines of your old setup (waybar, mako…) to remove.
+The script installs the packages, sets up matugen and Papirus, and adds the shell, its startup and its shortcuts
+to `~/.config/hypr/hyprland.lua` (with a backup). Shortcuts already set on the same keys are replaced.
+It deletes nothing and lists the lines of your old setup (waybar, mako…) to remove.
 Then log out and back in. Manual setup: [`docs/hyprland.md`](docs/hyprland.md).
 
 > The folder and config still use the project's old name, `shell-fedora-niri`.

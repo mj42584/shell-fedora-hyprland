@@ -216,7 +216,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 - La bordure de la fenêtre active prend l'accent (`hyprctl eval`, dans `services/Hypr.qml`).
 
 ## Code
-- Installation : `install.sh` (paquets, matugen, Papirus, `require` dans `hyprland.lua`). Checklist de test sur le PC : `docs/tests.md`.
+- Installation : `install.sh` (paquets, matugen, Papirus, `require`, lancement et raccourcis dans `hyprland.lua`). Checklist de test sur le PC : `docs/tests.md`.
 - Imports `qs.*` ; services en singletons dans `services/` ; composants partagés dans `composants/`.
 - Une surface par écran pour le haut (`modules/barre/Haut.qml`) : barre, pastille et panneaux, avec un masque de saisie ;
   c'est ce qui permet la transformation barre → pastille → panneau.

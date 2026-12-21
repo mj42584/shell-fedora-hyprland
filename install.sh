@@ -9,7 +9,8 @@
 #   2. met le shell dans ~/.config/quickshell/shell-fedora-niri (lien vers ce dossier s'il est ailleurs) ;
 #   3. branche matugen, crée ~/Pictures/Wallpapers avec le fond de la lune ;
 #   4. prépare Papirus pour les dossiers à la couleur d'accent (copie perso, sans sudo) ;
-#   5. Hyprland : ajoute require("shell-fedora-niri") à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant).
+#   5. Hyprland : ajoute à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant) require("shell-fedora-niri"),
+#      puis le lancement du shell et ses raccourcis (hyprland/demarrage.lua) si la config ne lance pas déjà le shell.
 # Il ne supprime rien : l'ancien shell (waybar, mako…) se retire à la main, le script dit quoi.
 set -euo pipefail
 
@@ -79,12 +80,19 @@ note "copie perso dans ~/.local/share/icons (à refaire après une mise à jour 
 etape "5. Hyprland"
 if [ -f "$HYPR" ]; then
   ln -sfn "$CIBLE/hyprland/shell-fedora-niri.lua" "$(dirname "$HYPR")/shell-fedora-niri.lua"
+  SAUVE="$HYPR.bak.$(date +%Y%m%d-%H%M%S)"
   if ! grep -q 'require("shell-fedora-niri")' "$HYPR"; then
-    cp "$HYPR" "$HYPR.bak.$(date +%Y%m%d-%H%M%S)"
+    cp "$HYPR" "$SAUVE"
     printf '\n-- shell-fedora-niri (ajouté par install.sh) : règles des surfaces du shell\nrequire("shell-fedora-niri")\n' >> "$HYPR"
     note "require ajouté à la fin de $HYPR (sauvegarde .bak à côté)"
   fi
-  grep -q 'qs -c shell-fedora-niri\|"qs"' "$HYPR" || note "le shell n'est pas lancé par $HYPR : voir docs/hyprland.md"
+  # Tous les .lua du dossier (config découpée), lignes commentées exclues
+  if ! grep -RqsP --include='*.lua' '^(?!\s*--).*(qs -c shell-fedora-niri|"qs")' "$(dirname "$HYPR")"; then
+    [ -e "$SAUVE" ] || cp "$HYPR" "$SAUVE"
+    cat "$DEPOT/hyprland/demarrage.lua" >> "$HYPR"
+    note "lancement du shell et raccourcis ajoutés à la fin de $HYPR (sauvegarde .bak à côté)"
+    note "Super+D, V, Z, Impr. écran, luminosité et touches média vont au shell, à la place de tes raccourcis sur ces touches"
+  fi
   ANCIENS=$(grep -nE '^[^-]*(waybar|mako|swaync|swayosd|swaybg|swaylock|hyprpaper|hyprlock|hypridle|polkit-mate)' "$HYPR" || true)
   if [ -n "$ANCIENS" ]; then
     echo; echo "   À retirer ou commenter (--) dans $HYPR, l'ancien shell :"
