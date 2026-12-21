@@ -32,7 +32,10 @@ Singleton {
     function verrouiller() {
         if (verrouille || voileVerrou)
             return;
-        fermer();
+        // En pastille, un panneau ouvert remonte tel quel (le refermer en même temps faisait deux mouvements à la fois) ;
+        // il se ferme une fois l'écran verrouillé.
+        if (!pastille)
+            fermer();
         lanceurOuvert = false;
         voileVerrou = true;
         attenteVerrou.restart();
@@ -120,7 +123,10 @@ Singleton {
     Timer {
         id: attenteVerrou
         interval: Theme.dureeOuvrir + 50
-        onTriggered: root.verrouille = true
+        onTriggered: {
+            root.fermer();
+            root.verrouille = true;
+        }
     }
 
     Timer {

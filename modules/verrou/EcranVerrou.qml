@@ -148,7 +148,8 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: boite.width
         height: Theme.hauteurPastille
-        y: root.eveil ? Theme.ecartHaut : -Theme.hauteurPastille - Theme.ombreFlou
+        // Cachée assez haut pour que son ombre (décalée de 20, floue de 50) ne dépasse pas sous le bord
+        y: root.eveil ? Theme.ecartHaut : -Theme.hauteurPastille - Theme.ombreY - Theme.ombreFlou
         Behavior on y {
             NumberAnimation {
                 // Descente au ressort de la pastille, remontée au rythme de fermeture
@@ -173,13 +174,15 @@ Item {
             NumberAnimation { target: decalage; property: "x"; to: 0; duration: 58 }
         }
 
-        // Largeur : cadenas 48 ; en saisie, marge 16 + n points (8, écart 6) + 6 + Verr. Maj 14 + 6 + œil 24 + 3 + bordures 2,
+        // Largeur : cadenas 48 ; en saisie, marge 16 + n points (8, écart 6) + 6 + (Verr. Maj 14 + 6, s'il est actif) + œil 24 + 3 + bordures 2,
         // arrondie au pair (centre au pixel près). 21 déc. : la pastille s'élargit D'ABORD, puis le point arrive en fondu.
+        // La place de Verr. Maj (14 + 6) n'est réservée que quand il est actif : sinon un vide avant l'œil.
+        readonly property int place: root.majuscules ? 20 : 0
         function largeurPour(n) {
-            return n <= 0 ? 48 : 2 * Math.ceil((65 + 14 * n) / 2);
+            return n <= 0 ? 48 : 2 * Math.ceil((45 + 14 * n + place) / 2);
         }
         // En clair : la largeur suit le texte (Adwaita Mono), sans dépasser celle de 16 points ; au-delà, on en voit la fin.
-        readonly property real largeur: root.verrou.reussi || root.nb === 0 ? 48 : root.revele ? Math.min(largeurPour(16), 2 * Math.ceil((mesure.advanceWidth + 71) / 2)) : largeurPour(root.nbPoints)
+        readonly property real largeur: root.verrou.reussi || root.nb === 0 ? 48 : root.revele ? Math.min(largeurPour(16), 2 * Math.ceil((mesure.advanceWidth + 51 + place) / 2)) : largeurPour(root.nbPoints)
         TextMetrics {
             id: mesure
             text: saisie.text
@@ -202,6 +205,12 @@ Item {
             offset.y: Theme.ombreY
             blur: Theme.ombreFlou
             color: Theme.ombre
+            opacity: root.eveil ? 1 : 0
+            Behavior on opacity {
+                Anim {
+                    ouverture: root.eveil
+                }
+            }
         }
 
         Rectangle {
@@ -239,7 +248,7 @@ Item {
                     visible: !root.revele
                     anchors.left: parent.left
                     anchors.leftMargin: 16
-                    anchors.right: majuscules.left
+                    anchors.right: root.majuscules ? majuscules.left : oeil.left
                     anchors.rightMargin: 6
                     height: parent.height
                     clip: true
@@ -279,7 +288,7 @@ Item {
                     visible: root.revele
                     anchors.left: parent.left
                     anchors.leftMargin: 16
-                    anchors.right: majuscules.left
+                    anchors.right: root.majuscules ? majuscules.left : oeil.left
                     anchors.rightMargin: 6
                     height: parent.height
                     clip: true
