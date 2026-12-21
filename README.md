@@ -5,7 +5,7 @@
 **A minimal Hyprland desktop shell for Fedora, built with Quickshell (QML).<br>
 It knows how to disappear, beautifully.**
 
-![Hyprland desktop with the Quickshell quick settings panel open](docs/captures/centre.png)
+![Demo of the shell: pill, quick settings, lock screen, top bar, dock, screenshot tool and scrolling windows](docs/demo.webp)
 
 </div>
 
@@ -32,15 +32,6 @@ and colors pulled from your wallpaper.
 - **App launcher** (`Super+D`), **clipboard history and emoji picker** (`Super+V`), **screenshot and screen recording** (`Print`).
 - **Auto-hiding dock**, **MPRIS media player**, **lock screen**, matching **greetd login screen**.
 - Material You colors from the wallpaper (matugen), dark / mixed / light themes, multi-monitor, full keyboard navigation.
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/captures/pastille-ouverte.png" alt="Pill mode opened into a quick settings panel"><br><sub>The pill, opened</sub></td>
-    <td width="50%"><img src="docs/captures/pleinecran.png" alt="Fullscreen mode with no bar"><br><sub>Fullscreen: just your windows</sub></td>
-  </tr>
-</table>
-
-More screenshots in [`docs/captures/`](docs/captures/).
 
 ## Installation
 
@@ -84,4 +75,4 @@ The interface and the docs are in French.
 
 ## License
 
-[MIT](LICENSE). Wallpapers shown in the screenshots and `design/fond-lune.jpg` belong to their authors and are not covered.
+[MIT](LICENSE). Wallpapers shown in the demo and `design/fond-lune.jpg` belong to their authors and are not covered.
