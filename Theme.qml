@@ -96,7 +96,6 @@ Singleton {
 
     // Arrondis
     readonly property QtObject arrondi: QtObject {
-        readonly property int menu: 10
         readonly property int fenetre: 12
         readonly property int bloc: 16        // blocs, sous-menus
         readonly property int panneau: 20
