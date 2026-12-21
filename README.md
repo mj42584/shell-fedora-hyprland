@@ -5,7 +5,7 @@
 **A minimal Hyprland desktop shell for Fedora, built with Quickshell (QML).<br>
 It knows how to disappear, beautifully.**
 
-![Demo of the shell: pill, quick settings, lock screen, top bar, dock, screenshot tool and scrolling windows](docs/demo.webp)
+https://github.com/user-attachments/assets/e8203f8c-aa97-4cd7-a83f-d8668cd39205
 
 </div>
 
