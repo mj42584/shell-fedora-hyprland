@@ -56,6 +56,10 @@ input_path = '$CIBLE/matugen/quickshell.json'
 output_path = '$CONF/couleurs.json'
 EOF
   note "modèle ajouté à $MATU"
+elif ! grep -qF "input_path = '$CIBLE/matugen/quickshell.json'" "$MATU"; then
+  # Dossier du shell renommé ou déplacé : un modèle introuvable fait échouer matugen, sans message
+  sed -i.bak "/^\[templates\.shell-fedora-niri\]/,/^input_path/ s#^input_path.*#input_path = '$CIBLE/matugen/quickshell.json'#" "$MATU"
+  note "chemin du modèle remis à jour dans $MATU (copie : config.toml.bak)"
 fi
 mkdir -p "$HOME/Pictures/Wallpapers"
 [ -e "$HOME/Pictures/Wallpapers/lune.jpg" ] || cp "$DEPOT/design/fond-lune.jpg" "$HOME/Pictures/Wallpapers/lune.jpg"
