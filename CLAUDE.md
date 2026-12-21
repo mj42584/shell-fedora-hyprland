@@ -135,12 +135,12 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     (les points s'ajoutent à droite, dans le sens de l'écriture) ; flèche Verr. Maj après les points (LED du clavier).
     Erreur : vibration 400 ms, points à l'accent d'un coup (sans fondu), puis effacés (800 ms) et le cadenas revient. Succès : le cadenas s'ouvre (350 ms), puis on déverrouille.
     Le fond est décodé avant la première image (copie à la taille de l'écran de `Fond.qml`, chargement synchrone) : pas d'aplat au verrouillage.
-    Saisie (21 déc.) : la pastille s'élargit **d'abord** (180 ms, sans rebond, vitesse gardée en frappe rapide), **puis** le point apparaît en fondu (150 ms) une fois la place faite ; effacé, il part tout de suite pendant que la pastille se resserre. 16 points au plus ; en clair, la largeur suit le texte.
+    Saisie (21 déc.) : la pastille s'élargit **d'abord** (180 ms, sans rebond, vitesse gardée en frappe rapide), **puis** le point apparaît en fondu (150 ms) une fois la place faite ; effacé, il part tout de suite pendant que la pastille se resserre. 16 points au plus ; en clair, la largeur suit le texte. La place de la flèche Verr. Maj n'est réservée que quand elle est allumée.
     10 s sans rien, ou Échap : la pastille remonte et le champ se vide. Seul texte possible : PAM inutilisable, sous la pastille.
     Plus de bouton Éteindre à l'écran verrouillé (le bouton physique reste).
     **Entrée et sortie** (20 déc.) : bouton Verrouiller ou inactivité → la barre (ou la pastille) remonte et le fond d'écran recouvre les fenêtres en fondu (250 ms,
-    dans la surface du haut, sous la barre ; la place réservée ne bouge pas), puis on verrouille sur le même fond (`Etat.verrouiller()`).
-    Au déverrouillage, ce voile s'efface (les fenêtres réapparaissent) et la barre redescend ; en pastille, la pastille est déjà en place ; elle remonte sans rétrécir, et un panneau ouvert remonte tel quel (fermé une fois verrouillé). Le voile est décodé dès le démarrage, pas au clic.
+    dans la surface du haut, sous la barre ; la place réservée ne bouge pas), puis on verrouille sur le même fond (`Etat.verrouiller()`). Un panneau ouvert (pastille ouverte comprise) se referme d'abord, puis la barre ou la pastille remonte (21 déc.).
+    Au déverrouillage, ce voile s'efface (les fenêtres réapparaissent) et la barre redescend ; en pastille, la pastille est déjà en place ; elle remonte sans rétrécir. Le voile est décodé dès le démarrage, pas au clic.
     L'IPC `verrou verrouiller` (signal lock, avant la veille) verrouille tout de suite, sans animation. La largeur suit un ressort continu (`SpringAnimation`).
 11. **Mot de passe administrateur** : 20 déc., retiré du shell (il ne servait que sous Niri) ; c'est `hyprpolkitagent` qui le demande.
     La planche « Authentification » de la maquette n'est plus codée.
