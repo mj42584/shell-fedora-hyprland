@@ -139,24 +139,20 @@ PanelWindow {
 
         // Verrouillage : le fond d'écran recouvre les fenêtres en fondu (sous la barre, qui remonte), puis l'écran
         // verrouillé, identique, prend la place ; au retour, ce voile s'efface et les fenêtres réapparaissent.
-        // Hors de la région de saisie : il ne prend pas la souris.
-        Loader {
+        // Décodé dès le démarrage, en arrière-plan : au clic sur Verrouiller, il n'y a plus qu'à le montrer (le décoder
+        // à ce moment-là bloquait les premières images de l'animation). Hors de la région de saisie : il ne prend pas la souris.
+        Image {
             anchors.fill: parent
-            active: Etat.voileVerrou || (item?.opacity ?? 0) > 0
-            sourceComponent: Image {
-                // Chargé d'un coup (copie à la taille de l'écran) : le fondu part d'une image prête
-                source: Theme.copieFond(fenetre.sortie) || Theme.source(Theme.fondEcran)
-                asynchronous: false
-                fillMode: Image.PreserveAspectCrop
-                sourceSize: Qt.size(width * (fenetre.screen?.devicePixelRatio ?? 1), height * (fenetre.screen?.devicePixelRatio ?? 1))
-                onStatusChanged: if (status === Image.Error && source.toString() !== Theme.source(Theme.fondEcran)) source = Theme.source(Theme.fondEcran)
-                opacity: 0
-                // L'opacité part de 0 à la création, puis suit le voile (le Behavior anime ce premier changement)
-                Component.onCompleted: opacity = Qt.binding(() => Etat.voileVerrou ? 1 : 0)
-                Behavior on opacity {
-                    Anim {
-                        ouverture: Etat.voileVerrou
-                    }
+            source: Theme.copieFond(fenetre.sortie) || Theme.source(Theme.fondEcran)
+            asynchronous: true
+            fillMode: Image.PreserveAspectCrop
+            sourceSize: Qt.size(width * (fenetre.screen?.devicePixelRatio ?? 1), height * (fenetre.screen?.devicePixelRatio ?? 1))
+            onStatusChanged: if (status === Image.Error && source.toString() !== Theme.source(Theme.fondEcran)) source = Theme.source(Theme.fondEcran)
+            visible: opacity > 0
+            opacity: Etat.voileVerrou ? 1 : 0
+            Behavior on opacity {
+                Anim {
+                    ouverture: Etat.voileVerrou
                 }
             }
         }
@@ -224,7 +220,7 @@ PanelWindow {
             id: fond
 
             readonly property real largeurPastille: 64 + (Audio.temoin !== "" ? 21 : 0) + (AntiVeille.actif ? 22 : 0) + (fenetre.deranger ? 22 : Notifs.point ? 24 : 0)
-            readonly property real largeurCible: !fenetre.pastille ? parent.width : fenetre.pastilleOuverte ? Theme.centre.largeur : fenetre.masqueVisuel ? 32 : largeurPastille
+            readonly property real largeurCible: !fenetre.pastille ? parent.width : fenetre.pastilleOuverte ? Theme.centre.largeur : fenetre.masqueVisuel && !Etat.voileVerrou ? 32 : largeurPastille
 
             // Centrée ; cachée, la barre glisse au-dessus de l'écran, la pastille aussi
             x: Math.round((parent.width - width) / 2)

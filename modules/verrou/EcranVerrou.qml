@@ -173,9 +173,9 @@ Item {
             NumberAnimation { target: decalage; property: "x"; to: 0; duration: 58 }
         }
 
-        // Largeur : cadenas 48 ; en saisie, marge 16 + points (8, écart 6) ou texte + Verr. Maj 20 + œil 24 et ses marges.
-        readonly property real contenu: Math.min(root.revele ? mesure.advanceWidth : root.nbPoints * 8 + (root.nbPoints - 1) * 6, 16 * 14 - 6)
-        readonly property real largeur: root.saisieVisible ? 16 + contenu + (root.majuscules ? 20 : 0) + 6 + 24 + 3 + 2 : 48
+        // Largeur : cadenas 48 ; en saisie, FIXE : marge 16 + 10 points (8, écart 6) + 6 + Verr. Maj 14 + 6 + œil 24 + 3 + bordures 2.
+        // Elle ne change qu'une fois, à la première touche (un seul mouvement de ressort).
+        readonly property real largeur: root.saisieVisible ? 206 : 48 // 205 arrondi au pair : centre au pixel près
 
         RectangularShadow {
             anchors.fill: boite
@@ -222,57 +222,64 @@ Item {
                     Anim {}
                 }
 
-                Item {
+                // Largeur fixe (21 déc.) : rien ne s'anime à chaque touche, seul le point qui arrive apparaît en fondu.
+                // Dix emplacements fixes ; au-delà, les points restent dix (le nombre exact ne se lit pas, comme macOS).
+                Row {
+                    id: points
+                    visible: !root.revele
                     anchors.left: parent.left
                     anchors.leftMargin: 16
-                    anchors.right: oeil.left
-                    anchors.rightMargin: 6
-                    height: parent.height
-                    clip: true
-
-                    // Calés à gauche : chaque point s'ajoute à droite, dans le sens de l'écriture.
-                    // Plus large que la place (pastille encore étroite, long mot de passe en clair) : on voit la fin, ce qu'on vient de taper.
-                    Row {
-                        // Largeur FINALE de la place, pas celle qui s'anime : sinon les points sautent à gauche à chaque touche.
-                        x: Math.min(0, pastille.contenu + (root.majuscules ? 20 : 0) - width)
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 6
-
-                        Texte {
-                            visible: root.revele
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: saisie.text
-                            font.family: Theme.policeMono
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+                    Repeater {
+                        model: 10
+                        Rectangle {
+                            required property int index
+                            width: 8
+                            height: 8
+                            radius: 4
                             color: root.enErreur ? Theme.accent : Theme.texte
-                        }
-                        // 16 points créés une fois, montrés au fil de la saisie (un modèle qui change les recrée tous)
-                        Repeater {
-                            model: 16
-                            Rectangle {
-                                required property int index
-                                readonly property bool montre: !root.revele && index < root.nbPoints
-                                visible: montre || scale > 0
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 8
-                                height: 8
-                                radius: 4
-                                color: root.enErreur ? Theme.accent : Theme.texte
-                                scale: montre ? 1 : 0
-                                Behavior on scale {
-                                    NumberAnimation {
-                                        duration: Theme.dureeFermer
-                                        easing.type: Easing.OutCubic
-                                    }
+                            opacity: index < root.nbPoints ? 1 : 0
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: Theme.dureeFermer
+                                    easing.type: Easing.OutCubic
                                 }
                             }
                         }
-                        Icone {
-                            visible: root.majuscules
-                            anchors.verticalCenter: parent.verticalCenter
-                            nom: "majuscules"
-                            taille: 14
-                            couleur: Theme.texteDiscret
-                        }
+                    }
+                }
+
+                // Mot de passe en clair : même place ; trop long, on en voit la fin (ce qu'on vient de taper)
+                Item {
+                    visible: root.revele
+                    anchors.left: parent.left
+                    anchors.leftMargin: 16
+                    anchors.right: majuscules.left
+                    anchors.rightMargin: 6
+                    height: parent.height
+                    clip: true
+                    Texte {
+                        x: Math.min(0, parent.width - implicitWidth)
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideNone
+                        text: saisie.text
+                        font.family: Theme.policeMono
+                        color: root.enErreur ? Theme.accent : Theme.texte
+                    }
+                }
+
+                Icone {
+                    id: majuscules
+                    anchors.right: oeil.left
+                    anchors.rightMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    nom: "majuscules"
+                    taille: 14
+                    couleur: Theme.texteDiscret
+                    opacity: root.majuscules ? 1 : 0
+                    Behavior on opacity {
+                        Anim {}
                     }
                 }
 
@@ -307,14 +314,8 @@ Item {
             }
         }
     }
-    readonly property int nbPoints: Math.min(nb, 16)
+    readonly property int nbPoints: Math.min(nb, 10)
 
-    TextMetrics {
-        id: mesure
-        text: saisie.text
-        font.family: Theme.policeMono
-        font.pixelSize: Theme.taille.courant
-    }
 
     // PAM inutilisable : seul cas où l'on écrit quelque chose, sous la pastille.
     Rectangle {
