@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Templates as T
 import qs
 
-// Champ mot de passe en pilule, avec bouton accent optionnel (verrouillage, mot de passe Wi-Fi)
+// Champ mot de passe en pilule, avec bouton accent optionnel (verrouillage, connexion, mot de passe Wi-Fi)
 Rectangle {
     id: root
 
