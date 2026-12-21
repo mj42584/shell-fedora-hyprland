@@ -173,13 +173,15 @@ Item {
             NumberAnimation { target: decalage; property: "x"; to: 0; duration: 58 }
         }
 
-        // Largeur : cadenas 48 ; en saisie, marge 16 + n points (8, écart 6) + 6 + Verr. Maj 14 + 6 + œil 24 + 3 + bordures 2,
+        // Largeur : cadenas 48 ; en saisie, marge 16 + n points (8, écart 6) + 6 + [Verr. Maj 14 + 6, seulement allumé] + œil 24 + 3 + bordures 2,
         // arrondie au pair (centre au pixel près). 21 déc. : la pastille s'élargit D'ABORD, puis le point arrive en fondu.
+        // Place de la flèche Verr. Maj : réservée seulement quand elle est allumée (pas d'espace vide sinon)
+        readonly property real place: root.majuscules ? 20 : 0
         function largeurPour(n) {
-            return n <= 0 ? 48 : 2 * Math.ceil((65 + 14 * n) / 2);
+            return n <= 0 ? 48 : 2 * Math.ceil((45 + 14 * n + place) / 2);
         }
         // En clair : la largeur suit le texte (Adwaita Mono), sans dépasser celle de 16 points ; au-delà, on en voit la fin.
-        readonly property real largeur: root.verrou.reussi || root.nb === 0 ? 48 : root.revele ? Math.min(largeurPour(16), 2 * Math.ceil((mesure.advanceWidth + 71) / 2)) : largeurPour(root.nbPoints)
+        readonly property real largeur: root.verrou.reussi || root.nb === 0 ? 48 : root.revele ? Math.min(largeurPour(16), 2 * Math.ceil((mesure.advanceWidth + 51 + place) / 2)) : largeurPour(root.nbPoints)
         TextMetrics {
             id: mesure
             text: saisie.text
@@ -239,8 +241,8 @@ Item {
                     visible: !root.revele
                     anchors.left: parent.left
                     anchors.leftMargin: 16
-                    anchors.right: majuscules.left
-                    anchors.rightMargin: 6
+                    anchors.right: oeil.left
+                    anchors.rightMargin: 6 + pastille.place
                     height: parent.height
                     clip: true
                     Row {
@@ -279,8 +281,8 @@ Item {
                     visible: root.revele
                     anchors.left: parent.left
                     anchors.leftMargin: 16
-                    anchors.right: majuscules.left
-                    anchors.rightMargin: 6
+                    anchors.right: oeil.left
+                    anchors.rightMargin: 6 + pastille.place
                     height: parent.height
                     clip: true
                     Texte {

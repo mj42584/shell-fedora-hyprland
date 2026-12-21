@@ -30,10 +30,20 @@ Singleton {
     // Déverrouillage réussi en pastille : la pastille de la session reprend sa place sous celle du verrouillage
     property bool retourVerrou: false
     function verrouiller() {
-        if (verrouille || voileVerrou)
+        if (verrouille || voileVerrou || avantVoile.running)
             return;
-        fermer();
         lanceurOuvert = false;
+        // Un panneau ouvert se referme D'ABORD (en pastille : le panneau redevient pastille), puis la barre
+        // ou la pastille remonte : les deux mouvements mêlés donnaient une boîte qui montait en se déformant (21 déc.).
+        if (panneau !== "") {
+            avantVoile.interval = pastille ? 400 : Theme.dureeFermer;
+            fermer();
+            avantVoile.restart();
+        } else {
+            lancerVoile();
+        }
+    }
+    function lancerVoile() {
         voileVerrou = true;
         attenteVerrou.restart();
     }
@@ -116,6 +126,10 @@ Singleton {
     }
     function changerBarre() {
         Config.barre = pastille ? "complete" : "pastille";
+    }
+    Timer {
+        id: avantVoile
+        onTriggered: root.lancerVoile()
     }
     Timer {
         id: attenteVerrou
