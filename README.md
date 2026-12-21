@@ -1,71 +1,87 @@
 <div align="center">
 
-# 🌙 shell-fedora-niri
+# shell-fedora-hyprland
 
-**Un shell de bureau pour [Hyprland](https://hypr.land) sur Fedora, écrit en [Quickshell](https://quickshell.org) (QML).**
-La structure et le comportement de GNOME, en panneaux opaques, sans rien d'autre à l'écran.
+**A minimal Hyprland desktop shell for Fedora, built with Quickshell (QML).<br>
+It knows how to disappear, beautifully.**
 
-![Bureau avec le centre de contrôle ouvert](docs/captures/centre.png)
+![Hyprland desktop with the Quickshell quick settings panel open](docs/captures/centre.png)
 
 </div>
 
-> **État : jeune, tourne depuis peu sur le PC de l'auteur.** Captures prises sur Fedora, accent tiré du fond d'écran par matugen.
+## The idea
 
-## Ce qu'il y a dedans
+This is my *omakase* desktop shell: an opinionated, ready-to-use setup where every choice is already made,
+so you can stop configuring and start working.
 
-- **Barre de 28 px** : espaces de travail en points, date et heure, pilule Wi-Fi / son / batterie.
-- **Ou une pastille** : clic droit sur l'heure, la barre devient une pastille centrée qui s'étire en panneau (Notifications / Réglages).
-- **Centre de contrôle** à la GNOME : curseurs, tuiles, sous-pages Wi-Fi, Bluetooth, énergie, son, extinction.
-- **Notifications** : bulle 5 s puis un point près de l'heure ; les urgentes restent tant que le problème dure.
-- **Lanceur** (`Super+D`) : applis et fichiers ; tapez « wallpaper » pour changer de fond d'écran (`Ctrl+W`).
-- **Capture d'écran** (`Impr. écran`) : image, vidéo avec le son, texte (OCR) ou pipette ; zone modifiable, écran ou fenêtre, comme GNOME.
-- **Presse-papiers, émojis et caractères** (`Super+V`) : historique avec épingles, émojis en français et tons de peau, caractères spéciaux, comme Win+V de Windows 11.
-- **Plein écran** (`Super+Z` ou clic du milieu sur l'heure) : la barre se cache, revient au bord haut.
-- **Verrouillage**, **OSD** volume / luminosité, **témoins** micro / caméra / écran.
-- **Couleurs du fond d'écran** avec matugen : accent, panneaux, bordure de la fenêtre active et dossiers Papirus suivent.
-- Trois thèmes (sombre, mixte, clair), plusieurs écrans, navigation au clavier.
+A desktop is about your windows first. The shell stays out of the way: a thin top bar or a tiny pill,
+gone in fullscreen, and a dock that only rises when you reach for it. When you need it, it's there,
+polished and predictable.
+
+Nothing is reinvented for its own sake: why start from scratch when others already found what works?
+The structure and gestures come from **GNOME**, the pill and its pages from **macOS / iOS**,
+the clipboard and screenshot tools from **Windows 11**. The rest: opaque panels, gentle animations
+and colors pulled from your wallpaper.
+
+## Features
+
+- **A 28 px top bar, or a pill** (right-click the clock) that morphs into a panel: notifications, quick settings, media.
+- **Fullscreen mode** (`Super+Z`): nothing left on screen, the bar comes back at the top edge.
+- **GNOME-style quick settings**: volume, brightness, Wi-Fi, Bluetooth, power profiles, caffeine…
+- **Quiet notifications**: a bubble, then a dot next to the clock.
+- **App launcher** (`Super+D`), **clipboard history and emoji picker** (`Super+V`), **screenshot and screen recording** (`Print`).
+- **Auto-hiding dock**, **MPRIS media player**, **lock screen**, matching **greetd login screen**.
+- Material You colors from the wallpaper (matugen), dark / mixed / light themes, multi-monitor, full keyboard navigation.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/captures/pastille-ouverte.png" alt="Pastille ouverte sur les réglages"><br><sub>Mode pastille : elle s'étire en panneau (Notifications / Réglages)</sub></td>
-    <td width="50%"><img src="docs/captures/notifications.png" alt="Notifications et calendrier"><br><sub>Notifications non lues et calendrier, au clic sur l'heure</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/captures/fond.png" alt="Choix du fond d'écran dans le lanceur"><br><sub>« wallpaper » dans le lanceur, <code>Ctrl+W</code> pour l'appliquer</sub></td>
-    <td><img src="docs/captures/lanceur.png" alt="Lanceur"><br><sub>Lanceur (<code>Super+D</code>)</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/captures/bulle.png" alt="Bulle de notification"><br><sub>Bulle de notification</sub></td>
-    <td><img src="docs/captures/pleinecran.png" alt="Plein écran"><br><sub>Plein écran (<code>Super+Z</code>)</sub></td>
+    <td width="50%"><img src="docs/captures/pastille-ouverte.png" alt="Pill mode opened into a quick settings panel"><br><sub>The pill, opened</sub></td>
+    <td width="50%"><img src="docs/captures/pleinecran.png" alt="Fullscreen mode with no bar"><br><sub>Fullscreen: just your windows</sub></td>
   </tr>
 </table>
 
-Toutes les captures sont dans [`docs/captures/`](docs/captures/). La maquette d'origine (thèmes clair et mixte, verrouillage, polkit, extinction…) est dans [`design/`](design/).
+More screenshots in [`docs/captures/`](docs/captures/).
 
 ## Installation
 
-Fedora avec Hyprland 0.55 ou plus récent (config en Lua).
+Fedora with Hyprland 0.55 or newer (Lua config).
 
 ```bash
-git clone https://github.com/mj42584/shell-fedora-niri ~/.config/quickshell/shell-fedora-niri
+git clone https://github.com/mj42584/shell-fedora-hyprland ~/.config/quickshell/shell-fedora-niri
 ~/.config/quickshell/shell-fedora-niri/install.sh
 ```
 
-Le script installe les paquets (dnf), branche matugen, met la lune dans `~/Pictures/Wallpapers`,
-prépare Papirus pour les dossiers colorés et ajoute `require("shell-fedora-niri")` à la fin de `~/.config/hypr/hyprland.lua`
-(avec une sauvegarde). Il ne supprime rien : il liste les lignes de l'ancien shell (waybar, mako…) à retirer.
-Se déconnecter puis se reconnecter.
+The script installs the packages, sets up matugen and Papirus, and adds the shell to `~/.config/hypr/hyprland.lua`
+(with a backup). It deletes nothing and lists the lines of your old setup (waybar, mako…) to remove.
+Then log out and back in. Manual setup: [`docs/hyprland.md`](docs/hyprland.md).
 
-Pour tout faire à la main, raccourcis et démarrage : [`docs/hyprland.md`](docs/hyprland.md).
+> The folder and config still use the project's old name, `shell-fedora-niri`.
 
-## Réglages
+## Hyprland, Niri-style
 
-`~/.config/shell-fedora-niri/config.json` : barre ou pastille, thème, accent, dossier des fonds, commandes
-(paramètres, éclairage nocturne, terminal). Commandes IPC : `qs -c shell-fedora-niri ipc show`.
+The shell is meant for Hyprland's **scrolling layout**, like Niri: windows line up side by side
+on an endless strip, and you scroll from one to the next instead of watching them shrink.
+Workspaces stack **vertically**, always with an empty one at the bottom.
 
-## Pour aller plus loin
+- Three-finger swipe sideways: scroll through the workspace. Up or down: switch workspace.
+- Overview (`Super+O` or the top-left hot corner) with the hyprland-scroll-overview plugin.
 
-- [`CLAUDE.md`](CLAUDE.md) : la spécification complète (mesures, couleurs, comportements).
-- [`docs/tests.md`](docs/tests.md) : la checklist de test.
-- [`matugen/README.md`](matugen/README.md) : les couleurs du fond d'écran.
-- [`design/`](design/) : la maquette de référence et ses planches.
+The config (`layout = "scrolling"`, gestures, vertical animation, plugin) is in [`docs/hyprland.md`](docs/hyprland.md).
+
+## Settings
+
+`~/.config/shell-fedora-niri/config.json`: bar or pill, theme, accent color, wallpaper folder, external commands.
+IPC commands: `qs -c shell-fedora-niri ipc show`.
+
+## Learn more
+
+The interface and the docs are in French.
+
+- [`CLAUDE.md`](CLAUDE.md): the full spec.
+- [`docs/tests.md`](docs/tests.md): the test checklist.
+- [`greeter/`](greeter/): the login screen (greetd).
+- [`design/`](design/): the reference mockup.
+
+## License
+
+[MIT](LICENSE). Wallpapers shown in the screenshots and `design/fond-lune.jpg` belong to their authors and are not covered.
