@@ -195,8 +195,21 @@ Item {
         // arrondie au pair (centre au pixel près). 21 déc. : la pastille s'élargit D'ABORD, puis le point arrive en fondu.
         // Place de la flèche Verr. Maj : réservée seulement quand elle est allumée (pas d'espace vide sinon)
         readonly property real place: root.majuscules ? 20 : 0
+        // La place de la flèche s'anime avec la largeur (même courbe) : quand elle arrive ou part, la zone des points
+        // garde sa largeur et les points déjà là ne se cachent pas.
+        property real placeAnim: place
+        Behavior on placeAnim {
+            SmoothedAnimation {
+                duration: 180
+                velocity: -1
+            }
+        }
+        // Largeur de la pastille hors flèche Verr. Maj, pour n points
+        function largeurPoints(n) {
+            return 2 * Math.ceil((45 + 14 * n) / 2);
+        }
         function largeurPour(n) {
-            return n <= 0 ? 48 : 2 * Math.ceil((45 + 14 * n + place) / 2);
+            return n <= 0 ? 48 : largeurPoints(n) + place;
         }
         // En clair : la largeur suit le texte (Adwaita Mono), sans dépasser celle de 16 points ; au-delà, on en voit la fin.
         readonly property real largeur: root.verrou.reussi || root.nb === 0 ? 48 : root.revele ? Math.min(largeurPour(16), 2 * Math.ceil((mesure.advanceWidth + 51 + place) / 2)) : largeurPour(root.nbPoints)
@@ -266,7 +279,7 @@ Item {
                     anchors.left: parent.left
                     anchors.leftMargin: 16
                     anchors.right: oeil.left
-                    anchors.rightMargin: 6 + pastille.place
+                    anchors.rightMargin: 6 + pastille.placeAnim
                     height: parent.height
                     clip: true
                     Row {
@@ -276,7 +289,7 @@ Item {
                             model: 16
                             Rectangle {
                                 required property int index
-                                readonly property bool montre: index < root.nbPoints && pastille.largeurAnim >= pastille.largeurPour(index + 1) - 1
+                                readonly property bool montre: index < root.nbPoints && pastille.largeurAnim - pastille.placeAnim >= pastille.largeurPoints(index + 1) - 1
                                 width: 8
                                 height: 8
                                 radius: 4
@@ -306,7 +319,7 @@ Item {
                     anchors.left: parent.left
                     anchors.leftMargin: 16
                     anchors.right: oeil.left
-                    anchors.rightMargin: 6 + pastille.place
+                    anchors.rightMargin: 6 + pastille.placeAnim
                     height: parent.height
                     clip: true
                     Texte {
