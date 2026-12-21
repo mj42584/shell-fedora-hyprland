@@ -2,78 +2,82 @@
 
 # 🌙 shell-fedora-hyprland
 
-**Un shell minimal pour [Hyprland](https://hypr.land) sur Fedora, qui sait se faire oublier, en beauté.**
+**A minimal Hyprland desktop shell for Fedora, built with Quickshell (QML).<br>
+It knows how to disappear, beautifully.**
 
-![Bureau avec le centre de contrôle ouvert](docs/captures/centre.png)
+![Hyprland desktop with the Quickshell quick settings panel open](docs/captures/centre.png)
 
 </div>
 
-## L'idée
+## The idea
 
-Un bureau, c'est d'abord les fenêtres. Le shell reste en retrait : une barre fine ou une simple pastille,
-qui disparaît en plein écran, un dock qui ne monte que quand on va le chercher. Quand on a besoin de lui,
-il est là, soigné et sans surprise.
+This is my *omakase* desktop shell: an opinionated, ready-to-use setup where every choice is already made,
+so you can stop configuring and start working.
 
-Rien n'est réinventé pour le plaisir : pourquoi repartir de zéro quand d'autres ont déjà trouvé ce qui marche ?
-La structure et les gestes viennent de **GNOME**, la pastille et ses pages de **macOS / iOS**,
-le presse-papiers et la capture de **Windows 11**. Le reste : des panneaux opaques, des animations douces
-et les couleurs tirées du fond d'écran.
+A desktop is about your windows first. The shell stays out of the way: a thin top bar or a tiny pill,
+gone in fullscreen, and a dock that only rises when you reach for it. When you need it, it's there,
+polished and predictable.
 
-Écrit en [Quickshell](https://quickshell.org) (QML).
+Nothing is reinvented for its own sake: why start from scratch when others already found what works?
+The structure and gestures come from **GNOME**, the pill and its pages from **macOS / iOS**,
+the clipboard and screenshot tools from **Windows 11**. The rest: opaque panels, gentle animations
+and colors pulled from your wallpaper.
 
-## Ce qu'il fait
+## Features
 
-- **Une barre de 28 px, ou une pastille** (clic droit sur l'heure) qui s'étire en panneau : notifications, réglages, lecture.
-- **Plein écran** (`Super+Z`) : plus rien, la barre revient au bord haut.
-- **Centre de contrôle** à la GNOME : son, luminosité, Wi-Fi, Bluetooth, énergie, anti-veille…
-- **Notifications** discrètes : une bulle, puis un point près de l'heure.
-- **Lanceur** (`Super+D`), **presse-papiers et émojis** (`Super+V`), **capture d'écran** (`Impr. écran`).
-- **Dock** masqué, **lecteur multimédia**, **verrouillage**, **écran de connexion** assorti.
-- Couleurs du fond d'écran (matugen), trois thèmes, plusieurs écrans, tout au clavier.
+- **A 28 px top bar, or a pill** (right-click the clock) that morphs into a panel: notifications, quick settings, media.
+- **Fullscreen mode** (`Super+Z`): nothing left on screen, the bar comes back at the top edge.
+- **GNOME-style quick settings**: volume, brightness, Wi-Fi, Bluetooth, power profiles, caffeine…
+- **Quiet notifications**: a bubble, then a dot next to the clock.
+- **App launcher** (`Super+D`), **clipboard history and emoji picker** (`Super+V`), **screenshot and screen recording** (`Print`).
+- **Auto-hiding dock**, **MPRIS media player**, **lock screen**, matching **greetd login screen**.
+- Material You colors from the wallpaper (matugen), dark / mixed / light themes, multi-monitor, full keyboard navigation.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/captures/pastille-ouverte.png" alt="Pastille ouverte"><br><sub>La pastille, ouverte</sub></td>
-    <td width="50%"><img src="docs/captures/pleinecran.png" alt="Plein écran"><br><sub>Plein écran : rien que les fenêtres</sub></td>
+    <td width="50%"><img src="docs/captures/pastille-ouverte.png" alt="Pill mode opened into a quick settings panel"><br><sub>The pill, opened</sub></td>
+    <td width="50%"><img src="docs/captures/pleinecran.png" alt="Fullscreen mode with no bar"><br><sub>Fullscreen: just your windows</sub></td>
   </tr>
 </table>
 
-Plus de captures dans [`docs/captures/`](docs/captures/).
+More screenshots in [`docs/captures/`](docs/captures/).
 
 ## Installation
 
-Fedora, Hyprland 0.55 ou plus (config en Lua).
+Fedora with Hyprland 0.55 or newer (Lua config).
 
 ```bash
 git clone https://github.com/mj42584/shell-fedora-hyprland ~/.config/quickshell/shell-fedora-niri
 ~/.config/quickshell/shell-fedora-niri/install.sh
 ```
 
-Le script installe les paquets, branche matugen et Papirus, et ajoute le shell à `~/.config/hypr/hyprland.lua`
-(avec une sauvegarde). Il ne supprime rien et liste les lignes de l'ancien shell (waybar, mako…) à retirer.
-Puis se déconnecter et se reconnecter. Installation à la main : [`docs/hyprland.md`](docs/hyprland.md).
+The script installs the packages, sets up matugen and Papirus, and adds the shell to `~/.config/hypr/hyprland.lua`
+(with a backup). It deletes nothing and lists the lines of your old setup (waybar, mako…) to remove.
+Then log out and back in. Manual setup: [`docs/hyprland.md`](docs/hyprland.md).
 
-> Le dossier et la config gardent l'ancien nom `shell-fedora-niri`.
+> The folder and config still use the project's old name, `shell-fedora-niri`.
 
-## Hyprland à la Niri
+## Hyprland, Niri-style
 
-Le shell va de pair avec un Hyprland en **colonnes défilantes**, comme Niri : les fenêtres s'alignent
-côte à côte sur un ruban infini, et l'on défile de l'une à l'autre au lieu de les voir rétrécir.
-Les espaces de travail s'empilent **verticalement**, toujours avec un espace vide en bas.
+The shell is meant for Hyprland's **scrolling layout**, like Niri: windows line up side by side
+on an endless strip, and you scroll from one to the next instead of watching them shrink.
+Workspaces stack **vertically**, always with an empty one at the bottom.
 
-- Trois doigts à l'horizontale : défiler dans l'espace. À la verticale : changer d'espace.
-- Vue d'ensemble (`Super+O` ou coin en haut à gauche) avec le plugin hyprland-scroll-overview.
+- Three-finger swipe sideways: scroll through the workspace. Up or down: switch workspace.
+- Overview (`Super+O` or the top-left hot corner) with the hyprland-scroll-overview plugin.
 
-La config (`layout = "scrolling"`, gestes, animation verticale, plugin) est dans [`docs/hyprland.md`](docs/hyprland.md).
+The config (`layout = "scrolling"`, gestures, vertical animation, plugin) is in [`docs/hyprland.md`](docs/hyprland.md).
 
-## Réglages
+## Settings
 
-`~/.config/shell-fedora-niri/config.json` : barre ou pastille, thème, accent, dossier des fonds, commandes externes.
-Commandes IPC : `qs -c shell-fedora-niri ipc show`.
+`~/.config/shell-fedora-niri/config.json`: bar or pill, theme, accent color, wallpaper folder, external commands.
+IPC commands: `qs -c shell-fedora-niri ipc show`.
 
-## Pour aller plus loin
+## Learn more
 
-- [`CLAUDE.md`](CLAUDE.md) : la spécification complète.
-- [`docs/tests.md`](docs/tests.md) : la checklist de test.
-- [`greeter/`](greeter/) : l'écran de connexion (greetd).
-- [`design/`](design/) : la maquette de référence.
+The interface and the docs are in French.
+
+- [`CLAUDE.md`](CLAUDE.md): the full spec.
+- [`docs/tests.md`](docs/tests.md): the test checklist.
+- [`greeter/`](greeter/): the login screen (greetd).
+- [`design/`](design/): the reference mockup.
