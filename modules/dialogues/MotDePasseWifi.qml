@@ -4,7 +4,7 @@ import qs
 import qs.services
 import qs.composants
 
-// Mot de passe d'un réseau Wi-Fi protégé (comme GNOME) : même dialogue que l'authentification polkit.
+// Mot de passe d'un réseau Wi-Fi protégé (comme GNOME), dans le dialogue commun du shell (FondDialogue).
 Scope {
     id: root
     readonly property bool ouvert: Reseau.ssidDemande !== ""
