@@ -43,6 +43,10 @@ Scope {
             if (!AntiVeille.actif)
                 Etat.verrouiller();     // animé : rien ne presse
         }
+        // Lu par outils/maj.py : il ne relance pas qs tant que l'écran est verrouillé
+        function etat(): string {
+            return Etat.verrouille || Etat.voileVerrou ? "verrouille" : "ouvert";
+        }
     }
 
     PamContext {

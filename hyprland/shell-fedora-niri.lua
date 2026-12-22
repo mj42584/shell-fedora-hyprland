@@ -10,6 +10,14 @@ hl.layer_rule({
     no_anim = true,
 })
 
+-- L'assistant de mise à jour est une vraie fenêtre : flottante et centrée, pas dans la bande défilante.
+hl.window_rule({
+    name   = "shell-fedora-niri-maj",
+    match  = { title = "^Mises à jour du shell$" },
+    float  = true,
+    center = true,
+})
+
 -- Démarrage de la session : noir, comme la fin de l'écran de connexion, jusqu'au fondu du fond d'écran du shell
 -- (ni logo, ni fond d'écran par défaut, ni citation en bas de l'écran, et un fond noir au lieu du gris de Hyprland).
 hl.config({

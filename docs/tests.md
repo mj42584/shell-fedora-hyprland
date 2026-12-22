@@ -133,5 +133,16 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Lanceur : taper « thun », Ctrl+D épingle Thunderbird (aide en pied « Épingler au dock ») ; la ligne affiche « Dans le dock » ; Ctrl+D de nouveau le retire. Les épingles restent après un redémarrage du shell.
 - [ ] Deux écrans : un dock par écran.
 
+## 10. Assistant de mise à jour
+Après un `git pull`, relancer `install.sh` une fois (commande `shell-maj`, entrée du lanceur).
+- [ ] Lanceur : « Mises à jour du shell » ouvre une fenêtre flottante au centre de l'écran ; Échap la ferme.
+- [ ] `shell-maj` dans un terminal : les cinq briques avec leur version (sinon : dire laquelle manque).
+- [ ] « Bloquer les briques du shell dans dnf » : un seul mot de passe, puis `sudo dnf upgrade --assumeno` ne propose plus Hyprland, Quickshell, matugen ni Papirus
+      (un message « Problem: … hyprutils » est normal). Mot de passe annulé : l'interrupteur revient.
+- [ ] Mode Sûr avec une mise à jour du shell : la pastille disparaît une ou deux secondes, la fenêtre revient seule et finit sur « Mis à jour, le shell marche ».
+- [ ] « Revenir en arrière » : la version d'avant revient (`shell-maj` pour vérifier).
+- [ ] Mise à jour de Hyprland : après la reconnexion, « Vue d'ensemble à recompiler » s'affiche ; son bouton ouvre un terminal, et `Super+O` remarche.
+- [ ] Fermer la session n'est pas nécessaire pour les autres briques.
+
 ## À me signaler
 Les messages `WARN` ou `ERROR` du terminal, et une capture de ce qui ne ressemble pas à la maquette.

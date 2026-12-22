@@ -1,6 +1,8 @@
 # Shell Quickshell pour Hyprland (Fedora)
 
 Maquette de référence : https://claude.ai/artifact/TGtSowpXGjhxfunEod16j6
+Nouvelle maquette validée le 22 déc. 2026 : https://claude.ai/artifact/U6mQoWbEhncx1v3b5v2utu (pastille et plein écran seulement, lanceur en grille,
+croix sur les notifications, fenêtre de paramètres, assistant de mise à jour). Codé pour l'instant : l'assistant (17) ; le reste suit encore l'ancienne.
 Ce fichier décrit l'interface telle qu'elle est dessinée dans la maquette et codée. En cas de doute, la maquette fait foi.
 
 Réponds toujours en français.
@@ -198,6 +200,22 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     SELinux : greetd (`xdm_t`) lit `/etc/greetd` mais ne peut pas y exécuter : les scripts vont dans `/usr/local/bin/shell-fedora-niri-greeter*` (`bin_t`).
 16. **Vue d'ensemble** : celle de Hyprland (plugin hyprland-scroll-overview, `Super+O`), ouverte aussi par le coin actif en haut à gauche (`modules/coin/Coin.qml`).
 
+17. **Assistant de mise à jour** (planche « L'assistant de mise à jour » de la nouvelle maquette ; service `Maj`, `modules/maj/FenetreMaj.qml`, `outils/maj.py`) :
+    une fenêtre (« Mises à jour du shell » dans le lanceur, `ipc call maj ouvrir`), **seulement pour le shell et ses briques** : Hyprland, Quickshell, matugen, Papirus.
+    Le reste du système se met à jour ailleurs.
+    - **Bloquer les briques du shell dans dnf** (en tête) : `dnf versionlock` sur les quatre paquets ; `sudo dnf upgrade` ne les touche plus,
+      l'assistant passe outre pour sa seule commande (`disable_excludes`) et le verrou suit la nouvelle version.
+    - Avis par version, d'après `outils/briques.json` : testé, pas encore testé, casse le shell (aussi quand cette version a échoué ici).
+      **Après avoir testé une nouvelle version sur le PC, l'ajouter à `teste`** (ou mettre `casse`).
+    - Trois modes : **Sûr** (testé seulement), **Assisté** (aussi le reste, brique par brique ; ce qui échoue aux tests est retiré tout seul),
+      **Tout forcer** (rien n'est retiré ; confirmation). Une case cochée à la main sort des modes.
+    - Avant : point de retour (anciens paquets dans `~/.local/state/shell-fedora-niri/paquets`, commit du shell ; 5 au plus). Fedora ne garde que la dernière version
+      dans ses dépôts : une brique dont l'ancien paquet est introuvable n'est pas installée, sauf en forçant.
+    - Tests : le shell relancé répond, les couleurs sortent de matugen, `Hyprland --verify-config`. Puis résultat, avec « Revenir en arrière ».
+    - `outils/maj.py` vit à part de qs, qu'il relance ; état dans `maj.json`. En secours dans un terminal ou un TTY : `shell-maj retour`.
+      Un seul mot de passe par mise à jour (pkexec, ou sudo dans un terminal).
+    - Alerte quand une nouvelle version sort (vérification chaque jour, chaque semaine ou jamais ; `majVerifier`, `majAlerte` dans `config.json`).
+
 ## Mouvement
 - Ouvrir : 250 ms ; fermer : 150 ms. Fondu avec 8 px de déplacement au plus, ou échelle depuis 0,96. Les panneaux partent de l'élément cliqué.
 - Pastille (largeur, point, pastille → panneau) : ressort raideur 170, amortissement 20 (≈ 2 % de dépassement, ~700 ms).
@@ -221,6 +239,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
 - Une surface par écran pour le haut (`modules/barre/Haut.qml`) : barre, pastille et panneaux, avec un masque de saisie ;
   c'est ce qui permet la transformation barre → pastille → panneau.
 - Commandes externes (paramètres, éclairage nocturne, terminal, dossier des fonds) réglables dans `config.json`.
+- Ne pas arrêter le shell avec `qs kill` dans un script : la 0.2 peut rester bloquée en quittant et la 0.3 ne voit pas un shell lancé en 0.2 (voir `arreter_shell` dans `outils/maj.py`).
 - Commandes IPC : `qs -c shell-fedora-niri ipc show`.
 - Variantes abandonnées gardées dans Git : pastille à onglets (étiquette `pastille-onglets`), sous-pages en zoom-fondu (`a322309`)
   ou en carte sous la rangée comme GNOME (`ac65e01`).

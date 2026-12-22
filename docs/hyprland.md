@@ -58,7 +58,7 @@ if pluginCharge("scrolloverview") then
     hl.config({ plugin = { scrolloverview = { --[[ … ]] } } })
 end
 ```
-Après chaque mise à jour de Hyprland : `hyprpm update`, sinon il ne se charge plus.
+Après chaque mise à jour de Hyprland : `hyprpm update`, sinon il ne se charge plus (« Mises à jour du shell » le propose).
 Le shell ajoute le coin actif en haut à gauche (`modules/coin/Coin.qml`) : la souris dans le coin ouvre ou ferme la vue.
 
 ## Liens « Paramètres … »

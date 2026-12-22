@@ -11,6 +11,7 @@ import qs.modules.dialogues
 import qs.modules.capture
 import qs.modules.coin
 import qs.modules.dock
+import qs.modules.maj
 
 // Tout le shell sauf le fond d'écran, chargé en arrière-plan par shell.qml
 Scope {
@@ -42,4 +43,10 @@ Scope {
     Verrou {}
     Extinction {}
     MotDePasseWifi {}
+
+    // Fenêtre « Mises à jour » (services/Maj.qml)
+    LazyLoader {
+        active: Maj.fenetre
+        FenetreMaj {}
+    }
 }

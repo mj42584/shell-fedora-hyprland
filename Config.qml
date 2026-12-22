@@ -33,6 +33,9 @@ Singleton {
     property alias commandeParametresEnergie: json.commandeParametresEnergie
     property alias commandeEclairageNocturne: json.commandeEclairageNocturne
     property alias terminal: json.terminal
+    // Mises à jour du shell : "jour", "semaine" ou "jamais" ; alerte "toutes", "testees" ou "jamais"
+    property alias majVerifier: json.majVerifier
+    property alias majAlerte: json.majAlerte
 
     // Les « gaps » du compositeur s'ajoutent sous la zone réservée par la barre :
     // on les lit dans sa config pour garder 8 px entre la barre (ou la pastille) et les fenêtres.
@@ -92,6 +95,8 @@ Singleton {
             property list<string> commandeParametresEnergie: ["gnome-control-center", "power"]
             property list<string> commandeEclairageNocturne: ["gammastep", "-O", "4000"]
             property list<string> terminal: ["ptyxis", "--"]
+            property string majVerifier: "jour"
+            property string majAlerte: "toutes"
         }
     }
 }
