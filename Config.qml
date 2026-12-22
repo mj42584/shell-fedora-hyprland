@@ -11,8 +11,6 @@ Singleton {
 
     readonly property string dossier: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/shell-fedora-niri"
 
-    // "complete" ou "pastille" (clic sur l'heure, ou sur la pastille)
-    property alias barre: json.barre
     // "sombre", "mixte" ou "clair"
     property alias theme: json.theme
     // Accent quand matugen n'a pas produit de palette
@@ -35,12 +33,44 @@ Singleton {
     property alias terminal: json.terminal
     // L'accent et les panneaux suivent le fond d'écran (matugen) ; sinon `accent` et les couleurs par défaut
     property alias couleursAuto: json.couleursAuto
+    // Plein écran : pastille cachée ; bordHaut : la souris au bord haut la fait revenir
+    property alias pleinEcran: json.pleinEcran
+    property alias bordHaut: json.bordHaut
+    // La pastille s'ouvre au survol, après delaiSurvol ms
+    property alias survol: json.survol
+    property alias delaiSurvol: json.delaiSurvol
+    // Page de la pastille à l'ouverture : "auto", "notifs", "centre" ou "derniere"
+    property alias pageOuverture: json.pageOuverture
+    property alias dock: json.dock
+    // "auto" (masqué) ou "toujours" (les fenêtres lui laissent la place)
+    property alias dockMasque: json.dockMasque
+    property alias dockTaille: json.dockTaille
+    property alias dockPoints: json.dockPoints
+    // "tous" ou "principal" (le premier écran)
+    property alias dockEcrans: json.dockEcrans
+    // Lanceur vide : la grille des applis, sinon le champ seul
+    property alias lanceurGrille: json.lanceurGrille
+    property alias lanceurDock: json.lanceurDock
+    property alias lanceurSouvent: json.lanceurSouvent
+    property alias lanceurCategories: json.lanceurCategories
+    property alias lanceurTaille: json.lanceurTaille
+    property alias chercherFichiers: json.chercherFichiers
+    // Bulles : durée en secondes ; "droite" ou "pastille" (centrées dessous)
+    property alias dureeBulles: json.dureeBulles
+    property alias positionBulles: json.positionBulles
+    // Minutes sans rien toucher ; 0 = jamais
+    property alias verrouMinutes: json.verrouMinutes
+    property alias veilleMinutes: json.veilleMinutes
+    property alias verrouAvantVeille: json.verrouAvantVeille
+    // Écran de connexion : mêmes couleurs que le bureau ; session préchoisie (nom du fichier .desktop, "" = la dernière utilisée)
+    property alias connexionSuit: json.connexionSuit
+    property alias connexionSession: json.connexionSession
     // Mises à jour du shell : "jour", "semaine" ou "jamais" ; alerte "toutes", "testees" ou "jamais"
     property alias majVerifier: json.majVerifier
     property alias majAlerte: json.majAlerte
 
-    // Les « gaps » du compositeur s'ajoutent sous la zone réservée par la barre :
-    // on les lit dans sa config pour garder 8 px entre la barre (ou la pastille) et les fenêtres.
+    // Les « gaps » du compositeur s'ajoutent sous la zone réservée par la pastille :
+    // on les lit dans sa config pour garder 8 px entre la pastille et les fenêtres.
     // Hyprland place la bordure au bout de gaps_out : comptée pour que l'écart visible (fond d'écran) soit de 8 px jusqu'à elle.
     readonly property real gaps: gapsHypr + anneau
     readonly property real anneau: bordureHypr
@@ -63,7 +93,7 @@ Singleton {
         onFileChanged: reload()
     }
 
-    // Lu avant le premier affichage : sinon le fond, le thème et la barre par défaut s'affichent un instant.
+    // Lu avant le premier affichage : sinon le fond et le thème par défaut s'affichent un instant.
     // blockLoading ne bloque que text() / data() : il faut donc les appeler ici, le JsonAdapter suit aussitôt.
     Component.onCompleted: fichier.text()
     FileView {
@@ -81,7 +111,6 @@ Singleton {
 
         JsonAdapter {
             id: json
-            property string barre: "complete"
             property string theme: "sombre"
             property string accent: "#BB4F4F"
             property bool nePasDeranger: false
@@ -98,6 +127,29 @@ Singleton {
             property list<string> commandeEclairageNocturne: ["gammastep", "-O", "4000"]
             property list<string> terminal: ["ptyxis", "--"]
             property bool couleursAuto: true
+            property bool pleinEcran: false
+            property bool bordHaut: true
+            property bool survol: true
+            property int delaiSurvol: 400
+            property string pageOuverture: "auto"
+            property bool dock: true
+            property string dockMasque: "auto"
+            property int dockTaille: 36
+            property bool dockPoints: true
+            property string dockEcrans: "tous"
+            property bool lanceurGrille: true
+            property bool lanceurDock: true
+            property bool lanceurSouvent: true
+            property bool lanceurCategories: true
+            property int lanceurTaille: 48
+            property bool chercherFichiers: true
+            property int dureeBulles: 5
+            property string positionBulles: "droite"
+            property int verrouMinutes: 5
+            property int veilleMinutes: 0
+            property bool verrouAvantVeille: true
+            property bool connexionSuit: true
+            property string connexionSession: ""
             property string majVerifier: "jour"
             property string majAlerte: "toutes"
         }

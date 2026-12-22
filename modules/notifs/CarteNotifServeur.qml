@@ -9,6 +9,7 @@ import qs.services
 CarteNotif {
     id: root
     property Notification notif
+    signal ranger
 
     readonly property var entree: notif?.desktopEntry ? DesktopEntries.byId(notif.desktopEntry) : null
 
@@ -24,7 +25,8 @@ CarteNotif {
         invoquer: () => a.invoke()
     }))
 
-    onFermer: notif.dismiss()
+    // Une bulle urgente se range dans la pastille ; le reste s'efface
+    onFermer: bulle && urgente ? ranger() : notif.dismiss()
     onActiver: {
         const defaut = notif.actions.find(a => a.identifier === "default");
         if (defaut)

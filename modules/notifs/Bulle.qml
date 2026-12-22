@@ -5,7 +5,7 @@ import qs
 import qs.services
 import qs.composants
 
-// Une bulle : entre par la droite, reste 5 s (sauf urgente, et pas tant que la souris est dessus), puis part.
+// Une bulle : entre par la droite, reste quelques secondes (sauf urgente, et pas tant que la souris est dessus), puis part.
 Item {
     id: root
 
@@ -64,7 +64,7 @@ Item {
 
     Timer {
         running: !root.urgente && !survol.hovered && !sortie.running
-        interval: 5000
+        interval: Config.dureeBulles * 1000
         onTriggered: sortie.start()
     }
 
@@ -86,5 +86,6 @@ Item {
         bulle: true
         notif: root.notif
         onActiver: sortie.start()
+        onRanger: sortie.start()
     }
 }

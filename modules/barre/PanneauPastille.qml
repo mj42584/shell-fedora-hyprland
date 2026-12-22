@@ -167,7 +167,6 @@ Item {
 
             PanneauNotifs {
                 id: notifs
-                compact: true
                 width: parent.width
                 actif: root.ouvert && Etat.panneau === "notifs"
                 opacity: root.affichee === "notifs" || root.enMouvement ? 1 : 0
@@ -175,9 +174,6 @@ Item {
             CentreControle {
                 id: centre
                 width: parent.width
-                ligneSysteme: false
-                animerHauteur: false
-                margeHaut: Theme.espace.s
                 actif: root.ouvert && Etat.panneau === "centre"
                 ecran: root.ecran
                 opacity: root.affichee === "centre" || root.enMouvement ? 1 : 0
@@ -268,7 +264,7 @@ Item {
             }
         }
 
-        // Date + heure : clic gauche referme, droit = barre complète, milieu = plein écran
+        // Date + heure : clic gauche referme, droit ou milieu = plein écran
         MouseArea {
             anchors.centerIn: parent
             width: ligneHeure.width + 2 * Theme.espace.m

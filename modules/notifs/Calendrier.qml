@@ -26,11 +26,8 @@ Column {
         return r;
     }
 
-    // Compact : dans l'onglet Notifications de la pastille (cases plus basses, sans le bloc « Aujourd'hui »)
-    property bool compact: false
     readonly property real largeurCase: width / 7
 
-    width: 7 * 37.5
     spacing: Theme.espace.s
 
     Item {
@@ -77,7 +74,7 @@ Column {
             Texte {
                 required property string modelData
                 width: root.largeurCase
-                height: root.compact ? 24 : 32
+                height: 24
                 horizontalAlignment: Text.AlignHCenter
                 text: modelData
                 font.pixelSize: Theme.taille.secondaire
@@ -92,10 +89,10 @@ Column {
                 readonly property bool aujourdhui: modelData.toDateString() === Horloge.maintenant.toDateString()
                 readonly property bool horsMois: modelData.getMonth() !== root.mois.getMonth()
                 width: root.largeurCase
-                height: root.compact ? 30 : 38
+                height: 30
                 Rectangle {
                     anchors.centerIn: parent
-                    width: root.compact ? 28 : 32
+                    width: 28
                     height: width
                     radius: width / 2
                     color: parent.aujourdhui ? Theme.accent : "transparent"
@@ -106,27 +103,6 @@ Column {
                     font.weight: parent.aujourdhui ? Theme.poidsFort : Theme.poidsNormal
                     color: parent.aujourdhui ? Theme.surAccent : parent.horsMois ? Theme.texteDiscret : Theme.texte
                 }
-            }
-        }
-    }
-
-    Rectangle {
-        visible: !root.compact
-        width: parent.width
-        height: 56
-        radius: Theme.interieur(Theme.arrondi.panneau, Theme.espace.l)
-        color: Theme.carte
-        Column {
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.espace.m
-            anchors.verticalCenter: parent.verticalCenter
-            Texte {
-                text: "Aujourd’hui"
-                font.pixelSize: Theme.taille.secondaire
-                color: Theme.texteSecondaire
-            }
-            Texte {
-                text: "Aucun événement"
             }
         }
     }

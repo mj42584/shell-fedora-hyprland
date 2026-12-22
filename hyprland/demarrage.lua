@@ -25,7 +25,7 @@ do
     raccourci("Print",     "capture ouvrir")   -- outil de capture ; arrête aussi un enregistrement
     raccourci("XF86MonBrightnessUp",   "luminosite monter",  { locked = true, repeating = true })
     raccourci("XF86MonBrightnessDown", "luminosite baisser", { locked = true, repeating = true })
-    raccourci("XF86AudioPlay",  "media basculer",  { locked = true })   -- lecteur MPRIS du panneau de l'heure
+    raccourci("XF86AudioPlay",  "media basculer",  { locked = true })   -- lecteur MPRIS
     raccourci("XF86AudioPause", "media pause",     { locked = true })
     raccourci("XF86AudioStop",  "media pause",     { locked = true })
     raccourci("XF86AudioNext",  "media suivant",   { locked = true })

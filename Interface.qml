@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import qs
 import qs.services
 import qs.modules.barre
 import qs.modules.notifs
@@ -15,7 +16,7 @@ import qs.modules.parametres
 
 // Tout le shell sauf le fond d'écran, chargé en arrière-plan par shell.qml
 Scope {
-    // Une barre (ou une pastille) par écran ; ses panneaux s'ouvrent sur cet écran
+    // Une pastille par écran ; elle s'ouvre sur cet écran
     Variants {
         model: Quickshell.screens
         Haut {}
@@ -27,9 +28,9 @@ Scope {
         Coin {}
     }
 
-    // Dock en bas, masqué : il monte quand la souris touche le bord bas
+    // Dock en bas : il monte quand la souris touche le bord bas, ou reste affiché
     Variants {
-        model: Quickshell.screens
+        model: !Config.dock ? [] : Config.dockEcrans === "principal" ? Quickshell.screens.slice(0, 1) : Quickshell.screens
         DockEcran {}
     }
 

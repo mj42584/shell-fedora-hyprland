@@ -6,7 +6,7 @@ import qs
 import qs.services
 import qs.composants
 
-// Outil de capture d'écran (fonctions de GNOME et de Windows 11, disposition de Windows 11) : Impr. écran ou le bouton Capture du centre de contrôle.
+// Outil de capture d'écran (fonctions de GNOME et de Windows 11, disposition de Windows 11) : Impr. écran.
 // Barre d'outils sur une ligne en bas au centre : Image | Vidéo · Zone, Écran, Fenêtre · Texte, pipette, pointeur (ou micro, son du PC) · Capturer · fermer.
 // Zone (modifiable : poignées, déplacement, nouvelle sélection) / Écran / Fenêtre ; Image, Vidéo ou Texte ; pointeur, pipette, son.
 // Image : grim (zone, écran, fenêtre active) → presse-papiers + ~/Pictures/Screenshots + notification, puis un éclair.

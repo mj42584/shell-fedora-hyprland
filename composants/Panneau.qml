@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import qs
 
-// Panneau opaque (centre de contrôle, calendrier, lanceur, dialogues) :
+// Panneau opaque (lanceur, presse-papiers, dialogues) :
 // fond panneau + bordure, ombre, ouverture en fondu + échelle depuis 0,96 (part de l'élément cliqué).
 Item {
     id: root

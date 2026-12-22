@@ -249,7 +249,7 @@ Item {
             width: 2 * Math.round(pastille.largeurAnim / 2)
             height: parent.height
             radius: height / 2
-            color: Theme.pastille
+            color: Theme.panneau
             border.width: 1
             border.color: Theme.panneauBordure
             clip: true

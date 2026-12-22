@@ -5,7 +5,7 @@ import qs
 import qs.composants
 
 // Carte d'une notification (bulle ou panneau des non lues).
-// Urgente : fond accent, texte blanc, pas de bouton Ignorer.
+// La croix est toujours là, sans attendre le survol. Urgente : fond accent, texte blanc.
 Rectangle {
     id: root
 
@@ -16,7 +16,7 @@ Rectangle {
     property string titre
     property string corps
     property bool urgente: false
-    property bool fermable: !urgente
+    property bool fermable: true
     // [{ texte, invoquer: function }]
     property var actions: []
     property bool bulle: false
@@ -33,9 +33,6 @@ Rectangle {
     border.width: bulle && !urgente ? 1 : 0
     border.color: Theme.panneauBordure
 
-    HoverHandler {
-        id: survol
-    }
     TapHandler {
         onTapped: root.activer()
     }
@@ -71,7 +68,7 @@ Rectangle {
         }
 
         Column {
-            width: parent.width - 32 - Theme.espace.m - (root.fermable ? 28 : 0)
+            width: parent.width - 32 - Theme.espace.m - (root.fermable ? 35 : 0)
             spacing: 2
 
             Row {
@@ -138,13 +135,14 @@ Rectangle {
     }
 
     BoutonRond {
-        visible: root.fermable && (survol.hovered || !root.bulle)
+        visible: root.fermable
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.margins: Theme.espace.s + 2
-        implicitWidth: 24
-        implicitHeight: 24
-        tailleIcone: 12
+        anchors.margins: Theme.espace.s + 1
+        implicitWidth: 28
+        implicitHeight: 28
+        fond: root.urgente ? Qt.rgba(1, 1, 1, 0.2) : Theme.bouton
+        couleur: root.avantPlan
         icone: "fermer"
         Accessible.name: "Fermer la notification"
         onClicked: root.fermer()

@@ -5,23 +5,23 @@ import qs
 import qs.services
 import qs.composants
 
-// Bulles en haut à droite de l'écran actif (focus du compositeur).
-// Normale : 5 s puis rangée (point accent). Urgente et batterie critique : restent.
+// Bulles de l'écran actif (focus du compositeur), en haut à droite ou sous la pastille (paramètres).
+// Normale : quelques secondes puis rangée (point accent). Urgente et batterie critique : restent, sauf rangées par leur croix.
 PanelWindow {
     id: fenetre
 
     screen: Etat.ecranActif
-    visible: !Etat.verrouille && (Notifs.bulles.length > 0 || Energie.critique)
+    visible: !Etat.verrouille && (Notifs.bulles.length > 0 || batterie.visible)
 
     anchors {
         top: true
-        right: true
+        right: !centrees
     }
-    // 16 px sous la barre complète ; en pastille et en plein écran (pas de barre), 16 px sous le bord de l'écran.
-    // À 12 px du bord droit.
+    readonly property bool centrees: Config.positionBulles === "pastille"
+    // Alignées sous la pastille ; en plein écran, 16 px sous le bord. À 12 px du bord droit.
     exclusionMode: ExclusionMode.Ignore
-    readonly property int haut: (Etat.pastille || Etat.pleinEcran ? 0 : Theme.hauteurBarre) + Theme.espace.l
-    implicitWidth: 360 + Theme.espace.m + marge
+    readonly property int haut: Etat.pleinEcran ? Theme.espace.l : 2 * Theme.ecartHaut + Theme.hauteurPastille + Theme.espace.s
+    implicitWidth: marge + 360 + (centrees ? marge : Theme.espace.m)
     implicitHeight: Math.max(1, colonne.height + haut + marge)
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -41,7 +41,7 @@ PanelWindow {
             id: batterie
             width: 360
             bulle: true
-            visible: Energie.critique
+            visible: Energie.critique && !Notifs.batterieRangee
         }
 
         Repeater {

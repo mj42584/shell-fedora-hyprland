@@ -57,7 +57,7 @@ PanelWindow {
             onClicked: fenetre.menu = ""
         }
 
-        // Survol suivi par toute la surface, que le masque limite déjà à la bande ou au dock (comme la barre en plein écran)
+        // Survol suivi par toute la surface, que le masque limite déjà à la bande ou au dock (comme la pastille en plein écran)
         HoverHandler {
             onHoveredChanged: hovered ? (sortie.stop(), fenetre.survole = true) : sortie.restart()
         }
@@ -87,7 +87,7 @@ PanelWindow {
         Item {
             id: dock
             anchors.fill: parent
-            // Part et revient en 250 ms sans rebond, comme la barre
+            // Part et revient en 250 ms sans rebond, comme la pastille
             property real decalage: fenetre.montre ? 0 : fenetre.hauteur + fenetre.marge + 4
             Behavior on decalage {
                 NumberAnimation {

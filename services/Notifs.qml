@@ -6,8 +6,8 @@ import Quickshell.Services.Notifications
 import qs
 
 // Serveur de notifications freedesktop.
-// - Normale : bulle 5 s, puis rangée dans les non lues (point accent).
-// - Critique : bulle accent qui reste jusqu'à sa fermeture par l'appli ; passe outre « Ne pas déranger ».
+// - Normale : bulle de quelques secondes, puis rangée dans les non lues (point accent).
+// - Critique : bulle accent qui reste jusqu'à sa fermeture par l'appli ; sa croix la range dans la pastille (point allumé) ; passe outre « Ne pas déranger ».
 // - Batterie critique : alerte interne, tant que le chargeur n'est pas branché.
 Singleton {
     id: root
@@ -45,7 +45,17 @@ Singleton {
     onRecuesChanged: sauver()
     onVuesAChanged: sauver()
 
-    readonly property bool point: Energie.critique || liste.some(n => (recues[n.id] ?? 0) > vuesA && !bulles.includes(n.id))
+    // Allumé pour les nouvelles, et tant qu'une urgence n'est pas réglée
+    readonly property bool point: Energie.critique || liste.some(n => !bulles.includes(n.id) && (critique(n) || (recues[n.id] ?? 0) > vuesA))
+
+    // Bulle de batterie rangée par sa croix ; elle revient à la prochaine alerte
+    property bool batterieRangee: false
+    Connections {
+        target: Energie
+        function onCritiqueChanged() {
+            root.batterieRangee = false;
+        }
+    }
 
     function critique(n) {
         return n.urgency === NotificationUrgency.Critical;
