@@ -14,7 +14,7 @@ https://github.com/user-attachments/assets/e8203f8c-aa97-4cd7-a83f-d8668cd39205
 This is my *omakase* desktop shell: an opinionated, ready-to-use setup where every choice is already made,
 so you can stop configuring and start working.
 
-A desktop is about your windows first. The shell stays out of the way: a thin top bar or a tiny pill,
+A desktop is about your windows first. The shell stays out of the way: a tiny pill at the top,
 gone in fullscreen, and a dock that only rises when you reach for it. When you need it, it's there,
 polished and predictable.
 
@@ -25,13 +25,14 @@ and colors pulled from your wallpaper.
 
 ## Features
 
-- **A 28 px top bar, or a pill** (right-click the clock) that morphs into a panel: notifications, quick settings, media.
-- **Fullscreen mode** (`Super+Z`): nothing left on screen, the bar comes back at the top edge.
+- **A pill** with the time, that morphs into a panel: notifications, quick settings, media.
+- **Fullscreen mode** (`Super+Z`, or right-click the pill): nothing left on screen, the pill comes back at the top edge.
 - **GNOME-style quick settings**: volume, brightness, Wi-Fi, Bluetooth, power profiles, caffeine…
-- **Quiet notifications**: a bubble, then a dot next to the clock.
-- **App launcher** (`Super+D`), **clipboard history and emoji picker** (`Super+V`), **screenshot and screen recording** (`Print`).
+- **Quiet notifications**: a bubble you can always close, then a dot next to the clock.
+- **App launcher** (`Super+D`) with an app grid: docked, most used, then everything by category.
+- **Clipboard history and emoji picker** (`Super+V`), **screenshot and screen recording** (`Print`).
 - **Auto-hiding dock**, **MPRIS media player**, **lock screen**, matching **greetd login screen**.
-- **Shell settings**: a window to pick the wallpaper and its folder, and to choose whether the colours follow it.
+- **Shell settings**: one window for the wallpaper, colors, pill, dock, launcher, notifications, lock, login screen and updates.
 - **Update assistant**: locks Hyprland, Quickshell, matugen and Papirus in dnf, updates them one by one, tests the shell and rolls back what breaks it.
 - Material You colors from the wallpaper (matugen), dark / mixed / light themes, multi-monitor, full keyboard navigation.
 

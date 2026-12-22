@@ -13,7 +13,7 @@ Liste des fenêtres : `ToplevelManager` de Quickshell (wlr-foreign-toplevel) (ap
 - ◇ Corbeille (pleine / vide, clic = ouvrir, glisser un fichier dessus = jeter) (Dash to Dock, Plank, macOS).
 - ◇ Volumes montés et clés USB, avec bouton Éjecter (Dash to Dock, macOS).
 - ◇ Piles de dossiers (Téléchargements, etc.) qui s'ouvrent en éventail ou en grille (macOS « Stacks », Dash2Dock).
-- ✗ Docklets / widgets (horloge, CPU, météo) (Plank, Dash2Dock) : déjà dans la barre, et « pas de widgets de bureau ».
+- ✗ Docklets / widgets (horloge, CPU, météo) (Plank, Dash2Dock) : déjà dans la pastille, et « pas de widgets de bureau ».
 
 ## 2. Indicateurs sur les icônes
 - ★ Point sous une appli ouverte ; plusieurs points (jusqu'à 3-4) pour plusieurs fenêtres (Dash to Dock) ; appli active mise en valeur (pilule à l'accent, comme les espaces de travail).
@@ -48,12 +48,12 @@ Liste des fenêtres : `ToplevelManager` de Quickshell (wlr-foreign-toplevel) (ap
 
 ## 6. Affichage et masquage
 - ★ Masquage intelligent (« intellihide », Dash to Dock, Plank) : visible tant qu'aucune fenêtre ne le recouvre, sinon caché ; revient quand la souris touche le bord bas.
-- ★ Caché en plein écran (comme la barre), revient au bord bas.
+- ★ Caché en plein écran (comme la pastille), revient au bord bas.
 - ◇ Masquage automatique pur (macOS) avec délai réglable ; raccourci pour l'afficher/cacher (macOS Opt+Cmd+D, nwg-dock signaux).
 - ◇ Réservé (zone exclusive, les fenêtres ne passent jamais dessous).
 - ★ Un dock par écran, ou seulement sur l'écran principal (macOS, Dash to Dock) ; option « applis de cet écran / de cet espace seulement » (Dash to Dock « isoler »).
 - ◇ Position : bas (défaut), gauche, droite (macOS, Dash to Dock).
-- ◇ Mode « panneau » étiré bord à bord (Dash to Dock, Dash2Dock) : non, la barre existe.
+- ◇ Mode « panneau » étiré bord à bord (Dash to Dock, Dash2Dock) : non.
 
 ## 7. Apparence
 - ★ Taille des icônes réglable (macOS, Dash to Dock) ; rétrécit automatiquement quand il y a trop d'applis.

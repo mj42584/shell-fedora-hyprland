@@ -7,7 +7,7 @@ Cible : **Hyprland 0.55 ou plus, config en Lua** (dispatchers `hl.dsp.…`). L'a
 | | Hyprland |
 |---|---|
 | Espaces de travail | `Hyprland.workspaces` (espaces spéciaux masqués) |
-| Écart de 8 px sous la barre | `gaps_out` + `border_size` de `hyprland.lua` |
+| Écart de 8 px sous la pastille | `gaps_out` + `border_size` de `hyprland.lua` |
 | Bordure à l'accent | `hyprctl eval` au démarrage, au changement d'accent et après chaque rechargement |
 | Capture d'écran, Fenêtre | `hyprctl activewindow` + `grim` |
 | Se déconnecter | `hl.dsp.exit()` |
@@ -22,14 +22,17 @@ Cible : **Hyprland 0.55 ou plus, config en Lua** (dispatchers `hl.dsp.…`). L'a
 
 - `require("shell-fedora-niri")` (lien `~/.config/hypr/shell-fedora-niri.lua` vers le dépôt) ;
 - le contenu de [`hyprland/demarrage.lua`](../hyprland/demarrage.lua), si aucun `.lua` de `~/.config/hypr` ne lance déjà le shell :
-  lancement du shell, presse-papiers, verrouillage automatique, agent polkit et raccourcis. Il remplace les raccourcis déjà posés
+  lancement du shell, presse-papiers, agent polkit et raccourcis. Il remplace les raccourcis déjà posés
   sur ces touches (`Super+D`, `Super+V`, `Super+Z`, `Impr. écran`, luminosité, touches média). À la main : copier ce fichier à la fin de `hyprland.lua`.
+
+Le verrouillage et la veille automatiques sont dans le shell (il lance `swayidle`) et se règlent dans ses paramètres :
+`install.sh` met en commentaire l'ancienne ligne `swayidle` de `hyprland.lua`.
 
 Les touches volume restent sur `wpctl` (l'OSD suit tout seul).
 
 ## À retirer
 
-- `hyprpaper`, `hyprlock`, `hypridle`, `waybar`, `mako`… : fond, verrouillage, barre et notifications sont dans le shell.
+- `hyprpaper`, `hyprlock`, `hypridle`, `waybar`, `mako`… : fond, verrouillage, pastille et notifications sont dans le shell.
 
 ## Colonnes défilantes et espaces empilés verticalement
 
@@ -69,5 +72,5 @@ Le bouton batterie ouvre la page Énergie du shell (modes d'alimentation).
 
 ## Facultatif
 
-- `decoration = { rounding = 12 }` : l'arrondi des fenêtres de la maquette. Le centre de contrôle prend `12 + border_size`.
+- `decoration = { rounding = 12 }` : l'arrondi des fenêtres de la maquette.
 - `gaps_out` est lu dans `hyprland.lua` seulement ; si la config est découpée en plusieurs fichiers, l'écart peut être faux.

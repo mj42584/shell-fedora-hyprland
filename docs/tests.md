@@ -9,98 +9,83 @@ Le shell se recharge tout seul quand un fichier `.qml` change.
 `WAYLAND_DISPLAY=wayland-1 qs -c shell-fedora-niri -d` et `WAYLAND_DISPLAY=wayland-1 qs -c shell-fedora-niri ipc call verrou verrouiller`,
 revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 
-## 1. Barre complète
-- [ ] Barre de 28 px en haut de chaque écran ; 8 px entre la barre et les fenêtres.
-- [ ] Au lancement du shell, la barre descend depuis le haut (plus d’apparition de gauche à droite).
-- [ ] Points des espaces de travail à gauche : l'ancienne pilule rétrécit pendant que la nouvelle s'étire, pendant le changement d'espace ; un clic change d'espace.
-- [ ] Date et heure au centre, à l'heure, en français (« lun. 14 déc. 15:48 »).
-- [ ] Pilule Wi-Fi / son / batterie à droite, avec le pourcentage juste.
-- [ ] Survol de chaque zone (espaces, heure, pilule) : fond en pilule ; il reste allumé tant que son panneau est ouvert.
-- [ ] Ne pas déranger : cloche barrée à côté de l'heure, à la place du point.
+## 1. Pastille et plein écran
+- [ ] Une pastille par écran, en haut au centre : 8 px au-dessus, 8 px au-dessous jusqu'aux fenêtres. Au lancement, elle descend depuis le haut.
+- [ ] Elle montre l'heure, le témoin orange, la tasse, le point (ou la cloche barrée en Ne pas déranger) ; sa largeur s'adapte.
+- [ ] Survol 400 ms, ou clic : elle s'étire en panneau (ressort). Ouverte au survol, elle se referme 300 ms après la sortie, sauf si on a cliqué. Second clic, Échap ou clic à côté : elle se ferme.
+- [ ] Clic droit, ou clic du milieu (tap à trois doigts) : plein écran, et retour ; rien ne se rouvre tant que la souris n'est pas sortie.
+- [ ] `Super+Z` : la pastille part et les fenêtres montent ; souris au bord haut : elle revient et repousse les fenêtres,
+      puis repart 400 ms après la sortie ; bulles et OSD toujours visibles ; second `Super+Z` : retour normal. Le mode est gardé au redémarrage.
+- [ ] En-tête fixe batterie | date + heure | ⚙ ⏻ ; le menu ⏻ s'ouvre et ses lignes marchent (Verrouiller, Mettre en veille, Redémarrer…, Éteindre… avec compte à rebours et Annuler, Se déconnecter…) ; Échap le ferme d'abord.
+- [ ] Molette, puis deux doigts : le contenu suit, se cale sur une page avec un léger rebond ; petit geste = 1 page, grand = 2 ; pas de saut de deux pages avec un cran de molette.
+- [ ] La liste des notifications défile d'abord ; en bout de liste, la molette change de page.
+- [ ] Dans une sous-page des Réglages (Wi-Fi…), ni molette ni ↑ ↓ ne changent de page ; les points disparaissent.
+- [ ] Page à l'ouverture : nouvelle notification → Notifications ; musique en cours sans rien de neuf → Lecture ; rien → Réglages ; rouverte dans les 30 s → la dernière page.
+- [ ] Page Lecture : pochette, ⏮ ⏯ ⏭, progression, volume du lecteur, « Sortie son » ouvre la sous-page des Réglages ; deux lecteurs → choix en bas.
 - [ ] Toutes les icônes sont celles de Papirus (Papirus-Dark en sombre et mixte, Papirus en clair).
 - [ ] Bordure de la fenêtre active à la couleur de l'accent (posée par `hyprctl eval`).
 
-## 2. Centre de contrôle (clic sur la pilule)
-- [ ] Clic : il s'ouvre. Survol 400 ms : il s'ouvre aussi, et se referme 300 ms après la sortie de la pilule et du panneau ; un clic sur la pilule pendant le survol le garde ouvert.
-- [ ] Pareil sur l'heure (notifications) et sur la pastille ; après un clic droit (bascule), rien ne se rouvre avant d'avoir quitté la zone.
-- [ ] Un second clic sur la pilule, Échap ou un clic à côté le ferme.
-- [ ] Batterie à gauche ; Capture, Paramètres, Verrouiller, Éteindre à droite.
+## 2. Réglages rapides (page de la pastille)
 - [ ] Curseur de volume (et muet) ; flèche → sous-page Sortie son : changer de sortie marche.
 - [ ] Curseur du micro visible seulement quand une appli l'utilise.
 - [ ] Curseur de luminosité (portable uniquement).
 - [ ] 8 tuiles : Wi-Fi, Bluetooth, Énergie (sous-titre Performance / Équilibré / Économie), Éclairage nocturne, Style sombre, Ne pas déranger, Mode avion, Anti-veille.
 - [ ] Anti-veille : l'icône tasse s'affiche (sinon changer le nom dans `Icone.qml`) ; clic : coché, « Activé » ;
       flèche → sous-page des durées, « 30 minutes » : coché, on reste sur la sous-page ; sous-titre « 30 min » qui décompte, puis il se décoche tout seul ;
-      actif : tasse à droite de l'heure (barre) et dans la pastille, qui s'élargit ;
+      actif : tasse dans la pastille, qui s'élargit ;
       actif, `systemd-inhibit --list` montre « shell-fedora-niri » ; plus de verrouillage après 5 min ;
       le bouton Mettre en veille marche toujours.
-- [ ] Flèche de Wi-Fi, Bluetooth, Énergie, bouton Éteindre : sous-page qui glisse et remplace le panneau (pas plus haute que la vue principale, réduite à son contenu, sans espace vide) ;
+- [ ] Flèche de Wi-Fi, Bluetooth, Énergie : sous-page en fondu qui remplace la page (pas plus haute que la vue principale, réduite à son contenu, sans espace vide) ;
       retour par ‹ ou Échap ; interrupteur Wi-Fi / Bluetooth ; liste défilante, l'élément actif en tête et coché ; lien « Paramètres … ».
 - [ ] Wi-Fi : connexion à un réseau connu ; Bluetooth : connexion du casque.
-- [ ] Éteindre : Mettre en veille, Redémarrer…, Éteindre… (dialogue + compte à rebours, Annuler), Se déconnecter….
 - [ ] Navigation au clavier (Tab) : anneau accent seulement au clavier, jamais au clic.
 
 ## 3. Notifications
 - [ ] `notify-send "Test" "Bonjour"` : bulle en haut à droite 5 s, puis un point accent près de l'heure.
-- [ ] En pastille et en plein écran, la bulle monte de la hauteur de la barre (16 px sous le bord de l’écran).
-- [ ] Clic sur l'heure : non lues + calendrier ; le point s'éteint ; Tout effacer ; croix d'une notification.
-- [ ] `notify-send -u critical "Urgent" "Reste affichée"` : bulle accent qui reste.
+- [ ] La croix est toujours là, sans survol ; elle ferme la bulle et la notification n'est plus dans la liste. En plein écran, la bulle monte (16 px sous le bord).
+- [ ] Page Notifications : non lues + calendrier ; le point s'éteint ; une croix par notification ; « Tout effacer ».
+- [ ] `notify-send -u critical "Urgent" "Reste affichée"` : bulle accent qui reste ; sa croix la range dans la pastille, le point reste allumé.
 - [ ] Ne pas déranger : plus de bulle normale, l'urgente passe quand même.
-- [ ] Batterie ≤ 5 % sur batterie : bulle « Batterie très faible » qui part au branchement du chargeur.
+- [ ] Batterie ≤ 5 % sur batterie : bulle « Batterie presque vide » qui part au branchement du chargeur.
 
 ## 4. OSD et lanceur
 - [ ] Touches volume : pilule en bas au centre, disparaît après 1,5 s ; muet affiche « Muet ».
 - [ ] Touches luminosité : idem.
-- [ ] `Super+D` : champ seul ; taper « fi » : Applications puis Fichiers ; ↑↓, Entrée, Échap.
-- [ ] Impr. écran (ou Capture dans le centre de contrôle) : écran assombri autour de la zone, barre d'outils sur une ligne en bas au centre ; ← / →, V, T, C, P, Entrée, Échap.
+- [ ] `Super+D` : la grille (applis du dock, souvent utilisées après quelques lancements, puis toutes) ; ↑ ↓ ← →, Entrée ; la liste défile avec le choix.
+- [ ] Tab, Maj+Tab ou un clic : catégories. Signaler une appli mal classée.
+- [ ] Taper « fi » : Applications puis Fichiers ; « editeur » trouve « Éditeur de texte » ; Échap efface, puis ferme.
+- [ ] ⚙ du lanceur : ouvre ses paramètres.
+- [ ] Impr. écran : écran assombri autour de la zone, barre d'outils sur une ligne en bas au centre ; ← / →, V, T, C, P, Entrée, Échap.
 - [ ] Zone : tirer un coin ou un bord la redimensionne, l'intérieur la déplace, ailleurs on en trace une nouvelle ; un simple clic la garde.
 - [ ] Image (zone, écran, fenêtre) : ni l'outil ni le voile dans l'image ; presse-papiers, Images › Screenshots, nom « Capture d’écran du … » (fenêtre comprise) ; un clic sur la notification ouvre l'image.
-- [ ] Vidéo : Fenêtre grisée ; compte à rebours 3, 2, 1 ; pilule avec la durée en bas ; arrêt (bouton ou Impr. écran) → fichier lisible dans Vidéos › Screencasts ; témoin orange de partage d'écran dans la barre pendant l'enregistrement ; un clic sur la notification ouvre la vidéo.
+- [ ] Vidéo : Fenêtre grisée ; compte à rebours 3, 2, 1 ; pilule avec la durée en bas ; arrêt (bouton ou Impr. écran) → fichier lisible dans Vidéos › Screencasts ; témoin orange de partage d'écran dans la pastille pendant l'enregistrement ; un clic sur la notification ouvre la vidéo.
 - [ ] Son : micro seul, son du PC seul, les deux, aucun ; après l'arrêt, plus de sortie « Capture » dans `pactl list short sinks`.
 - [ ] Texte : une zone avec du texte → collé tel quel ailleurs ; une zone sans texte → « Aucun texte trouvé ».
 - [ ] Pipette : viseur, un clic sur un pixel → « #rrggbb » dans le presse-papiers ; Échap annule.
 - [ ] Animations : fond accent qui glisse, éclair après une capture, chiffres du compte à rebours, point qui pulse.
 
-## 5. Pastille et plein écran
-- [ ] Clic droit sur l'heure de la barre : bascule animée barre → pastille ; les fenêtres suivent. Clic droit sur la pastille : retour à la barre.
-- [ ] Clic du milieu (ou tap à trois doigts) sur l'heure ou la pastille : plein écran ; pareil pour en sortir quand la barre est revenue.
-- [ ] Panneau ouvert pendant la bascule : il se ferme d'abord, puis la barre change ; il ne se rouvre pas tant que la souris ne sort pas.
-- [ ] Le choix reste après `qs` relancé (`~/.config/shell-fedora-niri/config.json`).
-- [ ] Pastille : 8 px au-dessus et 8 px au-dessous jusqu'aux fenêtres.
-- [ ] Pastille ouverte (pages verticales) : en-tête fixe batterie | date + heure | ⏻ ; le menu ⏻ s'ouvre et ses lignes marchent ; Échap le ferme d'abord.
-- [ ] Molette, puis deux doigts : le contenu suit, se cale sur une page avec un léger rebond ; petit geste = 1 page, grand = 2 ; pas de saut de deux pages avec un cran de molette.
-- [ ] La liste des notifications défile d'abord (fondu en haut / en bas, pas de barre) ; en bout de liste, la molette change de page.
-- [ ] Dans une sous-page des Réglages (Wi-Fi…), ni molette ni ↑ ↓ ne changent de page ; les points disparaissent.
-- [ ] Page à l'ouverture : nouvelle notification → Notifications ; musique en cours sans rien de neuf → Lecture ; rien → Réglages ; rouverte dans les 30 s → la dernière page.
-- [ ] Page Lecture : pochette, ⏮ ⏯ ⏭, progression, volume du lecteur, « Sortie son » ouvre la sous-page des Réglages ; deux lecteurs → choix en bas.
-- [ ] Elle montre l'heure, le témoin, le point (ou la cloche) ; sa largeur s'adapte.
-- [ ] Clic gauche : elle s'étire en panneau (ressort), l'heure reste en haut ; onglet Notifications s'il y a des non lues, sinon Réglages.
-- [ ] Onglets au clic ou avec ← → ; le contenu glisse et la hauteur suit ; sous-pages aussi dans Réglages ; Échap.
-- [ ] `Super+Z` : la barre (ou la pastille) part et les fenêtres montent ; souris au bord haut : elle revient et repousse les fenêtres,
-      puis repart 400 ms après la sortie ; bulles et OSD toujours visibles ; second `Super+Z` : retour normal.
-
-## 6. Finitions
+## 5. Finitions
 - [ ] Verrouillage : bouton Verrouiller → le fond d'écran seul (rien ne s'affiche tant qu'on ne bouge pas la souris).
 - [ ] Bouger la souris : la pastille descend avec le cadenas ; 10 s sans rien (ou Échap) : elle remonte.
 - [ ] Taper sans bouger la souris : la pastille descend et le premier caractère est déjà un point.
 - [ ] L'œil affiche / masque le mot de passe ; en tapant vite, il reste entier à droite pendant l'élargissement.
-- [ ] Verr. Maj : la flèche apparaît après les points (sinon : `ls /sys/class/leds/` montre-t-il un `…::capslock` ?).
+- [ ] Verr. Maj actif : un rond orange à côté du cadenas dès le réveil, puis avant l'œil pendant la saisie ; il part quand on l'éteint.
 - [ ] Mot de passe faux : vibration, points à l'accent, puis effacés ; juste : le cadenas s'ouvre, puis le bureau.
-- [ ] Verrouiller (menu ou centre de contrôle) : la barre remonte et le fond recouvre les fenêtres en fondu, puis l'écran verrouillé, sans à-coup.
-- [ ] Déverrouiller : le fond s'efface sur les fenêtres et la barre redescend ; en pastille, la pastille reste en place.
+- [ ] Verrouiller (menu ⏻) : la pastille remonte et le fond recouvre les fenêtres en fondu, puis l'écran verrouillé, sans à-coup.
+- [ ] Déverrouiller : le fond s'efface sur les fenêtres, la pastille reste en place.
 - [ ] En tapant vite, la pastille s'élargit d'un seul mouvement (pas d'à-coups).
 - [ ] Icônes Papirus présentes : `changes-prevent`, `changes-allow`, `view-reveal`, `view-conceal` (symboliques).
-- [ ] Après 5 min sans rien toucher, l'écran se verrouille (swayidle), sauf si l'anti-veille est actif.
+- [ ] Après 5 min sans rien toucher, l'écran se verrouille (`pgrep -a swayidle` : un seul), sauf si l'anti-veille est actif ; il est aussi verrouillé au réveil après une mise en veille.
 - [ ] `pkexec true` : la fenêtre de mot de passe de hyprpolkitagent s'ouvre.
 - [ ] Témoins : orange près de l'heure pendant un appel micro, la caméra, un partage d'écran.
-- [ ] Deux écrans : une barre chacun ; bulles, OSD et lanceur sur l'écran qui a le focus.
+- [ ] Deux écrans : une pastille chacun ; bulles, OSD et lanceur sur l'écran qui a le focus.
 - [ ] Fond d'écran : au démarrage la lune (ou le fond choisi) apparaît en fondu, swaybg n'est plus lancé ;
       dans le lanceur, « fond d'écran » ou « wallpaper » : rubrique Wallpaper sous Fichiers, tout `~/Pictures/Wallpapers` avec miniatures ;
       survol ou flèches ; en pied « Ctrl+W Définir comme fond d'écran » ; Ctrl+W change le fond en fondu, le lanceur reste ouvert,
       puis l'accent suit (matugen) ; ↵ ouvre l'image ; le fond suit au verrouillage.
 - [ ] matugen : générer `couleurs.json` (voir `matugen/README.md`) ; l'accent et les fonds suivent.
 
-## 7. Presse-papiers, émojis et caractères (`Super+V`)
+## 6. Presse-papiers, émojis et caractères (`Super+V`)
 - [ ] Copier deux textes et une image (capture d'écran), puis `Super+V` : panneau centré, onglet Presse-papiers,
       le plus récent en haut, l'image en miniature.
 - [ ] ↑↓ puis ↵ (ou clic) : le panneau se ferme et l'élément est collé dans la fenêtre active (wtype) ;
@@ -115,16 +100,16 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Dans un terminal (Ctrl+Maj+V pour coller), les émojis et caractères s'insèrent bien ; l'historique
       se colle avec Ctrl+V : noter si le terminal ne le prend pas.
 
-## 8. Lecteur multimédia (MPRIS)
-- [ ] Lancer une musique (Spotify, Firefox, VLC…) : une carte « Lecture en cours » apparaît en tête du panneau de l'heure, au-dessus des notifications (en pastille : la page Lecture).
+## 7. Lecteur multimédia (MPRIS)
+- [ ] Lancer une musique (Spotify, Firefox, VLC…) : la page Lecture apparaît dans la pastille.
 - [ ] Pochette, titre, artiste justes ; sans pochette, une note de musique.
 - [ ] ⏯ met en pause et reprend ; ⏭ passe au suivant ; ⏮ revient au début après 3 s, sinon au morceau précédent.
 - [ ] La barre de progression avance chaque seconde ; un clic dessus déplace la lecture (si le lecteur le permet). Radio sans durée : pas de barre.
-- [ ] En pause, la carte reste ; l'appli fermée, la carte disparaît.
+- [ ] En pause, la page reste ; l'appli fermée, elle disparaît.
 - [ ] Touches Lecture/Pause, Suivant, Précédent, Arrêt du clavier (aussi écran verrouillé). Si rien ne se passe : un raccourci de la config Hyprland ne prend-il pas déjà ces touches (`playerctl`) ?
-- [ ] Deux lecteurs : la carte suit celui qui joue.
+- [ ] Deux lecteurs : la page suit celui qui joue.
 
-## 9. Dock
+## 8. Dock
 - [ ] Au démarrage, pas de dock : la souris tout en bas, au centre, le fait monter ; il repart 400 ms après qu'elle l'a quitté.
 - [ ] Firefox, Fichiers et Terminal (Ptyxis) sont épinglés ; une appli ouverte non épinglée s'ajoute après un trait ; le bouton à neuf points ouvre le lanceur.
 - [ ] Points sous les applis ouvertes (un par fenêtre, 3 au plus), pilule accent sous l'appli active ; l'icône pulse entre le clic et l'ouverture.
@@ -133,7 +118,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Lanceur : taper « thun », Ctrl+D épingle Thunderbird (aide en pied « Épingler au dock ») ; la ligne affiche « Dans le dock » ; Ctrl+D de nouveau le retire. Les épingles restent après un redémarrage du shell.
 - [ ] Deux écrans : un dock par écran.
 
-## 10. Assistant de mise à jour
+## 9. Assistant de mise à jour
 Après un `git pull`, relancer `install.sh` une fois (commande `shell-maj`, entrée du lanceur).
 - [ ] Lanceur : « Mises à jour du shell » ouvre les paramètres du shell à la page « Mises à jour » ; Échap ferme la fenêtre.
 - [ ] `shell-maj` dans un terminal : les cinq briques avec leur version (sinon : dire laquelle manque).
@@ -144,14 +129,27 @@ Après un `git pull`, relancer `install.sh` une fois (commande `shell-maj`, entr
 - [ ] Mise à jour de Hyprland : après la reconnexion, « Vue d'ensemble à recompiler » s'affiche ; son bouton ouvre un terminal, et `Super+O` remarche.
 - [ ] Fermer la session n'est pas nécessaire pour les autres briques.
 
-## 11. Paramètres du shell : fond d'écran
+## 10. Paramètres du shell
 Après un `git pull`, relancer `install.sh` une fois (zenity, entrée du lanceur), puis fermer et rouvrir la session.
 - [ ] La roue dentée de la pastille ouverte, à gauche de ⏻, ferme la pastille et ouvre une fenêtre flottante au centre ; pareil avec « Paramètres du shell » dans le lanceur.
 - [ ] Un clic sur une image change le fond et les couleurs du shell ; la coche suit.
 - [ ] « Choisir une image… » ouvre le sélecteur de fichiers ; une image hors du dossier devient le fond et apparaît en tête de la grille.
 - [ ] « Changer… » : la grille montre les images du nouveau dossier, le lanceur (« wallpaper ») aussi.
 - [ ] « Adapter les couleurs au fond » éteint : le shell reprend le corail et les panneaux d'origine, et changer de fond ne touche plus aux couleurs ; rallumé, elles reviennent.
-- [ ] Après un redémarrage de la session, le fond, le dossier et ce réglage sont gardés.
+- [ ] Couleurs : les trois thèmes ; accent au choix quand il ne suit pas le fond.
+- [ ] Pastille : « Clavier seulement » en plein écran : le bord haut ne fait plus rien, `Super+Z` la ramène ; délai du survol ; première page.
+- [ ] Dock : « Toujours visible » laisse 8 px entre les fenêtres et lui ; taille ; premier écran seulement ; avancer et retirer une appli.
+- [ ] Notifications : durée, et position sous la pastille.
+- [ ] Verrouillage après 2 minutes : `pgrep -a swayidle` montre `timeout 120` ; mise en veille après 15 minutes.
+- [ ] Raccourcis : « Ouvrir le fichier » ouvre `hyprland.lua`.
+- [ ] Après un redémarrage de la session, tous ces réglages sont gardés.
+
+## 11. Écran de connexion
+D'abord sans rien installer : `outils/essai-greeter.sh` (mot de passe `test`), puis `greeter/installer.sh`.
+- [ ] La carte en haut au centre : session, date et heure, ⏻, photo, nom, mot de passe ; les deux menus s'ouvrent.
+- [ ] Mauvais mot de passe : bord rouge, le champ tremble. Verr. Maj : flèche orange. L'œil montre le mot de passe.
+- [ ] Bon mot de passe : la carte redevient pastille, fondu au noir, puis la session.
+- [ ] Paramètres › Écran de connexion : changer la photo et la session par défaut, visibles à la connexion suivante.
 
 ## À me signaler
 Les messages `WARN` ou `ERROR` du terminal, et une capture de ce qui ne ressemble pas à la maquette.

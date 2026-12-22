@@ -11,7 +11,8 @@ PanelWindow {
     id: fenetre
 
     screen: Etat.ecranActif
-    visible: !Etat.verrouille && (Notifs.bulles.length > 0 || batterie.visible)
+    // Pas de bulle quand la liste ouverte montre déjà les notifications
+    visible: !Etat.verrouille && Etat.panneau !== "notifs" && (Notifs.bulles.length > 0 || batterie.visible)
 
     anchors {
         top: true

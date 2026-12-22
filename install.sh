@@ -95,7 +95,7 @@ Icon=$5
 Exec=$QS ipc call $6
 EOF
 }
-lanceur parametres "Paramètres du shell" "Fond d'écran, couleurs et mises à jour du shell" "settings;wallpaper;theme;" preferences-desktop-wallpaper "parametres ouvrir"
+lanceur parametres "Paramètres du shell" "Fond d'écran, couleurs, pastille, dock, lanceur, notifications, verrouillage" "settings;wallpaper;theme;" preferences-desktop-wallpaper "parametres ouvrir"
 lanceur maj "Mises à jour du shell" "Mettre à jour le shell, Hyprland, Quickshell, matugen et Papirus sans rien casser" "update;maj;hyprland;quickshell;versionlock;" system-software-update "maj ouvrir"
 note "lanceur : « Paramètres du shell » et « Mises à jour du shell » ; terminal : shell-maj"
 
