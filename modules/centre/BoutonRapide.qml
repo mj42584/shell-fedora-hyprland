@@ -45,9 +45,7 @@ Item {
                 return principal.hovered ? Qt.tint(c, Theme.survol) : c;
             }
             Behavior on color {
-                ColorAnimation {
-                    duration: 120
-                }
+                AnimCouleur {}
             }
             AnneauFocus {
                 cible: principal
@@ -111,6 +109,9 @@ Item {
             color: {
                 const c = root.coche ? Theme.accentClair : Theme.fleche;
                 return fleche.hovered ? Qt.tint(c, Theme.survol) : c;
+            }
+            Behavior on color {
+                AnimCouleur {}
             }
             AnneauFocus {
                 cible: fleche

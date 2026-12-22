@@ -23,7 +23,12 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     readonly property int haut: Etat.pleinEcran ? Theme.espace.l : 2 * Theme.ecartHaut + Theme.hauteurPastille + Theme.espace.s
     implicitWidth: marge + 360 + (centrees ? marge : Theme.espace.m)
-    implicitHeight: Math.max(1, colonne.height + haut + marge)
+    // Hauteur fixe : si la surface grandissait avec les bulles, Hyprland étirait son image un instant et les bulles s'écrasaient.
+    // Seules les bulles prennent la souris.
+    implicitHeight: screen?.height ?? 1
+    mask: Region {
+        item: colonne
+    }
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "shell-fedora-niri-bulles"
@@ -37,16 +42,28 @@ PanelWindow {
         y: fenetre.haut
         width: 360
         spacing: Theme.espace.s
+        // Une bulle arrive ou part : les autres glissent à leur place
+        move: Transition {
+            Anim {
+                property: "y"
+            }
+        }
 
         CarteBatterie {
             id: batterie
             width: 360
             bulle: true
-            visible: Energie.critique && !Notifs.batterieRangee
+            opacity: Energie.critique && !Notifs.batterieRangee ? 1 : 0
+            visible: opacity > 0
+            Fondu on opacity {}
         }
 
         Repeater {
-            model: Notifs.bulles.map(id => Notifs.liste.find(n => n.id === id)).filter(n => n)
+            // ScriptModel : une nouvelle bulle s'ajoute aux autres ; avec un simple tableau, toutes étaient recréées
+            // (entrée rejouée et durée remise à zéro)
+            model: ScriptModel {
+                values: Notifs.bulles.map(id => Notifs.liste.find(n => n.id === id)).filter(n => n)
+            }
 
             Bulle {
                 required property var modelData

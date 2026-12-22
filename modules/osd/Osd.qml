@@ -79,15 +79,9 @@ PanelWindow {
         border.color: Theme.panneauBordure
         opacity: fenetre.montre ? 1 : 0
 
-        Behavior on opacity {
-            Anim {
-                ouverture: fenetre.montre
-            }
-        }
-        Behavior on y {
-            Anim {
-                ouverture: fenetre.montre
-            }
+        Fondu on opacity {}
+        Fondu on y {
+            ouverture: targetValue === fenetre.marge
         }
 
         Icone {
@@ -117,7 +111,8 @@ PanelWindow {
                 opacity: fenetre.muet ? 0.5 : 1
                 Behavior on width {
                     NumberAnimation {
-                        duration: 100
+                        duration: Theme.dureeEtat
+                        easing.type: Easing.OutCubic
                     }
                 }
             }

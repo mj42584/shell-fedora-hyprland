@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 import qs.services
+import qs.composants
 
 // Point accent : des notifications sont arrivées depuis la dernière ouverture du panneau
 Rectangle {
@@ -11,9 +12,6 @@ Rectangle {
     scale: Notifs.point ? 1 : 0
     visible: scale > 0
     Behavior on scale {
-        NumberAnimation {
-            duration: 400
-            easing.type: Easing.OutBack
-        }
+        Ressort {}
     }
 }

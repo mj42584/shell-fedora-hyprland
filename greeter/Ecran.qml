@@ -29,11 +29,7 @@ Item {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         opacity: status === Image.Ready ? 1 : 0
-        Behavior on opacity {
-            NumberAnimation {
-                duration: 400
-            }
-        }
+        Fondu on opacity {}
     }
 
     // Un clic à côté referme le menu
@@ -93,22 +89,17 @@ Item {
             // Coupé pendant la fermeture seulement : les menus peuvent dépasser de la carte
             clip: !root.carte
 
-            component Fermeture: NumberAnimation {
-                duration: 500
-                easing.type: Easing.OutBack
-                easing.overshoot: 0.75
-            }
             Behavior on y {
-                Fermeture {}
+                Ressort {}
             }
             Behavior on width {
-                Fermeture {}
+                Ressort {}
             }
             Behavior on height {
-                Fermeture {}
+                Ressort {}
             }
             Behavior on radius {
-                Fermeture {}
+                Ressort {}
             }
 
             MouseArea {
@@ -141,11 +132,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: opacity > 0
                 opacity: root.carte ? 1 : 0
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: Theme.dureeFermer
-                    }
-                }
+                Fondu on opacity {}
 
                 // La session qui sera lancée
                 Bouton {
@@ -292,13 +279,9 @@ Item {
                             champ.champ.forceActiveFocus();
                         }
                     }
-                    SequentialAnimation {
+                    Vibration {
                         id: secousse
-                        NumberAnimation { target: tremblement; property: "x"; to: -10; duration: 50; easing.type: Easing.OutQuad }
-                        NumberAnimation { target: tremblement; property: "x"; to: 8; duration: 70; easing.type: Easing.InOutQuad }
-                        NumberAnimation { target: tremblement; property: "x"; to: -5; duration: 70; easing.type: Easing.InOutQuad }
-                        NumberAnimation { target: tremblement; property: "x"; to: 2; duration: 60; easing.type: Easing.InOutQuad }
-                        NumberAnimation { target: tremblement; property: "x"; to: 0; duration: 50; easing.type: Easing.OutQuad }
+                        cible: tremblement
                     }
                 }
 
@@ -363,11 +346,7 @@ Item {
         height: lignes.height + 12
         opacity: ouvert ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity {
-            NumberAnimation {
-                duration: menu.ouvert ? Theme.dureeOuvrir : Theme.dureeFermer
-            }
-        }
+        Fondu on opacity {}
 
         RectangularShadow {
             anchors.fill: parent

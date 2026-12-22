@@ -66,6 +66,9 @@ Singleton {
     }
     readonly property int dureeOuvrir: 250
     readonly property int dureeFermer: 150
+    readonly property int dureeEtat: 150
+    readonly property int dureeRessort: 700
+    readonly property int ressortPose: 400
 
     function alpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, c.a * a);

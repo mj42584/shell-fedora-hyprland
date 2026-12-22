@@ -207,15 +207,9 @@ Scope {
             border.width: 1
             border.color: Theme.panneauBordure
             opacity: enregistreur.running ? 1 : 0
-            Behavior on opacity {
-                Anim {
-                    ouverture: enregistreur.running
-                }
-            }
-            Behavior on y {
-                Anim {
-                    ouverture: enregistreur.running
-                }
+            Fondu on opacity {}
+            Fondu on y {
+                ouverture: targetValue === 0
             }
 
             Row {
@@ -229,19 +223,8 @@ Scope {
                     height: 10
                     radius: 5
                     color: Theme.accent
-                    SequentialAnimation on opacity {
+                    Pulsation on opacity {
                         running: enregistreur.running
-                        loops: Animation.Infinite
-                        NumberAnimation {
-                            to: 0.3
-                            duration: 600
-                            easing.type: Easing.InOutSine
-                        }
-                        NumberAnimation {
-                            to: 1
-                            duration: 600
-                            easing.type: Easing.InOutSine
-                        }
                     }
                 }
                 Texte {
@@ -316,11 +299,7 @@ Scope {
             anchors.fill: parent
             readonly property bool montre: root.ouvert || root.decompte > 0
             opacity: montre ? 1 : 0
-            Behavior on opacity {
-                Anim {
-                    ouverture: calque.montre
-                }
-            }
+            Fondu on opacity {}
 
             readonly property color voile: Qt.rgba(0, 0, 0, 0.5)
             readonly property bool zone: root.mode === 0

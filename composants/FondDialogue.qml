@@ -31,11 +31,7 @@ PanelWindow {
         anchors.fill: parent
         color: "#000000"
         opacity: root.ouvert ? 0.5 : 0
-        Behavior on opacity {
-            Anim {
-                ouverture: root.ouvert
-            }
-        }
+        Fondu on opacity {}
         MouseArea {
             anchors.fill: parent
         }

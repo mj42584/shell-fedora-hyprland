@@ -87,7 +87,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
    Un clic à côté ou Échap la referme (Échap ferme d'abord le menu ⏻ ou la sous-page).
 3. **Plein écran** (`Super+Z`, clic droit ou du milieu sur la pastille, ou les paramètres ; enregistré) : la pastille est cachée,
    les fenêtres prennent la place ; la souris au bord haut la fait revenir (sauf « Clavier seulement »), elle repousse les fenêtres, puis repart 400 ms après la sortie.
-   Bulles et OSD restent visibles. Elle part et revient au rythme des fenêtres (250 ms sans rebond), pas avec son ressort.
+   Bulles et OSD restent visibles. Ouverte puis quittée, elle se referme d'abord en pastille, puis remonte. Elle part et revient au rythme des fenêtres (250 ms sans rebond), pas avec son ressort.
    Au démarrage de la session, elle descend depuis le haut de la même façon, et les fenêtres avec elle.
 4. **Réglages rapides de GNOME, à l'identique** (gnome-shell `panel.js`, `quickSettings.js`, `_quick-settings.scss`) :
    - Page Réglages de la pastille : 400 px, marge 18. Ordre : curseurs, grille de boutons.
@@ -118,7 +118,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
    (aide en pied seulement sur une ligne Wallpaper), puis `matugen image` recolore. Le fond est dessiné par le shell (`modules/fond/Fond.qml`, fondu au changement).
    Dossier et commande dans `config.json`.
 7. **Notifications** :
-   - Normale : bulle 360 px en haut à droite, ou sous la pastille (réglable), à 56 px du haut (16 en plein écran), pendant 5 s (réglable), puis elle part vers la droite
+   - Normale : bulle 360 px en haut à droite, ou sous la pastille (réglable), à 56 px du haut (16 en plein écran), pendant 5 s (réglable), puis elle part vers la droite (les autres glissent à leur place)
      et un point accent apparaît dans la pastille. Les non lues sont gardées et listées dans sa page Notifications.
    - **Croix toujours visible** (28 px) sur chaque bulle et chaque carte : elle efface la notification. « Tout effacer » vide la liste (sauf les urgentes).
    - **Urgente** (ex. batterie 5 %) : bulle sur fond accent en haut à droite, qui **reste tant que le problème n'est pas réglé**
@@ -171,7 +171,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     **Masquage automatique** (ou « Toujours visible » : `PlaceDock.qml` lui réserve sa place) : les fenêtres vont jusqu'en bas ; la souris au bord bas fait monter le dock (250 ms sans rebond), il repart 400 ms après la sortie,
     et reste tant qu'un menu est ouvert ou que l'espace de travail affiché n'a aucune fenêtre (pas en plein écran).
     Ordre : épinglées | applis ouvertes non épinglées | « Afficher les applications » (ouvre le lanceur).
-    Points sous l'icône = fenêtres ouvertes (3 au plus) ; appli active = pilule accent 14×4 ; pulsation entre le lancement et la fenêtre ; infobulle avec le nom au survol.
+    Points sous l'icône = fenêtres ouvertes (3 au plus) ; appli active = pilule accent 14×4 ; pulsation entre le lancement et la fenêtre ; infobulle avec le nom après 500 ms de survol (`Theme.delaiInfobulle`).
     Clic : lance, ou va à la fenêtre ; sur l'appli active, passe à sa fenêtre suivante (pas de réduction sous Hyprland). Clic du milieu : nouvelle fenêtre.
     Clic droit : fenêtres (point accent sur l'active), actions du `.desktop`, Épingler / Retirer du dock, Infos de l'application (Logiciels), Quitter.
     Fenêtres par `ToplevelManager` (wlr-foreign-toplevel). Épingles dans `~/.local/state/shell-fedora-niri/dock.json`.
@@ -180,7 +180,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
 15. **Écran de connexion** (greeter Quickshell pour greetd, à la place de tuigreet) : la pastille ouverte en carte, 400×282, en haut au centre.
     En-tête : session (liste des `wayland-sessions`, Hyprland par défaut), date et heure, ⏻ ; avatar 80, nom (‹ › quand il y a plusieurs comptes),
     champ en pilule avec Verr. Maj, œil et bouton accent ; message dessous. Erreur : bord rouge, le champ tremble. Les autres écrans n'ont que la pastille.
-    Accepté : la carte redevient pastille (500 ms), puis tout s'efface.
+    Accepté : la carte redevient pastille (ressort), puis tout s'efface.
     Fondu vers le noir au lancement ; la session en sort en fondu (le fond d'écran du shell part du noir, la pastille descend), sans texte entre les deux
     (la sortie de la session va au journal par `systemd-cat -t session`).
     Code dans `greeter/` (config Quickshell à part, `Theme.qml` réduit, toujours sombre ; composants partagés par liens), lancé par greetd
@@ -215,8 +215,22 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
       « Dossier des images », et « Adapter les couleurs au fond » (`couleursAuto` dans `config.json` ; éteint : couleurs par défaut des tokens, matugen n'est plus appelé).
 
 ## Mouvement
-- Ouvrir : 250 ms ; fermer : 150 ms. Fondu avec 8 px de déplacement au plus, ou échelle depuis 0,96. Les panneaux partent de l'élément cliqué.
-- Pastille (largeur, point, ouverture) : ressort raideur 170, amortissement 20 (≈ 2 % de dépassement, ~700 ms).
+Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni courbe écrite en dur dans un module**, sauf les exceptions ci-dessous.
+| Cas | Composant | Durée |
+|---|---|---|
+| Apparaître / disparaître | `Fondu on opacity {}` (`retard` pour attendre) | 250 ms / 150 ms |
+| Glisser vers une place, un onglet, un choix | `Anim` | 250 ms, sans rebond |
+| Survol, coché, jauge | `AnimCouleur` (`Theme.dureeEtat`) | 150 ms |
+| La pastille change de forme (largeur, ouverture, point) | `Ressort` | 700 ms, ≈ 2 % de dépassement (raideur 170, amortissement 20) |
+| Partir ou revenir par un bord (pastille, dock) | `Ressort { rebond: false }` | 250 ms |
+| Page aimantée, changement de fond | `Theme.dureeLente` | 600 ms |
+| En cours (lancement, enregistrement) | `Pulsation on opacity {}` | 600 ms par sens |
+| Mot de passe refusé | `Vibration` | 400 ms |
+- Fondu avec 8 px de déplacement au plus, ou échelle depuis 0,96. Les panneaux partent de l'élément cliqué.
+- **Une forme à la fois** : la pastille ouverte se referme d'abord (`Theme.ressortPose`, 400 ms), puis remonte (plein écran, verrouillage). Elle remonte sans rétrécir.
+- **Sens d'une animation** : dans un `Behavior`, le lire dans `targetValue` (ce que fait `Fondu`), jamais dans une autre propriété, qui peut encore avoir son ancienne valeur.
+- La ligne active d'une liste (lanceur, émojis, presse-papiers) change sans animation : elle suit le clavier.
+- Exceptions : la frappe au verrouillage (180 / 150 / 100 ms), les sous-pages au rythme de GNOME (150 / 200 / 150), la date de l'en-tête (après 450 ms), le départ de l'écran de connexion.
 
 ## Clavier et écrans
 - Contour clavier : anneau 2 px couleur accent, décalé de 2 px, uniquement en navigation clavier (jamais au clic).

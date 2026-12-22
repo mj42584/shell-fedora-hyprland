@@ -73,7 +73,7 @@ PanelWindow {
             enabled: fenetre.dessous === calque
             NumberAnimation {
                 // La toute première image arrive au rythme d'ouverture du shell, un changement de fond plus lentement
-                duration: fenetre.premiere ? Theme.dureeOuvrir : 600
+                duration: fenetre.premiere ? Theme.dureeOuvrir : Theme.dureeLente
                 easing.type: Easing.InOutQuad
             }
         }

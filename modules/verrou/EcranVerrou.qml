@@ -137,6 +137,22 @@ Item {
         }
     }
 
+    // Rythme de la frappe, plus court que le reste : la pastille s'élargit (180 ms), puis le point apparaît (150 ms ; 100 pour partir).
+    // SmoothedAnimation garde sa vitesse quand la cible change : un seul mouvement continu en frappe rapide.
+    component Elargissement: Behavior {
+        SmoothedAnimation {
+            duration: 180
+            velocity: -1
+        }
+    }
+    component FonduSaisie: Behavior {
+        id: fonduSaisie
+        NumberAnimation {
+            duration: fonduSaisie.targetValue === 1 ? 150 : 100
+            easing.type: Easing.OutCubic
+        }
+    }
+
     // La pastille
     Item {
         id: pastille
@@ -146,27 +162,19 @@ Item {
         // Cachée assez haut pour que son ombre (décalée de 20, floue de 50) ne dépasse pas sous le bord
         y: root.eveil ? Theme.ecartHaut : -Theme.hauteurPastille - Theme.ombreY - Theme.ombreFlou
         Behavior on y {
-            NumberAnimation {
-                // Descente au ressort de la pastille, remontée au rythme de fermeture
-                duration: root.eveil ? 700 : Theme.dureeOuvrir
-                easing.type: root.eveil ? Easing.OutBack : Easing.InCubic
-                easing.overshoot: 0.75
+            id: descente
+            // Descente au ressort de la pastille, remontée au rythme des fenêtres
+            Ressort {
+                rebond: descente.targetValue > 0
             }
         }
 
         transform: Translate {
             id: decalage
         }
-        SequentialAnimation {
+        Vibration {
             id: vibration
-            // 400 ms, amplitude décroissante
-            NumberAnimation { target: decalage; property: "x"; to: -10; duration: 57 }
-            NumberAnimation { target: decalage; property: "x"; to: 9; duration: 57 }
-            NumberAnimation { target: decalage; property: "x"; to: -7; duration: 57 }
-            NumberAnimation { target: decalage; property: "x"; to: 5; duration: 57 }
-            NumberAnimation { target: decalage; property: "x"; to: -3; duration: 57 }
-            NumberAnimation { target: decalage; property: "x"; to: 1; duration: 57 }
-            NumberAnimation { target: decalage; property: "x"; to: 0; duration: 58 }
+            cible: decalage
         }
 
         // Largeur : cadenas 48 ; en saisie, marge 16 + n points (8, écart 6) + 6 + [Verr. Maj 24 + 4, seulement allumé] + œil 24 + 3 + bordures 2,
@@ -176,12 +184,7 @@ Item {
         // Sa place s'anime avec la largeur (même courbe) : quand il arrive ou part, la zone des points
         // garde sa largeur et les points déjà là ne se cachent pas.
         property real placeAnim: place
-        Behavior on placeAnim {
-            SmoothedAnimation {
-                duration: 180
-                velocity: -1
-            }
-        }
+        Elargissement on placeAnim {}
         // Largeur de la pastille hors marqueur Verr. Maj, pour n points
         function largeurPoints(n) {
             return 2 * Math.ceil((45 + 14 * n) / 2);
@@ -200,12 +203,7 @@ Item {
         // Valeur animée, fractionnaire ; la boîte est posée au pixel pair. SmoothedAnimation garde sa vitesse quand
         // la cible change (frappe rapide) : un seul mouvement continu, sans à-coup ni rebond.
         property real largeurAnim: largeur
-        Behavior on largeurAnim {
-            SmoothedAnimation {
-                duration: 180
-                velocity: -1
-            }
-        }
+        Elargissement on largeurAnim {}
 
         RectangularShadow {
             anchors.fill: boite
@@ -214,11 +212,7 @@ Item {
             blur: Theme.ombreFlou
             color: Theme.ombre
             opacity: root.eveil ? 1 : 0
-            Behavior on opacity {
-                Anim {
-                    ouverture: root.eveil
-                }
-            }
+            Fondu on opacity {}
         }
 
         Rectangle {
@@ -237,9 +231,7 @@ Item {
                 anchors.horizontalCenterOffset: -pastille.placeAnim / 2
                 nom: root.verrou.reussi ? "cadenas-ouvert" : "cadenas"
                 opacity: root.saisieVisible ? 0 : 1
-                Behavior on opacity {
-                    Anim {}
-                }
+                Fondu on opacity {}
             }
 
             // Verrouillage majuscules : marqueur orange à droite du cadenas, ou avant l'œil pendant la saisie.
@@ -248,12 +240,7 @@ Item {
                 id: majuscules
                 anchors.right: parent.right
                 anchors.rightMargin: root.saisieVisible ? 31 : 5
-                Behavior on anchors.rightMargin {
-                    SmoothedAnimation {
-                        duration: 180
-                        velocity: -1
-                    }
-                }
+                Elargissement on anchors.rightMargin {}
                 anchors.verticalCenter: parent.verticalCenter
                 width: 24
                 height: 24
@@ -263,12 +250,7 @@ Item {
                 Accessible.name: "Verrouillage majuscules activé"
                 readonly property bool montre: pastille.place > 0 && pastille.largeurAnim >= pastille.largeur - 1
                 opacity: montre ? 1 : 0
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: majuscules.montre ? 150 : 100
-                        easing.type: Easing.OutCubic
-                    }
-                }
+                FonduSaisie on opacity {}
                 Icone {
                     anchors.centerIn: parent
                     nom: "majuscules"
@@ -281,9 +263,7 @@ Item {
             Item {
                 anchors.fill: parent
                 opacity: root.saisieVisible ? 1 : 0
-                Behavior on opacity {
-                    Anim {}
-                }
+                Fondu on opacity {}
 
                 // Un point n'apparaît (fondu 150 ms) qu'une fois la pastille assez large pour lui : on voit l'élargissement,
                 // puis le point. Effacé, il part tout de suite (100 ms) pendant que la pastille se resserre.
@@ -310,18 +290,8 @@ Item {
                                 color: root.enErreur ? Theme.accent : Theme.texte
                                 opacity: montre ? 1 : 0
                                 scale: montre ? 1 : 0.6
-                                Behavior on opacity {
-                                    NumberAnimation {
-                                        duration: parent.montre ? 150 : 100
-                                        easing.type: Easing.OutCubic
-                                    }
-                                }
-                                Behavior on scale {
-                                    NumberAnimation {
-                                        duration: parent.montre ? 150 : 100
-                                        easing.type: Easing.OutCubic
-                                    }
-                                }
+                                FonduSaisie on opacity {}
+                                FonduSaisie on scale {}
                             }
                         }
                     }
@@ -355,6 +325,9 @@ Item {
                     height: 24
                     radius: height / 2
                     color: zoneOeil.containsMouse ? Theme.zoneSurvol : "transparent"
+                    Behavior on color {
+                        AnimCouleur {}
+                    }
                     Accessible.role: Accessible.Button
                     Accessible.name: root.revele ? "Masquer le mot de passe" : "Afficher le mot de passe"
                     Icone {

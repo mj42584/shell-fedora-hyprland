@@ -23,9 +23,7 @@ T.AbstractButton {
         // Sur un fond transparent, Qt.tint teinte du noir transparent (gris foncé à peine visible) : on prend fondSurvol tel quel
         color: !(root.hovered || root.down) ? root.fond : root.fond.a === 0 ? root.fondSurvol : Qt.tint(root.fond, root.fondSurvol)
         Behavior on color {
-            ColorAnimation {
-                duration: 120
-            }
+            AnimCouleur {}
         }
         AnneauFocus {
             cible: root

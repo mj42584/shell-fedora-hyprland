@@ -23,15 +23,9 @@ Item {
     scale: ouvert ? 1 : Theme.echelleDepart
     transformOrigin: origine
 
-    Behavior on opacity {
-        Anim {
-            ouverture: root.ouvert
-        }
-    }
-    Behavior on scale {
-        Anim {
-            ouverture: root.ouvert
-        }
+    Fondu on opacity {}
+    Fondu on scale {
+        ouverture: targetValue === 1
     }
 
     RectangularShadow {
