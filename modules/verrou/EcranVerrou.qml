@@ -191,11 +191,11 @@ Item {
             NumberAnimation { target: decalage; property: "x"; to: 0; duration: 58 }
         }
 
-        // Largeur : cadenas 48 ; en saisie, marge 16 + n points (8, écart 6) + 6 + [Verr. Maj 14 + 6, seulement allumé] + œil 24 + 3 + bordures 2,
+        // Largeur : cadenas 48 ; en saisie, marge 16 + n points (8, écart 6) + 6 + [Verr. Maj 24 + 4, seulement allumé] + œil 24 + 3 + bordures 2,
         // arrondie au pair (centre au pixel près). 21 déc. : la pastille s'élargit D'ABORD, puis le point arrive en fondu.
-        // Place de la flèche Verr. Maj : réservée seulement quand elle est allumée (pas d'espace vide sinon)
-        readonly property real place: root.majuscules ? 20 : 0
-        // La place de la flèche s'anime avec la largeur (même courbe) : quand elle arrive ou part, la zone des points
+        // Place du marqueur Verr. Maj, dès le réveil (avec le cadenas aussi) : réservée seulement quand il est allumé
+        readonly property real place: root.majuscules && !root.verrou.reussi ? 28 : 0
+        // Sa place s'anime avec la largeur (même courbe) : quand il arrive ou part, la zone des points
         // garde sa largeur et les points déjà là ne se cachent pas.
         property real placeAnim: place
         Behavior on placeAnim {
@@ -204,15 +204,15 @@ Item {
                 velocity: -1
             }
         }
-        // Largeur de la pastille hors flèche Verr. Maj, pour n points
+        // Largeur de la pastille hors marqueur Verr. Maj, pour n points
         function largeurPoints(n) {
             return 2 * Math.ceil((45 + 14 * n) / 2);
         }
         function largeurPour(n) {
-            return n <= 0 ? 48 : largeurPoints(n) + place;
+            return (n <= 0 ? 48 : largeurPoints(n)) + place;
         }
         // En clair : la largeur suit le texte (Adwaita Mono), sans dépasser celle de 16 points ; au-delà, on en voit la fin.
-        readonly property real largeur: root.verrou.reussi || root.nb === 0 ? 48 : root.revele ? Math.min(largeurPour(16), 2 * Math.ceil((mesure.advanceWidth + 51 + place) / 2)) : largeurPour(root.nbPoints)
+        readonly property real largeur: root.verrou.reussi || root.nb === 0 ? largeurPour(0) : root.revele ? Math.min(largeurPour(16), 2 * Math.ceil((mesure.advanceWidth + 51 + place) / 2)) : largeurPour(root.nbPoints)
         TextMetrics {
             id: mesure
             text: saisie.text
@@ -256,10 +256,46 @@ Item {
 
             Icone {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -pastille.placeAnim / 2
                 nom: root.verrou.reussi ? "cadenas-ouvert" : "cadenas"
                 opacity: root.saisieVisible ? 0 : 1
                 Behavior on opacity {
                     Anim {}
+                }
+            }
+
+            // Verrouillage majuscules : marqueur orange à droite du cadenas, ou avant l'œil pendant la saisie.
+            // Comme un point : la pastille s'élargit d'abord, puis il arrive en fondu ; il part tout de suite.
+            Rectangle {
+                id: majuscules
+                anchors.right: parent.right
+                anchors.rightMargin: root.saisieVisible ? 31 : 5
+                Behavior on anchors.rightMargin {
+                    SmoothedAnimation {
+                        duration: 180
+                        velocity: -1
+                    }
+                }
+                anchors.verticalCenter: parent.verticalCenter
+                width: 24
+                height: 24
+                radius: height / 2
+                color: Theme.temoinFond
+                Accessible.role: Accessible.Indicator
+                Accessible.name: "Verrouillage majuscules activé"
+                readonly property bool montre: pastille.place > 0 && pastille.largeurAnim >= pastille.largeur - 1
+                opacity: montre ? 1 : 0
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: majuscules.montre ? 150 : 100
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Icone {
+                    anchors.centerIn: parent
+                    nom: "majuscules"
+                    taille: 14
+                    couleur: Theme.temoin
                 }
             }
 
@@ -329,25 +365,6 @@ Item {
                         text: saisie.text
                         font.family: Theme.policeMono
                         color: root.enErreur ? Theme.accent : Theme.texte
-                    }
-                }
-
-                Icone {
-                    id: majuscules
-                    anchors.right: oeil.left
-                    anchors.rightMargin: 6
-                    anchors.verticalCenter: parent.verticalCenter
-                    nom: "majuscules"
-                    taille: 14
-                    couleur: Theme.texteDiscret
-                    // Comme un point : la pastille s'élargit d'abord, puis la flèche arrive en fondu ; elle part tout de suite.
-                    readonly property bool montre: root.majuscules && pastille.largeurAnim >= pastille.largeur - 1
-                    opacity: montre ? 1 : 0
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: majuscules.montre ? 150 : 100
-                            easing.type: Easing.OutCubic
-                        }
                     }
                 }
 

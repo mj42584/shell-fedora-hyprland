@@ -33,7 +33,7 @@ Item {
         "cadenas-ouvert": "changes-allow",
         "oeil": "view-reveal",
         "oeil-barre": "view-conceal",
-        "majuscules": "go-up",
+        "majuscules": "keyboard-caps-lock-filled",
         "eteindre": "system-shutdown",
         "veille": "system-suspend",
         "redemarrer": "system-reboot",
