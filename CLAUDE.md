@@ -11,6 +11,8 @@ Réponds toujours en français.
 - Fedora, compositeur **Hyprland** 0.57 (config Lua), shell en **Quickshell 0.2.1** (dépôts Fedora, Qt 6.12), en QML.
 - Le dépôt s'appelle `shell-fedora-hyprland`, mais le nom technique reste **`shell-fedora-niri`** partout :
   config Quickshell `~/.config/quickshell/shell-fedora-niri/` (lancée par `qs -c shell-fedora-niri`), réglages `~/.config/shell-fedora-niri/config.json`,
+  (le dossier de la config peut porter un autre nom : sur le PC de mj c'est `shell-fedora-hyprland`, lancé par `qs -c shell-fedora-hyprland` ;
+  un script ne doit donc pas l'écrire en dur, voir `config_qs` dans `outils/maj.py`),
   état `~/.local/state/shell-fedora-niri/`, espaces de noms des couches, fichiers du greeter. Niri n'est plus géré.
 - Hyprland par le module natif `Quickshell.Hyprland` (`services/Hypr.qml`, derrière la façade `services/Compositeur.qml`).
   Démarrage et raccourcis dans `~/.config/hypr/hyprland.lua` (`hl.on("hyprland.start", …)`), qui charge `hyprland/shell-fedora-niri.lua` ; voir `docs/hyprland.md`.

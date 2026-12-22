@@ -15,8 +15,10 @@
 # Il ne supprime rien : l'ancien shell (waybar, mako…) se retire à la main, le script dit quoi.
 set -euo pipefail
 
-DEPOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CIBLE="$HOME/.config/quickshell/shell-fedora-niri"
+DEPOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+# Un clone placé directement dans ~/.config/quickshell garde son nom : c'est celui que prend « qs -c »
+if [ "$(dirname "$DEPOT")" = "$(readlink -f "$HOME/.config/quickshell")" ]; then CIBLE="$DEPOT"; else CIBLE="$HOME/.config/quickshell/shell-fedora-niri"; fi
+QS="qs -c $(basename "$CIBLE")"
 CONF="$HOME/.config/shell-fedora-niri"
 HYPR="$HOME/.config/hypr/hyprland.lua"
 
@@ -89,7 +91,7 @@ Name=Mises à jour du shell
 Comment=Mettre à jour le shell, Hyprland, Quickshell, matugen et Papirus sans rien casser
 Keywords=update;maj;hyprland;quickshell;versionlock;
 Icon=system-software-update
-Exec=qs -c shell-fedora-niri ipc call maj ouvrir
+Exec=$QS ipc call maj ouvrir
 EOF
 note "lanceur : « Mises à jour du shell » ; terminal : shell-maj"
 
@@ -103,9 +105,9 @@ if [ -f "$HYPR" ]; then
     note "require ajouté à la fin de $HYPR (sauvegarde .bak à côté)"
   fi
   # Tous les .lua du dossier (config découpée), lignes commentées exclues
-  if ! grep -RqsP --include='*.lua' '^(?!\s*--).*(qs -c shell-fedora-niri|"qs")' "$(dirname "$HYPR")"; then
+  if ! grep -RqsP --include='*.lua' '^(?!\s*--).*(qs -c shell-fedora-|"qs")' "$(dirname "$HYPR")"; then
     [ -e "$SAUVE" ] || cp "$HYPR" "$SAUVE"
-    cat "$DEPOT/hyprland/demarrage.lua" >> "$HYPR"
+    sed "s/qs -c shell-fedora-niri/$QS/" "$DEPOT/hyprland/demarrage.lua" >> "$HYPR"
     note "lancement du shell et raccourcis ajoutés à la fin de $HYPR (sauvegarde .bak à côté)"
     note "Super+D, V, Z, Impr. écran, luminosité et touches média vont au shell, à la place de tes raccourcis sur ces touches"
   fi
@@ -119,6 +121,6 @@ else
 fi
 
 etape "Fini"
-note "Déconnecte-toi puis reconnecte-toi, ou lance tout de suite : qs -c shell-fedora-niri"
+note "Déconnecte-toi puis reconnecte-toi, ou lance tout de suite : $QS"
 note "Facultatif, l'ancien shell : sudo dnf remove waybar mako swaync swaylock swayosd rofi mate-polkit"
 note "fuzzel n'est plus utile pour cliphist : Super+V ouvre le presse-papiers du shell"

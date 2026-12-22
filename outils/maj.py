@@ -13,6 +13,7 @@ La fenêtre « Mises à jour » (services/Maj.qml) lance ces mêmes commandes et
 """
 import datetime
 import fcntl
+import functools
 import glob
 import json
 import os
@@ -295,13 +296,29 @@ def processus_shell():
     return pids
 
 
+@functools.cache
+def config_qs():
+    """Options qui désignent ce shell pour qs. Le nom du dossier est libre (shell-fedora-niri, shell-fedora-hyprland…) :
+    celui du shell en marche, donc celui des raccourcis de Hyprland, sinon celui du dossier. À lire avant d'arrêter le shell."""
+    for p in processus_shell():
+        with open("/proc/%d/cmdline" % p) as f:
+            args = f.read().split("\0")
+        for option in ("-c", "-p"):
+            if option in args[:-1]:
+                return [option, args[args.index(option) + 1]]
+    for chemin in sorted(glob.glob(os.path.dirname(CONFIG) + "/quickshell/*")):
+        if os.path.realpath(chemin) == DEPOT:
+            return ["-c", os.path.basename(chemin)]
+    return ["-p", DEPOT]
+
+
 def arreter_shell():
     """Aussi avant de changer ses fichiers : qs les rechargerait à chaud, et l'arrêter pendant ce temps le fait planter.
     SIGTERM plutôt que `qs kill`, qui peut rester bloqué en quittant et garder la main sur les raccourcis."""
-    pids = processus_shell()
+    qs, pids = config_qs(), processus_shell()
     # Écran verrouillé : tuer qs laisserait la session bloquée sur un écran noir. On attend le déverrouillage.
     # Par le programme du shell en marche : celui qui vient d'être installé ne saurait peut-être pas lui parler.
-    while any(lancer("/proc/%d/exe" % p, "-c", NOM, "ipc", "call", "verrou", "etat", delai=5)[1] == "verrouille" for p in pids):
+    while any(lancer("/proc/%d/exe" % p, *qs, "ipc", "call", "verrou", "etat", delai=5)[1] == "verrouille" for p in pids):
         time.sleep(2)
     for signal_ in (signal.SIGTERM, signal.SIGKILL):
         for p in processus_shell():
@@ -320,11 +337,11 @@ def tester_shell():
     env = env_session()
     arreter_shell()
     # Sortie à part : qs garde la main sur ses descripteurs, un tube bloquerait ici
-    subprocess.Popen(["qs", "-c", NOM, "-d"], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    subprocess.Popen(["qs", *config_qs(), "-d"], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     fin = time.time() + 20
     while time.time() < fin:
         # « lanceur » est dans Interface.qml, chargé après le fond : sa présence prouve que toute l'interface a chargé
-        code, cibles = lancer("qs", "-c", NOM, "ipc", "show", delai=5)
+        code, cibles = lancer("qs", *config_qs(), "ipc", "show", delai=5)
         if code == 0 and re.search(r"^target lanceur$", cibles, re.M):
             return True
         time.sleep(0.5)
