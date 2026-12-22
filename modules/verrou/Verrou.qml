@@ -51,6 +51,7 @@ Scope {
     Variants {
         model: [JSON.stringify(["setpriv", "--pdeathsig", "TERM", "swayidle", "-w", "lock", "echo lock"]
             .concat(Config.verrouMinutes > 0 ? ["timeout", String(Config.verrouMinutes * 60), "echo verrou"] : [])
+            .concat(Config.ecranMinutes > 0 ? ["timeout", String(Config.ecranMinutes * 60), "echo eteindre", "resume", "echo allumer"] : [])
             .concat(Config.veilleMinutes > 0 ? ["timeout", String(Config.veilleMinutes * 60), "echo veille"] : [])
             // La seconde laisse l'écran verrouillé s'afficher avant la veille
             .concat(Config.verrouAvantVeille ? ["before-sleep", "echo lock; sleep 1"] : []))]
@@ -58,14 +59,20 @@ Scope {
             required property string modelData
             running: true
             command: JSON.parse(modelData)
+            // Un swayidle relancé ne sait pas que l'écran était éteint : il ne le rallumerait jamais
+            onStarted: Compositeur.allumerEcrans(true)
             stdout: SplitParser {
                 onRead: mot => {
                     if (mot === "lock")
                         root.verrouiller();
+                    else if (mot === "allumer")
+                        Compositeur.allumerEcrans(true);
                     else if (AntiVeille.actif)
                         return;
                     else if (mot === "verrou")
                         Etat.verrouiller();     // animé : rien ne presse
+                    else if (mot === "eteindre")
+                        Compositeur.allumerEcrans(false);
                     else if (mot === "veille")
                         Quickshell.execDetached(["systemctl", "suspend"]);
                 }

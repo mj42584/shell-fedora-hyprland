@@ -103,7 +103,8 @@ Singleton {
 
     Process {
         id: lecture
-        command: ["sh", "-c", "nmcli -t -f WIFI general; echo --; nmcli -t -f TYPE,STATE device; echo --; nmcli -t -f ACTIVE,SSID,SIGNAL,SECURITY device wifi list --rescan no; echo --; rfkill -J -o SOFT 2>/dev/null"]
+        // LC_ALL : sinon nmcli répond dans la langue du système (« oui », « connecté »)
+        command: ["sh", "-c", "export LC_ALL=C.UTF-8; nmcli -t -f WIFI general; echo --; nmcli -t -f TYPE,STATE device; echo --; nmcli -t -f ACTIVE,SSID,SIGNAL,SECURITY device wifi list --rescan no; echo --; rfkill -J -o SOFT 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const parts = text.split("--\n");

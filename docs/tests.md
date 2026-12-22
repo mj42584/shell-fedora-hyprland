@@ -141,6 +141,7 @@ Après un `git pull`, relancer `install.sh` une fois (zenity, entrée du lanceur
 - [ ] Dock : « Toujours visible » laisse 8 px entre les fenêtres et lui ; taille ; premier écran seulement ; avancer et retirer une appli.
 - [ ] Notifications : durée, et position sous la pastille.
 - [ ] Verrouillage après 2 minutes : `pgrep -a swayidle` montre `timeout 120` ; mise en veille après 15 minutes.
+- [ ] Écran éteint après 10 minutes (réglable), rallumé au premier mouvement.
 - [ ] Raccourcis : « Ouvrir le fichier » ouvre `hyprland.lua`.
 - [ ] Après un redémarrage de la session, tous ces réglages sont gardés.
 

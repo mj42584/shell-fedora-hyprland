@@ -25,7 +25,7 @@ Cible : **Hyprland 0.55 ou plus, config en Lua** (dispatchers `hl.dsp.…`). L'a
   lancement du shell, presse-papiers, agent polkit et raccourcis. Il remplace les raccourcis déjà posés
   sur ces touches (`Super+D`, `Super+V`, `Super+Z`, `Impr. écran`, luminosité, touches média). À la main : copier ce fichier à la fin de `hyprland.lua`.
 
-Le verrouillage et la veille automatiques sont dans le shell (il lance `swayidle`) et se règlent dans ses paramètres :
+Le verrouillage, l'extinction de l'écran et la veille automatiques sont dans le shell (il lance `swayidle`) et se règlent dans ses paramètres :
 `install.sh` met en commentaire l'ancienne ligne `swayidle` de `hyprland.lua`.
 
 Les touches volume restent sur `wpctl` (l'OSD suit tout seul).

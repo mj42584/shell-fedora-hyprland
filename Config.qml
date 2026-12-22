@@ -60,6 +60,7 @@ Singleton {
     property alias positionBulles: json.positionBulles
     // Minutes sans rien toucher ; 0 = jamais
     property alias verrouMinutes: json.verrouMinutes
+    property alias ecranMinutes: json.ecranMinutes
     property alias veilleMinutes: json.veilleMinutes
     property alias verrouAvantVeille: json.verrouAvantVeille
     // Écran de connexion : mêmes couleurs que le bureau ; session préchoisie (nom du fichier .desktop, "" = la dernière utilisée)
@@ -146,6 +147,7 @@ Singleton {
             property int dureeBulles: 5
             property string positionBulles: "droite"
             property int verrouMinutes: 5
+            property int ecranMinutes: 10
             property int veilleMinutes: 0
             property bool verrouAvantVeille: true
             property bool connexionSuit: true

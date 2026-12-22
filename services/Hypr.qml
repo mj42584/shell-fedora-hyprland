@@ -35,6 +35,10 @@ Singleton {
         Quickshell.execDetached(["hyprctl", "dispatch", 'hl.plugin.scrolloverview.overview("toggle all")']);
     }
 
+    function allumerEcrans(oui) {
+        Hyprland.dispatch('hl.dsp.dpms({ action = "' + (oui ? "enable" : "disable") + '" })');
+    }
+
     function quitter() {
         Hyprland.dispatch("hl.dsp.exit()");
     }

@@ -23,7 +23,7 @@ Réponds toujours en français.
 - **Pastille seulement** (22 déc.) : la barre complète n'existe plus. Le plein écran est enregistré dans `config.json`.
 - **Raccourcis Hyprland** : `Super+D` lanceur, `Super+V` presse-papiers, `Super+Z` plein écran, `Impr. écran` capture, `Super+O` vue d'ensemble.
   La pastille s'ouvre à la souris. Pas encore de raccourci pour le verrouillage.
-- **Verrouillage automatique** après 5 minutes d'inactivité, pas de veille automatique ; les deux se règlent. Le shell lance lui-même `swayidle` (`modules/verrou/Verrou.qml`).
+- **Verrouillage automatique** après 5 minutes d'inactivité, écran éteint après 10, pas de veille automatique ; les trois se règlent (l'anti-veille les suspend). Le shell lance lui-même `swayidle` (`modules/verrou/Verrou.qml`).
 - **Couleurs du fond d'écran** : le shell suit la palette de matugen ; les tokens ci-dessous sont les valeurs par défaut quand aucune palette n'est générée.
 - Pas de widgets de bureau.
 
@@ -96,7 +96,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
    - Grille 2 colonnes, écart 12, boutons pilule 48 px (icône 16, titre en gras, sous-titre) ; coché = fond accent, partie flèche un peu plus claire, séparateur 1 px.
      Dans l'ordre (8 tuiles) : Wi-Fi, Bluetooth, **Énergie** (sous-titre Performance / Équilibré / Économie, coché hors Équilibré),
      Éclairage nocturne, Style sombre (coché = Sombre, décoché = Mixte), Ne pas déranger, Mode avion,
-     **Anti-veille** (comme Caffeine : ni verrouillage ni veille automatiques ; sous-titre = temps restant ; sa flèche ouvre les durées :
+     **Anti-veille** (comme Caffeine : ni verrouillage, ni écran éteint, ni veille automatiques ; sous-titre = temps restant ; sa flèche ouvre les durées :
      jusqu'à désactivation, 30 min, 1 h, 2 h ; choisir une durée la coche et reste sur la sous-page ; non enregistré).
    - **Sous-pages (écart assumé avec GNOME, façon Windows 11)** : la flèche de Wi-Fi, Bluetooth, Énergie, Anti-veille, Sortie son
      ouvre une sous-page qui remplace tout le contenu du panneau, au rythme de GNOME : la vue affichée s'efface (150 ms),

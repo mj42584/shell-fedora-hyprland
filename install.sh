@@ -7,7 +7,7 @@
 # Ce que fait le script (chaque étape peut être relancée sans risque) :
 #   1. installe les paquets avec dnf (demande sudo) ;
 #   2. met le shell dans ~/.config/quickshell/shell-fedora-niri (lien vers ce dossier s'il est ailleurs) ;
-#   3. branche matugen, crée ~/Pictures/Wallpapers avec le fond de la lune ;
+#   3. branche matugen, crée le dossier des fonds d'écran avec la lune s'il manque ;
 #   4. prépare Papirus pour les dossiers à la couleur d'accent (copie perso, sans sudo) ;
 #      met « Paramètres du shell » et « Mises à jour du shell » dans le lanceur, et la commande shell-maj ;
 #   5. Hyprland : ajoute à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant) require("shell-fedora-niri"),
@@ -66,8 +66,12 @@ elif ! grep -qF "input_path = '$CIBLE/matugen/quickshell.json'" "$MATU"; then
   sed -i.bak "/^\[templates\.shell-fedora-niri\]/,/^input_path/ s#^input_path.*#input_path = '$CIBLE/matugen/quickshell.json'#" "$MATU"
   note "chemin du modèle remis à jour dans $MATU (copie : config.toml.bak)"
 fi
-mkdir -p "$HOME/Pictures/Wallpapers"
-[ -e "$HOME/Pictures/Wallpapers/lune.jpg" ] || cp "$DEPOT/design/fond-lune.jpg" "$HOME/Pictures/Wallpapers/lune.jpg"
+# Le dossier choisi dans les paramètres, s'il y en a un
+FONDS=$(python3 -c 'import json, os, sys; print(os.path.expanduser(json.load(open(sys.argv[1]))["dossierFonds"]))' "$CONF/config.json" 2>/dev/null) || FONDS="$HOME/Pictures/Wallpapers"
+if [ ! -d "$FONDS" ]; then
+  mkdir -p "$FONDS"
+  cp "$DEPOT/design/fond-lune.jpg" "$FONDS/lune.jpg"
+fi
 
 etape "4. Dossiers Papirus à la couleur d'accent"
 mkdir -p "$HOME/.local/bin" "$HOME/.local/share/icons"
@@ -116,10 +120,23 @@ if [ -f "$HYPR" ]; then
     note "Super+D, V, Z, Impr. écran, luminosité et touches média vont au shell, à la place de tes raccourcis sur ces touches"
   fi
   # Le shell règle lui-même le verrouillage et la veille (paramètres) : l'ancienne ligne swayidle ferait doublon
-  if grep -qE '^[^-]*exec_cmd\("swayidle .*(verrou|inactif)' "$HYPR"; then
-    [ -e "$SAUVE" ] || cp "$HYPR" "$SAUVE"
-    sed -i -E '/^[^-]*exec_cmd\("swayidle .*(verrou|inactif)/ s/^( *)/\1-- (géré par le shell) /' "$HYPR"
-    note "ligne swayidle mise en commentaire dans $HYPR : le délai se règle dans les paramètres du shell"
+  # (elle peut tenir sur plusieurs lignes)
+  if python3 - "$HYPR" "$SAUVE" <<'EOF'
+import os, re, shutil, sys
+hypr, sauve = sys.argv[1:]
+texte = open(hypr).read()
+def commenter(m):
+    if not re.search("verrou|inactif", m[0]):
+        return m[0]   # un swayidle qui n'a rien à voir avec le shell
+    return re.sub(r"(?m)^([ \t]*)", r"\1-- (géré par le shell) ", m[0])
+neuf = re.sub(r'(?m)^[ \t]*hl\.exec_cmd\("swayidle (?:.*\n)*?.*"\)[ \t]*$', commenter, texte)
+if neuf == texte:
+    sys.exit(1)
+os.path.exists(sauve) or shutil.copy(hypr, sauve)
+open(hypr, "w").write(neuf)
+EOF
+  then
+    note "appel de swayidle mis en commentaire dans $HYPR : verrouillage, écran et veille se règlent dans les paramètres du shell"
   fi
   ANCIENS=$(grep -nE '^[^-]*(waybar|mako|swaync|swayosd|swaybg|swaylock|hyprpaper|hyprlock|hypridle|polkit-mate)' "$HYPR" || true)
   if [ -n "$ANCIENS" ]; then

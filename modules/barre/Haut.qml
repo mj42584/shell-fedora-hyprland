@@ -157,8 +157,12 @@ PanelWindow {
         // toujours un changement de taille, et la pastille revenue restait alors impossible à cliquer.
         // Le survol est suivi par toute la surface : le masque la limite déjà à la bande, et un parent garde
         // le survol quand la souris passe sur un bouton (une bande sœur le perdait, ou le volait aux boutons).
+        // La position compte aussi : panneau ouvert, toute la surface est survolée, et le compositeur ne signale pas
+        // la sortie quand le masque rétrécit sous une souris immobile (Super+Z restait alors sans effet).
         HoverHandler {
-            onHoveredChanged: hovered ? (sortieBord.stop(), fenetre.bordSurvole = true) : sortieBord.restart()
+            id: survolSurface
+            readonly property bool surBord: hovered && bord.contains(bord.mapFromItem(plein, point.position))
+            onSurBordChanged: surBord ? (sortieBord.stop(), fenetre.bordSurvole = true) : sortieBord.restart()
         }
         Item {
             id: rien
