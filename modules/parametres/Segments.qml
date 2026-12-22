@@ -6,8 +6,8 @@ import qs.composants
 Rectangle {
     id: root
     property var choix: []
-    property string valeur
-    signal choisi(string id)
+    property var valeur
+    signal choisi(var id)
 
     implicitWidth: rangee.width + 6
     implicitHeight: 34

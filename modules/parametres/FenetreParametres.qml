@@ -21,9 +21,18 @@ FloatingWindow {
     }
 
     readonly property var rubriques: [
-        { id: "fond", nom: "Fond d’écran", icone: "preferences-desktop-wallpaper" },
-        { id: "maj", nom: "Mises à jour", icone: "software-update-available" }
+        { id: "fond", nom: "Fond d’écran", icone: "preferences-desktop-wallpaper", page: pageFond },
+        { id: "couleurs", nom: "Couleurs", icone: "applications-graphics", page: pageCouleurs },
+        { id: "pastille", nom: "Pastille", icone: "list-remove", page: pagePastille },
+        { id: "dock", nom: "Dock", icone: "view-app-grid", page: pageDock },
+        { id: "lanceur", nom: "Lanceur", icone: "chercher", page: pageLanceur },
+        { id: "notifs", nom: "Notifications", icone: "notifications", page: pageNotifs },
+        { id: "verrou", nom: "Verrouillage et veille", icone: "cadenas", page: pageVerrou },
+        { id: "connexion", nom: "Écran de connexion", icone: "utilisateur", page: pageConnexion },
+        { id: "raccourcis", nom: "Raccourcis", icone: "input-keyboard", page: pageRaccourcis },
+        { id: "maj", nom: "Mises à jour", icone: "software-update-available", page: pageMaj }
     ]
+    readonly property var rubrique: rubriques.find(r => r.id === Etat.parametres) ?? rubriques[0]
 
     FocusScope {
         anchors.fill: parent
@@ -52,7 +61,7 @@ FloatingWindow {
                     Bouton {
                         id: rubrique
                         required property var modelData
-                        readonly property bool choisie: Etat.parametres === modelData.id
+                        readonly property bool choisie: fenetre.rubrique.id === modelData.id
                         width: parent.width
                         height: 40
                         leftPadding: Theme.espace.m
@@ -88,7 +97,7 @@ FloatingWindow {
             Texte {
                 x: 32
                 height: 52
-                text: fenetre.rubriques.find(r => r.id === Etat.parametres)?.nom ?? ""
+                text: fenetre.rubrique.nom
                 font.pixelSize: Theme.taille.libelle
                 font.weight: Theme.poidsFort
             }
@@ -107,7 +116,7 @@ FloatingWindow {
                 width: parent.width
                 height: parent.height - y
                 focus: true
-                sourceComponent: Etat.parametres === "maj" ? pageMaj : pageFond
+                sourceComponent: fenetre.rubrique.page
             }
         }
     }
@@ -115,6 +124,38 @@ FloatingWindow {
     Component {
         id: pageFond
         PageFond {}
+    }
+    Component {
+        id: pageCouleurs
+        PageCouleurs {}
+    }
+    Component {
+        id: pagePastille
+        PagePastille {}
+    }
+    Component {
+        id: pageDock
+        PageDock {}
+    }
+    Component {
+        id: pageLanceur
+        PageLanceur {}
+    }
+    Component {
+        id: pageNotifs
+        PageNotifs {}
+    }
+    Component {
+        id: pageVerrou
+        PageVerrou {}
+    }
+    Component {
+        id: pageConnexion
+        PageConnexion {}
+    }
+    Component {
+        id: pageRaccourcis
+        PageRaccourcis {}
     }
     Component {
         id: pageMaj

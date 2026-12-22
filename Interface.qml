@@ -30,8 +30,13 @@ Scope {
 
     // Dock en bas : il monte quand la souris touche le bord bas, ou reste affiché
     Variants {
+        id: ecransDock
         model: !Config.dock ? [] : Config.dockEcrans === "principal" ? Quickshell.screens.slice(0, 1) : Quickshell.screens
         DockEcran {}
+    }
+    Variants {
+        model: Config.dockMasque === "toujours" && !Etat.pleinEcran ? ecransDock.model : []
+        PlaceDock {}
     }
 
     // Sur l'écran actif (focus du compositeur)

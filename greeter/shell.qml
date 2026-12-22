@@ -61,7 +61,7 @@ ShellRoot {
         const u = utilisateurs.findIndex(x => x.identifiant === etat.utilisateur);
         if (u >= 0)
             indexUtilisateur = u;
-        const s = sessions.findIndex(x => x.fichier === etat.session);
+        const s = sessions.findIndex(x => x.fichier === (Theme.profil?.session || etat.session));
         if (s >= 0)
             indexSession = s;
     }

@@ -115,6 +115,12 @@ if [ -f "$HYPR" ]; then
     note "lancement du shell et raccourcis ajoutés à la fin de $HYPR (sauvegarde .bak à côté)"
     note "Super+D, V, Z, Impr. écran, luminosité et touches média vont au shell, à la place de tes raccourcis sur ces touches"
   fi
+  # Le shell règle lui-même le verrouillage et la veille (paramètres) : l'ancienne ligne swayidle ferait doublon
+  if grep -qE '^[^-]*exec_cmd\("swayidle .*(verrou|inactif)' "$HYPR"; then
+    [ -e "$SAUVE" ] || cp "$HYPR" "$SAUVE"
+    sed -i -E '/^[^-]*exec_cmd\("swayidle .*(verrou|inactif)/ s/^( *)/\1-- (géré par le shell) /' "$HYPR"
+    note "ligne swayidle mise en commentaire dans $HYPR : le délai se règle dans les paramètres du shell"
+  fi
   ANCIENS=$(grep -nE '^[^-]*(waybar|mako|swaync|swayosd|swaybg|swaylock|hyprpaper|hyprlock|hypridle|polkit-mate)' "$HYPR" || true)
   if [ -n "$ANCIENS" ]; then
     echo; echo "   À retirer ou commenter (--) dans $HYPR, l'ancien shell :"

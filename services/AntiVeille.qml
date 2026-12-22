@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // Anti-veille, inspiré de l'extension GNOME Caffeine : tant qu'il est actif, ni verrouillage
-// automatique (swayidle passe par `verrou inactivite`, ignoré ici) ni mise en veille automatique
+// automatique (voir modules/verrou/Verrou.qml) ni mise en veille automatique
 // (verrou « idle » de logind). La veille demandée à la main (bouton, capot) reste possible, comme avec Caffeine.
 // Non enregistré : il repart désactivé à chaque session.
 Singleton {

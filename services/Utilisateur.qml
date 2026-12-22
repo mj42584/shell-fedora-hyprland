@@ -12,7 +12,13 @@ Singleton {
     // ~/.face s'il existe
     property string avatar: ""
 
+    // Photo changée dans les paramètres : l'image est redemandée
+    function relirePhoto() {
+        avatar = "";
+        lecture.running = true;
+    }
     Process {
+        id: lecture
         running: true
         command: ["test", "-f", Quickshell.env("HOME") + "/.face"]
         onExited: code => root.avatar = code === 0 ? "file://" + Quickshell.env("HOME") + "/.face" : ""

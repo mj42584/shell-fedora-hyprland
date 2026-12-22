@@ -67,6 +67,13 @@ Singleton {
         etat.epingles = estEpingle(id) ? epingles.filter(x => x !== id) : epingles.concat([id]);
     }
 
+    // Une place plus tôt dans le dock
+    function avancer(id) {
+        const i = epingles.indexOf(id);
+        if (i > 0)
+            etat.epingles = [...epingles.slice(0, i - 1), id, epingles[i - 1], ...epingles.slice(i + 1)];
+    }
+
     // Lance une appli (comme le lanceur : les applis en terminal passent par le terminal de config.json)
     function lancer(entree) {
         if (!entree)

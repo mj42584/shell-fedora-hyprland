@@ -8,8 +8,8 @@ import qs.services
 import qs.composants
 
 // Dock (19 déc., comme celui de GNOME ; planches « Dock » de la maquette), un par écran.
-// En bas au centre, 8 px du bord, masqué : la souris au bord bas le fait monter, il repart 400 ms après la sortie.
-// Toujours visible sur un espace de travail sans fenêtre, sauf en plein écran.
+// En bas au centre, 8 px du bord. Masqué : la souris au bord bas le fait monter, il repart 400 ms après la sortie ;
+// ou toujours visible (paramètres, voir PlaceDock). Toujours visible aussi sur un espace de travail sans fenêtre, sauf en plein écran.
 // Épinglées | ouvertes non épinglées | Afficher les applications. Clic droit : fenêtres, actions, épingler, quitter.
 PanelWindow {
     id: fenetre
@@ -17,15 +17,15 @@ PanelWindow {
     required property var modelData
     screen: modelData
 
-    readonly property int hauteur: 64
+    readonly property int hauteur: case_ + 16
     readonly property int marge: 8
-    readonly property int case_: 48
+    readonly property int case_: Config.dockTaille + 12
 
     // Id de l'appli dont le menu est ouvert
     property string menu: ""
     property bool survole: false
-    // Visible aussi tant que l'espace de travail affiché n'a aucune fenêtre (sauf en plein écran)
-    readonly property bool montre: survole || menu !== "" || (!Etat.pleinEcran && Compositeur.espaceVide(modelData.name))
+    // Visible aussi s'il l'est toujours, et tant que l'espace de travail affiché n'a aucune fenêtre (sauf en plein écran)
+    readonly property bool montre: survole || menu !== "" || (!Etat.pleinEcran && (Config.dockMasque === "toujours" || Compositeur.espaceVide(modelData.name)))
 
     anchors {
         top: true
@@ -149,7 +149,7 @@ PanelWindow {
 
                     Separateur {}
 
-                    // Afficher les applications : le lanceur en attendant la grille d'applis
+                    // Afficher les applications : la grille du lanceur
                     MouseArea {
                         id: boutonApplis
                         width: fenetre.case_
@@ -167,7 +167,7 @@ PanelWindow {
                         Icone {
                             anchors.centerIn: parent
                             nom: "view-app-grid"
-                            taille: 24
+                            taille: Math.round(Config.dockTaille * 2 / 3)
                         }
                         Bulle {
                             visible: boutonApplis.containsMouse
@@ -220,8 +220,8 @@ PanelWindow {
         property bool lancement: false
         onNChanged: if (n > 0) lancement = false
 
-        width: 48
-        height: 48
+        width: surface.case_
+        height: surface.case_
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         onClicked: souris => {
@@ -258,7 +258,7 @@ PanelWindow {
             id: icone
             anchors.horizontalCenter: parent.horizontalCenter
             y: 4
-            implicitSize: 36
+            implicitSize: Config.dockTaille
             source: Quickshell.iconPath(kase.appli.entree?.icon || kase.appli.id, "application-x-executable")
             asynchronous: true
             SequentialAnimation on opacity {
@@ -277,7 +277,7 @@ PanelWindow {
             anchors.bottomMargin: 3
             spacing: 3
             Repeater {
-                model: kase.appli.active ? 1 : Math.min(kase.n, 3)
+                model: !Config.dockPoints ? 0 : kase.appli.active ? 1 : Math.min(kase.n, 3)
                 Rectangle {
                     width: kase.appli.active ? 14 : 4
                     height: 4

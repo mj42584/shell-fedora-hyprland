@@ -35,8 +35,10 @@ Singleton {
     readonly property color accentClair: Qt.tint(accent, Qt.rgba(1, 1, 1, 0.15))
 
     // Surfaces
-    readonly property var _surfaces: shellClair ? couleurs?.clair : couleurs?.sombre
-    readonly property color panneau: _surfaces?.panneau ?? (shellClair ? "#F5F0E7" : "#18232B")
+    function fondPanneau(clair) {
+        return clair ? couleurs?.clair?.panneau ?? "#F5F0E7" : couleurs?.sombre?.panneau ?? "#18232B";
+    }
+    readonly property color panneau: fondPanneau(shellClair)
     // Opaque (le blanc 10 % ou le noir 8 % déjà mélangé au fond du panneau) : sinon la bordure de la
     // fenêtre active, juste dessous, se voit à travers le liseré
     readonly property color panneauBordure: Qt.tint(panneau, shellClair ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.10))
@@ -147,7 +149,8 @@ Singleton {
 
     // Fond d'écran
     readonly property color fondRepli: "#3F6C7F"
-    readonly property string fondEcran: Config.fondEcran || Quickshell.shellPath("design/fond-lune.jpg").toString().replace(/^file:\/\//, "")
+    readonly property string fondDefaut: Quickshell.shellPath("design/fond-lune.jpg").toString().replace(/^file:\/\//, "")
+    readonly property string fondEcran: Config.fondEcran || fondDefaut
     function source(chemin) {
         return chemin ? "file://" + chemin : "";
     }
@@ -176,12 +179,17 @@ Singleton {
     }
     // Greeter (écran de connexion) : même accent, même fond, recopiés là où l'utilisateur greetd peut les lire
     // (outils/greeter-sync.sh, sans effet tant que le greeter n'est pas installé).
-    readonly property string signatureGreeter: [accent, surAccent, panneau, fondEcran].join("|")
+    readonly property var greeter: (Config.connexionSuit ? [accent, surAccent, fondPanneau(false), fondEcran] : ["#BB4F4F", "#FFFFFF", "#18232B", fondDefaut]).concat([Config.connexionSession]).map(String)
+    readonly property string signatureGreeter: greeter.join("|")
     onSignatureGreeterChanged: greeterSync.restart()
     Timer {
         id: greeterSync
         interval: 3000
-        onTriggered: Quickshell.execDetached([Quickshell.shellPath("outils/greeter-sync.sh"), root.accent.toString(), root.surAccent.toString(), root.panneau.toString(), root.fondEcran])
+        onTriggered: Quickshell.execDetached([Quickshell.shellPath("outils/greeter-sync.sh")].concat(root.greeter))
+    }
+    // La photo du compte a changé
+    function synchroniserGreeter() {
+        greeterSync.restart();
     }
 
     function appliquerFenetres() {

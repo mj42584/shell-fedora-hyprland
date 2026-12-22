@@ -2,14 +2,14 @@
 # Recopie l'apparence du shell pour le greeter : accent, fond des panneaux, fond d'écran, photo du compte.
 # Appelé par Theme.qml à chaque changement ; ne fait rien tant que le greeter n'est pas installé
 # (dossier /etc/greetd/shell-fedora-niri/theme absent ou pas à nous).
-#   greeter-sync.sh ACCENT SUR_ACCENT PANNEAU FOND
+#   greeter-sync.sh ACCENT SUR_ACCENT PANNEAU FOND [SESSION]
 # Sans argument : valeurs lues dans ~/.config/shell-fedora-niri (installation, essai).
 set -eu
 dossier="${GREETER_THEME:-/etc/greetd/shell-fedora-niri/theme}"
 [ -d "$dossier" ] && [ -w "$dossier" ] || exit 0
 
 if [ $# -ge 4 ]; then
-    accent="$1"; surAccent="$2"; panneau="$3"; source="$4"
+    accent="$1"; surAccent="$2"; panneau="$3"; source="$4"; session="${5:-}"
 else
     conf="${XDG_CONFIG_HOME:-$HOME/.config}/shell-fedora-niri"
     lire() { python3 -c "import json,sys
@@ -20,6 +20,7 @@ except Exception: print('')" "$1" "$2"; }
     [ -n "$accent" ] || accent="#BB4F4F"
     surAccent="$(lire "$conf/couleurs.json" "c['surAccent']")"; [ -n "$surAccent" ] || surAccent="#FFFFFF"
     panneau="$(lire "$conf/couleurs.json" "c['sombre']['panneau']")"; [ -n "$panneau" ] || panneau="#18232B"
+    session="$(lire "$conf/config.json" "c['connexionSession']")"
     source="$(lire "$conf/config.json" "c['fondEcran']")"
     [ -n "$source" ] || source="$(cd "$(dirname "$0")/.." && pwd)/design/fond-lune.jpg"
 fi
@@ -55,7 +56,8 @@ cat > "$dossier/profil.json.tmp" <<FIN
     "fond": "$fond",
     "avatar": "$avatar",
     "identifiant": "$USER",
-    "nom": "$nom"
+    "nom": "$nom",
+    "session": "$session"
 }
 FIN
 mv -f "$dossier/profil.json.tmp" "$dossier/profil.json"

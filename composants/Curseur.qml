@@ -7,6 +7,8 @@ import qs
 T.Slider {
     id: root
 
+    // Molette : ±5 %
+    property bool molette: true
     from: 0
     to: 1
     stepSize: 0.01
@@ -17,8 +19,8 @@ T.Slider {
     leftPadding: 10
     rightPadding: 10
 
-    // Molette : ±5 %
     WheelHandler {
+        enabled: root.molette
         onWheel: e => {
             root.value = Math.max(root.from, Math.min(root.to, root.value + (e.angleDelta.y > 0 ? 0.05 : -0.05)));
             root.moved();

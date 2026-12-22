@@ -2,8 +2,6 @@
 -- shell-fedora-niri (ajouté par install.sh) : lancement du shell et raccourcis, à modifier librement
 do
     local shell   = "qs -c shell-fedora-niri"
-    local verrou  = shell .. " ipc call verrou verrouiller"
-    local inactif = shell .. " ipc call verrou inactivite"   -- ignoré tant que l'anti-veille est actif
 
     hl.on("hyprland.start", function()
         hl.exec_cmd("systemctl --user reset-failed")   -- efface les échecs de la session d'avant (alerte « Failed units » à la reconnexion)
@@ -11,7 +9,6 @@ do
         hl.exec_cmd(shell)
         hl.exec_cmd("wl-paste --type text --watch cliphist store")
         hl.exec_cmd("wl-paste --type image --watch cliphist store")
-        hl.exec_cmd("swayidle -w lock '" .. verrou .. "' timeout 300 '" .. inactif .. "' before-sleep '" .. verrou .. "'")
     end)
 
     -- Remplace le raccourci déjà posé sur ces touches (Super+V, luminosité et touches média dans la config de base de Hyprland)

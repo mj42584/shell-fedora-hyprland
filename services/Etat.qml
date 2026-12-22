@@ -32,7 +32,7 @@ Singleton {
     property bool verrouille: false
     // Verrouillage animé (20 déc.) : la pastille remonte et le fond d'écran recouvre les fenêtres,
     // puis on verrouille ; au retour, le fond s'efface (les fenêtres réapparaissent).
-    // L'IPC « verrou verrouiller » (swayidle, avant la veille) verrouille tout de suite, sans attendre l'animation.
+    // L'IPC « verrou verrouiller » (et la veille) verrouille tout de suite, sans attendre l'animation.
     property bool voileVerrou: false
     // Déverrouillage réussi : la pastille de la session reprend sa place sous celle du verrouillage
     property bool retourVerrou: false

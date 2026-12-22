@@ -6,10 +6,9 @@ import Quickshell.Services.Pam
 import qs
 import qs.services
 
-// Verrouillage (WlSessionLock + PAM). swayidle l'appelle après 5 min d'inactivité
-// (ignoré quand l'anti-veille est actif ; animé, voir Etat.verrouiller) :
-//   qs -c shell-fedora-niri ipc call verrou inactivite
-// « verrou verrouiller » (signal lock, avant la veille) verrouille tout de suite, sans animation.
+// Verrouillage (WlSessionLock + PAM), et ce qui le déclenche tout seul (swayidle, réglé dans les paramètres).
+// Par inactivité, il est animé (Etat.verrouiller) ; « ipc call verrou verrouiller », le signal lock
+// et la veille verrouillent tout de suite, sans animation.
 Scope {
     id: root
 
@@ -39,13 +38,38 @@ Scope {
         function verrouiller(): void {
             root.verrouiller();
         }
-        function inactivite(): void {
-            if (!AntiVeille.actif)
-                Etat.verrouiller();     // animé : rien ne presse
-        }
+        // Appelée par la ligne swayidle des anciennes versions dans hyprland.lua : le shell a maintenant le sien
+        function inactivite(): void {}
         // Lu par outils/maj.py : il ne relance pas qs tant que l'écran est verrouillé
         function etat(): string {
             return Etat.verrouille || Etat.voileVerrou ? "verrouille" : "ouvert";
+        }
+    }
+
+    // swayidle écrit un mot par événement, lu ici ; relancé quand un réglage change (Variants suit la commande).
+    // setpriv : il s'arrête avec le shell, même si celui-ci plante.
+    Variants {
+        model: [JSON.stringify(["setpriv", "--pdeathsig", "TERM", "swayidle", "-w", "lock", "echo lock"]
+            .concat(Config.verrouMinutes > 0 ? ["timeout", String(Config.verrouMinutes * 60), "echo verrou"] : [])
+            .concat(Config.veilleMinutes > 0 ? ["timeout", String(Config.veilleMinutes * 60), "echo veille"] : [])
+            // La seconde laisse l'écran verrouillé s'afficher avant la veille
+            .concat(Config.verrouAvantVeille ? ["before-sleep", "echo lock; sleep 1"] : []))]
+        Process {
+            required property string modelData
+            running: true
+            command: JSON.parse(modelData)
+            stdout: SplitParser {
+                onRead: mot => {
+                    if (mot === "lock")
+                        root.verrouiller();
+                    else if (AntiVeille.actif)
+                        return;
+                    else if (mot === "verrou")
+                        Etat.verrouiller();     // animé : rien ne presse
+                    else if (mot === "veille")
+                        Quickshell.execDetached(["systemctl", "suspend"]);
+                }
+            }
         }
     }
 
