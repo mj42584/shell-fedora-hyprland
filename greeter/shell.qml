@@ -5,7 +5,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Greetd
 
-// Greeter de shell-fedora-niri : l'écran de connexion, dans le style du verrouillage.
+// Greeter de shell-fedora-niri : l'écran de connexion, dans le style de la pastille ouverte.
 // Lancé par greetd dans un Hyprland minimal (greeter/hyprland.lua, greeter/lancer.sh).
 // Essai sans greetd : outils/essai-greeter.sh (fenêtre + faux greetd).
 ShellRoot {
@@ -150,7 +150,7 @@ ShellRoot {
                 // Une seule invite attendue : le mot de passe. Une seconde (OTP, changement de mot de passe)
                 // n'est pas gérée ici : on l'affiche et on annule.
                 if (racine.motDePasse === "") {
-                    racine.echec(message || "Étape d'authentification non prise en charge.", true);
+                    racine.echec(message || "Étape d’authentification non prise en charge", true);
                     return;
                 }
                 Greetd.respond(racine.motDePasse);
@@ -158,7 +158,7 @@ ShellRoot {
             }
         }
         function onAuthFailure(message) {
-            racine.echec("Mot de passe incorrect. Veuillez réessayer.", false);
+            racine.echec("Mot de passe incorrect", false);
         }
         function onError(message) {
             racine.echec("Connexion impossible (" + message + ")", true);
@@ -170,10 +170,10 @@ ShellRoot {
         }
     }
 
-    // Laisse le temps au fondu de sortie
+    // Laisse le temps à la carte de redevenir pastille, puis au fondu de sortie
     Timer {
         id: lancement
-        interval: 350
+        interval: 900
         onTriggered: {
             const env = ["XDG_SESSION_TYPE=wayland", "XDG_SESSION_DESKTOP=" + racine.session.fichier];
             if (racine.session.bureaux)

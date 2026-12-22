@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // Tokens du greeter : le sous-ensemble de ../Theme.qml dont ont besoin les composants partagés
-// (Texte, ChampMotDePasse, Icone, Bouton, BoutonRond, AnneauFocus), toujours en sombre.
+// (Texte, ChampMotDePasse, VerrMaj, Icone, Bouton, BoutonRond, AnneauFocus), toujours en sombre.
 // Les couleurs et le fond viennent du dossier thème, recopié par le shell à chaque changement
 // (outils/greeter-sync.sh) : le greeter tourne sous l'utilisateur greetd, qui ne lit pas ~/.config.
 Singleton {
@@ -21,8 +21,6 @@ Singleton {
     readonly property color surAccent: profil?.surAccent ?? "#FFFFFF"
     readonly property color panneau: profil?.panneau ?? "#18232B"
     readonly property color panneauBordure: Qt.tint(panneau, Qt.rgba(1, 1, 1, 0.10))
-    // Fond translucide des pilules posées sur le fond d'écran (comme le verrouillage)
-    readonly property color voile: alpha(panneau, 0.80)
 
     readonly property color texte: Qt.rgba(1, 1, 1, 0.92)
     readonly property color texteSecondaire: Qt.rgba(1, 1, 1, 0.72)
@@ -31,6 +29,12 @@ Singleton {
     readonly property color bouton: Qt.rgba(1, 1, 1, 0.10)
     readonly property color survol: Qt.rgba(1, 1, 1, 0.06)
     readonly property color erreur: "#FF7B72"
+    readonly property color temoin: "#FFA348"
+    readonly property color ombre: Qt.rgba(0, 0, 0, 0.45)
+    readonly property int ombreY: 20
+    readonly property int ombreFlou: 50
+    readonly property int hauteurPastille: 32
+    readonly property int ecartHaut: 8
 
     readonly property string police: "Adwaita Sans"
     readonly property int poidsNormal: Font.Normal

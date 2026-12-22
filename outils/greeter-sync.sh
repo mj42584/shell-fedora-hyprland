@@ -15,12 +15,15 @@ else
     lire() { python3 -c "import json,sys
 try: print(eval(sys.argv[2], {'c': json.load(open(sys.argv[1]))}) or '')
 except Exception: print('')" "$1" "$2"; }
-    accent="$(lire "$conf/couleurs.json" "c['accent']")"
+    session="$(lire "$conf/config.json" "c['connexionSession']")"
+    couleurs="$conf/couleurs.json"
+    [ "$(lire "$conf/config.json" "not c.get('couleursAuto', True)")" != True ] || couleurs=""
+    [ "$(lire "$conf/config.json" "not c.get('connexionSuit', True)")" != True ] || { conf=""; couleurs=""; }
+    accent="$(lire "$couleurs" "c['accent']")"
     [ -n "$accent" ] || accent="$(lire "$conf/config.json" "c['accent']")"
     [ -n "$accent" ] || accent="#BB4F4F"
-    surAccent="$(lire "$conf/couleurs.json" "c['surAccent']")"; [ -n "$surAccent" ] || surAccent="#FFFFFF"
-    panneau="$(lire "$conf/couleurs.json" "c['sombre']['panneau']")"; [ -n "$panneau" ] || panneau="#18232B"
-    session="$(lire "$conf/config.json" "c['connexionSession']")"
+    surAccent="$(lire "$couleurs" "c['surAccent']")"; [ -n "$surAccent" ] || surAccent="#FFFFFF"
+    panneau="$(lire "$couleurs" "c['sombre']['panneau']")"; [ -n "$panneau" ] || panneau="#18232B"
     source="$(lire "$conf/config.json" "c['fondEcran']")"
     [ -n "$source" ] || source="$(cd "$(dirname "$0")/.." && pwd)/design/fond-lune.jpg"
 fi

@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import Quickshell.Io
 import qs
 import qs.services
 import qs.composants
@@ -16,7 +15,7 @@ Item {
     property bool eveil: false
     property bool revele: false
     property bool enErreur: false
-    property bool majuscules: false
+    readonly property bool majuscules: verrMaj.actif
     readonly property int nb: saisie.text.length
     readonly property bool saisieVisible: nb > 0 && !verrou.reussi
 
@@ -24,7 +23,7 @@ Item {
         if (verrou.reussi)
             return;
         if (!eveil)
-            capsLock.running = true;
+            verrMaj.lire();
         eveil = true;
         repos.restart();
     }
@@ -77,36 +76,15 @@ Item {
                 event.accepted = true;
             }
         }
-        // Verr. Maj : l'état change après la touche, on le relit au relâchement
         Keys.onReleased: event => {
             if (event.key === Qt.Key_CapsLock)
-                lireCaps.restart();
+                verrMaj.relire();
         }
         Component.onCompleted: forceActiveFocus()
     }
 
-    // Verr. Maj : QML ne le donne pas ; on demande à Hyprland l'état du clavier principal (les LED de /sys
-    // ne suffisent pas : un second clavier, virtuel par exemple, peut garder la sienne allumée).
-    Process {
-        id: capsLock
-        command: ["hyprctl", "devices", "-j"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const claviers = JSON.parse(text).keyboards ?? [];
-                    const principal = claviers.find(c => c.main) ?? claviers[0];
-                    root.majuscules = !!principal?.capsLock;
-                } catch (e) {
-                    root.majuscules = false;
-                }
-            }
-        }
-    }
-
-    Timer {
-        id: lireCaps
-        interval: 30
-        onTriggered: capsLock.running = true
+    VerrMaj {
+        id: verrMaj
     }
 
     Timer {
