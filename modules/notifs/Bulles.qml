@@ -23,7 +23,12 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     readonly property int haut: Etat.pleinEcran ? Theme.espace.l : 2 * Theme.ecartHaut + Theme.hauteurPastille + Theme.espace.s
     implicitWidth: marge + 360 + (centrees ? marge : Theme.espace.m)
-    implicitHeight: Math.max(1, colonne.height + haut + marge)
+    // Hauteur fixe : si la surface grandissait avec les bulles, Hyprland étirait son image un instant et les bulles s'écrasaient.
+    // Seules les bulles prennent la souris.
+    implicitHeight: screen?.height ?? 1
+    mask: Region {
+        item: colonne
+    }
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "shell-fedora-niri-bulles"
