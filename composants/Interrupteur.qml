@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Templates as T
 import qs
 
-// Interrupteur (Ne pas déranger du panneau des non lues)
+// Interrupteur
 T.Switch {
     id: root
     focusPolicy: Qt.TabFocus

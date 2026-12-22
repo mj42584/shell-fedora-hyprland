@@ -11,8 +11,8 @@ Singleton {
     id: root
 
     // "sombre", "mixte" ou "clair", enregistré dans la config du shell.
-    // Le bouton « Style sombre » du centre de contrôle passe de Sombre à Mixte ;
-    // Clair se choisit dans les paramètres (comme GNOME) : "theme" dans config.json.
+    // Le bouton « Style sombre » des réglages rapides passe de Sombre à Mixte ;
+    // Clair se choisit dans les paramètres du shell.
     readonly property string mode: ["sombre", "mixte", "clair"].includes(Config.theme) ? Config.theme : "sombre"
 
     // Le mixte a un shell identique au sombre ; seules les fenêtres sont claires.
@@ -26,7 +26,8 @@ Singleton {
     }
 
     // Accent (un seul) ; l'urgent est l'accent
-    readonly property var accents: ["#BB4F4F", "#3F6C7F", "#3584E4", "#94652A"]
+    readonly property var accents: ["#BB4F4F", "#3F6C7F", "#2B6FC7", "#94652A"]
+    readonly property var couleurs: Config.couleursAuto ? palette : null
     readonly property color accent: couleurs?.accent ?? Config.accent
     readonly property color urgent: accent
     readonly property color surAccent: couleurs?.surAccent ?? "#FFFFFF"
@@ -34,16 +35,13 @@ Singleton {
     readonly property color accentClair: Qt.tint(accent, Qt.rgba(1, 1, 1, 0.15))
 
     // Surfaces
-    readonly property var _surfaces: shellClair ? couleurs?.clair : couleurs?.sombre
-    // Même couleur que les panneaux (15 déc.) : un seul fond pour tout le shell
-    readonly property color barre: panneau
-    readonly property color barreBordure: shellClair ? Qt.rgba(0, 0, 0, 0.08) : "transparent"
-    readonly property color panneau: _surfaces?.panneau ?? (shellClair ? "#F5F0E7" : "#18232B")
+    function fondPanneau(clair) {
+        return clair ? couleurs?.clair?.panneau ?? "#F5F0E7" : couleurs?.sombre?.panneau ?? "#18232B";
+    }
+    readonly property color panneau: fondPanneau(shellClair)
     // Opaque (le blanc 10 % ou le noir 8 % déjà mélangé au fond du panneau) : sinon la bordure de la
     // fenêtre active, juste dessous, se voit à travers le liseré
     readonly property color panneauBordure: Qt.tint(panneau, shellClair ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.10))
-    // Même couleur que les panneaux : la pastille ne change pas de teinte en s’ouvrant (15 déc.)
-    readonly property color pastille: panneau
     readonly property color fenetre: fenetresClaires ? "#FFFFFF" : "#1B1C21"
     readonly property color fenetreSecondaire: fenetresClaires ? "#FAFAFB" : "#15161A"
 
@@ -55,7 +53,7 @@ Singleton {
     // Inactif (boutons décochés, pistes)
     readonly property color inactif: shellClair ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.08)
 
-    // Détails du centre de contrôle (maquette « Centre-controle »)
+    // Boutons, cartes, pistes
     readonly property color bouton: shellClair ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.10)
     readonly property color boutonSurvol: shellClair ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.15)
     readonly property color fleche: shellClair ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.15)
@@ -64,7 +62,7 @@ Singleton {
     readonly property color separateur: shellClair ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.10)
     readonly property color piste: shellClair ? Qt.rgba(0, 0, 0, 0.15) : Qt.rgba(1, 1, 1, 0.15)
     readonly property color survol: shellClair ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.06)
-    // Zones de la barre (espaces, heure, pilule d'état) : survol, puis panneau ouvert
+    // Zones cliquables sans fond (dock, œil du mot de passe) : survol, puis menu ouvert
     readonly property color zoneSurvol: shellClair ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.1)
     readonly property color zoneOuverte: shellClair ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.16)
 
@@ -99,7 +97,7 @@ Singleton {
         readonly property int fenetre: 12
         readonly property int bloc: 16        // blocs, sous-menus
         readonly property int panneau: 20
-        readonly property int pilule: 9999    // boutons du centre de contrôle, pilule d'état, pastille, champs
+        readonly property int pilule: 9999    // boutons des réglages rapides, pastille, champs
     }
     // Arrondis concentriques (à la Apple) : un élément posé dans un autre suit sa courbe,
     // rayon intérieur = rayon extérieur − marge qui les sépare (4 au minimum).
@@ -117,19 +115,15 @@ Singleton {
     }
 
     // Hauteurs
-    readonly property int hauteurBarre: 28
     readonly property int hauteurPastille: 32
-    // Écart entre la barre (ou la pastille) et les fenêtres, et entre le bord et la pastille
+    // Écart entre le bord et la pastille, et entre elle et les fenêtres
     readonly property int ecartHaut: 8
 
-    // Centre de contrôle = réglages rapides de GNOME
+    // Pastille ouverte, et ses réglages rapides (GNOME)
     readonly property QtObject centre: QtObject {
         readonly property int largeur: 400
         readonly property int marge: 18
-        // Posé au même retrait que la bordure de Hyprland, dans le coin d'une fenêtre :
-        // même rayon qu'elle (fenêtre + bordure), sinon la bordure dépasse du coin.
-        readonly property int arrondi: root.arrondi.fenetre + Config.anneau
-        readonly property int boutonRond: 36      // ligne système
+        readonly property int boutonRond: 36
         readonly property int colonnes: 2
         readonly property int ecart: 12
         readonly property int bouton: 48          // boutons pilule de la grille
@@ -155,7 +149,8 @@ Singleton {
 
     // Fond d'écran
     readonly property color fondRepli: "#3F6C7F"
-    readonly property string fondEcran: Config.fondEcran || Quickshell.shellPath("design/fond-lune.jpg").toString().replace(/^file:\/\//, "")
+    readonly property string fondDefaut: Quickshell.shellPath("design/fond-lune.jpg").toString().replace(/^file:\/\//, "")
+    readonly property string fondEcran: Config.fondEcran || fondDefaut
     function source(chemin) {
         return chemin ? "file://" + chemin : "";
     }
@@ -184,12 +179,17 @@ Singleton {
     }
     // Greeter (écran de connexion) : même accent, même fond, recopiés là où l'utilisateur greetd peut les lire
     // (outils/greeter-sync.sh, sans effet tant que le greeter n'est pas installé).
-    readonly property string signatureGreeter: [accent, surAccent, panneau, fondEcran].join("|")
+    readonly property var greeter: (Config.connexionSuit ? [accent, surAccent, fondPanneau(false), fondEcran] : ["#BB4F4F", "#FFFFFF", "#18232B", fondDefaut]).concat([Config.connexionSession]).map(String)
+    readonly property string signatureGreeter: greeter.join("|")
     onSignatureGreeterChanged: greeterSync.restart()
     Timer {
         id: greeterSync
         interval: 3000
-        onTriggered: Quickshell.execDetached([Quickshell.shellPath("outils/greeter-sync.sh"), root.accent.toString(), root.surAccent.toString(), root.panneau.toString(), root.fondEcran])
+        onTriggered: Quickshell.execDetached([Quickshell.shellPath("outils/greeter-sync.sh")].concat(root.greeter))
+    }
+    // La photo du compte a changé
+    function synchroniserGreeter() {
+        greeterSync.restart();
     }
 
     function appliquerFenetres() {
@@ -197,7 +197,7 @@ Singleton {
     }
 
     // Palette produite par matugen (null tant qu'aucune n'est générée)
-    property var couleurs: null
+    property var palette: null
 
     FileView {
         id: fichierCouleurs
@@ -209,12 +209,12 @@ Singleton {
         onFileChanged: reload()
         onLoaded: {
             try {
-                root.couleurs = JSON.parse(text());
+                root.palette = JSON.parse(text());
             } catch (e) {
                 console.warn("couleurs.json illisible :", e);
-                root.couleurs = null;
+                root.palette = null;
             }
         }
-        onLoadFailed: root.couleurs = null
+        onLoadFailed: root.palette = null
     }
 }

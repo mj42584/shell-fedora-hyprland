@@ -8,7 +8,7 @@ import qs.composants
 Scope {
     id: root
     readonly property bool ouvert: Reseau.ssidDemande !== ""
-    // Le centre de contrôle se ferme : le dialogue prend le clavier
+    // La pastille se referme : le dialogue prend le clavier
     onOuvertChanged: if (ouvert) Etat.fermer()
 
     Variants {

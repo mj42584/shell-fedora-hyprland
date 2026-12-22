@@ -9,12 +9,12 @@ import qs
 Singleton {
     id: root
 
-    // "" | "centre" | "notifs" ; en pastille, c'est aussi la page affichée : "notifs" | "centre" | "lecture"
+    // Pastille ouverte, par sa page : "" (fermée) | "notifs" | "centre" | "lecture"
     property string panneau: ""
     // Nom de l'écran (sortie) où le panneau a été ouvert
     property string ecranPanneau: ""
     property bool lanceurOuvert: false
-    // Outil de capture d'écran (Impr. écran, ou le bouton du centre de contrôle)
+    // Outil de capture d'écran (Impr. écran)
     property bool captureOuverte: false
     // Enregistrement d'écran en cours (wf-recorder ne passe pas par PipeWire : le témoin le lit ici)
     property bool enregistrementEcran: false
@@ -22,21 +22,27 @@ Singleton {
     property string glyphes: ""
     // "" | "eteindre" | "redemarrer"
     property string extinction: ""
+    // Fenêtre des paramètres, par sa page : "" (fermée) | "fond" | "couleurs" | "pastille" | "dock" | "lanceur" | "notifs" | "verrou" | "connexion" | "raccourcis" | "maj"
+    property string parametres: ""
+    function ouvrirParametres(nom) {
+        fermer();
+        lanceurOuvert = false;
+        parametres = nom;
+    }
     property bool verrouille: false
-    // Verrouillage animé (20 déc.) : la barre (ou la pastille) remonte et le fond d'écran recouvre les fenêtres,
-    // puis on verrouille ; au retour, le fond s'efface (les fenêtres réapparaissent) et la barre redescend.
-    // L'IPC « verrou verrouiller » (swayidle, avant la veille) verrouille tout de suite, sans attendre l'animation.
+    // Verrouillage animé (20 déc.) : la pastille remonte et le fond d'écran recouvre les fenêtres,
+    // puis on verrouille ; au retour, le fond s'efface (les fenêtres réapparaissent).
+    // L'IPC « verrou verrouiller » (et la veille) verrouille tout de suite, sans attendre l'animation.
     property bool voileVerrou: false
-    // Déverrouillage réussi en pastille : la pastille de la session reprend sa place sous celle du verrouillage
+    // Déverrouillage réussi : la pastille de la session reprend sa place sous celle du verrouillage
     property bool retourVerrou: false
     function verrouiller() {
         if (verrouille || voileVerrou || avantVoile.running)
             return;
         lanceurOuvert = false;
-        // Un panneau ouvert se referme D'ABORD (en pastille : le panneau redevient pastille), puis la barre
-        // ou la pastille remonte : les deux mouvements mêlés donnaient une boîte qui montait en se déformant (21 déc.).
+        // La pastille ouverte se referme D'ABORD, puis elle remonte : les deux mouvements mêlés donnaient
+        // une boîte qui montait en se déformant (21 déc.).
         if (panneau !== "") {
-            avantVoile.interval = pastille ? 400 : Theme.dureeFermer;
             fermer();
             avantVoile.restart();
         } else {
@@ -51,7 +57,7 @@ Singleton {
         voileVerrou = verrouille;
         retourVerrou = false;
     }
-    // Sous-page du centre de contrôle : "" | "wifi" | "bluetooth" | "energie" | "son" | "antiveille" | "eteindre"
+    // Sous-page des réglages rapides : "" | "wifi" | "bluetooth" | "energie" | "son" | "antiveille"
     property string page: ""
     onPanneauChanged: {
         page = "";
@@ -64,10 +70,14 @@ Singleton {
     property string pageQuittee: ""
     property real fermeA: 0
 
-    // Page de la pastille à l'ouverture (20 déc.) : urgence → Notifications ; nouvelles depuis la dernière ouverture → Notifications ;
+    // Page de la pastille à l'ouverture. Automatique (paramètres, « Première page ») : urgence → Notifications ; nouvelles depuis la dernière ouverture → Notifications ;
     // un morceau en lecture → Lecture ; rouverte dans les 30 s → la dernière page vue ; sinon Réglages.
     // Les non lues déjà vues ne comptent pas, sinon on retomberait toujours sur Notifications.
     function pageAuto() {
+        if (Config.pageOuverture === "notifs" || Config.pageOuverture === "centre")
+            return Config.pageOuverture;
+        if (Config.pageOuverture === "derniere")
+            return pageQuittee && (pageQuittee !== "lecture" || Media.actif) ? pageQuittee : "centre";
         if (Energie.critique || Notifs.liste.some(n => Notifs.critique(n)) || Notifs.point)
             return "notifs";
         if (Media.actif?.isPlaying)
@@ -76,15 +86,16 @@ Singleton {
             return pageQuittee || "centre";
         return "centre";
     }
-    // Mode plein écran (Super+Z) : ni barre ni pastille ; elles reviennent au bord haut de l'écran. Non persisté.
-    property bool pleinEcran: false
-
-    readonly property bool pastille: Config.barre === "pastille"
+    // Plein écran (Super+Z, clic droit ou du milieu sur la pastille) : pastille cachée, elle revient au bord haut. Enregistré.
+    readonly property bool pleinEcran: Config.pleinEcran
+    function basculerPleinEcran() {
+        Config.pleinEcran = !Config.pleinEcran;
+    }
 
     // Panneau ouvert au survol : il se referme quand la souris s'en va (ouvert au clic ou par IPC, il reste)
     property bool parSurvol: false
 
-    // Clic sur une zone : ouvert au survol, le panneau reste (il ne se ferme plus à la sortie) ; ouvert au clic, il se ferme
+    // Clic sur la pastille : ouvert au survol, le panneau reste (il ne se ferme plus à la sortie) ; ouvert au clic, il se ferme
     function basculer(nom, ecran) {
         if (panneau === nom && ecranPanneau === ecran && parSurvol)
             parSurvol = false;
@@ -115,32 +126,15 @@ Singleton {
             fermer();
     }
 
-    // Bascule barre ↔ pastille : un panneau ouvert se ferme d'abord, puis la barre change.
-    function basculerBarre() {
-        if (panneau !== "") {
-            fermer();
-            apresFermeture.restart();
-        } else {
-            changerBarre();
-        }
-    }
-    function changerBarre() {
-        Config.barre = pastille ? "complete" : "pastille";
-    }
     Timer {
         id: avantVoile
+        interval: 400
         onTriggered: root.lancerVoile()
     }
     Timer {
         id: attenteVerrou
         interval: Theme.dureeOuvrir + 50
         onTriggered: root.verrouille = true
-    }
-
-    Timer {
-        id: apresFermeture
-        interval: Theme.dureeFermer
-        onTriggered: root.changerBarre()
     }
 
     // Écran actif (focus du compositeur) ; repli sur le premier écran
@@ -151,16 +145,20 @@ Singleton {
     }
 
     IpcHandler {
-        target: "barre"
+        target: "pleinecran"
         function basculer(): void {
-            root.basculerBarre();
+            root.basculerPleinEcran();
         }
     }
 
     IpcHandler {
-        target: "pleinecran"
-        function basculer(): void {
-            root.pleinEcran = !root.pleinEcran;
+        target: "parametres"
+        function ouvrir(): void {
+            root.ouvrirParametres("fond");
+        }
+        // fond, couleurs, pastille, dock, lanceur, notifs, verrou, connexion, raccourcis, maj
+        function page(nom: string): void {
+            root.ouvrirParametres(nom);
         }
     }
 
@@ -187,7 +185,7 @@ Singleton {
         function fermer(): void {
             root.fermer();
         }
-        // Sous-page du centre de contrôle : wifi, bluetooth, energie, son, antiveille, eteindre
+        // Sous-page des réglages rapides : wifi, bluetooth, energie, son, antiveille
         function page(nom: string): void {
             root.ouvrir("centre", Compositeur.ecranActif);
             root.page = nom;

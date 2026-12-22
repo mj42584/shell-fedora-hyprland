@@ -7,15 +7,18 @@
 # Ce que fait le script (chaque étape peut être relancée sans risque) :
 #   1. installe les paquets avec dnf (demande sudo) ;
 #   2. met le shell dans ~/.config/quickshell/shell-fedora-niri (lien vers ce dossier s'il est ailleurs) ;
-#   3. branche matugen, crée ~/Pictures/Wallpapers avec le fond de la lune ;
+#   3. branche matugen, crée le dossier des fonds d'écran avec la lune s'il manque ;
 #   4. prépare Papirus pour les dossiers à la couleur d'accent (copie perso, sans sudo) ;
+#      met « Paramètres du shell » et « Mises à jour du shell » dans le lanceur, et la commande shell-maj ;
 #   5. Hyprland : ajoute à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant) require("shell-fedora-niri"),
 #      puis le lancement du shell et ses raccourcis (hyprland/demarrage.lua) si la config ne lance pas déjà le shell.
 # Il ne supprime rien : l'ancien shell (waybar, mako…) se retire à la main, le script dit quoi.
 set -euo pipefail
 
-DEPOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CIBLE="$HOME/.config/quickshell/shell-fedora-niri"
+DEPOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+# Un clone placé directement dans ~/.config/quickshell garde son nom : c'est celui que prend « qs -c »
+if [ "$(dirname "$DEPOT")" = "$(readlink -f "$HOME/.config/quickshell")" ]; then CIBLE="$DEPOT"; else CIBLE="$HOME/.config/quickshell/shell-fedora-niri"; fi
+QS="qs -c $(basename "$CIBLE")"
 CONF="$HOME/.config/shell-fedora-niri"
 HYPR="$HOME/.config/hypr/hyprland.lua"
 
@@ -30,7 +33,8 @@ sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkMa
   adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme \
   matugen swayidle gammastep hyprpolkitagent qt6-qtimageformats \
   wl-clipboard cliphist wtype grim slurp xdg-user-dirs unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts \
-  wf-recorder libnotify tesseract tesseract-langpack-fra pulseaudio-utils
+  wf-recorder libnotify tesseract tesseract-langpack-fra pulseaudio-utils \
+  python3 git-core dnf5-plugins zenity
 for c in qs matugen swayidle gammastep brightnessctl cliphist wtype grim wf-recorder wl-copy notify-send tesseract pactl; do
   command -v "$c" >/dev/null || note "attention : $c introuvable après dnf (paquet absent des dépôts ?)"
 done
@@ -62,8 +66,12 @@ elif ! grep -qF "input_path = '$CIBLE/matugen/quickshell.json'" "$MATU"; then
   sed -i.bak "/^\[templates\.shell-fedora-niri\]/,/^input_path/ s#^input_path.*#input_path = '$CIBLE/matugen/quickshell.json'#" "$MATU"
   note "chemin du modèle remis à jour dans $MATU (copie : config.toml.bak)"
 fi
-mkdir -p "$HOME/Pictures/Wallpapers"
-[ -e "$HOME/Pictures/Wallpapers/lune.jpg" ] || cp "$DEPOT/design/fond-lune.jpg" "$HOME/Pictures/Wallpapers/lune.jpg"
+# Le dossier choisi dans les paramètres, s'il y en a un
+FONDS=$(python3 -c 'import json, os, sys; print(os.path.expanduser(json.load(open(sys.argv[1]))["dossierFonds"]))' "$CONF/config.json" 2>/dev/null) || FONDS="$HOME/Pictures/Wallpapers"
+if [ ! -d "$FONDS" ]; then
+  mkdir -p "$FONDS"
+  cp "$DEPOT/design/fond-lune.jpg" "$FONDS/lune.jpg"
+fi
 
 etape "4. Dossiers Papirus à la couleur d'accent"
 mkdir -p "$HOME/.local/bin" "$HOME/.local/share/icons"
@@ -75,7 +83,25 @@ fi
 for t in Papirus Papirus-Dark; do
   [ -d "$HOME/.local/share/icons/$t" ] || cp -a "/usr/share/icons/$t" "$HOME/.local/share/icons/"
 done
-note "copie perso dans ~/.local/share/icons (à refaire après une mise à jour de papirus-icon-theme)"
+note "copie perso dans ~/.local/share/icons (refaite par l'assistant de mise à jour quand Papirus change)"
+
+etape "Paramètres et assistant de mise à jour"
+ln -sfn "$CIBLE/outils/maj.py" "$HOME/.local/bin/shell-maj"
+mkdir -p "$HOME/.local/share/applications"
+lanceur() { # fichier, nom, commentaire, mots-clés, icône, appel IPC
+  cat > "$HOME/.local/share/applications/shell-fedora-niri-$1.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=$2
+Comment=$3
+Keywords=$4
+Icon=$5
+Exec=$QS ipc call $6
+EOF
+}
+lanceur parametres "Paramètres du shell" "Fond d'écran, couleurs, pastille, dock, lanceur, notifications, verrouillage" "settings;wallpaper;theme;" preferences-desktop-wallpaper "parametres ouvrir"
+lanceur maj "Mises à jour du shell" "Mettre à jour le shell, Hyprland, Quickshell, matugen et Papirus sans rien casser" "update;maj;hyprland;quickshell;versionlock;" system-software-update "maj ouvrir"
+note "lanceur : « Paramètres du shell » et « Mises à jour du shell » ; terminal : shell-maj"
 
 etape "5. Hyprland"
 if [ -f "$HYPR" ]; then
@@ -87,11 +113,30 @@ if [ -f "$HYPR" ]; then
     note "require ajouté à la fin de $HYPR (sauvegarde .bak à côté)"
   fi
   # Tous les .lua du dossier (config découpée), lignes commentées exclues
-  if ! grep -RqsP --include='*.lua' '^(?!\s*--).*(qs -c shell-fedora-niri|"qs")' "$(dirname "$HYPR")"; then
+  if ! grep -RqsP --include='*.lua' '^(?!\s*--).*(qs -c shell-fedora-|"qs")' "$(dirname "$HYPR")"; then
     [ -e "$SAUVE" ] || cp "$HYPR" "$SAUVE"
-    cat "$DEPOT/hyprland/demarrage.lua" >> "$HYPR"
+    sed "s/qs -c shell-fedora-niri/$QS/" "$DEPOT/hyprland/demarrage.lua" >> "$HYPR"
     note "lancement du shell et raccourcis ajoutés à la fin de $HYPR (sauvegarde .bak à côté)"
     note "Super+D, V, Z, Impr. écran, luminosité et touches média vont au shell, à la place de tes raccourcis sur ces touches"
+  fi
+  # Le shell règle lui-même le verrouillage et la veille (paramètres) : l'ancienne ligne swayidle ferait doublon
+  # (elle peut tenir sur plusieurs lignes)
+  if python3 - "$HYPR" "$SAUVE" <<'EOF'
+import os, re, shutil, sys
+hypr, sauve = sys.argv[1:]
+texte = open(hypr).read()
+def commenter(m):
+    if not re.search("verrou|inactif", m[0]):
+        return m[0]   # un swayidle qui n'a rien à voir avec le shell
+    return re.sub(r"(?m)^([ \t]*)", r"\1-- (géré par le shell) ", m[0])
+neuf = re.sub(r'(?m)^[ \t]*hl\.exec_cmd\("swayidle (?:.*\n)*?.*"\)[ \t]*$', commenter, texte)
+if neuf == texte:
+    sys.exit(1)
+os.path.exists(sauve) or shutil.copy(hypr, sauve)
+open(hypr, "w").write(neuf)
+EOF
+  then
+    note "appel de swayidle mis en commentaire dans $HYPR : verrouillage, écran et veille se règlent dans les paramètres du shell"
   fi
   ANCIENS=$(grep -nE '^[^-]*(waybar|mako|swaync|swayosd|swaybg|swaylock|hyprpaper|hyprlock|hypridle|polkit-mate)' "$HYPR" || true)
   if [ -n "$ANCIENS" ]; then
@@ -103,6 +148,6 @@ else
 fi
 
 etape "Fini"
-note "Déconnecte-toi puis reconnecte-toi, ou lance tout de suite : qs -c shell-fedora-niri"
+note "Déconnecte-toi puis reconnecte-toi, ou lance tout de suite : $QS"
 note "Facultatif, l'ancien shell : sudo dnf remove waybar mako swaync swaylock swayosd rofi mate-polkit"
 note "fuzzel n'est plus utile pour cliphist : Super+V ouvre le presse-papiers du shell"

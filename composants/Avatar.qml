@@ -29,6 +29,7 @@ Item {
             id: photo
             anchors.fill: parent
             source: Utilisateur.avatar
+            cache: false
             fillMode: Image.PreserveAspectCrop
             sourceSize: Qt.size(parent.width * 2, parent.height * 2)
         }

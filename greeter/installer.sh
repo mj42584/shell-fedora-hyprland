@@ -37,7 +37,7 @@ sudo install -m 755 "$depot/greeter/lancer.sh" /usr/local/bin/shell-fedora-niri-
 sudo install -m 755 "$depot/greeter/greeter.sh" /usr/local/bin/shell-fedora-niri-greeter-session
 sudo rm -f "$cible/lancer.sh" "$cible/greeter.sh" "$cible/niri.kdl"
 sudo restorecon /usr/local/bin/shell-fedora-niri-greeter /usr/local/bin/shell-fedora-niri-greeter-session
-for f in Texte ChampMotDePasse Icone Bouton BoutonRond AnneauFocus; do
+for f in Texte ChampMotDePasse VerrMaj Icone Bouton BoutonRond AnneauFocus; do
     sudo install -m 644 "$depot/composants/$f.qml" "$cible/composants/"
 done
 sudo install -m 644 "$depot/services/Horloge.qml" "$cible/services/"

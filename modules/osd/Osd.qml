@@ -23,7 +23,7 @@ PanelWindow {
     Connections {
         target: Audio
         function onVolumeChange() {
-            // Pas d'OSD quand on règle depuis le centre de contrôle (comme GNOME)
+            // Pas d'OSD quand on règle depuis la page Réglages de la pastille (comme GNOME)
             if (Etat.panneau !== "centre")
                 fenetre.montrer("son");
         }

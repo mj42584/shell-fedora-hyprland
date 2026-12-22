@@ -8,8 +8,9 @@ import qs
 import qs.services
 import qs.composants
 
-// Lanceur (Super+D) : panneau centré 640 px, champ 64 px.
-// Champ vide : seulement le champ. Avec une requête : Applications puis Fichiers, ligne active en accent ;
+// Lanceur (Super+D) : panneau centré 720 × 660, champ 64 px.
+// Champ vide : la grille des applis (celles du dock, les plus utilisées, puis toutes), avec des catégories ; ou le champ seul (paramètres).
+// Avec une requête : Applications puis Fichiers, ligne active en accent ;
 // « fond d'écran » ou « wallpaper » ajoute la rubrique Wallpaper (tout le dossier), Ctrl+W en fait le fond d'écran.
 PanelWindow {
     id: fenetre
@@ -34,6 +35,9 @@ PanelWindow {
         if (ouvert) {
             Fonds.actualiser();
             champ.text = "";
+            categorie = "";
+            choix = 0;
+            souris = null;
             champ.forceActiveFocus();
         }
     }
@@ -51,25 +55,134 @@ PanelWindow {
         Etat.lanceurOuvert = false;
     }
 
+    // Sans accents ni majuscules
+    function plat(s) {
+        return (s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    // ---- Grille ----
+    // Grille éteinte et rien de tapé : le champ seul
+    readonly property bool vide: requete === "" && !Config.lanceurGrille
+    readonly property bool accueil: requete === "" && Config.lanceurGrille
+    // Catégories des fichiers .desktop regroupées en six rubriques
+    readonly property var rubriques: [
+        { id: "net", nom: "Internet", de: ["Network"] },
+        { id: "bur", nom: "Bureautique", de: ["Office"] },
+        { id: "img", nom: "Création", de: ["Graphics"] },
+        { id: "med", nom: "Multimédia", de: ["AudioVideo", "Audio", "Video"] },
+        { id: "dev", nom: "Développement", de: ["Development"] },
+        { id: "sys", nom: "Système", de: ["System", "Settings"] }
+    ]
+    // La première catégorie connue de l'appli ; les utilitaires sans autre catégorie vont dans Système
+    function rubriqueDe(e) {
+        for (const c of e.categories) {
+            const r = rubriques.find(r => r.de.includes(c));
+            if (r)
+                return r;
+        }
+        return e.categories.includes("Utility") ? rubriques[5] : null;
+    }
+    // Quickshell relit les .desktop appli par appli : on attend la fin, et la grille garde sa place
+    readonly property var brutes: DesktopEntries.applications.values
+    property var toutes: []
+    onBrutesChanged: relecture.restart()
+    Component.onCompleted: relire()
+    Timer {
+        id: relecture
+        interval: 200
+        onTriggered: fenetre.relire()
+    }
+    function relire() {
+        const y = grille.contentY;
+        toutes = brutes.filter(e => !e.noDisplay).sort((a, b) => a.name.localeCompare(b.name));
+        grille.forceLayout();
+        grille.contentY = y;
+    }
+    readonly property var chips: [{ id: "", nom: "Tout" }].concat(rubriques.filter(r => toutes.some(e => rubriqueDe(e) === r)))
+    property string categorie: ""
+    onCategorieChanged: choix = 0
+    function changerCategorie(sens) {
+        const i = chips.findIndex(c => c.id === categorie);
+        categorie = chips[(i + sens + chips.length) % chips.length].id;
+    }
+
+    readonly property var groupes: {
+        if (!accueil)
+            return [];
+        if (categorie !== "")
+            return [{ nom: chips.find(c => c.id === categorie)?.nom ?? "", applis: toutes.filter(e => rubriqueDe(e)?.id === categorie) }];
+        const r = [];
+        const dock = Config.lanceurDock ? Dock.epingles.map(id => toutes.find(e => e.id === id)).filter(e => e) : [];
+        if (dock.length)
+            r.push({ nom: "Dans le dock", applis: dock });
+        // Celles du dock sont déjà juste au-dessus : on montre les suivantes
+        const souvent = Config.lanceurSouvent ? toutes.filter(e => Dock.usages[e.id] > 0 && !dock.includes(e)).sort((a, b) => Dock.usages[b.id] - Dock.usages[a.id]).slice(0, colonnes) : [];
+        if (souvent.length)
+            r.push({ nom: "Souvent utilisées", applis: souvent });
+        r.push({ nom: "Toutes les applications", applis: toutes });
+        return r;
+    }
+    readonly property int colonnes: 6
+    // Ce que la liste affiche : un titre, ou une rangée de 6 applis (debut = rang de la première)
+    readonly property var rangees: {
+        const r = [];
+        let n = 0;
+        for (const g of groupes) {
+            r.push({ titre: g.nom, applis: [], debut: -1 });
+            for (let j = 0; j < g.applis.length; j += colonnes)
+                r.push({ titre: "", applis: g.applis.slice(j, j + colonnes), debut: n + j });
+            n += g.applis.length;
+        }
+        return r;
+    }
+    // Haut et bas suivent les rangées affichées, même quand une rubrique finit par une rangée incomplète
+    function vertical(sens) {
+        if (!accueil) {
+            choix = Math.max(0, Math.min(elements.length - 1, choix + sens));
+            return;
+        }
+        const l = rangees.filter(r => r.debut >= 0);
+        const i = l.findIndex(r => choix >= r.debut && choix < r.debut + r.applis.length);
+        const v = l[i + sens];
+        if (v)
+            choix = v.debut + Math.min(choix - l[i].debut, v.applis.length - 1);
+        montrer();
+    }
+    function horizontal(sens) {
+        choix = Math.max(0, Math.min(elements.length - 1, choix + sens));
+        montrer();
+    }
+    function montrer() {
+        const i = rangees.findIndex(r => r.debut >= 0 && choix >= r.debut && choix < r.debut + r.applis.length);
+        i <= 1 ? grille.positionViewAtBeginning() : grille.positionViewAtIndex(i, ListView.Contain);
+    }
+
+    // La souris ne choisit que si elle bouge vraiment (pas à l'ouverture, ni quand la liste défile sous elle)
+    property var souris: null
+    function survoler(item, sx, sy, i) {
+        const p = item.mapToItem(null, sx, sy);
+        if (souris && Math.abs(p.x - souris.x) + Math.abs(p.y - souris.y) > 1)
+            choix = i;
+        souris = p;
+    }
+
     // ---- Recherche ----
     readonly property string requete: champ.text.trim().toLowerCase()
 
     readonly property var applis: {
-        const q = requete;
+        const q = plat(requete);
         if (q === "")
             return [];
         const r = [];
-        for (const e of DesktopEntries.applications.values) {
-            if (e.noDisplay)
-                continue;
-            const nom = e.name.toLowerCase();
+        for (const e of toutes) {
+            const nom = plat(e.name);
             let score = nom.startsWith(q) ? 3 : nom.includes(q) ? 2 : 0;
-            if (score === 0 && [e.genericName, e.comment].concat(e.keywords).some(c => (c ?? "").toLowerCase().includes(q)))
+            if (score === 0 && [e.genericName, e.comment].concat(e.keywords).some(c => plat(c).includes(q)))
                 score = 1;
             if (score > 0)
                 r.push({ entree: e, score: score });
         }
-        return r.sort((a, b) => b.score - a.score || a.entree.name.localeCompare(b.entree.name)).slice(0, 8).map(x => x.entree);
+        return r.sort((a, b) => b.score - a.score).slice(0, 8).map(x => x.entree);
     }
     property var fichiers: []
 
@@ -77,16 +190,23 @@ PanelWindow {
 
     // Liste à plat pour le clavier : [{ type, ... }]
     readonly property var resultats: applis.map(e => ({ type: "appli", entree: e })).concat(fichiers.map(f => ({ type: "fichier", fichier: f })), fonds.map(c => ({ type: "fond", fichier: fenetre.decrire(c, "f") })))
+    readonly property var elements: accueil ? [].concat(...groupes.map(g => g.applis)).map(e => ({ type: "appli", entree: e })) : resultats
     property int choix: 0
-    onResultatsChanged: choix = 0
-    readonly property bool surFond: resultats[choix]?.type === "fond"
-    // Ctrl+D : épingle au dock (ou en retire) l'appli active ; le lanceur reste ouvert
-    readonly property var appliActive: resultats[choix]?.type === "appli" ? resultats[choix].entree : null
+    readonly property bool surFond: elements[choix]?.type === "fond"
+    // Ctrl+D : épingle au dock (ou en retire) l'appli choisie ; le lanceur reste ouvert et la garde choisie
+    readonly property var appliActive: elements[choix]?.type === "appli" ? elements[choix].entree : null
+    function epingler() {
+        const id = appliActive.id;
+        Dock.basculerEpingle(id);
+        choix = Math.max(0, elements.map(r => r.entree?.id).lastIndexOf(id));
+        if (accueil)
+            montrer();
+    }
 
     // Ctrl+W : la ligne Wallpaper active devient le fond d'écran ; le lanceur reste ouvert pour comparer
     function appliquerFond() {
         if (surFond)
-            Fonds.choisir(resultats[choix].fichier.chemin);
+            Fonds.choisir(elements[choix].fichier.chemin);
     }
 
     function ouvrir(r) {
@@ -105,7 +225,7 @@ PanelWindow {
         interval: 150
         onTriggered: {
             recherche.running = false;
-            if (fenetre.requete.length >= 2) {
+            if (fenetre.requete.length >= 2 && Config.chercherFichiers) {
                 recherche.command = ["sh", "-c", "find \"$HOME\" -maxdepth 5 -path '*/.*' -prune -o -iname \"*$1*\" -printf '%y\\t%p\\n' 2>/dev/null | head -n 30", "sh", fenetre.requete];
                 recherche.running = true;
             } else {
@@ -113,7 +233,10 @@ PanelWindow {
             }
         }
     }
-    onRequeteChanged: attente.restart()
+    onRequeteChanged: {
+        choix = 0;
+        attente.restart();
+    }
 
     Process {
         id: recherche
@@ -155,6 +278,11 @@ PanelWindow {
     }
 
     // ---- Interface ----
+    Rectangle {
+        anchors.fill: parent
+        color: Qt.rgba(0, 0, 0, 0.35)
+        opacity: panneau.opacity
+    }
     MouseArea {
         anchors.fill: parent
         onClicked: fenetre.fermer()
@@ -162,12 +290,15 @@ PanelWindow {
 
     Panneau {
         id: panneau
+        readonly property int hauteurMax: Math.min(660, fenetre.height - 2 * Theme.espace.xl)
+        // Une hauteur fixe : le champ ne bouge pas quand on tape
+        readonly property int hauteurContenu: hauteurMax - 64 - 1 - pied.height
         ouvert: fenetre.ouvert
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(parent.height * 0.2)
+        y: Math.round((parent.height - hauteurMax) / 2)
 
         Column {
-            width: 640
+            width: Math.min(720, fenetre.width - 2 * Theme.espace.xl)
 
             // Champ 64 px
             Item {
@@ -182,36 +313,52 @@ PanelWindow {
                     taille: 18
                     couleur: Theme.texteSecondaire
                 }
+                BoutonRond {
+                    id: reglages
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    focusPolicy: Qt.NoFocus
+                    fond: "transparent"
+                    couleur: Theme.texteSecondaire
+                    icone: "parametres"
+                    Accessible.name: "Réglages du lanceur"
+                    onClicked: Etat.ouvrirParametres("lanceur")
+                }
                 T.TextField {
                     id: champ
                     anchors.left: loupe.right
-                    anchors.leftMargin: 12
-                    anchors.right: parent.right
-                    anchors.rightMargin: 24
+                    anchors.leftMargin: 16
+                    anchors.right: reglages.left
+                    anchors.rightMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
                     height: 40
                     verticalAlignment: TextInput.AlignVCenter
                     color: Theme.texte
-                    placeholderText: "Rechercher des applications et des fichiers"
+                    placeholderText: Config.chercherFichiers ? "Rechercher une application ou un fichier" : "Rechercher une application"
                     placeholderTextColor: Theme.texteDiscret
                     selectionColor: Theme.accent
                     selectedTextColor: Theme.surAccent
                     font.family: Theme.police
-                    font.pixelSize: 20
-                    Keys.onEscapePressed: fenetre.fermer()
+                    font.pixelSize: Theme.taille.dialogue
+                    Keys.onEscapePressed: text !== "" ? clear() : fenetre.fermer()
                     Keys.onPressed: evenement => {
                         if (evenement.key === Qt.Key_W && (evenement.modifiers & Qt.ControlModifier) && fenetre.surFond) {
                             fenetre.appliquerFond();
                             evenement.accepted = true;
                         } else if (evenement.key === Qt.Key_D && (evenement.modifiers & Qt.ControlModifier) && fenetre.appliActive) {
-                            Dock.basculerEpingle(fenetre.appliActive.id);
+                            fenetre.epingler();
+                            evenement.accepted = true;
+                        } else if (fenetre.accueil && (evenement.key === Qt.Key_Left || evenement.key === Qt.Key_Right)) {
+                            fenetre.horizontal(evenement.key === Qt.Key_Right ? 1 : -1);
                             evenement.accepted = true;
                         }
                     }
-                    Keys.onDownPressed: fenetre.choix = Math.min(fenetre.choix + 1, fenetre.resultats.length - 1)
-                    Keys.onUpPressed: fenetre.choix = Math.max(fenetre.choix - 1, 0)
-                    Keys.onTabPressed: fenetre.choix = Math.min(fenetre.choix + 1, fenetre.resultats.length - 1)
-                    onAccepted: fenetre.ouvrir(fenetre.resultats[fenetre.choix])
+                    Keys.onDownPressed: fenetre.vertical(1)
+                    Keys.onUpPressed: fenetre.vertical(-1)
+                    Keys.onTabPressed: fenetre.accueil ? fenetre.changerCategorie(1) : fenetre.vertical(1)
+                    Keys.onBacktabPressed: fenetre.accueil ? fenetre.changerCategorie(-1) : fenetre.vertical(-1)
+                    onAccepted: fenetre.ouvrir(fenetre.elements[fenetre.choix])
 
                     // Les gabarits (Templates) ne dessinent pas le texte indicatif
                     Text {
@@ -225,22 +372,109 @@ PanelWindow {
                 }
             }
 
+            // Catégories
+            Row {
+                id: rangeeChips
+                visible: fenetre.accueil && Config.lanceurCategories
+                leftPadding: 24
+                bottomPadding: 16
+                spacing: 8
+                Repeater {
+                    model: fenetre.chips
+                    Bouton {
+                        required property var modelData
+                        readonly property bool choisie: fenetre.categorie === modelData.id
+                        height: 30
+                        leftPadding: 13
+                        rightPadding: 13
+                        focusPolicy: Qt.NoFocus
+                        fond: choisie ? Theme.accent : Theme.bouton
+                        Accessible.name: modelData.nom
+                        onClicked: fenetre.categorie = modelData.id
+                        contentItem: Texte {
+                            text: modelData.nom
+                            font.pixelSize: Theme.taille.secondaire
+                            font.weight: Theme.poidsFort
+                            color: parent.choisie ? Theme.surAccent : Theme.texte
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                visible: !fenetre.vide
+                width: parent.width
+                height: 1
+                color: Theme.separateur
+            }
+
+            // Grille des applis
+            ListView {
+                id: grille
+                visible: fenetre.accueil
+                // La marge droite de 18 px contient la barre de défilement
+                x: 18
+                width: parent.width - 20
+                readonly property int largeurRangee: width - 16
+                height: panneau.hauteurContenu - (rangeeChips.visible ? rangeeChips.height : 0)
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                topMargin: 12
+                bottomMargin: 4
+                model: fenetre.rangees
+                // Sinon la liste revient à la première rangée dès que sa hauteur est réestimée
+                currentIndex: -1
+                T.ScrollBar.vertical: BarreDefilement {}
+                delegate: Item {
+                    id: rangee
+                    required property var modelData
+                    required property int index
+                    readonly property bool derniere: (fenetre.rangees[index + 1]?.debut ?? -1) < 0
+                    width: grille.largeurRangee
+                    height: modelData.debut < 0 ? 26 : cases.height + (derniere ? 12 : 4)
+                    Texte {
+                        visible: rangee.modelData.debut < 0
+                        x: 6
+                        y: 4
+                        text: rangee.modelData.titre
+                        font.pixelSize: Theme.taille.secondaire
+                        font.weight: Theme.poidsFort
+                        color: Theme.texteSecondaire
+                    }
+                    Row {
+                        id: cases
+                        spacing: 4
+                        Repeater {
+                            model: rangee.modelData.applis
+                            CaseAppli {
+                                id: caseAppli
+                                required property var modelData
+                                required property int index
+                                readonly property int rang: rangee.modelData.debut + index
+                                width: (grille.largeurRangee - 4 * (fenetre.colonnes - 1)) / fenetre.colonnes
+                                entree: modelData
+                                tailleIcone: Config.lanceurTaille
+                                actif: rang === fenetre.choix
+                                onSurvole: (sx, sy) => fenetre.survoler(caseAppli, sx, sy, rang)
+                                onClicked: fenetre.ouvrir({ type: "appli", entree: modelData })
+                            }
+                        }
+                    }
+                }
+            }
+
             // Résultats
             Item {
                 visible: fenetre.requete !== ""
                 width: parent.width
-                height: visible ? Math.min(liste.contentHeight + 16, 360) + 1 : 0
-                Rectangle {
-                    width: parent.width
-                    height: 1
-                    color: Theme.separateur
-                }
+                height: panneau.hauteurContenu
                 ListView {
                     id: liste
-                    y: 9
                     x: 8
                     width: parent.width - 16
-                    height: parent.height - 17
+                    height: parent.height
+                    topMargin: 8
+                    bottomMargin: 8
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     model: fenetre.resultats
@@ -255,8 +489,8 @@ PanelWindow {
                         // En-tête de groupe au premier résultat de chaque type
                         Texte {
                             visible: ligne.index === 0 || fenetre.resultats[ligne.index - 1].type !== ligne.modelData.type
-                            x: 14
-                            height: visible ? 30 : 0
+                            x: 16
+                            height: visible ? 32 : 0
                             verticalAlignment: Text.AlignBottom
                             bottomPadding: 6
                             text: ({ appli: "Applications", fichier: "Fichiers", fond: "Wallpaper" })[ligne.modelData.type]
@@ -265,6 +499,7 @@ PanelWindow {
                             color: Theme.texteSecondaire
                         }
                         LigneResultat {
+                            id: resultat
                             readonly property var r: ligne.modelData
                             width: parent.width
                             actif: ligne.index === fenetre.choix
@@ -273,53 +508,84 @@ PanelWindow {
                             miniature: r.type === "fond" ? r.fichier.chemin : ""
                             tailleIcone: r.type === "appli" ? 32 : 24
                             titre: r.type === "appli" ? r.entree.name : r.fichier.nom
-                            sousTitre: r.type === "appli" ? (r.entree.genericName || r.entree.comment) : r.type === "fond" && r.fichier.chemin === Fonds.actuel ? "Fond d'écran actuel" : r.fichier.dossier
-                            epingle: r.type === "appli" && Dock.estEpingle(r.entree.id)
+                            sousTitre: r.type === "appli" ? [fenetre.rubriqueDe(r.entree)?.nom || r.entree.genericName || r.entree.comment, Dock.estEpingle(r.entree.id) ? "Dans le dock" : ""].filter(t => t).join(" · ") : r.type === "fond" && r.fichier.chemin === Fonds.actuel ? "Fond d'écran actuel" : r.fichier.dossier
                             onClicked: fenetre.ouvrir(r)
-                            onSurvole: fenetre.choix = ligne.index
+                            onSurvole: (sx, sy) => fenetre.survoler(resultat, sx, sy, ligne.index)
                         }
                     }
                     Texte {
                         visible: liste.count === 0 && !recherche.running && !attente.running
-                        x: 14
-                        height: 40
-                        text: "Aucun résultat"
+                        y: 64
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: "Aucun résultat pour « " + champ.text.trim() + " »"
                         color: Theme.texteDiscret
                     }
                 }
             }
 
             // Aide clavier en pied
-            Rectangle {
-                visible: fenetre.requete !== ""
+            Item {
+                id: pied
+                visible: !fenetre.vide
                 width: parent.width
-                height: visible ? 1 : 0
-                color: Theme.separateur
-            }
-            Row {
-                visible: fenetre.requete !== ""
-                height: visible ? 40 : 0
-                leftPadding: 22
-                spacing: 18
-                Repeater {
-                    model: [["↑↓", "Naviguer"], ["↵", "Ouvrir"], ["Échap", "Fermer"]].concat(fenetre.surFond ? [["Ctrl+W", "Définir comme fond d'écran"]] : []).concat(fenetre.appliActive ? [["Ctrl+D", Dock.estEpingle(fenetre.appliActive.id) ? "Retirer du dock" : "Épingler au dock"]] : [])
-                    Row {
-                        required property var modelData
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 5
-                        Texte {
-                            text: modelData[0]
-                            font.pixelSize: Theme.taille.secondaire
-                            font.weight: Theme.poidsFort
-                        }
-                        Texte {
-                            text: modelData[1]
-                            font.pixelSize: Theme.taille.secondaire
-                            color: Theme.texteSecondaire
-                        }
+                height: 40
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: Theme.separateur
+                }
+                Row {
+                    x: 24
+                    height: parent.height
+                    spacing: 20
+                    Aide {
+                        touche: "↵"
+                        role: "Ouvrir"
+                    }
+                    Aide {
+                        visible: fenetre.accueil && Config.lanceurCategories
+                        touche: "Tab"
+                        role: "Catégorie suivante"
+                    }
+                    Aide {
+                        visible: !!fenetre.appliActive
+                        touche: "Ctrl D"
+                        role: Dock.estEpingle(fenetre.appliActive?.id) ? "Retirer du dock" : "Épingler au dock"
+                    }
+                    Aide {
+                        visible: fenetre.surFond
+                        touche: "Ctrl W"
+                        role: "Définir comme fond d’écran"
                     }
                 }
+                Aide {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 24
+                    height: parent.height
+                    touche: "Échap"
+                    role: champ.text !== "" ? "Effacer" : "Fermer"
+                }
             }
+        }
+    }
+
+    component Aide: Row {
+        property string touche
+        property string role
+        height: parent.height
+        spacing: 5
+        Texte {
+            anchors.verticalCenter: parent.verticalCenter
+            text: parent.touche
+            font.pixelSize: Theme.taille.secondaire
+            font.weight: Theme.poidsFort
+        }
+        Texte {
+            anchors.verticalCenter: parent.verticalCenter
+            text: parent.role
+            font.pixelSize: Theme.taille.secondaire
+            color: Theme.texteSecondaire
         }
     }
 }

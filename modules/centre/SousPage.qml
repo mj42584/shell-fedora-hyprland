@@ -3,7 +3,7 @@ import QtQuick.Templates as T
 import qs
 import qs.composants
 
-// Sous-page façon Windows 11 : elle remplace tout le contenu du centre de contrôle.
+// Sous-page façon Windows 11 : elle remplace tout le contenu des réglages rapides.
 // En-tête retour ‹ + titre (+ interrupteur), liste défilante (l'élément actif en tête), lien « Paramètres … ».
 Item {
     id: root

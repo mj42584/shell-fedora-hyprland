@@ -33,7 +33,7 @@ Item {
         "cadenas-ouvert": "changes-allow",
         "oeil": "view-reveal",
         "oeil-barre": "view-conceal",
-        "majuscules": "go-up",
+        "majuscules": "keyboard-caps-lock-filled",
         "eteindre": "system-shutdown",
         "veille": "system-suspend",
         "redemarrer": "system-reboot",
@@ -56,7 +56,9 @@ Item {
         "souris": "input-mouse",
         "bulle": "notifications",
         "filaire": "network-wired",
-        "protege": "network-wireless-encrypted"
+        "protege": "network-wireless-encrypted",
+        "info": "help-about",
+        "alerte": "dialog-warning"
     })
     readonly property string theme: (noms[nom] ?? nom).replace(/-symbolic$/, "") + "-symbolic"
 

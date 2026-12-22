@@ -5,25 +5,19 @@ import qs
 import qs.services
 import qs.composants
 
-// Centre de contrôle = réglages rapides de GNOME (panel.js, quickSettings.js, status/system.js).
-// Ordre : ligne système, curseurs, grille de boutons.
+// Page Réglages de la pastille = réglages rapides de GNOME (panel.js, quickSettings.js) : curseurs, grille de boutons.
+// La batterie, les paramètres et Éteindre sont dans l'en-tête fixe de la pastille.
 // Écart voulu avec GNOME : une flèche ouvre une sous-page qui remplace tout le contenu (façon Windows 11),
 // avec les fondus de GNOME. Variantes gardées : zoom-fondu (a322309), carte sous la rangée comme GNOME (ac65e01).
-// Contenu seul (400 px) : le cadre vient du panneau (barre complète) ou de la pastille.
+// Contenu seul (400 px) : le cadre vient de la pastille, qui anime aussi la hauteur (ressort).
 Item {
     id: root
 
     property bool actif: false
     property string ecran
-    // Pastille à pages : la batterie et Éteindre sont dans son en-tête fixe, la ligne système disparaît
-    property bool ligneSysteme: true
-    property real margeHaut: Theme.centre.marge
-    // La pastille anime déjà sa propre hauteur (ressort) : si celle-ci suivait une hauteur elle-même animée,
-    // le ressort repartirait à chaque image et le panneau grandirait très lentement, après le contenu.
-    property bool animerHauteur: true
     readonly property string page: actif ? Etat.page : ""
     // Sous-page pleine au rythme de GNOME (20 déc., « solution B ») : la vue affichée s'efface (150 ms),
-    // le panneau prend la hauteur de l'autre vue (200 ms), puis celle-ci apparaît en fondu (150 ms). Aucun mouvement.
+    // la pastille prend la hauteur de l'autre vue (200 ms), puis celle-ci apparaît en fondu (150 ms). Aucun mouvement.
     // vue = ce qui est affiché ("" = vue principale) ; elle ne suit page qu'une fois l'ancienne vue effacée.
     property string vue: ""
     property string pageGardee: ""
@@ -83,85 +77,17 @@ Item {
 
     implicitWidth: Theme.centre.largeur
     // Sous-page : au plus la hauteur de la vue principale, au moins son contenu (pas d'espace vide)
-    readonly property real hauteurPrincipale: colonne.implicitHeight + margeHaut + Theme.centre.marge
+    readonly property real hauteurPrincipale: colonne.implicitHeight + Theme.espace.s + Theme.centre.marge
     implicitHeight: vue !== "" ? Math.min(hauteurPrincipale, sousPage.hauteurContenu) : hauteurPrincipale
     clip: true
-    Behavior on implicitHeight {
-        enabled: root.animerHauteur
-        NumberAnimation {
-            duration: 200
-            easing.type: Easing.OutQuad
-        }
-    }
-
     Column {
         id: colonne
         x: Theme.centre.marge
-        y: root.margeHaut
+        y: Theme.espace.s
         width: parent.width - 2 * Theme.centre.marge
         spacing: Theme.centre.ecart
         visible: root.vue === ""
         opacity: root.opaciteVue
-
-        // ---- Ligne système ----
-        Item {
-            visible: root.ligneSysteme
-            width: parent.width
-            height: Theme.centre.boutonRond
-
-            Bouton {
-                id: boutonBatterie
-                visible: Energie.presente
-                height: parent.height
-                leftPadding: 14
-                rightPadding: 14
-                fond: Theme.bouton
-                Accessible.name: "Batterie " + Energie.pourcent + " %, mode d’alimentation"
-                onClicked: root.ouvrirPage("energie")
-                contentItem: Row {
-                    spacing: 6
-                    IconeBatterie {
-                        anchors.verticalCenter: parent.verticalCenter
-                        niveau: Energie.niveau
-                        enCharge: Energie.enCharge
-                    }
-                    Texte {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Energie.pourcent + " %"
-                        font.weight: Theme.poidsFort
-                    }
-                }
-            }
-
-            Row {
-                anchors.right: parent.right
-                spacing: Theme.espace.m
-                BoutonRond {
-                    icone: "capture"
-                    Accessible.name: "Capture d’écran"
-                    onClicked: {
-                        Etat.fermer();
-                        Etat.captureOuverte = true;
-                    }
-                }
-                BoutonRond {
-                    icone: "parametres"
-                    Accessible.name: "Paramètres"
-                    onClicked: root.lancer(Config.commandeParametres)
-                }
-                BoutonRond {
-                    icone: "verrou"
-                    Accessible.name: "Verrouiller l’écran"
-                    onClicked: Etat.verrouiller()
-                }
-                BoutonRond {
-                    id: boutonEteindre
-                    icone: "eteindre"
-                    Accessible.name: "Menu Éteindre"
-                    onClicked: root.ouvrirPage("eteindre")
-                }
-            }
-        }
 
         // ---- Curseurs ----
         Row {
@@ -315,15 +241,6 @@ Item {
                     coche: AntiVeille.actif && AntiVeille.minutes === d.minutes,
                     choisir: () => AntiVeille.activer(d.minutes)
                 }))
-            },
-            eteindre: {
-                titre: "Éteindre",
-                elements: [
-                    { nom: "Mettre en veille", icone: "veille", choisir: () => root.lancer(["systemctl", "suspend"]) },
-                    { nom: "Redémarrer…", icone: "redemarrer", choisir: () => { Etat.fermer(); Etat.extinction = "redemarrer"; } },
-                    { nom: "Éteindre…", icone: "eteindre", choisir: () => { Etat.fermer(); Etat.extinction = "eteindre"; } },
-                    { nom: "Se déconnecter…", icone: "deconnecter", choisir: () => { Etat.fermer(); Compositeur.quitter(); } }
-                ]
             }
         })
     }

@@ -8,13 +8,14 @@ import qs
 
 // Dock (19 déc., comme celui de GNOME) : applis épinglées, puis applis ouvertes non épinglées.
 // Fenêtres : protocole wlr-foreign-toplevel (ToplevelManager), fourni par Hyprland.
-// Épingles dans ~/.local/state/shell-fedora-niri/dock.json (ids des fichiers .desktop).
+// Épingles et lancements dans ~/.local/state/shell-fedora-niri/dock.json (ids des fichiers .desktop).
 Singleton {
     id: root
 
     readonly property string dossierEtat: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/shell-fedora-niri"
 
     readonly property var epingles: etat.epingles
+    readonly property var usages: etat.usages
 
     Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", dossierEtat])
 
@@ -66,10 +67,24 @@ Singleton {
         etat.epingles = estEpingle(id) ? epingles.filter(x => x !== id) : epingles.concat([id]);
     }
 
+    // Une place plus tôt dans le dock
+    function avancer(id) {
+        const i = epingles.indexOf(id);
+        if (i > 0)
+            etat.epingles = [...epingles.slice(0, i - 1), id, epingles[i - 1], ...epingles.slice(i + 1)];
+    }
+
     // Lance une appli (comme le lanceur : les applis en terminal passent par le terminal de config.json)
     function lancer(entree) {
         if (!entree)
             return;
+        // Compte pour « Souvent utilisées » (lanceur) ; les anciennes habitudes s'effacent peu à peu
+        const u = {};
+        for (const id in etat.usages)
+            if (etat.usages[id] > 0.1)
+                u[id] = etat.usages[id] * 0.98;
+        u[entree.id] = (u[entree.id] ?? 0) + 1;
+        etat.usages = u;
         if (entree.runInTerminal)
             Quickshell.execDetached({ command: Config.terminal.concat(entree.command), workingDirectory: entree.workingDirectory || Quickshell.env("HOME") });
         else
@@ -112,6 +127,8 @@ Singleton {
             id: etat
             // Celles qui ne sont pas installées ne s'affichent pas
             property var epingles: ["firefox", "org.gnome.Nautilus", "org.gnome.Ptyxis"]
+            // Lancements par appli, du lanceur et du dock
+            property var usages: ({})
         }
     }
 }

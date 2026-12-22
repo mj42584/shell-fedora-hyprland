@@ -27,8 +27,8 @@ Singleton {
         const e = espacesDe(sortie).find(e => e.is_active);
         return e ? e.vide : false;
     }
-    function allerA(id) {
-        Hypr.allerA(id);
+    function allumerEcrans(oui) {
+        Hypr.allumerEcrans(oui);
     }
     function quitter() {
         Hypr.quitter();

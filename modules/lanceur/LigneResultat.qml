@@ -15,13 +15,12 @@ MouseArea {
     property string sousTitre
     // Chemin d'une image à montrer en miniature (rubrique Wallpaper) au lieu de l'icône
     property string miniature
-    // Appli épinglée au dock : « Dans le dock » à droite (hors ligne active)
-    property bool epingle: false
-    signal survole
+    // Position de la souris dans la ligne : le lanceur ne la suit que si elle a vraiment bougé
+    signal survole(real sx, real sy)
 
-    height: 44
+    height: 52
     hoverEnabled: true
-    onContainsMouseChanged: if (containsMouse) survole()
+    onPositionChanged: souris => survole(souris.x, souris.y)
 
     readonly property color avantPlan: actif ? Theme.surAccent : Theme.texte
 
@@ -34,7 +33,7 @@ MouseArea {
     IconImage {
         id: image
         visible: root.miniature === ""
-        x: 14 + (32 - root.tailleIcone) / 2
+        x: 16 + (32 - root.tailleIcone) / 2
         anchors.verticalCenter: parent.verticalCenter
         implicitSize: root.tailleIcone
         source: root.icone.startsWith("/") ? root.icone : Quickshell.iconPath(root.icone, "application-x-executable")
@@ -44,7 +43,7 @@ MouseArea {
     // Miniature recadrée au carré ; arrondi concentrique : ligne (12) − 6 de marge
     ClippingRectangle {
         visible: root.miniature !== ""
-        x: 14
+        x: 16
         anchors.verticalCenter: parent.verticalCenter
         width: 32
         height: 32
@@ -61,7 +60,7 @@ MouseArea {
 
     Column {
         anchors.left: parent.left
-        anchors.leftMargin: 14 + 32 + 14
+        anchors.leftMargin: 16 + 32 + 14
         anchors.right: indication.left
         anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
@@ -84,10 +83,10 @@ MouseArea {
     Texte {
         id: indication
         anchors.right: parent.right
-        anchors.rightMargin: 14
+        anchors.rightMargin: 16
         anchors.verticalCenter: parent.verticalCenter
-        visible: root.actif || root.epingle
-        text: root.actif ? "↵ Ouvrir" : "Dans le dock"
+        visible: root.actif
+        text: "↵ Ouvrir"
         font.pixelSize: Theme.taille.secondaire
         color: root.avantPlan
     }

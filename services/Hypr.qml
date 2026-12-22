@@ -30,13 +30,13 @@ Singleton {
         return espaces.filter(e => e.output === sortie).sort((a, b) => a.idx - b.idx);
     }
 
-    function allerA(id) {
-        Hyprland.dispatch("hl.dsp.focus({ workspace = " + id + " })");
-    }
-
     // Vue d'ensemble : plugin hyprland-scroll-overview (docs/hyprland.md)
     function vueEnsemble() {
         Quickshell.execDetached(["hyprctl", "dispatch", 'hl.plugin.scrolloverview.overview("toggle all")']);
+    }
+
+    function allumerEcrans(oui) {
+        Hyprland.dispatch('hl.dsp.dpms({ action = "' + (oui ? "enable" : "disable") + '" })');
     }
 
     function quitter() {

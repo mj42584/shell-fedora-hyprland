@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Templates as T
 import qs
 
-// Champ mot de passe en pilule, avec bouton accent optionnel (verrouillage, connexion, mot de passe Wi-Fi)
+// Champ mot de passe en pilule (connexion, mot de passe Wi-Fi) ; à la connexion, il a aussi le marqueur Verr. Maj,
+// l'œil pour voir le mot de passe et le bouton accent
 Rectangle {
     id: root
 
@@ -10,6 +11,9 @@ Rectangle {
     property alias champ: champ
     property bool avecBouton: true
     property bool occupe: false
+    property bool majuscules: false
+    property bool enErreur: false
+    property bool revele: false
     property color fond: Theme.shellClair ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.10)
     signal valide
 
@@ -17,19 +21,19 @@ Rectangle {
     implicitHeight: 46
     radius: height / 2
     color: fond
-    border.width: champ.activeFocus ? 2 : 1
-    border.color: champ.activeFocus ? Theme.accent : Theme.panneauBordure
+    border.width: champ.activeFocus && !avecBouton ? 2 : 1
+    border.color: enErreur ? Theme.erreur : champ.activeFocus && !avecBouton ? Theme.accent : Theme.panneauBordure
 
     T.TextField {
         id: champ
         anchors.left: parent.left
         anchors.leftMargin: 22
-        anchors.right: root.avecBouton ? bouton.left : parent.right
+        anchors.right: root.avecBouton ? outils.left : parent.right
         anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
         height: parent.height
         verticalAlignment: TextInput.AlignVCenter
-        echoMode: TextInput.Password
+        echoMode: root.revele ? TextInput.Normal : TextInput.Password
         passwordCharacter: "●"
         color: Theme.texte
         placeholderText: "Mot de passe"
@@ -52,26 +56,41 @@ Rectangle {
         }
     }
 
-    Rectangle {
-        id: bouton
+    Row {
+        id: outils
         visible: root.avecBouton
         anchors.right: parent.right
-        anchors.rightMargin: 5
+        anchors.rightMargin: (root.height - bouton.height) / 2
         anchors.verticalCenter: parent.verticalCenter
-        width: 36
-        height: 36
-        radius: height / 2
-        color: zone.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent
-        opacity: root.occupe ? 0.6 : 1
+        spacing: 4
         Icone {
-            anchors.centerIn: parent
-            nom: "fleche"
-            couleur: Theme.surAccent
+            visible: root.majuscules
+            anchors.verticalCenter: parent.verticalCenter
+            nom: "majuscules"
+            couleur: Theme.temoin
+            Accessible.role: Accessible.Indicator
+            Accessible.name: "Verrouillage majuscules activé"
         }
-        MouseArea {
-            id: zone
-            anchors.fill: parent
-            hoverEnabled: true
+        BoutonRond {
+            anchors.verticalCenter: parent.verticalCenter
+            fond: "transparent"
+            icone: root.revele ? "oeil-barre" : "oeil"
+            Accessible.name: root.revele ? "Masquer le mot de passe" : "Afficher le mot de passe"
+            onClicked: {
+                root.revele = !root.revele;
+                champ.forceActiveFocus();
+            }
+        }
+        BoutonRond {
+            id: bouton
+            implicitWidth: 40
+            implicitHeight: 40
+            opacity: root.occupe ? 0.6 : 1
+            fond: Theme.accent
+            fondSurvol: Qt.rgba(1, 1, 1, 0.1)
+            couleur: Theme.surAccent
+            icone: "fleche"
+            Accessible.name: "Se connecter"
             onClicked: root.valide()
         }
     }

@@ -1,18 +1,14 @@
 import QtQuick
-import QtQuick.Templates as T
 import qs
 import qs.services
 import qs.composants
 
-// Sous l'heure : lecture en cours, notifications non lues (défilantes) + calendrier.
+// Page Notifications de la pastille : les non lues (défilantes, un fondu en haut et en bas montre la suite), puis le calendrier.
 // L'ouvrir éteint le point de notification.
-// Compact (page Notifications de la pastille, 400 px) : la liste puis le calendrier, l'un sous l'autre ;
-// sans la carte du lecteur (la pastille a sa page Lecture) ni barre de défilement (un fondu en haut et en bas montre la suite).
 Item {
     id: root
 
     property bool actif: false
-    property bool compact: false
     onActifChanged: {
         if (actif) {
             Notifs.marquerVues();
@@ -20,52 +16,39 @@ Item {
         }
     }
 
-    implicitWidth: compact ? Theme.centre.largeur : 720
-    implicitHeight: compact ? calendrier.y + calendrier.implicitHeight + Theme.centre.marge : Math.max(colonneNotifs.implicitHeight, calendrier.implicitHeight) + 2 * Theme.espace.l
+    implicitHeight: calendrier.y + calendrier.implicitHeight + Theme.centre.marge
 
     // ---- Non lues ----
     Column {
         id: colonneNotifs
-        x: root.compact ? Theme.centre.marge : Theme.espace.l
-        y: root.compact ? Theme.espace.m : Theme.espace.l
-        width: root.compact ? root.width - 2 * Theme.centre.marge : 391
+        x: Theme.centre.marge
+        y: Theme.espace.m
+        width: root.width - 2 * Theme.centre.marge
         spacing: Theme.espace.s
-
-        // Lecture en cours (MPRIS), au-dessus des notifications, comme GNOME
-        CarteMedia {
-            width: parent.width
-            visible: !root.compact && !!Media.actif
-        }
 
         Item {
             width: parent.width
-            height: 32
-            Row {
+            height: 28
+            Texte {
                 anchors.left: parent.left
                 anchors.leftMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
-                Texte {
-                    text: "Notifications"
-                    font.pixelSize: Theme.taille.libelle
-                    font.weight: Theme.poidsFort
-                }
-                Texte {
-                    readonly property int n: Notifs.liste.length + (Energie.critique ? 1 : 0)
-                    text: n > 0 ? " · " + n + (n > 1 ? " non lues" : " non lue") : ""
-                    font.pixelSize: Theme.taille.libelle
-                    color: Theme.texteSecondaire
-                }
+                text: "Notifications"
+                font.pixelSize: Theme.taille.libelle
+                font.weight: Theme.poidsFort
             }
             Bouton {
                 anchors.right: parent.right
-                height: 32
-                leftPadding: Theme.espace.l
-                rightPadding: Theme.espace.l
+                height: 28
+                leftPadding: Theme.espace.m
+                rightPadding: Theme.espace.m
                 fond: Theme.bouton
                 visible: Notifs.liste.some(n => !Notifs.critique(n))
                 onClicked: Notifs.toutEffacer()
                 contentItem: Texte {
                     text: "Tout effacer"
+                    font.pixelSize: Theme.taille.secondaire
+                    font.weight: Theme.poidsFort
                 }
             }
         }
@@ -73,19 +56,17 @@ Item {
         ListView {
             id: liste
             width: parent.width
-            height: root.compact ? 208 : count === 0 ? 120 : Math.min(contentHeight, 470)
+            // Trois cartes au plus sans défiler
+            height: count === 0 ? 56 : Math.min(contentHeight, 250)
             clip: true
             spacing: Theme.espace.s
             boundsBehavior: Flickable.StopAtBounds
             // L'alerte batterie, puis les critiques (épinglées), puis les autres
             model: (Energie.critique ? ["batterie"] : []).concat(Notifs.liste.filter(n => Notifs.critique(n))).concat(Notifs.liste.filter(n => !Notifs.critique(n)))
-            T.ScrollBar.vertical: BarreDefilement {
-                visible: !root.compact
-            }
 
             // Fondus de 24 px : il reste des notifications au-dessus / en dessous
             Rectangle {
-                visible: root.compact && !liste.atYBeginning
+                visible: !liste.atYBeginning
                 width: parent.width
                 height: 24
                 z: 2
@@ -95,7 +76,7 @@ Item {
                 }
             }
             Rectangle {
-                visible: root.compact && !liste.atYEnd
+                visible: !liste.atYEnd
                 y: parent.height - height
                 width: parent.width
                 height: 24
@@ -108,54 +89,35 @@ Item {
 
             delegate: Loader {
                 required property var modelData
-                width: liste.width - (root.compact ? 0 : 10)
+                width: liste.width
                 sourceComponent: modelData === "batterie" ? carteBatterie : carteNotif
                 property var notif: modelData
             }
 
             Texte {
                 visible: liste.count === 0
-                width: parent.width
-                height: 120
+                anchors.fill: parent
                 horizontalAlignment: Text.AlignHCenter
-                text: "Aucune notification"
+                verticalAlignment: Text.AlignVCenter
+                text: "Rien de nouveau"
                 color: Theme.texteDiscret
-            }
-        }
-
-        Item {
-            visible: !root.compact
-            width: parent.width
-            height: 40
-            Texte {
-                anchors.left: parent.left
-                anchors.leftMargin: 4
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Ne pas déranger"
-            }
-            Interrupteur {
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                checked: Notifs.nePasDeranger
-                onToggled: Notifs.basculerNePasDeranger()
             }
         }
     }
 
     Rectangle {
-        x: root.compact ? colonneNotifs.x : colonneNotifs.x + colonneNotifs.width + Theme.espace.l
-        y: root.compact ? colonneNotifs.y + colonneNotifs.height + Theme.espace.xs : Theme.espace.l
-        width: root.compact ? colonneNotifs.width : 1
-        height: root.compact ? 1 : parent.height - 2 * Theme.espace.l
+        x: colonneNotifs.x
+        y: colonneNotifs.y + colonneNotifs.height + Theme.espace.m
+        width: colonneNotifs.width
+        height: 1
         color: Theme.separateur
     }
 
     Calendrier {
         id: calendrier
-        compact: root.compact
-        width: root.compact ? colonneNotifs.width : 7 * 37.5
-        x: root.compact ? colonneNotifs.x : parent.width - width - Theme.espace.l
-        y: root.compact ? colonneNotifs.y + colonneNotifs.height + Theme.espace.s + 1 : Theme.espace.l
+        width: colonneNotifs.width
+        x: colonneNotifs.x
+        y: colonneNotifs.y + colonneNotifs.height + 2 * Theme.espace.m + 1 - Theme.espace.xs
     }
 
     Component {

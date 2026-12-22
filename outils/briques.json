@@ -1,0 +1,7 @@
+{
+    "_": "Versions testées avec ce shell (début de version suffisant, * = toutes). À mettre à jour ici quand on en teste une. « casse » : première version connue pour casser le shell.",
+    "quickshell": { "nom": "Quickshell", "teste": ["0.2"], "dit": "Fait tourner tout le shell." },
+    "hyprland": { "nom": "Hyprland", "teste": ["0.57"], "dit": "Actif à la prochaine connexion." },
+    "matugen": { "nom": "matugen", "teste": ["4.2"], "dit": "Couleurs du fond d’écran." },
+    "papirus": { "nom": "Icônes Papirus", "teste": ["*"], "dit": "Ta copie à la couleur d’accent sera refaite." }
+}

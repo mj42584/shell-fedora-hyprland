@@ -7,7 +7,7 @@ import qs.modules.centre
 import qs.modules.notifs
 
 // Pastille ouverte (20 déc., planche « Pastille ouverte : en-tête fixe, pages verticales aimantées ») :
-// - en-tête fixe : batterie | date + heure et icônes de la pastille, qui y glissent (clic : refermer) | Éteindre (menu) ;
+// - en-tête fixe : batterie | date + heure et icônes de la pastille, qui y glissent (clic : refermer) | paramètres du shell, Éteindre (menu) ;
 // - dessous, une page à la fois, empilées verticalement comme le centre de contrôle de l'iPhone :
 //   Notifications, Réglages, Lecture (seulement s'il y a un lecteur). La page affichée est Etat.panneau.
 // Molette ou deux doigts : le contenu suit le geste, puis s'aimante sur une page avec un léger rebond
@@ -167,7 +167,6 @@ Item {
 
             PanneauNotifs {
                 id: notifs
-                compact: true
                 width: parent.width
                 actif: root.ouvert && Etat.panneau === "notifs"
                 opacity: root.affichee === "notifs" || root.enMouvement ? 1 : 0
@@ -175,9 +174,6 @@ Item {
             CentreControle {
                 id: centre
                 width: parent.width
-                ligneSysteme: false
-                animerHauteur: false
-                margeHaut: Theme.espace.s
                 actif: root.ouvert && Etat.panneau === "centre"
                 ecran: root.ecran
                 opacity: root.affichee === "centre" || root.enMouvement ? 1 : 0
@@ -268,7 +264,7 @@ Item {
             }
         }
 
-        // Date + heure : clic gauche referme, droit = barre complète, milieu = plein écran
+        // Date + heure : clic gauche referme, droit ou milieu = plein écran
         MouseArea {
             anchors.centerIn: parent
             width: ligneHeure.width + 2 * Theme.espace.m
@@ -299,16 +295,26 @@ Item {
             }
         }
 
-        BoutonRond {
+        Row {
             anchors.right: parent.right
-            anchors.rightMargin: (root.hauteurEntete - implicitHeight) / 2
+            anchors.rightMargin: (root.hauteurEntete - height) / 2
             anchors.verticalCenter: parent.verticalCenter
-            implicitWidth: 32
-            implicitHeight: 32
-            icone: "eteindre"
-            fond: menu.ouvert ? Theme.zoneOuverte : Theme.bouton
-            Accessible.name: "Éteindre, redémarrer, verrouiller…"
-            onClicked: menu.ouvert = !menu.ouvert
+            spacing: Theme.espace.xs
+            BoutonRond {
+                implicitWidth: 32
+                implicitHeight: 32
+                icone: "parametres"
+                Accessible.name: "Paramètres du shell"
+                onClicked: Etat.ouvrirParametres("fond")
+            }
+            BoutonRond {
+                implicitWidth: 32
+                implicitHeight: 32
+                icone: "eteindre"
+                fond: menu.ouvert ? Theme.zoneOuverte : Theme.bouton
+                Accessible.name: "Éteindre, redémarrer, verrouiller…"
+                onClicked: menu.ouvert = !menu.ouvert
+            }
         }
     }
 
