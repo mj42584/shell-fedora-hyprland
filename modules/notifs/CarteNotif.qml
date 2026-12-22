@@ -28,7 +28,7 @@ Rectangle {
     readonly property color avantPlanDiscret: urgente ? Theme.alpha(Theme.surAccent, 0.85) : Theme.texteDiscret
 
     implicitHeight: contenu.implicitHeight + 2 * Theme.espace.m + 2
-    radius: bulle ? Theme.arrondi.panneau : Theme.interieur(Theme.arrondi.panneau, Theme.espace.l)
+    radius: bulle ? Theme.arrondi.panneau : Theme.arrondi.fenetre
     color: urgente ? Theme.urgent : bulle ? Theme.panneau : Theme.carte
     border.width: bulle && !urgente ? 1 : 0
     border.color: Theme.panneauBordure
