@@ -5,17 +5,15 @@ import qs
 import qs.services
 import qs.composants
 
-// Fenêtre « Mises à jour » (maquette « L'assistant de mise à jour ») : blocage dans dnf, mode, briques, alertes,
-// points de retour ; puis le déroulé et le résultat. Couleurs des panneaux : c'est une fenêtre du shell.
-FloatingWindow {
-    id: fenetre
-
-    title: "Mises à jour du shell"
-    implicitWidth: 756
-    implicitHeight: 678
-    minimumSize: Qt.size(620, 420)
-    color: Theme.panneau
-    onClosed: fermer()
+// Page « Mises à jour » des paramètres (planche « L'assistant de mise à jour ») : blocage dans dnf, mode, briques, alertes,
+// points de retour ; puis le déroulé et le résultat.
+Item {
+    id: page
+    // Échap : d'abord la confirmation, puis la fenêtre
+    Keys.onEscapePressed: event => {
+        event.accepted = demande;
+        demande = false;
+    }
 
     readonly property var course: Maj.course
     readonly property bool enCours: course !== null && !course.fini
@@ -47,10 +45,6 @@ FloatingWindow {
         demande = false;
         Maj.installer(choix.map(b => b.id), mode === "tout");
     }
-    function fermer() {
-        Maj.terminer();
-        Maj.fenetre = false;
-    }
     function pluriel(n, mot) {
         return n + " " + mot + (n > 1 ? "s" : "");
     }
@@ -67,7 +61,7 @@ FloatingWindow {
         running: true
         repeat: true
         interval: 60000
-        onTriggered: fenetre.maintenant = Date.now()
+        onTriggered: page.maintenant = Date.now()
     }
 
     readonly property string verifie: {
@@ -118,31 +112,28 @@ FloatingWindow {
 
     Item {
         anchors.fill: parent
-        focus: true
-        Keys.onEscapePressed: fenetre.demande ? fenetre.demande = false : fenetre.fermer()
 
         // ---- En-tête ----
         Item {
             id: entete
             width: parent.width
-            height: 72
+            height: 64
             Column {
                 anchors.left: parent.left
                 anchors.leftMargin: 32
                 anchors.right: boutonsEntete.left
                 anchors.rightMargin: Theme.espace.l
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 4
                 spacing: 2
                 Texte {
                     width: parent.width
-                    text: fenetre.titreEtat
+                    text: page.titreEtat
                     font.pixelSize: Theme.taille.dialogue
                     font.weight: Theme.poidsFort
                 }
                 Texte {
                     width: parent.width
-                    text: fenetre.sousTitreEtat
+                    text: page.sousTitreEtat
                     color: Theme.texteSecondaire
                 }
             }
@@ -151,20 +142,12 @@ FloatingWindow {
                 anchors.right: parent.right
                 anchors.rightMargin: 32
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 4
                 spacing: Theme.espace.s
                 BoutonPilule {
-                    visible: fenetre.accueil
+                    visible: page.accueil
                     enabled: !Maj.verification
                     texte: "Vérifier maintenant"
                     onClicked: Maj.verifier()
-                }
-                BoutonRond {
-                    width: 34
-                    height: 34
-                    icone: "fermer"
-                    Accessible.name: "Fermer"
-                    onClicked: fenetre.fermer()
                 }
             }
         }
@@ -189,7 +172,7 @@ FloatingWindow {
 
                 // ==== Accueil ====
                 Bloc {
-                    visible: fenetre.accueil
+                    visible: page.accueil
                     LigneBloc {
                         premiere: true
                         gras: true
@@ -215,7 +198,7 @@ FloatingWindow {
                 }
 
                 Row {
-                    visible: fenetre.accueil && Maj.dispo.length > 0
+                    visible: page.accueil && Maj.dispo.length > 0
                     width: parent.width
                     spacing: Theme.espace.m
                     Repeater {
@@ -227,7 +210,7 @@ FloatingWindow {
                         Bouton {
                             id: carte
                             required property var modelData
-                            readonly property bool coche: fenetre.mode === modelData.id
+                            readonly property bool coche: page.mode === modelData.id
                             width: (parent.width - 2 * Theme.espace.m) / 3
                             height: 96
                             arrondi: Theme.interieur(Theme.arrondi.panneau, Theme.espace.s)
@@ -236,7 +219,7 @@ FloatingWindow {
                             Accessible.role: Accessible.RadioButton
                             Accessible.name: modelData.nom + ". " + modelData.dit
                             Accessible.checked: coche
-                            onClicked: fenetre.choisirMode(modelData.id)
+                            onClicked: page.choisirMode(modelData.id)
                             contentItem: Column {
                                 spacing: 4
                                 Texte {
@@ -264,21 +247,21 @@ FloatingWindow {
                 }
 
                 Bloc {
-                    visible: fenetre.accueil && Maj.dispo.length > 0
+                    visible: page.accueil && Maj.dispo.length > 0
                     Repeater {
-                        model: fenetre.accueil ? Maj.dispo : []
+                        model: page.accueil ? Maj.dispo : []
                         Bouton {
                             id: brique
                             required property var modelData
                             required property int index
-                            readonly property bool coche: fenetre.coches.includes(modelData.id)
+                            readonly property bool coche: page.coches.includes(modelData.id)
                             readonly property color teinte: modelData.avis === "teste" ? Theme.texte : modelData.avis === "inconnu" ? Theme.temoin : Theme.erreur
                             width: parent.width
                             arrondi: Theme.interieur(Theme.arrondi.panneau, Theme.espace.s)
                             Accessible.role: Accessible.CheckBox
                             Accessible.name: modelData.nom + " " + modelData.dispo + ", " + avis.text
                             Accessible.checked: coche
-                            onClicked: fenetre.cocher(modelData.id)
+                            onClicked: page.cocher(modelData.id)
                             contentItem: LigneBloc {
                                 premiere: brique.index === 0
                                 gras: true
@@ -320,7 +303,7 @@ FloatingWindow {
                 }
 
                 Bloc {
-                    visible: fenetre.accueil
+                    visible: page.accueil
                     LigneBloc {
                         premiere: true
                         visible: Maj.etat.recompiler ?? false
@@ -334,7 +317,7 @@ FloatingWindow {
                         }
                     }
                     Repeater {
-                        model: fenetre.accueil ? Maj.briques.filter(b => !b.dispo) : []
+                        model: page.accueil ? Maj.briques.filter(b => !b.dispo) : []
                         LigneBloc {
                             required property var modelData
                             required property int index
@@ -357,7 +340,7 @@ FloatingWindow {
                 }
 
                 Column {
-                    visible: fenetre.accueil
+                    visible: page.accueil
                     width: parent.width
                     spacing: 10
                     Texte {
@@ -386,7 +369,7 @@ FloatingWindow {
                 }
 
                 Column {
-                    visible: fenetre.accueil && (Maj.etat.points?.length ?? 0) > 0
+                    visible: page.accueil && (Maj.etat.points?.length ?? 0) > 0
                     width: parent.width
                     spacing: 10
                     Texte {
@@ -395,7 +378,7 @@ FloatingWindow {
                     }
                     Bloc {
                         Repeater {
-                            model: fenetre.accueil ? Maj.etat.points ?? [] : []
+                            model: page.accueil ? Maj.etat.points ?? [] : []
                             LigneBloc {
                                 required property var modelData
                                 required property int index
@@ -414,13 +397,13 @@ FloatingWindow {
 
                 // ==== En cours, puis résultat ====
                 Rectangle {
-                    visible: fenetre.enCours
+                    visible: page.enCours
                     width: parent.width
                     height: 6
                     radius: 3
                     color: Theme.piste
                     Rectangle {
-                        readonly property var e: fenetre.course?.etapes ?? []
+                        readonly property var e: page.course?.etapes ?? []
                         height: 6
                         radius: 3
                         color: Theme.accent
@@ -435,10 +418,10 @@ FloatingWindow {
                 }
 
                 Bloc {
-                    visible: !fenetre.accueil
+                    visible: !page.accueil
                     Repeater {
                         // Résultat : seulement les briques
-                        model: (fenetre.course?.etapes ?? []).filter(e => fenetre.enCours || !["point", "tests"].includes(e.id))
+                        model: (page.course?.etapes ?? []).filter(e => page.enCours || !["point", "tests"].includes(e.id))
                         LigneBloc {
                             id: etape
                             required property var modelData
@@ -466,7 +449,7 @@ FloatingWindow {
                                 }
                             }
                             Texte {
-                                text: ({ attente: "", encours: "En cours", fait: fenetre.enCours || fenetre.course.retour ? "Fait" : "Installé", retire: "Remis comme avant", echec: "Échec" })[etape.e]
+                                text: ({ attente: "", encours: "En cours", fait: page.enCours || page.course.retour ? "Fait" : "Installé", retire: "Remis comme avant", echec: "Échec" })[etape.e]
                                 font.pixelSize: Theme.taille.secondaire
                                 font.weight: Theme.poidsFort
                                 color: etape.souci ? Theme.temoin : Theme.texteSecondaire
@@ -476,7 +459,7 @@ FloatingWindow {
                 }
 
                 Column {
-                    visible: fenetre.resultat && (fenetre.course?.tests?.length ?? 0) > 0
+                    visible: page.resultat && (page.course?.tests?.length ?? 0) > 0
                     width: parent.width
                     spacing: 10
                     Texte {
@@ -485,7 +468,7 @@ FloatingWindow {
                     }
                     Bloc {
                         Repeater {
-                            model: fenetre.resultat ? fenetre.course.tests : []
+                            model: page.resultat ? page.course.tests : []
                             LigneBloc {
                                 required property var modelData
                                 required property int index
@@ -507,7 +490,7 @@ FloatingWindow {
         // ---- Pied ----
         Item {
             id: pied
-            readonly property bool montre: !fenetre.accueil || Maj.dispo.length > 0
+            readonly property bool montre: !page.accueil || Maj.dispo.length > 0
             anchors.bottom: parent.bottom
             width: parent.width
             height: montre ? 64 : 0
@@ -526,10 +509,10 @@ FloatingWindow {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.taille.secondaire
                 color: Theme.texteSecondaire
-                text: fenetre.enCours ? "N’éteins pas le PC."
-                    : fenetre.resultat ? (fenetre.peutRevenir ? "Les versions d’avant sont gardées de côté." : "")
-                    : fenetre.choix.length === 0 ? "Coche au moins une brique."
-                    : fenetre.mode === "tout" ? "Rien ne sera retiré, même si un test échoue." : "Un point de retour est créé avant. Ce qui échoue aux tests est retiré."
+                text: page.enCours ? "N’éteins pas le PC."
+                    : page.resultat ? (page.peutRevenir ? "Les versions d’avant sont gardées de côté." : "")
+                    : page.choix.length === 0 ? "Coche au moins une brique."
+                    : page.mode === "tout" ? "Rien ne sera retiré, même si un test échoue." : "Un point de retour est créé avant. Ce qui échoue aux tests est retiré."
             }
             Row {
                 id: boutonsPied
@@ -538,22 +521,22 @@ FloatingWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Theme.espace.m
                 BoutonPilule {
-                    visible: fenetre.accueil
-                    enabled: fenetre.choix.length > 0 && !Maj.verification
+                    visible: page.accueil
+                    enabled: page.choix.length > 0 && !Maj.verification
                     principal: true
-                    texte: fenetre.mode === "tout" ? "Tout forcer…" : fenetre.choix.length > 1 ? "Installer " + fenetre.choix.length + " mises à jour" : "Installer"
-                    onClicked: fenetre.installer()
+                    texte: page.mode === "tout" ? "Tout forcer…" : page.choix.length > 1 ? "Installer " + page.choix.length + " mises à jour" : "Installer"
+                    onClicked: page.installer()
                 }
                 // Le bouton conseillé est à l'accent : revenir si un test échoue, sinon terminer
                 BoutonPilule {
-                    visible: fenetre.peutRevenir
-                    principal: !fenetre.testsOk
+                    visible: page.peutRevenir
+                    principal: !page.testsOk
                     texte: "Revenir en arrière"
                     onClicked: Maj.revenir("")
                 }
                 BoutonPilule {
-                    visible: fenetre.resultat
-                    principal: !(fenetre.peutRevenir && !fenetre.testsOk)
+                    visible: page.resultat
+                    principal: !(page.peutRevenir && !page.testsOk)
                     texte: principal ? "Terminé" : "Garder quand même"
                     onClicked: Maj.terminer()
                 }
@@ -563,17 +546,17 @@ FloatingWindow {
         // ---- Confirmation de « Tout forcer » ----
         Rectangle {
             anchors.fill: parent
-            visible: fenetre.demande
+            visible: page.demande
             color: Qt.rgba(0, 0, 0, 0.5)
             onVisibleChanged: if (visible) annuler.forceActiveFocus()
             MouseArea {
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: fenetre.demande = false
+                onClicked: page.demande = false
             }
             Panneau {
                 anchors.centerIn: parent
-                ouvert: fenetre.demande
+                ouvert: page.demande
                 Column {
                     width: 420
                     padding: Theme.espace.xl
@@ -597,13 +580,13 @@ FloatingWindow {
                             id: annuler
                             width: (parent.parent.utile - Theme.espace.m) / 2
                             texte: "Annuler"
-                            onClicked: fenetre.demande = false
+                            onClicked: page.demande = false
                         }
                         BoutonDialogue {
                             width: (parent.parent.utile - Theme.espace.m) / 2
                             texte: "Installer"
                             principal: true
-                            onClicked: fenetre.installer()
+                            onClicked: page.installer()
                         }
                     }
                 }

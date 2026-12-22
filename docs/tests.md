@@ -135,7 +135,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 
 ## 10. Assistant de mise à jour
 Après un `git pull`, relancer `install.sh` une fois (commande `shell-maj`, entrée du lanceur).
-- [ ] Lanceur : « Mises à jour du shell » ouvre une fenêtre flottante au centre de l'écran ; Échap la ferme.
+- [ ] Lanceur : « Mises à jour du shell » ouvre les paramètres du shell à la page « Mises à jour » ; Échap ferme la fenêtre.
 - [ ] `shell-maj` dans un terminal : les cinq briques avec leur version (sinon : dire laquelle manque).
 - [ ] « Bloquer les briques du shell dans dnf » : un seul mot de passe, puis `sudo dnf upgrade --assumeno` ne propose plus Hyprland, Quickshell, matugen ni Papirus
       (un message « Problem: … hyprutils » est normal). Mot de passe annulé : l'interrupteur revient.
@@ -143,6 +143,15 @@ Après un `git pull`, relancer `install.sh` une fois (commande `shell-maj`, entr
 - [ ] « Revenir en arrière » : la version d'avant revient (`shell-maj` pour vérifier).
 - [ ] Mise à jour de Hyprland : après la reconnexion, « Vue d'ensemble à recompiler » s'affiche ; son bouton ouvre un terminal, et `Super+O` remarche.
 - [ ] Fermer la session n'est pas nécessaire pour les autres briques.
+
+## 11. Paramètres du shell : fond d'écran
+Après un `git pull`, relancer `install.sh` une fois (zenity, entrée du lanceur), puis fermer et rouvrir la session.
+- [ ] La roue dentée de la pastille ouverte, à gauche de ⏻, ferme la pastille et ouvre une fenêtre flottante au centre ; pareil avec « Paramètres du shell » dans le lanceur.
+- [ ] Un clic sur une image change le fond et les couleurs du shell ; la coche suit.
+- [ ] « Choisir une image… » ouvre le sélecteur de fichiers ; une image hors du dossier devient le fond et apparaît en tête de la grille.
+- [ ] « Changer… » : la grille montre les images du nouveau dossier, le lanceur (« wallpaper ») aussi.
+- [ ] « Adapter les couleurs au fond » éteint : le shell reprend le corail et les panneaux d'origine, et changer de fond ne touche plus aux couleurs ; rallumé, elles reviennent.
+- [ ] Après un redémarrage de la session, le fond, le dossier et ce réglage sont gardés.
 
 ## À me signaler
 Les messages `WARN` ou `ERROR` du terminal, et une capture de ce qui ne ressemble pas à la maquette.

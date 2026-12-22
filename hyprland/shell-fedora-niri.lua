@@ -10,10 +10,10 @@ hl.layer_rule({
     no_anim = true,
 })
 
--- L'assistant de mise à jour est une vraie fenêtre : flottante et centrée, pas dans la bande défilante.
+-- Les paramètres du shell sont une vraie fenêtre : flottante et centrée, pas dans la bande défilante.
 hl.window_rule({
-    name   = "shell-fedora-niri-maj",
-    match  = { title = "^Mises à jour du shell$" },
+    name   = "shell-fedora-niri-parametres",
+    match  = { title = "^Paramètres du shell$" },
     float  = true,
     center = true,
 })

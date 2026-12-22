@@ -22,6 +22,13 @@ Singleton {
     property string glyphes: ""
     // "" | "eteindre" | "redemarrer"
     property string extinction: ""
+    // Fenêtre des paramètres, par sa page : "" (fermée) | "fond" | "maj"
+    property string parametres: ""
+    function ouvrirParametres(nom) {
+        fermer();
+        lanceurOuvert = false;
+        parametres = nom;
+    }
     property bool verrouille: false
     // Verrouillage animé (20 déc.) : la barre (ou la pastille) remonte et le fond d'écran recouvre les fenêtres,
     // puis on verrouille ; au retour, le fond s'efface (les fenêtres réapparaissent) et la barre redescend.
@@ -161,6 +168,13 @@ Singleton {
         target: "pleinecran"
         function basculer(): void {
             root.pleinEcran = !root.pleinEcran;
+        }
+    }
+
+    IpcHandler {
+        target: "parametres"
+        function ouvrir(): void {
+            root.ouvrirParametres("fond");
         }
     }
 

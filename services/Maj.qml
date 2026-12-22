@@ -7,11 +7,11 @@ import qs
 
 // Mises à jour du shell et de ses briques (Hyprland, Quickshell, matugen, Papirus).
 // Tout le travail est dans outils/maj.py, lancé à part de qs : il survit au redémarrage du shell et peut le réparer.
-// Ici : son état (maj.json, écrit par lui seul), la vérification périodique, l'alerte et la fenêtre (modules/maj).
+// Ici : son état (maj.json, écrit par lui seul), la vérification périodique et l'alerte ; l'interface est la page
+// « Mises à jour » des paramètres (modules/parametres/PageMaj.qml).
 Singleton {
     id: root
 
-    property bool fenetre: false
     property var etat: ({})
     readonly property var briques: etat.briques ?? []
     readonly property var dispo: briques.filter(b => b.dispo)
@@ -24,9 +24,7 @@ Singleton {
     readonly property string programme: Quickshell.shellPath("outils/maj.py")
 
     function ouvrir() {
-        Etat.fermer();
-        Etat.lanceurOuvert = false;
-        fenetre = true;
+        Etat.ouvrirParametres("maj");
     }
     function verifier() {
         verificateur.running = true;
@@ -88,7 +86,7 @@ Singleton {
             return;
         demarre = true;
         if (course)
-            fenetre = true;
+            ouvrir();
         if (course && !course.fini)
             verifier();
     }
@@ -122,7 +120,7 @@ Singleton {
         onTriggered: {
             const testees = Config.majAlerte === "testees";
             const n = root.dispo.filter(b => root.etat.nouvelles?.includes(b.id) && (!testees || b.avis === "teste"));
-            if (Config.majAlerte === "jamais" || n.length === 0 || root.fenetre)
+            if (Config.majAlerte === "jamais" || n.length === 0 || Etat.parametres === "maj")
                 return;
             notification.command = ["notify-send", "-a", "Mises à jour", "-i", "system-software-update", "-A", "default=Voir", "-A", "voir=Voir",
                 n.length > 1 ? n.length + " mises à jour pour ton shell" : "Une mise à jour pour ton shell", root.resume(n)];

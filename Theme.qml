@@ -27,6 +27,7 @@ Singleton {
 
     // Accent (un seul) ; l'urgent est l'accent
     readonly property var accents: ["#BB4F4F", "#3F6C7F", "#3584E4", "#94652A"]
+    readonly property var couleurs: Config.couleursAuto ? palette : null
     readonly property color accent: couleurs?.accent ?? Config.accent
     readonly property color urgent: accent
     readonly property color surAccent: couleurs?.surAccent ?? "#FFFFFF"
@@ -197,7 +198,7 @@ Singleton {
     }
 
     // Palette produite par matugen (null tant qu'aucune n'est générée)
-    property var couleurs: null
+    property var palette: null
 
     FileView {
         id: fichierCouleurs
@@ -209,12 +210,12 @@ Singleton {
         onFileChanged: reload()
         onLoaded: {
             try {
-                root.couleurs = JSON.parse(text());
+                root.palette = JSON.parse(text());
             } catch (e) {
                 console.warn("couleurs.json illisible :", e);
-                root.couleurs = null;
+                root.palette = null;
             }
         }
-        onLoadFailed: root.couleurs = null
+        onLoadFailed: root.palette = null
     }
 }

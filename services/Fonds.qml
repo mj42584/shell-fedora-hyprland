@@ -29,15 +29,19 @@ Singleton {
         }
     }
     Component.onCompleted: actualiser()
-    onDossierChanged: actualiser()
+    // Après la mise à jour de la commande, qui dépend aussi du dossier
+    onDossierChanged: Qt.callLater(actualiser)
 
     // Le shell affiche le fond aussitôt (fondu), puis matugen recolore le shell et les applis
     function choisir(image) {
         if (!image || image === actuel)
             return;
         Config.fondEcran = image;
-        if (Config.commandeCouleurs.length > 0)
-            Quickshell.execDetached(Config.commandeCouleurs.concat([image]));
+        recolorer();
+    }
+    function recolorer() {
+        if (Config.couleursAuto && Config.commandeCouleurs.length > 0)
+            Quickshell.execDetached(Config.commandeCouleurs.concat([Theme.fondEcran]));
     }
 
     // Mots qui font apparaître la rubrique Wallpaper du lanceur (début suffisant, sans accents ni casse)

@@ -31,6 +31,7 @@ and colors pulled from your wallpaper.
 - **Quiet notifications**: a bubble, then a dot next to the clock.
 - **App launcher** (`Super+D`), **clipboard history and emoji picker** (`Super+V`), **screenshot and screen recording** (`Print`).
 - **Auto-hiding dock**, **MPRIS media player**, **lock screen**, matching **greetd login screen**.
+- **Shell settings**: a window to pick the wallpaper and its folder, and to choose whether the colours follow it.
 - **Update assistant**: locks Hyprland, Quickshell, matugen and Papirus in dnf, updates them one by one, tests the shell and rolls back what breaks it.
 - Material You colors from the wallpaper (matugen), dark / mixed / light themes, multi-monitor, full keyboard navigation.
 

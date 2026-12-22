@@ -2,7 +2,7 @@
 
 Maquette de référence : https://claude.ai/artifact/TGtSowpXGjhxfunEod16j6
 Nouvelle maquette validée le 22 déc. 2026 : https://claude.ai/artifact/U6mQoWbEhncx1v3b5v2utu (pastille et plein écran seulement, lanceur en grille,
-croix sur les notifications, fenêtre de paramètres, assistant de mise à jour). Codé pour l'instant : l'assistant (17) ; le reste suit encore l'ancienne.
+croix sur les notifications, fenêtre de paramètres, assistant de mise à jour). Codé pour l'instant : l'assistant (17) et la page « Fond d'écran » des paramètres (18) ; le reste suit encore l'ancienne.
 Ce fichier décrit l'interface telle qu'elle est dessinée dans la maquette et codée. En cas de doute, la maquette fait foi.
 
 Réponds toujours en français.
@@ -79,7 +79,7 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
    sa largeur s'adapte (64 px, +21 pour le témoin, +22 pour la tasse, +24 pour le point, +22 pour la cloche).
    Clic gauche : la pastille **s'étire en panneau** (même boîte, 400 px, ressort), à **pages verticales** comme le centre de contrôle de l'iPhone
    (planche « Pastille ouverte : en-tête fixe, pages verticales aimantées ») :
-   - **En-tête fixe**, hors du défilement : batterie (vers Mode d'alimentation) | date + heure et les icônes de la pastille | ⏻ qui ouvre un menu
+   - **En-tête fixe**, hors du défilement : batterie (vers Mode d'alimentation) | date + heure et les icônes de la pastille | ⚙ (paramètres du shell, 18) et ⏻ qui ouvre un menu
      (Verrouiller, Mettre en veille, Redémarrer…, Éteindre…, Se déconnecter…). Ouverte, la pastille grandit de 4 px vers le haut (à 4 px du bord) :
      l'heure ne glisse qu'à l'horizontale ; batterie et ⏻ (32 px) sont à 4 px du haut et du bord, concentriques avec le coin.
      À l'ouverture les icônes glissent depuis la pastille au rythme du ressort, puis, l'heure en place (450 ms), la date arrive en glissant de 8 px
@@ -202,8 +202,8 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     SELinux : greetd (`xdm_t`) lit `/etc/greetd` mais ne peut pas y exécuter : les scripts vont dans `/usr/local/bin/shell-fedora-niri-greeter*` (`bin_t`).
 16. **Vue d'ensemble** : celle de Hyprland (plugin hyprland-scroll-overview, `Super+O`), ouverte aussi par le coin actif en haut à gauche (`modules/coin/Coin.qml`).
 
-17. **Assistant de mise à jour** (planche « L'assistant de mise à jour » de la nouvelle maquette ; service `Maj`, `modules/maj/FenetreMaj.qml`, `outils/maj.py`) :
-    une fenêtre (« Mises à jour du shell » dans le lanceur, `ipc call maj ouvrir`), **seulement pour le shell et ses briques** : Hyprland, Quickshell, matugen, Papirus.
+17. **Assistant de mise à jour** (planche « L'assistant de mise à jour » de la nouvelle maquette ; service `Maj`, `modules/parametres/PageMaj.qml`, `outils/maj.py`) :
+    la page « Mises à jour » des paramètres du shell (« Mises à jour du shell » dans le lanceur, `ipc call maj ouvrir`), **seulement pour le shell et ses briques** : Hyprland, Quickshell, matugen, Papirus.
     Le reste du système se met à jour ailleurs.
     - **Bloquer les briques du shell dans dnf** (en tête) : `dnf versionlock` sur les quatre paquets ; `sudo dnf upgrade` ne les touche plus,
       l'assistant passe outre pour sa seule commande (`disable_excludes`) et le verrou suit la nouvelle version.
@@ -217,6 +217,11 @@ Trois thèmes. Le bouton « Style sombre » du centre de contrôle passe de Somb
     - `outils/maj.py` vit à part de qs, qu'il relance ; état dans `maj.json`. En secours dans un terminal ou un TTY : `shell-maj retour`.
       Un seul mot de passe par mise à jour (pkexec, ou sudo dans un terminal).
     - Alerte quand une nouvelle version sort (vérification chaque jour, chaque semaine ou jamais ; `majVerifier`, `majAlerte` dans `config.json`).
+18. **Paramètres du shell** (planche « Paramètres du shell » de la nouvelle maquette ; `modules/parametres/FenetreParametres.qml`) : une fenêtre flottante
+    (⚙ de la pastille ouverte, « Paramètres du shell » dans le lanceur, `ipc call parametres ouvrir`), rubriques à gauche (`Etat.parametres` = la rubrique affichée).
+    Rubriques codées : Fond d'écran et Mises à jour. **Les autres (couleurs, pastille, dock, lanceur, notifications, verrouillage, connexion, raccourcis) attendent l'accord de mj.**
+    - **Fond d'écran** (`PageFond.qml`) : aperçu, « Choisir une image… » (zenity), grille des images du dossier (un clic l'applique, sans quitter la page),
+      « Dossier des images », et « Adapter les couleurs au fond » (`couleursAuto` dans `config.json` ; éteint : couleurs par défaut des tokens, matugen n'est plus appelé).
 
 ## Mouvement
 - Ouvrir : 250 ms ; fermer : 150 ms. Fondu avec 8 px de déplacement au plus, ou échelle depuis 0,96. Les panneaux partent de l'élément cliqué.

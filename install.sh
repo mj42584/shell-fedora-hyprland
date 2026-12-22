@@ -9,7 +9,7 @@
 #   2. met le shell dans ~/.config/quickshell/shell-fedora-niri (lien vers ce dossier s'il est ailleurs) ;
 #   3. branche matugen, crée ~/Pictures/Wallpapers avec le fond de la lune ;
 #   4. prépare Papirus pour les dossiers à la couleur d'accent (copie perso, sans sudo) ;
-#      et installe l'assistant « Mises à jour du shell » (dans le lanceur, et la commande shell-maj) ;
+#      met « Paramètres du shell » et « Mises à jour du shell » dans le lanceur, et la commande shell-maj ;
 #   5. Hyprland : ajoute à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant) require("shell-fedora-niri"),
 #      puis le lancement du shell et ses raccourcis (hyprland/demarrage.lua) si la config ne lance pas déjà le shell.
 # Il ne supprime rien : l'ancien shell (waybar, mako…) se retire à la main, le script dit quoi.
@@ -34,7 +34,7 @@ sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkMa
   matugen swayidle gammastep hyprpolkitagent qt6-qtimageformats \
   wl-clipboard cliphist wtype grim slurp xdg-user-dirs unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts \
   wf-recorder libnotify tesseract tesseract-langpack-fra pulseaudio-utils \
-  python3 git-core dnf5-plugins
+  python3 git-core dnf5-plugins zenity
 for c in qs matugen swayidle gammastep brightnessctl cliphist wtype grim wf-recorder wl-copy notify-send tesseract pactl; do
   command -v "$c" >/dev/null || note "attention : $c introuvable après dnf (paquet absent des dépôts ?)"
 done
@@ -81,19 +81,23 @@ for t in Papirus Papirus-Dark; do
 done
 note "copie perso dans ~/.local/share/icons (refaite par l'assistant de mise à jour quand Papirus change)"
 
-etape "Assistant de mise à jour"
+etape "Paramètres et assistant de mise à jour"
 ln -sfn "$CIBLE/outils/maj.py" "$HOME/.local/bin/shell-maj"
 mkdir -p "$HOME/.local/share/applications"
-cat > "$HOME/.local/share/applications/shell-fedora-niri-maj.desktop" <<EOF
+lanceur() { # fichier, nom, commentaire, mots-clés, icône, appel IPC
+  cat > "$HOME/.local/share/applications/shell-fedora-niri-$1.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Mises à jour du shell
-Comment=Mettre à jour le shell, Hyprland, Quickshell, matugen et Papirus sans rien casser
-Keywords=update;maj;hyprland;quickshell;versionlock;
-Icon=system-software-update
-Exec=$QS ipc call maj ouvrir
+Name=$2
+Comment=$3
+Keywords=$4
+Icon=$5
+Exec=$QS ipc call $6
 EOF
-note "lanceur : « Mises à jour du shell » ; terminal : shell-maj"
+}
+lanceur parametres "Paramètres du shell" "Fond d'écran, couleurs et mises à jour du shell" "settings;wallpaper;theme;" preferences-desktop-wallpaper "parametres ouvrir"
+lanceur maj "Mises à jour du shell" "Mettre à jour le shell, Hyprland, Quickshell, matugen et Papirus sans rien casser" "update;maj;hyprland;quickshell;versionlock;" system-software-update "maj ouvrir"
+note "lanceur : « Paramètres du shell » et « Mises à jour du shell » ; terminal : shell-maj"
 
 etape "5. Hyprland"
 if [ -f "$HYPR" ]; then

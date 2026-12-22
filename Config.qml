@@ -33,6 +33,8 @@ Singleton {
     property alias commandeParametresEnergie: json.commandeParametresEnergie
     property alias commandeEclairageNocturne: json.commandeEclairageNocturne
     property alias terminal: json.terminal
+    // L'accent et les panneaux suivent le fond d'écran (matugen) ; sinon `accent` et les couleurs par défaut
+    property alias couleursAuto: json.couleursAuto
     // Mises à jour du shell : "jour", "semaine" ou "jamais" ; alerte "toutes", "testees" ou "jamais"
     property alias majVerifier: json.majVerifier
     property alias majAlerte: json.majAlerte
@@ -95,6 +97,7 @@ Singleton {
             property list<string> commandeParametresEnergie: ["gnome-control-center", "power"]
             property list<string> commandeEclairageNocturne: ["gammastep", "-O", "4000"]
             property list<string> terminal: ["ptyxis", "--"]
+            property bool couleursAuto: true
             property string majVerifier: "jour"
             property string majAlerte: "toutes"
         }

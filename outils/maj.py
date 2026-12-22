@@ -320,12 +320,18 @@ def arreter_shell():
     # Par le programme du shell en marche : celui qui vient d'être installé ne saurait peut-être pas lui parler.
     while any(lancer("/proc/%d/exe" % p, *qs, "ipc", "call", "verrou", "etat", delai=5)[1] == "verrouille" for p in pids):
         time.sleep(2)
+    # Ses commandes suivies (anti-veille, nmcli monitor…) ne s'arrêtent pas avec lui
+    enfants = []
+    for liste in (f for p in pids for f in glob.glob("/proc/%d/task/*/children" % p)):
+        with open(liste) as f:
+            enfants += map(int, f.read().split())
     for signal_ in (signal.SIGTERM, signal.SIGKILL):
-        for p in processus_shell():
+        for p in processus_shell() + enfants:
             try:
                 os.kill(p, signal_)
             except ProcessLookupError:
                 pass  # parti entre-temps
+        enfants = []
         for _ in range(12):
             if not processus_shell():
                 return
