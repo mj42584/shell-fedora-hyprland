@@ -200,7 +200,9 @@ PanelWindow {
         property bool montre: false
         opacity: montre ? 1 : 0
         visible: opacity > 0
-        Fondu on opacity {}
+        Fondu on opacity {
+            retard: Theme.delaiInfobulle
+        }
         x: Math.round((parent.width - width) / 2)
         y: -16 - height
         width: etiquette.implicitWidth + 24

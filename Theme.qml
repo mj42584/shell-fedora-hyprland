@@ -141,6 +141,7 @@ Singleton {
     readonly property int dureeRessort: 700   // la pastille change de forme (Ressort)
     readonly property int ressortPose: 400    // elle a pris sa forme : on peut enchaîner
     readonly property int dureeLente: 600     // page qui s'aimante, pulsation, changement de fond
+    readonly property int delaiInfobulle: 500 // survol avant qu'une infobulle apparaisse
     readonly property real echelleDepart: 0.96
     readonly property int decalageMax: 8
 

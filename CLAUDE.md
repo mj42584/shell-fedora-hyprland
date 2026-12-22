@@ -171,7 +171,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     **Masquage automatique** (ou « Toujours visible » : `PlaceDock.qml` lui réserve sa place) : les fenêtres vont jusqu'en bas ; la souris au bord bas fait monter le dock (250 ms sans rebond), il repart 400 ms après la sortie,
     et reste tant qu'un menu est ouvert ou que l'espace de travail affiché n'a aucune fenêtre (pas en plein écran).
     Ordre : épinglées | applis ouvertes non épinglées | « Afficher les applications » (ouvre le lanceur).
-    Points sous l'icône = fenêtres ouvertes (3 au plus) ; appli active = pilule accent 14×4 ; pulsation entre le lancement et la fenêtre ; infobulle avec le nom au survol.
+    Points sous l'icône = fenêtres ouvertes (3 au plus) ; appli active = pilule accent 14×4 ; pulsation entre le lancement et la fenêtre ; infobulle avec le nom après 500 ms de survol (`Theme.delaiInfobulle`).
     Clic : lance, ou va à la fenêtre ; sur l'appli active, passe à sa fenêtre suivante (pas de réduction sous Hyprland). Clic du milieu : nouvelle fenêtre.
     Clic droit : fenêtres (point accent sur l'active), actions du `.desktop`, Épingler / Retirer du dock, Infos de l'application (Logiciels), Quitter.
     Fenêtres par `ToplevelManager` (wlr-foreign-toplevel). Épingles dans `~/.local/state/shell-fedora-niri/dock.json`.
