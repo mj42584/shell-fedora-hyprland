@@ -112,11 +112,20 @@ FloatingWindow {
                 onClicked: fenetre.fermer()
             }
             Loader {
+                id: page
                 y: 52
                 width: parent.width
                 height: parent.height - y
                 focus: true
                 sourceComponent: fenetre.rubrique.page
+                onLoaded: arrivee.restart()
+                Anim {
+                    id: arrivee
+                    target: page
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                }
             }
         }
     }

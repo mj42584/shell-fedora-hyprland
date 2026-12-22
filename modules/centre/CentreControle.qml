@@ -25,22 +25,29 @@ Item {
     onPageChanged: {
         bascule.stop();
         reapparition.stop();
-        if (!actif) {
-            vue = page;
-            opaciteVue = 1;
-        } else if (page !== vue) {
+        // Fermeture : la sous-page part avec la pastille, sans repasser par la vue principale
+        if (!actif)
+            return;
+        if (page !== vue) {
             bascule.start();
         } else {
             // Retour avant la fin du fondu sortant : la même vue revient
             reapparition.start();
         }
     }
+    // Rouverte : la vue demandée d'emblée
+    onActifChanged: if (actif) {
+        bascule.stop();
+        reapparition.stop();
+        vue = page;
+        opaciteVue = 1;
+    }
     NumberAnimation {
         id: reapparition
         target: root
         property: "opaciteVue"
         to: 1
-        duration: 150
+        duration: Theme.dureeFermer
         easing.type: Easing.OutQuad
     }
     onVueChanged: if (vue !== "") pageGardee = vue
@@ -50,7 +57,7 @@ Item {
             target: root
             property: "opaciteVue"
             to: 0
-            duration: 150
+            duration: Theme.dureeFermer
             easing.type: Easing.OutQuad
         }
         ScriptAction {
@@ -63,7 +70,7 @@ Item {
             target: root
             property: "opaciteVue"
             to: 1
-            duration: 150
+            duration: Theme.dureeFermer
             easing.type: Easing.OutQuad
         }
     }

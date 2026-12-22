@@ -37,6 +37,9 @@ LigneBloc {
         background: Rectangle {
             radius: Theme.interieur(Theme.arrondi.bloc, 6)
             color: liste.hovered || liste.down ? Theme.boutonSurvol : Theme.bouton
+            Behavior on color {
+                AnimCouleur {}
+            }
             AnneauFocus {
                 cible: liste
                 arrondi: parent.radius
@@ -48,6 +51,20 @@ LigneBloc {
             width: 220
             height: entrees.contentHeight + 12
             padding: 6
+            enter: Transition {
+                Anim {
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                }
+            }
+            exit: Transition {
+                Anim {
+                    ouverture: false
+                    property: "opacity"
+                    to: 0
+                }
+            }
             background: Rectangle {
                 radius: Theme.interieur(Theme.arrondi.panneau, 6)
                 color: Theme.panneau

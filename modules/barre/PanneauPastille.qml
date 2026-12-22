@@ -159,7 +159,7 @@ Item {
                 enabled: !pages.suit && root.pret
                 NumberAnimation {
                     id: aimant
-                    duration: 600
+                    duration: Theme.dureeLente
                     easing.type: Easing.OutBack
                     easing.overshoot: 0.6
                 }
@@ -195,11 +195,7 @@ Item {
         z: 2
         opacity: root.bloque ? 0 : 1
         visible: opacity > 0
-        Behavior on opacity {
-            Anim {
-                ouverture: !root.bloque
-            }
-        }
+        Fondu on opacity {}
         Repeater {
             model: root.ids
             Item {
@@ -341,11 +337,7 @@ Item {
         border.color: Theme.panneauBordure
         opacity: ouvert ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity {
-            Anim {
-                ouverture: menu.ouvert
-            }
-        }
+        Fondu on opacity {}
 
         Column {
             id: lignes

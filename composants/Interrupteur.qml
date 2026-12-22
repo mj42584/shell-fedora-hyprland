@@ -14,9 +14,7 @@ T.Switch {
         radius: height / 2
         color: root.checked ? Theme.accent : Theme.piste
         Behavior on color {
-            ColorAnimation {
-                duration: 150
-            }
+            AnimCouleur {}
         }
         Rectangle {
             x: root.checked ? parent.width - width - 3 : 3
@@ -27,7 +25,7 @@ T.Switch {
             color: "#FFFFFF"
             Behavior on x {
                 NumberAnimation {
-                    duration: 150
+                    duration: Theme.dureeEtat
                     easing.type: Easing.OutCubic
                 }
             }

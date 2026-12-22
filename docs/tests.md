@@ -62,7 +62,8 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Son : micro seul, son du PC seul, les deux, aucun ; après l'arrêt, plus de sortie « Capture » dans `pactl list short sinks`.
 - [ ] Texte : une zone avec du texte → collé tel quel ailleurs ; une zone sans texte → « Aucun texte trouvé ».
 - [ ] Pipette : viseur, un clic sur un pixel → « #rrggbb » dans le presse-papiers ; Échap annule.
-- [ ] Animations : fond accent qui glisse, éclair après une capture, chiffres du compte à rebours, point qui pulse.
+- [ ] Plein écran : ouvrir la pastille puis en sortir la souris : elle se referme en pastille, contenu effacé, puis remonte.
+- [ ] Animations : fond accent qui glisse (capture, paramètres, onglets de `Super+V`), éclair après une capture, chiffres du compte à rebours, point qui pulse.
 
 ## 5. Finitions
 - [ ] Verrouillage : bouton Verrouiller → le fond d'écran seul (rien ne s'affiche tant qu'on ne bouge pas la souris).

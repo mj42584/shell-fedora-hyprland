@@ -90,15 +90,14 @@ PanelWindow {
             // Part et revient en 250 ms sans rebond, comme la pastille
             property real decalage: fenetre.montre ? 0 : fenetre.hauteur + fenetre.marge + 4
             Behavior on decalage {
-                NumberAnimation {
-                    duration: 250
-                    easing.type: Easing.OutCubic
+                Ressort {
+                    rebond: false
                 }
             }
             opacity: fenetre.montre ? 1 : 0
             Behavior on opacity {
-                NumberAnimation {
-                    duration: 250
+                Ressort {
+                    rebond: false
                 }
             }
             visible: opacity > 0
@@ -163,6 +162,9 @@ PanelWindow {
                             anchors.fill: parent
                             radius: Theme.interieur(Theme.arrondi.panneau, 8)
                             color: boutonApplis.containsMouse ? Theme.zoneSurvol : "transparent"
+                            Behavior on color {
+                                AnimCouleur {}
+                            }
                         }
                         Icone {
                             anchors.centerIn: parent
@@ -170,7 +172,7 @@ PanelWindow {
                             taille: Math.round(Config.dockTaille * 2 / 3)
                         }
                         Bulle {
-                            visible: boutonApplis.containsMouse
+                            montre: boutonApplis.containsMouse
                             texte: "Afficher les applications"
                         }
                     }
@@ -195,6 +197,10 @@ PanelWindow {
     // Infobulle au-dessus d'une case, 8 px au-dessus du dock
     component Bulle: Rectangle {
         property string texte
+        property bool montre: false
+        opacity: montre ? 1 : 0
+        visible: opacity > 0
+        Fondu on opacity {}
         x: Math.round((parent.width - width) / 2)
         y: -16 - height
         width: etiquette.implicitWidth + 24
@@ -252,6 +258,9 @@ PanelWindow {
             anchors.fill: parent
             radius: Theme.interieur(Theme.arrondi.panneau, 8)
             color: kase.menuOuvert ? Theme.zoneOuverte : kase.containsMouse ? Theme.zoneSurvol : "transparent"
+            Behavior on color {
+                AnimCouleur {}
+            }
         }
 
         IconImage {
@@ -261,12 +270,9 @@ PanelWindow {
             implicitSize: Config.dockTaille
             source: Quickshell.iconPath(kase.appli.entree?.icon || kase.appli.id, "application-x-executable")
             asynchronous: true
-            SequentialAnimation on opacity {
+            Pulsation on opacity {
                 running: kase.lancement
-                loops: Animation.Infinite
                 onRunningChanged: if (!running) icone.opacity = 1
-                NumberAnimation { to: 0.35; duration: 600; easing.type: Easing.InOutQuad }
-                NumberAnimation { to: 1; duration: 600; easing.type: Easing.InOutQuad }
             }
         }
 
@@ -288,7 +294,7 @@ PanelWindow {
         }
 
         Bulle {
-            visible: kase.containsMouse && !kase.menuOuvert
+            montre: kase.containsMouse && !kase.menuOuvert
             texte: kase.appli.entree?.name ?? kase.appli.id
         }
 
@@ -332,6 +338,9 @@ PanelWindow {
                                 anchors.fill: parent
                                 radius: Theme.interieur(Theme.arrondi.bloc, 4)
                                 color: zoneLigne.containsMouse ? Theme.zoneSurvol : "transparent"
+                                Behavior on color {
+                                    AnimCouleur {}
+                                }
                             }
                             Rectangle {
                                 id: point

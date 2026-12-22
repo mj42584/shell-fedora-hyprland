@@ -20,7 +20,16 @@ PanelWindow {
 
     // Plein écran (Super+Z) : pastille cachée ; la souris au bord haut la fait revenir, si le réglage le permet
     property bool bordSurvole: false
-    readonly property bool cache: Etat.pleinEcran && !(bordSurvole && Config.bordHaut) && !panneauIci
+    readonly property bool cache: Etat.pleinEcran && !(bordSurvole && Config.bordHaut) && !panneauIci && !refermeture
+    // La pastille ouverte se referme D'ABORD, puis elle remonte (comme au verrouillage) : les deux mouvements mêlés
+    // donnaient une bande qui montait en se déformant. Levé dès l'ouverture, pour être déjà là quand elle se ferme.
+    property bool refermeture: false
+    onPanneauIciChanged: panneauIci ? (finRefermeture.stop(), refermeture = true) : finRefermeture.restart()
+    Timer {
+        id: finRefermeture
+        interval: Theme.ressortPose
+        onTriggered: fenetre.refermeture = false
+    }
     // Au démarrage de la session, la pastille descend depuis le haut, comme au retour du plein écran
     property bool demarre: false
     // Verrouillage : la pastille remonte avant ; au déverrouillage elle est déjà en place, sous celle du verrouillage
@@ -38,7 +47,8 @@ PanelWindow {
     property bool rythmeFenetres: true
     property bool masqueVisuel: true
     onMasqueChanged: {
-        rythmeFenetres = true;
+        // Ouverte alors qu'elle était cachée (IPC) : le ressort, comme sa largeur et sa hauteur
+        rythmeFenetres = !panneauIci;
         masqueVisuel = masque;
         retourRessort.restart();
     }
@@ -128,11 +138,7 @@ PanelWindow {
             onStatusChanged: if (status === Image.Error && source.toString() !== Theme.source(Theme.fondEcran)) source = Theme.source(Theme.fondEcran)
             visible: opacity > 0
             opacity: Etat.voileVerrou ? 1 : 0
-            Behavior on opacity {
-                Anim {
-                    ouverture: Etat.voileVerrou
-                }
-            }
+            Fondu on opacity {}
         }
         Keys.onEscapePressed: panneauPastille.menuOuvert ? panneauPastille.fermerMenu() : Etat.retour()
         // Pages de la pastille au clavier (pas dans une sous-page des Réglages)
@@ -188,13 +194,16 @@ PanelWindow {
         RectangularShadow {
             anchors.fill: fond
             radius: fond.radius
-            offset.y: fenetre.panneauIci ? Theme.ombreY : 4
-            blur: fenetre.panneauIci ? Theme.ombreFlou : 12
-            color: fenetre.panneauIci ? Theme.ombre : Theme.alpha(Theme.ombre, 0.6)
-            opacity: fenetre.masqueVisuel ? 0 : 1
-            Behavior on opacity {
-                Anim {}
+            // L'ombre grandit avec la boîte : 0 = pastille, 1 = panneau
+            property real ampleur: fenetre.panneauIci ? 1 : 0
+            Behavior on ampleur {
+                Ressort {}
             }
+            offset.y: 4 + (Theme.ombreY - 4) * ampleur
+            blur: 12 + (Theme.ombreFlou - 12) * ampleur
+            color: Theme.alpha(Theme.ombre, 0.6 + 0.4 * ampleur)
+            opacity: fenetre.masqueVisuel ? 0 : 1
+            Fondu on opacity {}
         }
 
         // La boîte qui se transforme : pastille → panneau
@@ -202,7 +211,7 @@ PanelWindow {
             id: fond
 
             readonly property real largeurPastille: 64 + (Audio.temoin !== "" ? 21 : 0) + (AntiVeille.actif ? 22 : 0) + (fenetre.deranger ? 22 : Notifs.point ? 24 : 0)
-            readonly property real largeurCible: fenetre.panneauIci ? Theme.centre.largeur : fenetre.masqueVisuel && !Etat.voileVerrou ? 32 : largeurPastille
+            readonly property real largeurCible: fenetre.panneauIci ? Theme.centre.largeur : largeurPastille
 
             // Centrée ; cachée, elle glisse au-dessus de l'écran
             x: Math.round((parent.width - width) / 2)
@@ -232,32 +241,26 @@ PanelWindow {
             Behavior on largeurAnim {
                 enabled: fenetre.demarre
                 Ressort {
-                    duration: fenetre.rythmeFenetres ? Theme.dureeOuvrir : 700
-                    easing.type: fenetre.rythmeFenetres ? Easing.OutCubic : Easing.OutBack
+                    rebond: !fenetre.rythmeFenetres
                 }
             }
             Behavior on yAnim {
                 Ressort {
-                    duration: fenetre.rythmeFenetres ? Theme.dureeOuvrir : 700
-                    easing.type: fenetre.rythmeFenetres ? Easing.OutCubic : Easing.OutBack
+                    rebond: !fenetre.rythmeFenetres
                 }
             }
             Behavior on hauteurAnim {
                 Ressort {
-                    duration: fenetre.rythmeFenetres ? Theme.dureeOuvrir : 700
-                    easing.type: fenetre.rythmeFenetres ? Easing.OutCubic : Easing.OutBack
+                    rebond: !fenetre.rythmeFenetres
                 }
             }
             Behavior on radius {
                 Ressort {
-                    duration: fenetre.rythmeFenetres ? Theme.dureeOuvrir : 700
-                    easing.type: fenetre.rythmeFenetres ? Easing.OutCubic : Easing.OutBack
+                    rebond: !fenetre.rythmeFenetres
                 }
             }
             Behavior on color {
-                ColorAnimation {
-                    duration: Theme.dureeOuvrir
-                }
+                AnimCouleur {}
             }
 
             // ---- L'heure, le témoin, la tasse, le point (ou la cloche) ----
@@ -288,11 +291,7 @@ PanelWindow {
                 Accessible.name: Horloge.heure + ". Notifications et réglages"
                 // La page d'ouverture dépend de la situation (Etat.pageAuto : urgence, nouvelles, lecture, 30 s)
                 onClicked: mouse => fenetre.cliquer(mouse.button, Etat.pageAuto())
-                Behavior on opacity {
-                    Anim {
-                        ouverture: contenuPastille.opacity < 0.5
-                    }
-                }
+                Fondu on opacity {}
 
                 Row {
                     id: rangeeHeure
@@ -371,15 +370,8 @@ PanelWindow {
                 opacity: fenetre.panneauIci ? 1 : 0
                 visible: opacity > 0
                 // Ouverture : la pastille s'étire d'abord, le contenu apparaît 250 ms après (fermeture : tout de suite)
-                Behavior on opacity {
-                    SequentialAnimation {
-                        PauseAnimation {
-                            duration: fenetre.panneauIci ? 250 : 0
-                        }
-                        Anim {
-                            ouverture: fenetre.panneauIci
-                        }
-                    }
+                Fondu on opacity {
+                    retard: Theme.dureeOuvrir
                 }
             }
         }

@@ -186,6 +186,22 @@ PanelWindow {
                     height: 36
                     radius: height / 2
                     color: Theme.inactif
+                    // Le fond glisse d'un onglet à l'autre (pas à l'ouverture)
+                    Rectangle {
+                        readonly property int rang: fenetre.onglets.findIndex(o => o[0] === fenetre.onglet)
+                        property int dernier: 0
+                        onRangChanged: if (rang >= 0) dernier = rang
+                        x: 3 + dernier * width
+                        y: 3
+                        width: (parent.width - 6) / 3
+                        height: parent.height - 6
+                        radius: height / 2
+                        color: Theme.shellClair ? "#FFFFFF" : Theme.zoneOuverte
+                        Behavior on x {
+                            enabled: panneau.opacity === 1
+                            Anim {}
+                        }
+                    }
                     Row {
                         anchors.fill: parent
                         anchors.margins: 3
@@ -196,7 +212,6 @@ PanelWindow {
                                 readonly property bool choisi: fenetre.onglet === modelData[0]
                                 width: parent.width / 3
                                 height: parent.height
-                                fond: choisi ? (Theme.shellClair ? "#FFFFFF" : Theme.zoneOuverte) : "transparent"
                                 Accessible.role: Accessible.PageTab
                                 Accessible.name: modelData[1]
                                 onClicked: Etat.glyphes = modelData[0]

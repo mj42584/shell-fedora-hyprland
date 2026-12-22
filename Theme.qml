@@ -135,12 +135,14 @@ Singleton {
     }
 
     // Mouvement
-    readonly property int dureeOuvrir: 250
-    readonly property int dureeFermer: 150
+    readonly property int dureeOuvrir: 250    // apparaître, glisser (Fondu, Anim)
+    readonly property int dureeFermer: 150    // disparaître
+    readonly property int dureeEtat: 150      // survol, coché, jauge (AnimCouleur)
+    readonly property int dureeRessort: 700   // la pastille change de forme (Ressort)
+    readonly property int ressortPose: 400    // elle a pris sa forme : on peut enchaîner
+    readonly property int dureeLente: 600     // page qui s'aimante, pulsation, changement de fond
     readonly property real echelleDepart: 0.96
     readonly property int decalageMax: 8
-    readonly property real ressortRaideur: 170
-    readonly property real ressortAmortissement: 20
 
     // Même couleur, opacité multipliée
     function alpha(c, a) {

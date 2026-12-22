@@ -128,7 +128,7 @@ Singleton {
 
     Timer {
         id: avantVoile
-        interval: 400
+        interval: Theme.ressortPose
         onTriggered: root.lancerVoile()
     }
     Timer {
