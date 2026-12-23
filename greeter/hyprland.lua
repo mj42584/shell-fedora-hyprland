@@ -12,8 +12,14 @@ local function localectl(champ)
 end
 local disposition = localectl("Layout")
 
-hl.env("XCURSOR_THEME", "Adwaita")
-hl.env("XCURSOR_SIZE", "24")
+-- Curseur du bureau, recopié par outils/greeter-sync.sh ; Adwaita sinon
+local theme = "/etc/greetd/shell-fedora-niri/theme/icons"
+local f = io.open(theme .. "/curseur/taille")
+local taille = f and f:read("*l")
+if f then f:close() end
+if taille then hl.env("XCURSOR_PATH", theme .. ":/usr/share/icons") end
+hl.env("XCURSOR_THEME", taille and "curseur" or "Adwaita")
+hl.env("XCURSOR_SIZE", taille or "24")
 
 hl.config({
     input = {

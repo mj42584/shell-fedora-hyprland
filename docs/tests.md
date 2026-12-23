@@ -159,6 +159,7 @@ D'abord sans rien installer : `outils/essai-greeter.sh` (mot de passe `test`), p
 - [ ] Mauvais mot de passe : bord rouge, le champ tremble. Verr. Maj : flèche orange. L'œil montre le mot de passe.
 - [ ] Bon mot de passe : la carte redevient pastille, fondu au noir, puis la session.
 - [ ] Paramètres › Écran de connexion : changer la photo et la session par défaut, visibles à la connexion suivante ; « Retirer » met la photo à la corbeille.
+- [ ] Écran de connexion : après `greeter/installer.sh`, il prend le curseur et la taille choisis dans les paramètres (aussi pour un thème de `~/.local/share/icons`).
 
 ## À me signaler
 Les messages `WARN` ou `ERROR` du terminal, et une capture de ce qui ne ressemble pas à la maquette.

@@ -189,7 +189,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     (la sortie de la session va au journal par `systemd-cat -t session`).
     Code dans `greeter/` (config Quickshell à part, `Theme.qml` réduit, toujours sombre ; composants partagés par liens), lancé par greetd
     dans un Hyprland minimal (`greeter/hyprland.lua`, sans `start-hyprland` pour que le secours marche). greetd ne lit pas `~/.config` : le shell recopie accent,
-    fond des panneaux, fond d'écran et `~/.face` et la session préférée dans `/etc/greetd/shell-fedora-niri/theme` (`outils/greeter-sync.sh`, depuis `Theme.qml`).
+    fond des panneaux, fond d'écran, curseur (s'il est choisi dans les paramètres), `~/.face` et la session préférée dans `/etc/greetd/shell-fedora-niri/theme` (`outils/greeter-sync.sh`, depuis `Theme.qml`).
     Dernier compte et dernière session : `/var/lib/greetd/shell-fedora-niri.json`. Installation : `greeter/installer.sh` (`--retour` remet tuigreet) ;
     essai sans rien installer : `outils/essai-greeter.sh` (fenêtre + faux greetd, mot de passe `test`).
     Secours : si Quickshell plante ou sur Ctrl+Alt+Retour arrière, `lancer.sh` repasse sur tuigreet ; si le script ne démarre pas, la commande de greetd passe à tuigreet.

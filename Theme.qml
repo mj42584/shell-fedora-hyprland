@@ -203,9 +203,9 @@ Singleton {
         interval: 2000
         onTriggered: Quickshell.execDetached(["python3", Quickshell.shellPath("outils/dossiers-accent.py"), root.accent.toString()])
     }
-    // Greeter (écran de connexion) : même accent, même fond, recopiés là où l'utilisateur greetd peut les lire
+    // Greeter (écran de connexion) : même accent, même fond, même curseur, recopiés là où l'utilisateur greetd peut les lire
     // (outils/greeter-sync.sh, sans effet tant que le greeter n'est pas installé).
-    readonly property var greeter: (Config.connexionSuit ? [accent, surAccent, fondPanneau(false), fondEcran] : ["#BB4F4F", "#FFFFFF", "#18232B", fondDefaut]).concat([Config.connexionSession]).map(String)
+    readonly property var greeter: (Config.connexionSuit ? [accent, surAccent, fondPanneau(false), fondEcran, Config.connexionSession, Config.curseur, Config.curseurTaille] : ["#BB4F4F", "#FFFFFF", "#18232B", fondDefaut, Config.connexionSession]).map(String)
     readonly property string signatureGreeter: greeter.join("|")
     onSignatureGreeterChanged: greeterSync.restart()
     Timer {
