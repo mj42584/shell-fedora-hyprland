@@ -54,6 +54,7 @@ Page {
             premiere: true
             cle: "connexionSuit"
             titre: "Même fond et mêmes couleurs que le bureau"
+            sousTitre: "Sinon, le fond de la lune et les couleurs d’origine du shell"
         }
         LigneListe {
             cle: "connexionSession"
@@ -65,6 +66,13 @@ Page {
             sousTitre: "~/.face"
             Avatar {
                 taille: 34
+            }
+            BoutonPilule {
+                visible: Utilisateur.avatar !== ""
+                texte: "Retirer"
+                enabled: !copie.running
+                // À la corbeille : c'est peut-être la seule copie de l'image
+                onClicked: copie.exec(["gio", "trash", "--", Quickshell.env("HOME") + "/.face"])
             }
             BoutonPilule {
                 texte: "Changer…"
