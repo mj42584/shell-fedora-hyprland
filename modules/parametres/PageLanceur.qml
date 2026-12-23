@@ -1,4 +1,6 @@
+import QtQuick
 import qs
+import qs.services
 
 // Page « Lanceur »
 Page {
@@ -40,6 +42,21 @@ Page {
             cle: "chercherFichiers"
             titre: "Chercher aussi dans les fichiers"
             sousTitre: "Dossier personnel, jusqu’à 5 niveaux de dossiers, sans les dossiers cachés"
+        }
+        Repeater {
+            model: Sources.liste
+            LigneBascule {
+                required property var modelData
+                cle: modelData.cle
+                titre: modelData.nom
+                sousTitre: modelData.description
+            }
+        }
+        LigneListe {
+            visible: Config.chercherWeb
+            cle: "moteurWeb"
+            titre: "Moteur de recherche"
+            choix: Sources.web.moteurs
         }
     }
 }
