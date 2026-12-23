@@ -18,7 +18,8 @@ PanelWindow {
         top: true
         right: !centrees
     }
-    readonly property bool centrees: Config.positionBulles === "pastille"
+    // Pastille ouverte : à droite quand même, sinon elles la recouvriraient
+    readonly property bool centrees: Config.positionBulles === "pastille" && Etat.panneau === ""
     // Alignées sous la pastille ; en plein écran, 16 px sous le bord. À 12 px du bord droit.
     exclusionMode: ExclusionMode.Ignore
     readonly property int haut: Etat.pleinEcran ? Theme.espace.l : 2 * Theme.ecartHaut + Theme.hauteurPastille + Theme.espace.s
