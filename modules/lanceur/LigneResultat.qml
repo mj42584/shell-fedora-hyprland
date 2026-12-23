@@ -13,6 +13,10 @@ MouseArea {
     property int tailleIcone: 32
     property string titre
     property string sousTitre
+    // Au lieu de l'icône : une icône du shell (Icone) ou un caractère
+    property string symbole
+    property string glyphe
+    property string role: "Ouvrir"
     // Chemin d'une image à montrer en miniature (rubrique Wallpaper) au lieu de l'icône
     property string miniature
     // Position de la souris dans la ligne : le lanceur ne la suit que si elle a vraiment bougé
@@ -32,12 +36,31 @@ MouseArea {
 
     IconImage {
         id: image
-        visible: root.miniature === ""
+        visible: root.miniature === "" && root.symbole === "" && root.glyphe === ""
         x: 16 + (32 - root.tailleIcone) / 2
         anchors.verticalCenter: parent.verticalCenter
         implicitSize: root.tailleIcone
         source: root.icone.startsWith("/") ? root.icone : Quickshell.iconPath(root.icone, "application-x-executable")
         asynchronous: true
+    }
+
+    Icone {
+        visible: root.symbole !== ""
+        x: 16 + (32 - taille) / 2
+        anchors.verticalCenter: parent.verticalCenter
+        nom: root.symbole
+        taille: 20
+        couleur: root.avantPlan
+    }
+    Text {
+        visible: root.glyphe !== ""
+        x: 16
+        width: 32
+        horizontalAlignment: Text.AlignHCenter
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.glyphe
+        font.pixelSize: 24
+        color: root.avantPlan
     }
 
     // Miniature recadrée au carré ; arrondi concentrique : ligne (12) − 6 de marge
@@ -86,7 +109,7 @@ MouseArea {
         anchors.rightMargin: 16
         anchors.verticalCenter: parent.verticalCenter
         visible: root.actif
-        text: "↵ Ouvrir"
+        text: "↵ " + root.role
         font.pixelSize: Theme.taille.secondaire
         color: root.avantPlan
     }

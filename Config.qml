@@ -60,6 +60,19 @@ Singleton {
     property alias lanceurCategories: json.lanceurCategories
     property alias lanceurTaille: json.lanceurTaille
     property alias chercherFichiers: json.chercherFichiers
+    // Sources de recherche du lanceur (services/Sources.qml)
+    property alias chercherCalcul: json.chercherCalcul
+    property alias chercherWeb: json.chercherWeb
+    property alias chercherFavoris: json.chercherFavoris
+    property alias chercherActions: json.chercherActions
+    property alias chercherParametres: json.chercherParametres
+    property alias chercherFenetres: json.chercherFenetres
+    property alias chercherEmojis: json.chercherEmojis
+    property alias chercherPresse: json.chercherPresse
+    property alias chercherCommandes: json.chercherCommandes
+    property alias chercherFonds: json.chercherFonds
+    // Adresse du moteur de recherche ; la requête s'ajoute à la fin
+    property alias moteurWeb: json.moteurWeb
     // Bulles : durée en secondes ; "droite" ou "pastille" (centrées dessous)
     property alias dureeBulles: json.dureeBulles
     property alias positionBulles: json.positionBulles
@@ -152,6 +165,17 @@ Singleton {
             property bool lanceurCategories: true
             property int lanceurTaille: 48
             property bool chercherFichiers: true
+            property bool chercherCalcul: true
+            property bool chercherWeb: true
+            property bool chercherFavoris: true
+            property bool chercherActions: true
+            property bool chercherParametres: true
+            property bool chercherFenetres: true
+            property bool chercherEmojis: true
+            property bool chercherPresse: true
+            property bool chercherCommandes: true
+            property bool chercherFonds: true
+            property string moteurWeb: "https://www.google.com/search?q="
             property int dureeBulles: 5
             property string positionBulles: "droite"
             property int verrouMinutes: 5

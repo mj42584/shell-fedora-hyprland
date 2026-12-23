@@ -10,8 +10,7 @@ import qs.composants
 
 // Lanceur (Super+D) : panneau centré 720 × 660, champ 64 px.
 // Champ vide : la grille des applis (celles du dock, les plus utilisées, puis toutes), avec des catégories ; ou le champ seul (paramètres).
-// Avec une requête : Applications puis Fichiers, ligne active en accent ;
-// « fond d'écran » ou « wallpaper » ajoute la rubrique Wallpaper (tout le dossier), Ctrl+W en fait le fond d'écran.
+// Avec une requête : Applications, Fichiers et les sources de services/Sources.qml, ligne active en accent.
 PanelWindow {
     id: fenetre
 
@@ -171,7 +170,7 @@ PanelWindow {
 
     readonly property var applis: {
         const q = plat(requete);
-        if (q === "")
+        if (q === "" || Sources.prefixee)
             return [];
         const r = [];
         for (const e of toutes) {
@@ -186,13 +185,16 @@ PanelWindow {
     }
     property var fichiers: []
 
-    readonly property var fonds: Fonds.demande(champ.text) ? Fonds.images : []
-
-    // Liste à plat pour le clavier : [{ type, ... }]
-    readonly property var resultats: applis.map(e => ({ type: "appli", entree: e })).concat(fichiers.map(f => ({ type: "fichier", fichier: f })), fonds.map(c => ({ type: "fond", fichier: fenetre.decrire(c, "f") })))
+    // Liste à plat pour le clavier : [{ type, rubrique, titre… }] (voir modules/lanceur/sources/Source.qml)
+    readonly property var resultats: Sources.resultats(Sources.avant).concat(
+        applis.map(e => ({ type: "appli", rubrique: "Applications", entree: e, titre: e.name, icone: e.icon || "application-x-executable",
+            sousTitre: [rubriqueDe(e)?.nom || e.genericName || e.comment, Dock.estEpingle(e.id) ? "Dans le dock" : ""].filter(t => t).join(" · ") })),
+        Sources.resultats(Sources.milieu),
+        fichiers.map(f => ({ type: "fichier", rubrique: "Fichiers", titre: f.nom, sousTitre: f.dossier, icone: f.icone, tailleIcone: 24, action: () => Quickshell.execDetached(["xdg-open", f.chemin]) })),
+        Sources.resultats(Sources.apres))
     readonly property var elements: accueil ? [].concat(...groupes.map(g => g.applis)).map(e => ({ type: "appli", entree: e })) : resultats
     property int choix: 0
-    readonly property bool surFond: elements[choix]?.type === "fond"
+    readonly property bool surFond: !!elements[choix]?.fond
     // Ctrl+D : épingle au dock (ou en retire) l'appli choisie ; le lanceur reste ouvert et la garde choisie
     readonly property var appliActive: elements[choix]?.type === "appli" ? elements[choix].entree : null
     function epingler() {
@@ -206,18 +208,18 @@ PanelWindow {
     // Ctrl+W : la ligne Wallpaper active devient le fond d'écran ; le lanceur reste ouvert pour comparer
     function appliquerFond() {
         if (surFond)
-            Fonds.choisir(elements[choix].fichier.chemin);
+            Fonds.choisir(elements[choix].fond);
     }
 
     function ouvrir(r) {
         if (!r)
             return;
-        if (r.type === "appli") {
-            Dock.lancer(r.entree);
-        } else {
-            Quickshell.execDetached(["xdg-open", r.fichier.chemin]);
-        }
+        // D'abord : l'action peut ouvrir la pastille, les paramètres ou la capture
         fermer();
+        if (r.type === "appli")
+            Dock.lancer(r.entree);
+        else
+            r.action();
     }
 
     Timer {
@@ -225,7 +227,7 @@ PanelWindow {
         interval: 150
         onTriggered: {
             recherche.running = false;
-            if (fenetre.requete.length >= 2 && Config.chercherFichiers) {
+            if (fenetre.requete.length >= 2 && Config.chercherFichiers && !Sources.prefixee) {
                 recherche.command = ["sh", "-c", "find \"$HOME\" -maxdepth 5 -path '*/.*' -prune -o -iname \"*$1*\" -printf '%y\\t%p\\n' 2>/dev/null | head -n 30", "sh", fenetre.requete];
                 recherche.running = true;
             } else {
@@ -342,8 +344,12 @@ PanelWindow {
                     font.family: Theme.police
                     font.pixelSize: Theme.taille.dialogue
                     Keys.onEscapePressed: text !== "" ? clear() : fenetre.fermer()
+                    onTextChanged: Sources.texte = text
                     Keys.onPressed: evenement => {
-                        if (evenement.key === Qt.Key_W && (evenement.modifiers & Qt.ControlModifier) && fenetre.surFond) {
+                        if ((evenement.key === Qt.Key_Return || evenement.key === Qt.Key_Enter) && (evenement.modifiers & Qt.ControlModifier)) {
+                            fenetre.ouvrir(Sources.web.resultats[0]);
+                            evenement.accepted = true;
+                        } else if (evenement.key === Qt.Key_W && (evenement.modifiers & Qt.ControlModifier) && fenetre.surFond) {
                             fenetre.appliquerFond();
                             evenement.accepted = true;
                         } else if (evenement.key === Qt.Key_D && (evenement.modifiers & Qt.ControlModifier) && fenetre.appliActive) {
@@ -493,7 +499,7 @@ PanelWindow {
                             height: visible ? 32 : 0
                             verticalAlignment: Text.AlignBottom
                             bottomPadding: 6
-                            text: ({ appli: "Applications", fichier: "Fichiers", fond: "Wallpaper" })[ligne.modelData.type]
+                            text: ligne.modelData.rubrique
                             font.pixelSize: Theme.taille.secondaire
                             font.weight: Theme.poidsFort
                             color: Theme.texteSecondaire
@@ -503,12 +509,14 @@ PanelWindow {
                             readonly property var r: ligne.modelData
                             width: parent.width
                             actif: ligne.index === fenetre.choix
-                            // Wallpaper : une miniature de l'image à la place de l'icône
-                            icone: r.type === "appli" ? (r.entree.icon || "application-x-executable") : r.fichier.icone
-                            miniature: r.type === "fond" ? r.fichier.chemin : ""
-                            tailleIcone: r.type === "appli" ? 32 : 24
-                            titre: r.type === "appli" ? r.entree.name : r.fichier.nom
-                            sousTitre: r.type === "appli" ? [fenetre.rubriqueDe(r.entree)?.nom || r.entree.genericName || r.entree.comment, Dock.estEpingle(r.entree.id) ? "Dans le dock" : ""].filter(t => t).join(" · ") : r.type === "fond" && r.fichier.chemin === Fonds.actuel ? "Fond d'écran actuel" : r.fichier.dossier
+                            icone: r.icone ?? ""
+                            miniature: r.miniature ?? ""
+                            symbole: r.symbole ?? ""
+                            glyphe: r.glyphe ?? ""
+                            tailleIcone: r.tailleIcone ?? 32
+                            titre: r.titre
+                            role: r.role ?? "Ouvrir"
+                            sousTitre: r.sousTitre ?? ""
                             onClicked: fenetre.ouvrir(r)
                             onSurvole: (sx, sy) => fenetre.survoler(resultat, sx, sy, ligne.index)
                         }
@@ -541,7 +549,12 @@ PanelWindow {
                     spacing: 20
                     Aide {
                         touche: "↵"
-                        role: "Ouvrir"
+                        role: fenetre.elements[fenetre.choix]?.role ?? "Ouvrir"
+                    }
+                    Aide {
+                        visible: Sources.web.resultats.length > 0
+                        touche: "Ctrl ↵"
+                        role: "Chercher sur " + Sources.web.moteur
                     }
                     Aide {
                         visible: fenetre.accueil && Config.lanceurCategories
