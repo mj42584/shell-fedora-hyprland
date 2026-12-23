@@ -214,7 +214,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
 18. **Paramètres du shell** (planche « Paramètres du shell » de la nouvelle maquette ; `modules/parametres/FenetreParametres.qml`) : une fenêtre flottante
     (⚙ de la pastille ouverte, « Paramètres du shell » dans le lanceur, `ipc call parametres ouvrir`), rubriques à gauche (`Etat.parametres` = la rubrique affichée).
     Une page par rubrique (`PageXxx.qml`), faite de `Groupe` et de lignes (`LigneBascule`, `LigneSegments`, `LigneReglette`, `LigneListe`) qui prennent
-    le nom du réglage dans `Config` (`cle`). `ipc call parametres page <rubrique>` : fond, couleurs, icones, pastille, dock, lanceur, notifs, verrou, connexion, raccourcis, maj.
+    le nom du réglage dans `Config` (`cle`). Son icône d'appli : celle des Paramètres de GNOME (`org.gnome.Settings`), dans le thème choisi. `ipc call parametres page <rubrique>` : fond, couleurs, icones, pastille, dock, lanceur, notifs, verrou, connexion, raccourcis, maj.
     - **Fond d'écran** (`PageFond.qml`) : aperçu, « Choisir une image… » (zenity), grille des images du dossier (un clic l'applique, sans quitter la page),
       « Dossier des images ». Aucun réglage de couleur ici.
     - **Couleurs** (`PageCouleurs.qml`) : les trois thèmes, puis accent et panneaux au choix : « Fond d'écran » (`couleursAuto`, matugen),

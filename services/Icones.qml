@@ -17,7 +17,7 @@ Singleton {
 
     function chemin(nom, secours) {
         if (nom.startsWith("/"))
-            return nom;
+            return "file://" + nom;
         return fichiers[nom] ? "file://" + fichiers[nom] : Quickshell.iconPath(nom, secours);
     }
 
