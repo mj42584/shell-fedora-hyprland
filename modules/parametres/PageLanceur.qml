@@ -39,7 +39,7 @@ Page {
             premiere: true
             cle: "chercherFichiers"
             titre: "Chercher aussi dans les fichiers"
-            sousTitre: "Dossier personnel"
+            sousTitre: "Dossier personnel, jusqu’à 5 niveaux de dossiers, sans les dossiers cachés"
         }
     }
 }
