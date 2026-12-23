@@ -146,6 +146,7 @@ Après un `git pull`, relancer `install.sh` une fois (zenity, entrée du lanceur
 - [ ] Verrouillage après 2 minutes : `pgrep -a swayidle` montre `timeout 120` ; mise en veille après 15 minutes.
 - [ ] Écran éteint après 10 minutes (réglable), rallumé au premier mouvement.
 - [ ] Raccourcis : « Ouvrir le fichier » ouvre `hyprland.lua`.
+- [ ] Raccourcis : les touches affichées sont celles de `hyprland.lua`. En changer une, « Actualiser » : la page et le raccourci suivent.
 - [ ] Après un redémarrage de la session, tous ces réglages sont gardés.
 
 ## 11. Écran de connexion

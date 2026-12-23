@@ -216,6 +216,8 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     - **Couleurs** (`PageCouleurs.qml`) : les trois thèmes, puis accent et panneaux au choix : « Fond d'écran » (`couleursAuto`, matugen),
       « Palettes » (8 prêtes, `Theme.palettes` ; `palette` dans `config.json`) ou « Personnalisées » (`accent` et `panneau`, choisis par zenity ;
       `Theme.perso` garde la teinte des panneaux lisible). Hors « Fond d'écran », matugen n'est plus appelé.
+    - **Raccourcis** (`PageRaccourcis.qml`) : les touches sont lues dans `hyprland.lua` et les fichiers qu'il charge (`outils/raccourcis.py`, `hyprctl binds` ne disant pas
+      ce que lance un raccourci Lua) ; « Actualiser » fait `hyprctl reload` puis relit. Une action sans raccourci lisible affiche « Introuvable ».
 
 ## Mouvement
 Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni courbe écrite en dur dans un module**, sauf les exceptions ci-dessous.
