@@ -21,8 +21,8 @@ Réponds toujours en français.
 
 ## Décisions
 - **Pastille seulement** (22 déc.) : la barre complète n'existe plus. Le plein écran est enregistré dans `config.json`.
-- **Raccourcis Hyprland** : `Super+D` lanceur, `Super+V` presse-papiers, `Super+Z` plein écran, `Impr. écran` capture, `Super+O` vue d'ensemble.
-  La pastille s'ouvre à la souris. Pas encore de raccourci pour le verrouillage.
+- **Raccourcis Hyprland** : `Super+D` lanceur, `Super+V` presse-papiers, `Super+Z` plein écran, `Impr. écran` capture, `Super+L` verrouiller, `Super+O` vue d'ensemble.
+  La pastille s'ouvre à la souris.
 - **Verrouillage automatique** après 5 minutes d'inactivité, écran éteint après 10, pas de veille automatique ; les trois se règlent (l'anti-veille les suspend). Le shell lance lui-même `swayidle` (`modules/verrou/Verrou.qml`).
 - **Couleurs du fond d'écran** : le shell suit la palette de matugen ; les tokens ci-dessous sont les valeurs par défaut quand aucune palette n'est générée.
 - Pas de widgets de bureau.
