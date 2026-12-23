@@ -21,7 +21,7 @@ Réponds toujours en français.
 
 ## Décisions
 - **Pastille seulement** (22 déc.) : la barre complète n'existe plus. Le plein écran est enregistré dans `config.json`.
-- **Raccourcis Hyprland** : `Super+D` lanceur, `Super+V` presse-papiers, `Super+Z` plein écran, `Impr. écran` capture, `Super+L` verrouiller, `Super+O` vue d'ensemble.
+- **Raccourcis Hyprland** : `Super+D` lanceur, `Super+V` presse-papiers, `Super+Z` plein écran, `Impr. écran` capture, `Super+L` verrouiller, `Super+O` vue d'ensemble, `Alt+Tab` sélecteur de tâches.
   La pastille s'ouvre à la souris.
 - **Verrouillage automatique** après 5 minutes d'inactivité, écran éteint après 10, pas de veille automatique ; les trois se règlent (l'anti-veille les suspend). Le shell lance lui-même `swayidle` (`modules/verrou/Verrou.qml`).
 - **Couleurs du fond d'écran** : le shell suit la palette de matugen ; les tokens ci-dessous sont les valeurs par défaut quand aucune palette n'est générée.
@@ -225,6 +225,12 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
       par `hyprctl setcursor`, `XCURSOR_*` et `gsettings`, dans `services/Hypr.qml`). Rien choisi = Papirus-Dark, et le curseur de Hyprland n'est pas touché.
     - **Raccourcis** (`PageRaccourcis.qml`) : les touches sont lues dans `hyprland.lua` et les fichiers qu'il charge (`outils/raccourcis.py`, `hyprctl binds` ne disant pas
       ce que lance un raccourci Lua) ; « Actualiser » fait `hyprctl reload` puis relit. Une action sans raccourci lisible affiche « Introuvable ».
+19. **Sélecteur de tâches** (`Alt+Tab`, comme GNOME ; `modules/alttab/Selecteur.qml`) : panneau centré sur l'écran actif, une case de 112 px par appli (icône 64, anneau accent
+    comme dans la grille du lanceur), la dernière utilisée d'abord, tous espaces confondus. Alt+Maj+Tab à l'envers. Une appli à plusieurs fenêtres montre leurs titres dessous :
+    Alt + la touche au-dessus de Tab (²) passe de l'une à l'autre, aussi à froid pour l'appli active. ← → et ↑ ↓, souris. Alt relâché ou ↵ : on y va ; Échap ou clic à côté : rien ne change.
+    Montré après 150 ms (`Theme.delaiAltTab`) : un Alt+Tab court ne montre rien. Il disparaît d'un coup : la surface doit rendre le clavier avant `activate()`.
+    Touches par raccourcis globaux de Hyprland (`hl.dsp.global`, `GlobalShortcut`), pas par `qs ipc` : l'ordre est sûr et rien n'est lancé à chaque Alt.
+    Le relâchement est posé sur `code:64` et non `ALT_L`, qui ne se déclenche pas si Tab est encore enfoncé.
 
 ## Mouvement
 Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni courbe écrite en dur dans un module**, sauf les exceptions ci-dessous.
@@ -242,7 +248,7 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
 - **Une forme à la fois** : la pastille ouverte se referme d'abord (`Theme.ressortPose`, 400 ms), puis remonte (plein écran, verrouillage). Elle remonte sans rétrécir.
 - **Sens d'une animation** : dans un `Behavior`, le lire dans `targetValue` (ce que fait `Fondu`), jamais dans une autre propriété, qui peut encore avoir son ancienne valeur.
 - La ligne active d'une liste (lanceur, émojis, presse-papiers) change sans animation : elle suit le clavier.
-- Exceptions : la frappe au verrouillage (180 / 150 / 100 ms), les sous-pages au rythme de GNOME (150 / 200 / 150), la date de l'en-tête (après 450 ms), le départ de l'écran de connexion.
+- Exceptions : la frappe au verrouillage (180 / 150 / 100 ms), les sous-pages au rythme de GNOME (150 / 200 / 150), le sélecteur de tâches (fermé sans fondu), la date de l'en-tête (après 450 ms), le départ de l'écran de connexion.
 
 ## Clavier et écrans
 - Contour clavier : anneau 2 px couleur accent, décalé de 2 px, uniquement en navigation clavier (jamais au clic).

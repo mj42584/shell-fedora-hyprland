@@ -164,6 +164,7 @@ Singleton {
     readonly property int ressortPose: 400    // elle a pris sa forme : on peut enchaîner
     readonly property int dureeLente: 600     // page qui s'aimante, pulsation, changement de fond
     readonly property int delaiInfobulle: 500 // survol avant qu'une infobulle apparaisse
+    readonly property int delaiAltTab: 150    // Alt gardé enfoncé avant que le sélecteur de tâches se montre
     readonly property real echelleDepart: 0.96
     readonly property int decalageMax: 8
 

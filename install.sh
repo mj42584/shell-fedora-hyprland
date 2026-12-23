@@ -117,13 +117,21 @@ if [ -f "$HYPR" ]; then
     [ -e "$SAUVE" ] || cp "$HYPR" "$SAUVE"
     sed "s/qs -c shell-fedora-niri/$QS/" "$DEPOT/hyprland/demarrage.lua" >> "$HYPR"
     note "lancement du shell et raccourcis ajoutés à la fin de $HYPR (sauvegarde .bak à côté)"
-    note "Super+D, V, Z, L, Impr. écran, luminosité et touches média vont au shell, à la place de tes raccourcis sur ces touches"
+    note "Super+D, V, Z, L, Alt+Tab, Impr. écran, luminosité et touches média vont au shell, à la place de tes raccourcis sur ces touches"
   fi
   # Super+L, arrivé après les autres : ajouté aux installations déjà faites
   if ! grep -Rqs --include='*.lua' 'verrou animer' "$(dirname "$HYPR")"; then
     [ -e "$SAUVE" ] || cp "$HYPR" "$SAUVE"
     printf '\n-- shell-fedora-niri (ajouté par install.sh) : verrouiller\nhl.unbind("SUPER + L")\nhl.bind("SUPER + L", hl.dsp.exec_cmd("%s ipc call verrou animer"))\n' "$QS" >> "$HYPR"
     note "Super+L verrouille, à la place de ton raccourci sur ces touches s'il y en avait un"
+  fi
+  # Alt+Tab, pareil : le même morceau que dans demarrage.lua
+  if ! grep -Rqs --include='*.lua' 'appli-suivante' "$(dirname "$HYPR")"; then
+    [ -e "$SAUVE" ] || cp "$HYPR" "$SAUVE"
+    { printf '\n-- shell-fedora-niri (ajouté par install.sh)\ndo\n'
+      sed -n '/Sélecteur de tâches (début)/,/Sélecteur de tâches (fin)/p' "$DEPOT/hyprland/demarrage.lua"
+      echo end; } >> "$HYPR"
+    note "Alt+Tab ouvre le sélecteur de tâches, à la place de ton raccourci sur ces touches s'il y en avait un"
   fi
   # Le shell règle lui-même le verrouillage et la veille (paramètres) : l'ancienne ligne swayidle ferait doublon
   # (elle peut tenir sur plusieurs lignes)

@@ -30,6 +30,7 @@ and colors pulled from your wallpaper.
 - **GNOME-style quick settings**: volume, brightness, Wi-Fi, Bluetooth, power profiles, caffeine…
 - **Quiet notifications**: a bubble you can always close, then a dot next to the clock.
 - **App launcher** (`Super+D`) with an app grid: docked, most used, then everything by category.
+- **Task switcher** (`Alt+Tab`): apps in most recent order, with their windows below, like GNOME.
 - **Clipboard history and emoji picker** (`Super+V`), **screenshot and screen recording** (`Print`).
 - **Auto-hiding dock**, **MPRIS media player**, **lock screen**, matching **greetd login screen**.
 - **Shell settings**: one window for the wallpaper, colors, pill, dock, launcher, notifications, lock, login screen and updates.
