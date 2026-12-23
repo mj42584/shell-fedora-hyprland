@@ -91,7 +91,9 @@ PanelWindow {
     // droit ou milieu (tap à trois doigts sur le pavé tactile) = plein écran, et retour ----
     function cliquer(bouton, nom) {
         if (bouton === Qt.LeftButton) {
-            Etat.basculer(nom, fenetre.sortie);
+            // Clic désactivé : il garde quand même ouverte celle que le survol a ouverte
+            if (Config.clic || panneauIci)
+                Etat.basculer(nom, fenetre.sortie);
         } else {
             survolBloque = true;
             Etat.fermer();

@@ -42,6 +42,8 @@ Singleton {
     // La pastille s'ouvre au survol, après delaiSurvol ms
     property alias survol: json.survol
     property alias delaiSurvol: json.delaiSurvol
+    // Et au clic gauche
+    property alias clic: json.clic
     // Page de la pastille à l'ouverture : "auto", "notifs", "centre" ou "derniere"
     property alias pageOuverture: json.pageOuverture
     property alias dock: json.dock
@@ -137,6 +139,7 @@ Singleton {
             property bool bordHaut: true
             property bool survol: true
             property int delaiSurvol: 400
+            property bool clic: true
             property string pageOuverture: "auto"
             property bool dock: true
             property string dockMasque: "auto"

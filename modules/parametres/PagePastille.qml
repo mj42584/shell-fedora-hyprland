@@ -1,7 +1,20 @@
+import QtQuick
 import qs
 
 // Page « Pastille »
 Page {
+    // Éteindre l'un rallume l'autre : sans survol ni clic, la pastille ne s'ouvrirait plus
+    Connections {
+        target: Config
+        function onSurvolChanged() {
+            if (!Config.survol)
+                Config.clic = true;
+        }
+        function onClicChanged() {
+            if (!Config.clic)
+                Config.survol = true;
+        }
+    }
     Groupe {
         titre: "Plein écran"
         LigneBascule {
@@ -18,12 +31,10 @@ Page {
     }
     Groupe {
         titre: "Ouverture"
-        LigneSegments {
+        LigneBascule {
             premiere: true
             cle: "survol"
-            titre: "Ouvrir la pastille"
-            sousTitre: Config.survol ? "Un clic gauche l’ouvre aussi, et la garde ouverte" : ""
-            choix: [{ id: true, nom: "Au survol" }, { id: false, nom: "Au clic gauche" }]
+            titre: "Ouvrir au survol"
         }
         LigneReglette {
             visible: Config.survol
@@ -33,6 +44,10 @@ Page {
             max: 1000
             pas: 50
             unite: "ms"
+        }
+        LigneBascule {
+            cle: "clic"
+            titre: "Ouvrir au clic gauche"
         }
         LigneListe {
             cle: "pageOuverture"
