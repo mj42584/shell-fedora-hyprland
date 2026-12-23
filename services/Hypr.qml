@@ -50,15 +50,33 @@ Singleton {
         Quickshell.execDetached(["hyprctl", "eval", 'hl.config({ general = { col = { active_border = "rgb(' + accent.slice(1) + ')" } } })']);
     }
 
-    Component.onCompleted: appliquerAccent()
+    // Curseur de la souris : Hyprland, les applis lancées ensuite, puis les applis GTK
+    readonly property string curseur: Config.curseur ? Config.curseur + " " + Config.curseurTaille : ""
+    onCurseurChanged: Qt.callLater(appliquerCurseur)
+    function appliquerCurseur() {
+        if (!curseur)
+            return;
+        const taille = String(Config.curseurTaille);
+        Quickshell.execDetached(["hyprctl", "eval", "hl.env('XCURSOR_THEME', " + JSON.stringify(Config.curseur) + ", true) hl.env('XCURSOR_SIZE', '" + taille + "', true)"]);
+        Quickshell.execDetached(["hyprctl", "setcursor", Config.curseur, taille]);
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "cursor-theme", Config.curseur]);
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "cursor-size", taille]);
+    }
+
+    Component.onCompleted: {
+        appliquerAccent();
+        Qt.callLater(appliquerCurseur);
+    }
 
     Connections {
         target: Hyprland
         function onRawEvent(ev) {
             if (ev.name === "activelayout")
                 root.nomDisposition = ev.data.slice(ev.data.indexOf(",") + 1);
-            else if (ev.name === "configreloaded")
+            else if (ev.name === "configreloaded") {
                 root.appliquerAccent();
+                root.appliquerCurseur();
+            }
         }
     }
 

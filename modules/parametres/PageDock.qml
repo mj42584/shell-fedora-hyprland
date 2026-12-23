@@ -37,7 +37,7 @@ Page {
                         height: Config.dockTaille + 8
                         IconImage {
                             implicitSize: Config.dockTaille
-                            source: Quickshell.iconPath(appli.modelData.entree?.icon || appli.modelData.id, "application-x-executable")
+                            source: Icones.chemin(appli.modelData.entree?.icon || appli.modelData.id, "application-x-executable")
                             asynchronous: true
                         }
                         Rectangle {
@@ -118,7 +118,7 @@ Page {
                 titre: modelData.entree.name
                 gauche: IconImage {
                     implicitSize: 24
-                    source: Quickshell.iconPath(ligne.modelData.entree.icon, "application-x-executable")
+                    source: Icones.chemin(ligne.modelData.entree.icon, "application-x-executable")
                 }
                 BoutonRond {
                     implicitWidth: 32

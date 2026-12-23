@@ -23,6 +23,9 @@ Singleton {
     function entreeDe(appId) {
         if (!appId)
             return null;
+        // La fenêtre des paramètres du shell
+        if (appId === "org.quickshell")
+            appId = "shell-fedora-niri-parametres";
         return DesktopEntries.byId(appId) ?? (typeof DesktopEntries.heuristicLookup === "function" ? DesktopEntries.heuristicLookup(appId) : null);
     }
 

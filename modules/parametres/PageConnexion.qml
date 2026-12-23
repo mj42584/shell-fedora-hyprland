@@ -53,8 +53,8 @@ Page {
         LigneBascule {
             premiere: true
             cle: "connexionSuit"
-            titre: "Même fond et mêmes couleurs que le bureau"
-            sousTitre: "Sinon, le fond de la lune et les couleurs d’origine du shell"
+            titre: "Même apparence que le bureau"
+            sousTitre: "Fond, couleurs et curseur. Sinon, ceux d’origine du shell"
         }
         LigneListe {
             cle: "connexionSession"

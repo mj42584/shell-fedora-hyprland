@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import qs
+import qs.services
 import qs.composants
 
 // Case de la grille du lanceur : icône et nom ; choisie = fond et anneau à l'accent
@@ -31,7 +32,7 @@ MouseArea {
         y: 12
         anchors.horizontalCenter: parent.horizontalCenter
         implicitSize: root.tailleIcone
-        source: root.entree?.icon.startsWith("/") ? root.entree.icon : Quickshell.iconPath(root.entree?.icon || "application-x-executable", "application-x-executable")
+        source: Icones.chemin(root.entree?.icon || "application-x-executable", "application-x-executable")
         asynchronous: true
     }
     Texte {

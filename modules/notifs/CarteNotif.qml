@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import qs
+import qs.services
 import qs.composants
 
 // Carte d'une notification (bulle ou panneau des non lues).
@@ -62,7 +63,7 @@ Rectangle {
             IconImage {
                 anchors.fill: parent
                 visible: root.iconeShell === ""
-                source: root.icone.startsWith("/") || root.icone.startsWith("file:") || root.icone.startsWith("image:") ? root.icone : Quickshell.iconPath(root.icone || "dialog-information", "dialog-information")
+                source: root.icone.startsWith("file:") || root.icone.startsWith("image:") ? root.icone : Icones.chemin(root.icone || "dialog-information", "dialog-information")
                 asynchronous: true
             }
         }

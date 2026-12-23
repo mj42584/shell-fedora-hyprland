@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import qs
+import qs.services
 import qs.composants
 
 // Ligne de résultat du lanceur ; active = fond accent
@@ -40,7 +41,7 @@ MouseArea {
         x: 16 + (32 - root.tailleIcone) / 2
         anchors.verticalCenter: parent.verticalCenter
         implicitSize: root.tailleIcone
-        source: root.icone.startsWith("/") ? root.icone : Quickshell.iconPath(root.icone, "application-x-executable")
+        source: Icones.chemin(root.icone, "application-x-executable")
         asynchronous: true
     }
 
