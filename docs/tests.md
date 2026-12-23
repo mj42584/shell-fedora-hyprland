@@ -147,6 +147,8 @@ Après un `git pull`, relancer `install.sh` une fois (zenity, entrée du lanceur
 - [ ] Notifications : durée, et position sous la pastille (à droite tant que la pastille est ouverte).
 - [ ] Verrouillage après 2 minutes : `pgrep -a swayidle` montre `timeout 120` ; mise en veille après 15 minutes.
 - [ ] Écran éteint après 10 minutes (réglable), rallumé au premier mouvement.
+- [ ] Icônes et curseur : choisir un curseur change aussitôt la souris (bureau, applis GTK) ; il est encore là après une reconnexion. Pareil pour la taille.
+- [ ] Icônes et curseur : choisir un autre thème d'icônes change le dock, le lanceur et Fichiers sans rien relancer.
 - [ ] Raccourcis : « Ouvrir le fichier » ouvre `hyprland.lua`.
 - [ ] Raccourcis : les touches affichées sont celles de `hyprland.lua`. En changer une, « Actualiser » : la page et le raccourci suivent.
 - [ ] Après un redémarrage de la session, tous ces réglages sont gardés.

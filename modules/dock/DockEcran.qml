@@ -270,7 +270,7 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 4
             implicitSize: Config.dockTaille
-            source: Quickshell.iconPath(kase.appli.entree?.icon || kase.appli.id, "application-x-executable")
+            source: Icones.chemin(kase.appli.entree?.icon || kase.appli.id, "application-x-executable")
             asynchronous: true
             Pulsation on opacity {
                 running: kase.lancement

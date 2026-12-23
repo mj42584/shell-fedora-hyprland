@@ -214,12 +214,15 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
 18. **Paramètres du shell** (planche « Paramètres du shell » de la nouvelle maquette ; `modules/parametres/FenetreParametres.qml`) : une fenêtre flottante
     (⚙ de la pastille ouverte, « Paramètres du shell » dans le lanceur, `ipc call parametres ouvrir`), rubriques à gauche (`Etat.parametres` = la rubrique affichée).
     Une page par rubrique (`PageXxx.qml`), faite de `Groupe` et de lignes (`LigneBascule`, `LigneSegments`, `LigneReglette`, `LigneListe`) qui prennent
-    le nom du réglage dans `Config` (`cle`). `ipc call parametres page <rubrique>` : fond, couleurs, pastille, dock, lanceur, notifs, verrou, connexion, raccourcis, maj.
+    le nom du réglage dans `Config` (`cle`). `ipc call parametres page <rubrique>` : fond, couleurs, icones, pastille, dock, lanceur, notifs, verrou, connexion, raccourcis, maj.
     - **Fond d'écran** (`PageFond.qml`) : aperçu, « Choisir une image… » (zenity), grille des images du dossier (un clic l'applique, sans quitter la page),
       « Dossier des images ». Aucun réglage de couleur ici.
     - **Couleurs** (`PageCouleurs.qml`) : les trois thèmes, puis accent et panneaux au choix : « Fond d'écran » (`couleursAuto`, matugen),
       « Palettes » (8 prêtes, `Theme.palettes` ; `palette` dans `config.json`) ou « Personnalisées » (`accent` et `panneau`, choisis par zenity ;
       `Theme.perso` garde la teinte des panneaux lisible). Hors « Fond d'écran », matugen n'est plus appelé.
+    - **Icônes et curseur** (`PageIcones.qml`) : les thèmes installés, chacun avec son aperçu (`outils/apparence.py` : fichiers d'icônes, Xcursor converti en PNG).
+      Icônes des applis (`icones`, service `Icones`, sans relancer le shell ; aussi `gsettings`) ; curseur et taille 24 / 32 / 48 (`curseur`, `curseurTaille`,
+      par `hyprctl setcursor`, `XCURSOR_*` et `gsettings`, dans `services/Hypr.qml`). Rien choisi = Papirus-Dark, et le curseur de Hyprland n'est pas touché.
     - **Raccourcis** (`PageRaccourcis.qml`) : les touches sont lues dans `hyprland.lua` et les fichiers qu'il charge (`outils/raccourcis.py`, `hyprctl binds` ne disant pas
       ce que lance un raccourci Lua) ; « Actualiser » fait `hyprctl reload` puis relit. Une action sans raccourci lisible affiche « Introuvable ».
 
@@ -249,7 +252,7 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
 ## Icônes
 - Shell : **toutes en Papirus symboliques** (Papirus-Dark en sombre et mixte, Papirus en clair), recolorées dans la couleur du texte
   (composant `Icone`, noms courts du shell traduits en noms Papirus).
-- Applications (lanceur 32 px, notifications 40 px, fichiers 24 px) : même thème Papirus, via `IconImage` de `Quickshell.Widgets`.
+- Applications (lanceur 32 px, notifications 40 px, fichiers 24 px) : le thème choisi dans les paramètres (Papirus-Dark par défaut, et pour ce qu'il n'a pas), par `Icones.chemin(nom, secours)`.
 - Dossiers : couleur de l'accent avec `papirus-folders`, appliquée par `outils/dossiers-accent.py` à chaque changement d'accent
   (teinte Papirus la plus proche ; copie perso de Papirus dans `~/.local/share/icons`, sans sudo).
 - La bordure de la fenêtre active prend l'accent (`hyprctl eval`, dans `services/Hypr.qml`).

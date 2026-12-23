@@ -8,6 +8,7 @@ Source {
     readonly property var pages: [
         { id: "fond", titre: "Fond d’écran", mots: ["wallpaper", "image"], symbole: "preferences-desktop-wallpaper" },
         { id: "couleurs", titre: "Couleurs", mots: ["accent", "theme", "palette", "clair", "sombre", "mixte"], symbole: "applications-graphics" },
+        { id: "icones", titre: "Icônes et curseur", mots: ["theme", "souris", "pointeur", "papirus"], symbole: "souris" },
         { id: "pastille", titre: "Pastille", mots: ["survol", "plein ecran", "barre"], symbole: "list-remove" },
         { id: "dock", titre: "Dock", mots: ["epingler"], symbole: "view-app-grid" },
         { id: "lanceur", titre: "Lanceur", mots: ["recherche", "grille"], symbole: "chercher" },

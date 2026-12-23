@@ -23,6 +23,7 @@ FloatingWindow {
     readonly property var rubriques: [
         { id: "fond", nom: "Fond d’écran", icone: "preferences-desktop-wallpaper", page: pageFond },
         { id: "couleurs", nom: "Couleurs", icone: "applications-graphics", page: pageCouleurs },
+        { id: "icones", nom: "Icônes et curseur", icone: "souris", page: pageIcones },
         { id: "pastille", nom: "Pastille", icone: "list-remove", page: pagePastille },
         { id: "dock", nom: "Dock", icone: "view-app-grid", page: pageDock },
         { id: "lanceur", nom: "Lanceur", icone: "chercher", page: pageLanceur },
@@ -137,6 +138,10 @@ FloatingWindow {
     Component {
         id: pageCouleurs
         PageCouleurs {}
+    }
+    Component {
+        id: pageIcones
+        PageIcones {}
     }
     Component {
         id: pagePastille

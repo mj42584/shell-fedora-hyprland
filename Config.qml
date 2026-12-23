@@ -17,6 +17,10 @@ Singleton {
     // L'accent sert aussi quand matugen n'a pas produit de palette
     property alias accent: json.accent
     property alias panneau: json.panneau
+    // Thème d'icônes des applis ("" = Papirus-Dark) ; curseur de la souris ("" = celui de Hyprland, on n'y touche pas) et sa taille
+    property alias icones: json.icones
+    property alias curseur: json.curseur
+    property alias curseurTaille: json.curseurTaille
     property alias nePasDeranger: json.nePasDeranger
     property alias eclairageNocturne: json.eclairageNocturne
     // Fond d'écran (bureau et verrouillage) ; vide = la lune du dépôt
@@ -122,7 +126,11 @@ Singleton {
         watchChanges: true
         printErrors: false // fichier absent au premier lancement : on le crée ci-dessous
         onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        // Une seule écriture pour plusieurs réglages changés d'un coup : relire la première annulerait les suivants
+        onAdapterUpdated: Qt.callLater(ecrire)
+        function ecrire() {
+            writeAdapter();
+        }
         onLoadFailed: erreur => {
             if (erreur === FileViewError.FileNotFound)
                 writeAdapter();
@@ -133,6 +141,9 @@ Singleton {
             property string theme: "sombre"
             property string accent: "#BB4F4F"
             property string panneau: ""
+            property string icones: ""
+            property string curseur: ""
+            property int curseurTaille: 24
             property bool nePasDeranger: false
             property bool eclairageNocturne: false
             property string fondEcran: ""
