@@ -67,11 +67,15 @@ Singleton {
         etat.epingles = estEpingle(id) ? epingles.filter(x => x !== id) : epingles.concat([id]);
     }
 
-    // Une place plus tôt dans le dock
+    // Une place plus tôt dans le dock : devant la précédente affichée (une épinglée désinstallée ne l'est pas)
     function avancer(id) {
-        const i = epingles.indexOf(id);
-        if (i > 0)
-            etat.epingles = [...epingles.slice(0, i - 1), id, epingles[i - 1], ...epingles.slice(i + 1)];
+        const visibles = applis.filter(a => a.epingle).map(a => a.id);
+        const avant = visibles[visibles.indexOf(id) - 1];
+        if (!avant)
+            return;
+        const r = epingles.filter(x => x !== id);
+        r.splice(r.indexOf(avant), 0, id);
+        etat.epingles = r;
     }
 
     // Lance une appli (comme le lanceur : les applis en terminal passent par le terminal de config.json)
