@@ -19,17 +19,8 @@ Singleton {
     readonly property int seuilCritique: 5
     readonly property bool critique: presente && surBatterie && pourcent <= seuilCritique
 
-    readonly property string tempsRestant: {
-        const s = enCharge ? batterie?.timeToFull : batterie?.timeToEmpty;
-        if (!s || s <= 0)
-            return "";
-        const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
-        return (h > 0 ? h + " h " + String(m).padStart(2, "0") : m + " min") + (enCharge ? " avant la charge complète" : " restantes");
-    }
-
     // Mode d'alimentation
     readonly property int profil: PowerProfiles.profile
-    readonly property bool performanceDisponible: PowerProfiles.hasPerformanceProfile
     function choisirProfil(p) {
         PowerProfiles.profile = p;
     }
