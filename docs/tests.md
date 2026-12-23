@@ -136,8 +136,8 @@ Après un `git pull`, relancer `install.sh` une fois (zenity, entrée du lanceur
 - [ ] Un clic sur une image change le fond et les couleurs du shell ; la coche suit.
 - [ ] « Choisir une image… » ouvre le sélecteur de fichiers ; une image hors du dossier devient le fond et apparaît en tête de la grille.
 - [ ] « Changer… » : la grille montre les images du nouveau dossier, le lanceur (« wallpaper ») aussi.
-- [ ] « Adapter les couleurs au fond » éteint : le shell reprend le corail et les panneaux d'origine, et changer de fond ne touche plus aux couleurs ; rallumé, elles reviennent.
-- [ ] Couleurs : les trois thèmes ; accent au choix quand il ne suit pas le fond.
+- [ ] Couleurs : les trois thèmes ; « Palettes » et « Personnalisées » : le shell change aussitôt, et changer de fond ne touche plus aux couleurs ; « Fond d'écran » : elles reviennent.
+- [ ] Couleurs personnalisées : « Changer… » ouvre le sélecteur de couleur, pour l'accent et pour les panneaux ; « Par défaut » remet les panneaux d'origine.
 - [ ] Pastille : « Clavier seulement » en plein écran : le bord haut ne fait plus rien, `Super+Z` la ramène ; délai du survol ; première page.
 - [ ] Dock : « Toujours visible » laisse 8 px entre les fenêtres et lui ; taille ; premier écran seulement ; avancer et retirer une appli.
 - [ ] Notifications : durée, et position sous la pastille.

@@ -4,8 +4,7 @@ import qs
 import qs.services
 import qs.composants
 
-// Page « Fond d'écran » : aperçu du fond actuel, images du dossier (clic : appliquer), choix d'une autre image,
-// dossier, et couleurs tirées de l'image ou non.
+// Page « Fond d'écran » : aperçu du fond actuel, images du dossier (clic : appliquer), choix d'une autre image, dossier.
 Page {
     id: page
 
@@ -76,7 +75,7 @@ Page {
             }
             Texte {
                 width: parent.width
-                text: "Aussi au verrouillage et à la connexion."
+                text: Config.connexionSuit ? "Aussi au verrouillage et à la connexion." : "Aussi au verrouillage."
                 color: Theme.texteSecondaire
             }
             Item {
@@ -156,10 +155,6 @@ Page {
                 enabled: !choixDossier.running
                 onClicked: choixDossier.demander("Dossier des images", ["--directory", "--filename=" + Fonds.dossier + "/"])
             }
-        }
-        LigneCouleursAuto {
-            titre: "Adapter les couleurs au fond"
-            sousTitre: "L’accent et les panneaux suivent l’image."
         }
     }
 }

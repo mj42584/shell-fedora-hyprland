@@ -4,6 +4,7 @@
 # (dossier /etc/greetd/shell-fedora-niri/theme absent ou pas à nous).
 #   greeter-sync.sh ACCENT SUR_ACCENT PANNEAU FOND [SESSION]
 # Sans argument : valeurs lues dans ~/.config/shell-fedora-niri (installation, essai).
+# shortcut: sans argument, une palette prête ou des panneaux personnalisés ne sont pas lus ; le shell les recopie à son démarrage.
 set -eu
 dossier="${GREETER_THEME:-/etc/greetd/shell-fedora-niri/theme}"
 [ -d "$dossier" ] && [ -w "$dossier" ] || exit 0

@@ -45,7 +45,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
 | Fenêtres | `#1B1C21` / `#15161A` (mixte : clair) | `#FFFFFF` / `#FAFAFB` |
 | Texte | blanc 92 % ; secondaire 72 % ; discret 60 % | noir 87 % ; secondaire 60 % |
 | Inactif (tuiles, pistes) | blanc 8 % | noir 6 % |
-| Accent (un seul) | `#BB4F4F` corail ; options `#3F6C7F`, `#2B6FC7`, `#94652A` | idem |
+| Accent (un seul) | `#BB4F4F` corail ; ou celui d'une palette (`Theme.palettes`) | idem |
 | Urgent | **= accent** (pas de rouge à part) | idem |
 | Témoins de confidentialité | `#FFA348` sur fond orange 18 % | `#C64600` sur fond orange 14 % |
 | Erreur mot de passe | `#FF7B72` | `#C01C28` |
@@ -212,7 +212,10 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     Une page par rubrique (`PageXxx.qml`), faite de `Groupe` et de lignes (`LigneBascule`, `LigneSegments`, `LigneReglette`, `LigneListe`) qui prennent
     le nom du réglage dans `Config` (`cle`). `ipc call parametres page <rubrique>` : fond, couleurs, pastille, dock, lanceur, notifs, verrou, connexion, raccourcis, maj.
     - **Fond d'écran** (`PageFond.qml`) : aperçu, « Choisir une image… » (zenity), grille des images du dossier (un clic l'applique, sans quitter la page),
-      « Dossier des images », et « Adapter les couleurs au fond » (`couleursAuto` dans `config.json` ; éteint : couleurs par défaut des tokens, matugen n'est plus appelé).
+      « Dossier des images ». Aucun réglage de couleur ici.
+    - **Couleurs** (`PageCouleurs.qml`) : les trois thèmes, puis accent et panneaux au choix : « Fond d'écran » (`couleursAuto`, matugen),
+      « Palettes » (8 prêtes, `Theme.palettes` ; `palette` dans `config.json`) ou « Personnalisées » (`accent` et `panneau`, choisis par zenity ;
+      `Theme.perso` garde la teinte des panneaux lisible). Hors « Fond d'écran », matugen n'est plus appelé.
 
 ## Mouvement
 Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni courbe écrite en dur dans un module**, sauf les exceptions ci-dessous.

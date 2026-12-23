@@ -13,8 +13,10 @@ Singleton {
 
     // "sombre", "mixte" ou "clair"
     property alias theme: json.theme
-    // Accent quand matugen n'a pas produit de palette
+    // Couleurs personnalisées (`palette` vide) ; panneau : leur teinte, "" = celle d'origine.
+    // L'accent sert aussi quand matugen n'a pas produit de palette
     property alias accent: json.accent
+    property alias panneau: json.panneau
     property alias nePasDeranger: json.nePasDeranger
     property alias eclairageNocturne: json.eclairageNocturne
     // Fond d'écran (bureau et verrouillage) ; vide = la lune du dépôt
@@ -31,8 +33,9 @@ Singleton {
     property alias commandeParametresEnergie: json.commandeParametresEnergie
     property alias commandeEclairageNocturne: json.commandeEclairageNocturne
     property alias terminal: json.terminal
-    // L'accent et les panneaux suivent le fond d'écran (matugen) ; sinon `accent` et les couleurs par défaut
+    // L'accent et les panneaux suivent le fond d'écran (matugen) ; sinon `palette`, un id de Theme.palettes ("" = personnalisées)
     property alias couleursAuto: json.couleursAuto
+    property alias palette: json.palette
     // Plein écran : pastille cachée ; bordHaut : la souris au bord haut la fait revenir
     property alias pleinEcran: json.pleinEcran
     property alias bordHaut: json.bordHaut
@@ -114,6 +117,7 @@ Singleton {
             id: json
             property string theme: "sombre"
             property string accent: "#BB4F4F"
+            property string panneau: ""
             property bool nePasDeranger: false
             property bool eclairageNocturne: false
             property string fondEcran: ""
@@ -128,6 +132,7 @@ Singleton {
             property list<string> commandeEclairageNocturne: ["gammastep", "-O", "4000"]
             property list<string> terminal: ["ptyxis", "--"]
             property bool couleursAuto: true
+            property string palette: ""
             property bool pleinEcran: false
             property bool bordHaut: true
             property bool survol: true
