@@ -18,10 +18,12 @@ Page {
     }
     Groupe {
         titre: "Ouverture"
-        LigneBascule {
+        LigneSegments {
             premiere: true
             cle: "survol"
-            titre: "Ouvrir au survol"
+            titre: "Ouvrir la pastille"
+            sousTitre: Config.survol ? "Un clic gauche l’ouvre aussi, et la garde ouverte" : ""
+            choix: [{ id: true, nom: "Au survol" }, { id: false, nom: "Au clic gauche" }]
         }
         LigneReglette {
             visible: Config.survol
