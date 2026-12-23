@@ -38,6 +38,10 @@ Scope {
         function verrouiller(): void {
             root.verrouiller();
         }
+        // Super+L : comme le bouton Verrouiller
+        function animer(): void {
+            Etat.verrouiller();
+        }
         // Appelée par la ligne swayidle des anciennes versions dans hyprland.lua : le shell a maintenant le sien
         function inactivite(): void {}
         // Lu par outils/maj.py : il ne relance pas qs tant que l'écran est verrouillé
@@ -47,12 +51,13 @@ Scope {
     }
 
     // swayidle écrit un mot par événement, lu ici ; relancé quand un réglage change (Variants suit la commande).
+    // Anti-veille : relancé sans les délais, puis avec, pour qu'ils repartent de zéro à la fin même si personne n'est là.
     // setpriv : il s'arrête avec le shell, même si celui-ci plante.
     Variants {
         model: [JSON.stringify(["setpriv", "--pdeathsig", "TERM", "swayidle", "-w", "lock", "echo lock"]
-            .concat(Config.verrouMinutes > 0 ? ["timeout", String(Config.verrouMinutes * 60), "echo verrou"] : [])
-            .concat(Config.ecranMinutes > 0 ? ["timeout", String(Config.ecranMinutes * 60), "echo eteindre", "resume", "echo allumer"] : [])
-            .concat(Config.veilleMinutes > 0 ? ["timeout", String(Config.veilleMinutes * 60), "echo veille"] : [])
+            .concat(!AntiVeille.actif && Config.verrouMinutes > 0 ? ["timeout", String(Config.verrouMinutes * 60), "echo verrou"] : [])
+            .concat(!AntiVeille.actif && Config.ecranMinutes > 0 ? ["timeout", String(Config.ecranMinutes * 60), "echo eteindre", "resume", "echo allumer"] : [])
+            .concat(!AntiVeille.actif && Config.veilleMinutes > 0 ? ["timeout", String(Config.veilleMinutes * 60), "echo veille"] : [])
             // La seconde laisse l'écran verrouillé s'afficher avant la veille
             .concat(Config.verrouAvantVeille ? ["before-sleep", "echo lock; sleep 1"] : []))]
         Process {
@@ -67,8 +72,6 @@ Scope {
                         root.verrouiller();
                     else if (mot === "allumer")
                         Compositeur.allumerEcrans(true);
-                    else if (AntiVeille.actif)
-                        return;
                     else if (mot === "verrou")
                         Etat.verrouiller();     // animé : rien ne presse
                     else if (mot === "eteindre")

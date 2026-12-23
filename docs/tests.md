@@ -73,6 +73,8 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Verr. Maj actif : un rond orange à côté du cadenas dès le réveil, puis avant l'œil pendant la saisie ; il part quand on l'éteint.
 - [ ] Mot de passe faux : vibration, points à l'accent, puis effacés ; juste : le cadenas s'ouvre, puis le bureau.
 - [ ] Verrouiller (menu ⏻) : la pastille remonte et le fond recouvre les fenêtres en fondu, puis l'écran verrouillé, sans à-coup.
+- [ ] `Super+L` : pareil (relancer `install.sh` une fois pour l'ajouter à une installation déjà faite).
+- [ ] Anti-veille activée pour 1 minute (`ipc call antiveille activer 1`), verrouillage après 2 minutes, sans rien toucher : l'écran se verrouille environ 3 minutes après.
 - [ ] Déverrouiller : le fond s'efface sur les fenêtres, la pastille reste en place.
 - [ ] En tapant vite, la pastille s'élargit d'un seul mouvement (pas d'à-coups).
 - [ ] Icônes Papirus présentes : `changes-prevent`, `changes-allow`, `view-reveal`, `view-conceal` (symboliques).
@@ -136,14 +138,15 @@ Après un `git pull`, relancer `install.sh` une fois (zenity, entrée du lanceur
 - [ ] Un clic sur une image change le fond et les couleurs du shell ; la coche suit.
 - [ ] « Choisir une image… » ouvre le sélecteur de fichiers ; une image hors du dossier devient le fond et apparaît en tête de la grille.
 - [ ] « Changer… » : la grille montre les images du nouveau dossier, le lanceur (« wallpaper ») aussi.
-- [ ] « Adapter les couleurs au fond » éteint : le shell reprend le corail et les panneaux d'origine, et changer de fond ne touche plus aux couleurs ; rallumé, elles reviennent.
-- [ ] Couleurs : les trois thèmes ; accent au choix quand il ne suit pas le fond.
-- [ ] Pastille : « Clavier seulement » en plein écran : le bord haut ne fait plus rien, `Super+Z` la ramène ; délai du survol ; première page.
-- [ ] Dock : « Toujours visible » laisse 8 px entre les fenêtres et lui ; taille ; premier écran seulement ; avancer et retirer une appli.
-- [ ] Notifications : durée, et position sous la pastille.
+- [ ] Couleurs : les trois thèmes ; « Palettes » et « Personnalisées » : le shell change aussitôt, et changer de fond ne touche plus aux couleurs ; « Fond d'écran » : elles reviennent.
+- [ ] Couleurs personnalisées : « Changer… » ouvre le sélecteur de couleur, pour l'accent et pour les panneaux ; « Par défaut » remet les panneaux d'origine.
+- [ ] Pastille : « Clavier seulement » en plein écran : le bord haut ne fait plus rien, `Super+Z` la ramène ; « Ouvrir au survol » et « Ouvrir au clic gauche » éteints chacun à leur tour (éteindre le second rallume le premier) ; délai du survol ; première page.
+- [ ] Dock : « Toujours visible » laisse 8 px entre les fenêtres et lui ; taille ; premier écran seulement ; avancer et retirer une appli (aussi avec une épinglée désinstallée) ; dock retiré : la liste des épinglées reste ; un seul écran : pas de ligne « Écrans ».
+- [ ] Notifications : durée, et position sous la pastille (à droite tant que la pastille est ouverte).
 - [ ] Verrouillage après 2 minutes : `pgrep -a swayidle` montre `timeout 120` ; mise en veille après 15 minutes.
 - [ ] Écran éteint après 10 minutes (réglable), rallumé au premier mouvement.
 - [ ] Raccourcis : « Ouvrir le fichier » ouvre `hyprland.lua`.
+- [ ] Raccourcis : les touches affichées sont celles de `hyprland.lua`. En changer une, « Actualiser » : la page et le raccourci suivent.
 - [ ] Après un redémarrage de la session, tous ces réglages sont gardés.
 
 ## 11. Écran de connexion
@@ -151,7 +154,7 @@ D'abord sans rien installer : `outils/essai-greeter.sh` (mot de passe `test`), p
 - [ ] La carte en haut au centre : session, date et heure, ⏻, photo, nom, mot de passe ; les deux menus s'ouvrent.
 - [ ] Mauvais mot de passe : bord rouge, le champ tremble. Verr. Maj : flèche orange. L'œil montre le mot de passe.
 - [ ] Bon mot de passe : la carte redevient pastille, fondu au noir, puis la session.
-- [ ] Paramètres › Écran de connexion : changer la photo et la session par défaut, visibles à la connexion suivante.
+- [ ] Paramètres › Écran de connexion : changer la photo et la session par défaut, visibles à la connexion suivante ; « Retirer » met la photo à la corbeille.
 
 ## À me signaler
 Les messages `WARN` ou `ERROR` du terminal, et une capture de ce qui ne ressemble pas à la maquette.

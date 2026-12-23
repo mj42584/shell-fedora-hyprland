@@ -26,8 +26,30 @@ Singleton {
     }
 
     // Accent (un seul) ; l'urgent est l'accent
-    readonly property var accents: ["#BB4F4F", "#3F6C7F", "#2B6FC7", "#94652A"]
-    readonly property var couleurs: Config.couleursAuto ? palette : null
+    readonly property var couleurs: Config.couleursAuto ? palette : palettes.find(p => p.id === Config.palette) ?? perso
+    // Palettes prêtes, de la même forme que couleurs.json
+    readonly property var palettes: [
+        ["corail", "Corail", "#BB4F4F", "#18232B", "#F5F0E7"],
+        ["petrole", "Pétrole", "#3F6C7F", "#16242B", "#EAF1F3"],
+        ["bleu", "Bleu", "#2B6FC7", "#171F2E", "#EBF0F8"],
+        ["ocre", "Ocre", "#94652A", "#28211A", "#F6EFE3"],
+        ["foret", "Forêt", "#3E7A52", "#18251D", "#EBF3EC"],
+        ["prune", "Prune", "#8A4F8F", "#261B29", "#F5ECF5"],
+        ["rose", "Rose", "#B84A78", "#2A1A22", "#FAECF1"],
+        ["ardoise", "Ardoise", "#5B6472", "#1E2126", "#EEF0F2"]
+    ].map(([id, nom, accent, sombre, clair]) => ({ id: id, nom: nom, accent: accent, sombre: { panneau: sombre }, clair: { panneau: clair } }))
+    // Couleurs personnalisées : la teinte des panneaux est gardée assez sombre (ou assez claire) pour que le texte reste lisible
+    readonly property var perso: {
+        const a = Qt.color(Config.accent);
+        const p = Config.panneau ? Qt.color(Config.panneau) : null;
+        const fond = l => p ? { panneau: Qt.hsla(Math.max(0, p.hslHue), p.hslSaturation, l, 1) } : null;
+        return {
+            accent: a,
+            surAccent: 0.299 * a.r + 0.587 * a.g + 0.114 * a.b > 0.6 ? "#1B1C21" : "#FFFFFF",
+            sombre: fond(Math.min(p?.hslLightness ?? 0, 0.2)),
+            clair: fond(Math.max(p?.hslLightness ?? 0, 0.93))
+        };
+    }
     readonly property color accent: couleurs?.accent ?? Config.accent
     readonly property color urgent: accent
     readonly property color surAccent: couleurs?.surAccent ?? "#FFFFFF"
@@ -170,6 +192,7 @@ Singleton {
         fichierCouleurs.text(); // lecture bloquante : onLoaded s'exécute avant le premier affichage
         appliquerFenetres();
         dossiersAccent.restart();
+        greeterSync.restart();
     }
 
     // Dossiers de Papirus (Nautilus, lanceur) à la teinte la plus proche de l'accent (outils/dossiers-accent.py).

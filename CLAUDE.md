@@ -21,8 +21,8 @@ Réponds toujours en français.
 
 ## Décisions
 - **Pastille seulement** (22 déc.) : la barre complète n'existe plus. Le plein écran est enregistré dans `config.json`.
-- **Raccourcis Hyprland** : `Super+D` lanceur, `Super+V` presse-papiers, `Super+Z` plein écran, `Impr. écran` capture, `Super+O` vue d'ensemble.
-  La pastille s'ouvre à la souris. Pas encore de raccourci pour le verrouillage.
+- **Raccourcis Hyprland** : `Super+D` lanceur, `Super+V` presse-papiers, `Super+Z` plein écran, `Impr. écran` capture, `Super+L` verrouiller, `Super+O` vue d'ensemble.
+  La pastille s'ouvre à la souris.
 - **Verrouillage automatique** après 5 minutes d'inactivité, écran éteint après 10, pas de veille automatique ; les trois se règlent (l'anti-veille les suspend). Le shell lance lui-même `swayidle` (`modules/verrou/Verrou.qml`).
 - **Couleurs du fond d'écran** : le shell suit la palette de matugen ; les tokens ci-dessous sont les valeurs par défaut quand aucune palette n'est générée.
 - Pas de widgets de bureau.
@@ -45,7 +45,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
 | Fenêtres | `#1B1C21` / `#15161A` (mixte : clair) | `#FFFFFF` / `#FAFAFB` |
 | Texte | blanc 92 % ; secondaire 72 % ; discret 60 % | noir 87 % ; secondaire 60 % |
 | Inactif (tuiles, pistes) | blanc 8 % | noir 6 % |
-| Accent (un seul) | `#BB4F4F` corail ; options `#3F6C7F`, `#2B6FC7`, `#94652A` | idem |
+| Accent (un seul) | `#BB4F4F` corail ; ou celui d'une palette (`Theme.palettes`) | idem |
 | Urgent | **= accent** (pas de rouge à part) | idem |
 | Témoins de confidentialité | `#FFA348` sur fond orange 18 % | `#C64600` sur fond orange 14 % |
 | Erreur mot de passe | `#FF7B72` | `#C01C28` |
@@ -64,7 +64,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
 ## Éléments
 1. **Pastille** (`modules/barre/Haut.qml`), une par écran, centrée en haut. Elle ne montre que l'heure, le témoin de confidentialité,
    la tasse de l'anti-veille et le point de notification (ou la cloche barrée) ; sa largeur s'adapte (64 px, +21 pour le témoin, +22 pour la tasse, +24 pour le point, +22 pour la cloche).
-   **Survol** : 400 ms (réglable, ou désactivé) l'ouvrent. Ouverte au survol, elle se referme 300 ms après la sortie de la souris
+   **Survol** (400 ms, réglable) et **clic gauche** l'ouvrent ; chacun se désactive, mais pas les deux à la fois. Ouverte au survol, elle se referme 300 ms après la sortie de la souris
    et ne prend le clavier qu'au premier clic ; un clic la garde ouverte. Un clic à côté ou Échap referme.
    Clic droit, ou clic du milieu (tap à trois doigts) : plein écran, et retour ; rien ne se rouvre au survol tant que la souris n'est pas sortie.
 2. **Pastille ouverte** (`modules/barre/PanneauPastille.qml`).
@@ -118,7 +118,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
    (aide en pied seulement sur une ligne Wallpaper), puis `matugen image` recolore. Le fond est dessiné par le shell (`modules/fond/Fond.qml`, fondu au changement).
    Dossier et commande dans `config.json`.
 7. **Notifications** :
-   - Normale : bulle 360 px en haut à droite, ou sous la pastille (réglable), à 56 px du haut (16 en plein écran), pendant 5 s (réglable), puis elle part vers la droite (les autres glissent à leur place)
+   - Normale : bulle 360 px en haut à droite, ou sous la pastille (réglable ; à droite quand même tant que la pastille est ouverte), à 56 px du haut (16 en plein écran), pendant 5 s (réglable), puis elle part vers la droite (les autres glissent à leur place)
      et un point accent apparaît dans la pastille. Les non lues sont gardées et listées dans sa page Notifications.
    - **Croix toujours visible** (28 px) sur chaque bulle et chaque carte : elle efface la notification. « Tout effacer » vide la liste (sauf les urgentes).
    - **Urgente** (ex. batterie 5 %) : bulle sur fond accent en haut à droite, qui **reste tant que le problème n'est pas réglé**
@@ -212,7 +212,12 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     Une page par rubrique (`PageXxx.qml`), faite de `Groupe` et de lignes (`LigneBascule`, `LigneSegments`, `LigneReglette`, `LigneListe`) qui prennent
     le nom du réglage dans `Config` (`cle`). `ipc call parametres page <rubrique>` : fond, couleurs, pastille, dock, lanceur, notifs, verrou, connexion, raccourcis, maj.
     - **Fond d'écran** (`PageFond.qml`) : aperçu, « Choisir une image… » (zenity), grille des images du dossier (un clic l'applique, sans quitter la page),
-      « Dossier des images », et « Adapter les couleurs au fond » (`couleursAuto` dans `config.json` ; éteint : couleurs par défaut des tokens, matugen n'est plus appelé).
+      « Dossier des images ». Aucun réglage de couleur ici.
+    - **Couleurs** (`PageCouleurs.qml`) : les trois thèmes, puis accent et panneaux au choix : « Fond d'écran » (`couleursAuto`, matugen),
+      « Palettes » (8 prêtes, `Theme.palettes` ; `palette` dans `config.json`) ou « Personnalisées » (`accent` et `panneau`, choisis par zenity ;
+      `Theme.perso` garde la teinte des panneaux lisible). Hors « Fond d'écran », matugen n'est plus appelé.
+    - **Raccourcis** (`PageRaccourcis.qml`) : les touches sont lues dans `hyprland.lua` et les fichiers qu'il charge (`outils/raccourcis.py`, `hyprctl binds` ne disant pas
+      ce que lance un raccourci Lua) ; « Actualiser » fait `hyprctl reload` puis relit. Une action sans raccourci lisible affiche « Introuvable ».
 
 ## Mouvement
 Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni courbe écrite en dur dans un module**, sauf les exceptions ci-dessous.

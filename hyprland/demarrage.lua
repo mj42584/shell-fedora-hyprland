@@ -19,6 +19,7 @@ do
     raccourci("SUPER + D", "lanceur basculer")
     raccourci("SUPER + V", "glyphes basculer presse")
     raccourci("SUPER + Z", "pleinecran basculer")
+    raccourci("SUPER + L", "verrou animer")
     raccourci("Print",     "capture ouvrir")   -- outil de capture ; arrête aussi un enregistrement
     raccourci("XF86MonBrightnessUp",   "luminosite monter",  { locked = true, repeating = true })
     raccourci("XF86MonBrightnessDown", "luminosite baisser", { locked = true, repeating = true })

@@ -92,7 +92,7 @@ Page {
             titre: "Points sous les applis ouvertes"
         }
         LigneSegments {
-            visible: Config.dock
+            visible: Config.dock && Quickshell.screens.length > 1
             cle: "dockEcrans"
             titre: "Écrans"
             choix: [{ id: "tous", nom: "Tous" }, { id: "principal", nom: "Principal" }]
@@ -100,8 +100,8 @@ Page {
     }
 
     Groupe {
+        // Aussi sans dock : le lanceur les montre en premier
         titre: "Applications épinglées"
-        visible: Config.dock
         LigneBloc {
             visible: epinglees.count === 0
             premiere: true
