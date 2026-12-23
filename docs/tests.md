@@ -75,6 +75,8 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Verr. Maj actif : un rond orange à côté du cadenas dès le réveil, puis avant l'œil pendant la saisie ; il part quand on l'éteint.
 - [ ] Mot de passe faux : vibration, points à l'accent, puis effacés ; juste : le cadenas s'ouvre, puis le bureau.
 - [ ] Verrouiller (menu ⏻) : la pastille remonte et le fond recouvre les fenêtres en fondu, puis l'écran verrouillé, sans à-coup.
+- [ ] `Super+L` : pareil (relancer `install.sh` une fois pour l'ajouter à une installation déjà faite).
+- [ ] Anti-veille activée pour 1 minute (`ipc call antiveille activer 1`), verrouillage après 2 minutes, sans rien toucher : l'écran se verrouille environ 3 minutes après.
 - [ ] Déverrouiller : le fond s'efface sur les fenêtres, la pastille reste en place.
 - [ ] En tapant vite, la pastille s'élargit d'un seul mouvement (pas d'à-coups).
 - [ ] Icônes Papirus présentes : `changes-prevent`, `changes-allow`, `view-reveal`, `view-conceal` (symboliques).

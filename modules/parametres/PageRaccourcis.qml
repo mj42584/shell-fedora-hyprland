@@ -11,6 +11,7 @@ Page {
                 { nom: "Lanceur", touches: ["Super", "D"] },
                 { nom: "Presse-papiers, émojis", touches: ["Super", "V"] },
                 { nom: "Plein écran", touches: ["Super", "Z"] },
+                { nom: "Verrouiller", touches: ["Super", "L"] },
                 { nom: "Vue d’ensemble", touches: ["Super", "O"] },
                 { nom: "Capture d’écran", touches: ["Impr. écran"] }
             ]
