@@ -64,7 +64,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
 ## Éléments
 1. **Pastille** (`modules/barre/Haut.qml`), une par écran, centrée en haut. Elle ne montre que l'heure, le témoin de confidentialité,
    la tasse de l'anti-veille et le point de notification (ou la cloche barrée) ; sa largeur s'adapte (64 px, +21 pour le témoin, +22 pour la tasse, +24 pour le point, +22 pour la cloche).
-   **Survol** (400 ms, réglable) et **clic gauche** l'ouvrent ; chacun se désactive, mais pas les deux à la fois. Clic gauche désactivé : il ne la referme pas non plus. Ouverte au survol, elle se referme 300 ms après la sortie de la souris
+   **Survol** (400 ms, réglable) et **clic gauche** l'ouvrent ; chacun se désactive, mais pas les deux à la fois. Clic gauche désactivé : il ne la referme pas non plus. Un clic dans un vide du panneau ne ferme jamais. Ouverte au survol, elle se referme 300 ms après la sortie de la souris
    et ne prend le clavier qu'au premier clic ; un clic la garde ouverte. Un clic à côté ou Échap referme.
    Clic droit, ou clic du milieu (tap à trois doigts) : plein écran, et retour ; rien ne se rouvre au survol tant que la souris n'est pas sortie.
 2. **Pastille ouverte** (`modules/barre/PanneauPastille.qml`).
