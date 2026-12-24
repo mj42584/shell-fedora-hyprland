@@ -27,6 +27,11 @@ Singleton {
         const e = espacesDe(sortie).find(e => e.is_active);
         return e ? e.vide : false;
     }
+    // Mochi (docs/mochi.md), ses bulles et son menu ne sont pas des fenêtres : ni dock, ni Alt+Tab, ni recherche.
+    // Ses autres fenêtres (émotes, Focus…) ont leur propre titre.
+    function compagnon(fenetre) {
+        return fenetre?.appId === "mochi" && fenetre.title.toLowerCase() === "mochi";
+    }
     function activer(fenetre) {
         Hypr.activer(fenetre);
     }
