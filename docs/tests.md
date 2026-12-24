@@ -151,7 +151,7 @@ Après un `git pull`, relancer `install.sh` une fois (zenity, entrée du lanceur
 - [ ] « Changer… » : la grille montre les images du nouveau dossier, le lanceur (« wallpaper ») aussi.
 - [ ] Couleurs : les trois thèmes ; « Palettes » et « Personnalisées » : le shell change aussitôt, et changer de fond ne touche plus aux couleurs ; « Fond d'écran » : elles reviennent.
 - [ ] Couleurs personnalisées : « Changer… » ouvre le sélecteur de couleur, pour l'accent et pour les panneaux ; « Par défaut » remet les panneaux d'origine.
-- [ ] Pastille : « Clavier seulement » en plein écran : le bord haut ne fait plus rien, `Super+Z` la ramène ; « Ouvrir au survol » et « Ouvrir au clic gauche » éteints chacun à leur tour (éteindre le second rallume le premier) ; délai du survol ; première page.
+- [ ] Pastille : « Clavier seulement » en plein écran : le bord haut ne fait plus rien, `Super+Z` la ramène ; « Ouvrir au survol » et « Ouvrir et fermer au clic gauche » éteints chacun à leur tour (éteindre le second rallume le premier) ; clic gauche éteint : cliquer sur l'heure de la pastille ouverte ne la referme pas ; délai du survol ; première page.
 - [ ] Dock : « Toujours visible » laisse 8 px entre les fenêtres et lui ; taille ; premier écran seulement ; avancer et retirer une appli (aussi avec une épinglée désinstallée) ; dock retiré : la liste des épinglées reste ; un seul écran : pas de ligne « Écrans ».
 - [ ] Notifications : durée, et position sous la pastille (à droite tant que la pastille est ouverte).
 - [ ] Verrouillage après 2 minutes : `pgrep -a swayidle` montre `timeout 120` ; mise en veille après 15 minutes.
