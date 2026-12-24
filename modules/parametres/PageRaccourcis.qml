@@ -37,6 +37,8 @@ Page {
             model: [
                 { nom: "Lanceur", cle: "lanceur" },
                 { nom: "Presse-papiers, émojis", cle: "glyphes" },
+                { nom: "Changer d’application", cle: "applis" },
+                { nom: "Fenêtres de l’application", cle: "fenetres" },
                 { nom: "Plein écran", cle: "pleinecran" },
                 { nom: "Verrouiller", cle: "verrou" },
                 { nom: "Vue d’ensemble", cle: "vue" },

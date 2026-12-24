@@ -12,6 +12,7 @@ import qs.modules.dialogues
 import qs.modules.capture
 import qs.modules.coin
 import qs.modules.dock
+import qs.modules.alttab
 import qs.modules.parametres
 
 // Tout le shell sauf le fond d'écran, chargé en arrière-plan par shell.qml
@@ -45,6 +46,7 @@ Scope {
     Lanceur {}
     Capture {}
     PanneauGlyphes {}
+    Selecteur {}
 
     Verrou {}
     Extinction {}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Touches du shell d'après hyprland.lua et les fichiers qu'il charge, en JSON : {"lanceur": [["Super", "D"]], …}.
 hyprctl binds ne dit pas ce que lance un raccourci écrit en Lua : on lit donc le fichier.
-shortcut: seulement hl.bind / hl.unbind / raccourci avec des touches écrites en clair ou par variable ; une boucle for n'est pas suivie."""
+shortcut: seulement hl.bind / hl.unbind / raccourci / selecteur avec des touches écrites en clair ou par variable ; une boucle for n'est pas suivie."""
 import json
 import os
 import re
@@ -15,14 +15,16 @@ ACTIONS = {
     "verrou": r"verrou (animer|verrouiller)",
     "vue": r"scrolloverview\.overview",
     "capture": r"capture ouvrir",
+    "applis": r"appli-suivante",
+    "fenetres": r"fenetre-suivante",
 }
 NOMS = {"SUPER": "Super", "SHIFT": "Maj", "CTRL": "Ctrl", "CONTROL": "Ctrl", "ALT": "Alt",
-        "PRINT": "Impr. écran", "RETURN": "Entrée", "SPACE": "Espace", "TAB": "Tab", "ESCAPE": "Échap"}
+        "PRINT": "Impr. écran", "RETURN": "Entrée", "SPACE": "Espace", "TAB": "Tab", "ESCAPE": "Échap", "CODE:49": "²"}
 CHAINE = r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''
 MOT = rf"(?:{CHAINE}|\w+)"
 INSTRUCTION = re.compile(
     rf"(?P<var>\b\w+)\s*=\s*(?P<valeur>{CHAINE})"
-    rf"|(?P<appel>\bhl\.bind|\bhl\.unbind|\braccourci)\s*\(\s*(?P<touches>{MOT}(?:\s*\.\.\s*{MOT})*)\s*(?=[,)])"
+    rf"|(?P<appel>\bhl\.bind|\bhl\.unbind|\braccourci|\bselecteur)\s*\(\s*(?P<touches>{MOT}(?:\s*\.\.\s*{MOT})*)\s*(?=[,)])"
     rf"|\brequire\s*\(?\s*(?P<module>{CHAINE})")
 
 
@@ -88,11 +90,14 @@ raccourci("SUPER + Space", "lanceur basculer")
 raccourci("Print", "capture ouvrir")
 raccourci("SUPER + V", "glyphes basculer presse")
 raccourci("SUPER + Z", "pleinecran basculer")
+selecteur("ALT + Tab", "appli-suivante", { repeating = true })
+selecteur("ALT + code:49", "fenetre-suivante")
 hl.unbind("SUPER + Z")
 ''')
         r = raccourcis(d)
     assert r == {"lanceur": [["Super", "Espace"]], "glyphes": [["Super", "V"]], "pleinecran": [], "verrou": [],
-                 "vue": [["Super", "O"]], "capture": [["Super", "Maj", "S"], ["Impr. écran"]]}, r
+                 "vue": [["Super", "O"]], "capture": [["Super", "Maj", "S"], ["Impr. écran"]],
+                 "applis": [["Alt", "Tab"]], "fenetres": [["Alt", "²"]]}, r
     print("ok")
 
 

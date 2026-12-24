@@ -36,7 +36,7 @@ CarteNotif {
         const ids = [notif.desktopEntry, notif.appName, entree?.name].filter(x => x).map(x => x.toLowerCase());
         const fenetre = ToplevelManager.toplevels.values.find(t => ids.includes((t.appId ?? "").toLowerCase()));
         if (fenetre)
-            fenetre.activate();
+            Compositeur.activer(fenetre);
         Etat.fermer();
         if (!notif.resident)
             notif.dismiss();

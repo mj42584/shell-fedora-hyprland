@@ -28,4 +28,18 @@ do
     raccourci("XF86AudioStop",  "media pause",     { locked = true })
     raccourci("XF86AudioNext",  "media suivant",   { locked = true })
     raccourci("XF86AudioPrev",  "media precedent", { locked = true })
+
+    -- Sélecteur de tâches (début)
+    -- Raccourcis globaux, reçus par le shell sans lancer de commande : un Alt+Tab très court n'est jamais perdu.
+    -- code:49 = la touche au-dessus de Tab (²) ; code:64 = Alt gauche, qui valide quand on le relâche, même si Tab est encore enfoncé.
+    local function selecteur(touches, nom, options)
+        hl.unbind(touches)
+        hl.bind(touches, hl.dsp.global("shell-fedora-niri:" .. nom), options)
+    end
+    selecteur("ALT + Tab",             "appli-suivante",     { repeating = true })
+    selecteur("ALT + SHIFT + Tab",     "appli-precedente",   { repeating = true })
+    selecteur("ALT + code:49",         "fenetre-suivante",   { repeating = true })
+    selecteur("ALT + SHIFT + code:49", "fenetre-precedente", { repeating = true })
+    selecteur("ALT + code:64",         "alt-relache",        { release = true, transparent = true, non_consuming = true, ignore_mods = true })
+    -- Sélecteur de tâches (fin)
 end

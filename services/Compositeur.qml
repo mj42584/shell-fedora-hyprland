@@ -27,6 +27,14 @@ Singleton {
         const e = espacesDe(sortie).find(e => e.is_active);
         return e ? e.vide : false;
     }
+    function activer(fenetre) {
+        Hypr.activer(fenetre);
+    }
+    // Rang d'une fenêtre dans l'ordre d'utilisation d'avant le lancement du shell
+    function rangAvant(fenetre) {
+        const i = Hypr.historique.indexOf(Hypr.adresse(fenetre));
+        return i < 0 ? Hypr.historique.length : i;
+    }
     function allumerEcrans(oui) {
         Hypr.allumerEcrans(oui);
     }
