@@ -170,5 +170,13 @@ D'abord sans rien installer : `outils/essai-greeter.sh` (mot de passe `test`), p
 - [ ] Paramètres › Écran de connexion : changer la photo et la session par défaut, visibles à la connexion suivante ; « Retirer » met la photo à la corbeille.
 - [ ] Écran de connexion : après `greeter/installer.sh`, il prend le curseur et la taille choisis dans les paramètres (aussi pour un thème de `~/.local/share/icons`).
 
+## 12. Mochi (facultatif, `docs/mochi.md`)
+- [ ] À la connexion il arrive seul, sans prendre le clavier ; il reste en place quand on change d'espace.
+- [ ] Le glisser le déplace sans trembler ; clic droit : son menu s'ouvre à côté de lui.
+- [ ] Ses bulles n'interrompent pas la frappe. Il n'est ni dans le dock, ni dans Alt+Tab ; sur un espace vide, le dock reste visible.
+- [ ] Il réagit à la frappe, à un terminal, à Fichiers et à une vidéo YouTube ; il s'endort après 2 minutes sans rien toucher et se réveille au retour.
+- [ ] Avec Mochi et ses bulles, sans rien toucher : l'écran se verrouille quand même, 2 minutes plus tard que réglé au plus.
+- [ ] `Ctrl+Alt+E` ouvre ses émotes.
+
 ## À me signaler
 Les messages `WARN` ou `ERROR` du terminal, et une capture de ce qui ne ressemble pas à la maquette.

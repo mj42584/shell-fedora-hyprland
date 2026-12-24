@@ -232,6 +232,9 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     L'ordre d'avant le lancement du shell vient de `focusHistoryID` (`hyprctl clients`).
     Touches par raccourcis globaux de Hyprland (`hl.dsp.global`, `GlobalShortcut`), pas par `qs ipc` : l'ordre est sûr et rien n'est lancé à chaque Alt.
     Le relâchement est posé sur `code:64` et non `ALT_L`, qui ne se déclenche pas si Tab est encore enfoncé.
+20. **Mochi** (facultatif, installé à part ; `docs/mochi.md`) : compagnon animé tiers, par XWayland. Règles et lancement dans `hyprland/shell-fedora-niri.lua` ;
+    `Compositeur.compagnon()` le tient hors du dock, d'Alt+Tab, de la recherche de fenêtres et du compte des fenêtres d'un espace.
+    `outils/mochi.py` remplace son extension GNOME (mêmes signaux D-Bus : frappe, appli active, absence).
 
 ## Mouvement
 Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni courbe écrite en dur dans un module**, sauf les exceptions ci-dessous.
