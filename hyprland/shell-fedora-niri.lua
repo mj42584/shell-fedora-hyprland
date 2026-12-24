@@ -18,11 +18,16 @@ hl.window_rule({
     center = true,
 })
 
--- Mochi (docs/mochi.md) : posé par-dessus les fenêtres, sur tous les espaces.
+-- Mochi (docs/mochi.md) : lui (« Mochi »), ses bulles et son menu (« mochi ») sont posés par-dessus les fenêtres, sur tous les espaces.
+-- Ses autres fenêtres (émotes, Focus…) ont leur propre titre : flottantes, mais des fenêtres comme les autres.
+hl.window_rule({
+    name  = "shell-fedora-niri-mochi-fenetres",
+    match = { class = "^mochi$", xwayland = true },
+    float = true,
+})
 hl.window_rule({
     name             = "shell-fedora-niri-mochi",
-    match            = { class = "^mochi$", xwayland = true },
-    float            = true,
+    match            = { class = "^mochi$", title = "^[Mm]ochi$", xwayland = true },
     pin              = true,
     border_size      = 0,
     rounding         = 0,
@@ -41,11 +46,11 @@ hl.window_rule({
 -- se ferme alors avec Échap ou un clic à côté.
 local mochiDiscret = hl.window_rule({
     name             = "shell-fedora-niri-mochi-discret",
-    match            = { class = "^mochi$", xwayland = true },
+    match            = { class = "^mochi$", title = "^[Mm]ochi$", xwayland = true },
     no_initial_focus = true,
 })
 local function estMochi(f)
-    return f ~= nil and f.class == "mochi"
+    return f ~= nil and f.class == "mochi" and f.title:lower() == "mochi"
 end
 hl.on("window.active", function(f)
     mochiDiscret:set_enabled(not estMochi(f))

@@ -112,8 +112,8 @@ def main():
             try:
                 ligne = flux.read_line_finish(resultat)[0]
             except GLib.Error:
-                ligne = None
-            if ligne is None:
+                ligne = b""
+            if not ligne:   # b"" à la fin du flux
                 boucle.quit()
                 return
             traiter(ligne.decode(errors="replace"))
