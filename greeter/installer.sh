@@ -37,10 +37,10 @@ sudo install -m 755 "$depot/greeter/lancer.sh" /usr/local/bin/shell-fedora-niri-
 sudo install -m 755 "$depot/greeter/greeter.sh" /usr/local/bin/shell-fedora-niri-greeter-session
 sudo rm -f "$cible/lancer.sh" "$cible/greeter.sh" "$cible/niri.kdl"
 sudo restorecon /usr/local/bin/shell-fedora-niri-greeter /usr/local/bin/shell-fedora-niri-greeter-session
-for f in Texte ChampMotDePasse VerrMaj Icone Bouton BoutonRond AnneauFocus; do
-    sudo install -m 644 "$depot/composants/$f.qml" "$cible/composants/"
-done
-sudo install -m 644 "$depot/services/Horloge.qml" "$cible/services/"
+# Tous les composants, comme l'essai (outils/essai-greeter.sh) : avec une liste écrite à la main, un composant oublié
+# empêche l'écran de se charger, et on retombe sur tuigreet
+sudo install -m 644 "$depot"/composants/*.qml "$cible/composants/"
+sudo install -m 644 "$depot"/greeter/services/*.qml "$cible/services/"
 # Dossier du thème : écrit par le shell (outils/greeter-sync.sh), lu par l'utilisateur greetd
 sudo install -d -m 755 -o "$moi" -g "$(id -gn "$moi")" "$cible/theme"
 sudo restorecon -R "$cible" 2>/dev/null || true
