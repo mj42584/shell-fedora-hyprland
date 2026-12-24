@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Calculatrice et conversions, par qalc (libqalculate). Seul un vrai calcul ou « 5 km en miles » y est envoyé.
+// Calculatrice et conversions, par qalc (paquet qalculate). Seul un vrai calcul ou « 5 km en miles » y est envoyé.
 Source {
     id: root
     cle: "chercherCalcul"

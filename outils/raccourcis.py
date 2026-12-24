@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Touches du shell d'après hyprland.lua et les fichiers qu'il charge, en JSON : {"lanceur": [["Super", "D"]], …}.
 hyprctl binds ne dit pas ce que lance un raccourci écrit en Lua : on lit donc le fichier.
-shortcut: seulement hl.bind / hl.unbind / raccourci / selecteur avec des touches écrites en clair ou par variable ; une boucle for n'est pas suivie."""
+shortcut: seulement hl.bind / hl.unbind / raccourci / selecteur avec des touches écrites en clair, par variable ou par une fonction d'une ligne (key("D")) ; une boucle for n'est pas suivie."""
 import json
 import os
 import re
@@ -22,14 +22,26 @@ NOMS = {"SUPER": "Super", "SHIFT": "Maj", "CTRL": "Ctrl", "CONTROL": "Ctrl", "AL
         "PRINT": "Impr. écran", "RETURN": "Entrée", "SPACE": "Espace", "TAB": "Tab", "ESCAPE": "Échap", "CODE:49": "²"}
 CHAINE = r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''
 MOT = rf"(?:{CHAINE}|\w+)"
+EXPRESSION = rf"{MOT}(?:\s*\.\.\s*{MOT})*"
+# local function key(k) return mod .. " + " .. k end
+FONCTION = re.compile(rf"(?:\bfunction\s+(\w+)|\b(\w+)\s*=\s*function)\s*\(\s*(\w+)\s*\)\s*return\s+({EXPRESSION})\s*;?\s*end\b")
 INSTRUCTION = re.compile(
     rf"(?P<var>\b\w+)\s*=\s*(?P<valeur>{CHAINE})"
-    rf"|(?P<appel>\bhl\.bind|\bhl\.unbind|\braccourci|\bselecteur)\s*\(\s*(?P<touches>{MOT}(?:\s*\.\.\s*{MOT})*)\s*(?=[,)])"
+    rf"|(?P<appel>\bhl\.bind|\bhl\.unbind|\braccourci|\bselecteur)\s*\(\s*(?P<touches>{EXPRESSION})\s*(?=[,)])"
     rf"|\brequire\s*\(?\s*(?P<module>{CHAINE})")
 
 
 def sans_commentaires(texte):
     return re.sub(rf"({CHAINE})|--\[\[.*?\]\]|--[^\n]*", lambda m: m[1] or "", texte, flags=re.S)
+
+
+def deplier(texte):
+    """key("O") devient mod .. " + " .. "O", d'après la définition de key."""
+    for f in FONCTION.finditer(texte):
+        nom, parametre, corps = f[1] or f[2], f[3], f[4]
+        texte = re.sub(rf"\b{nom}\s*\(\s*({EXPRESSION})\s*\)(?!\s*return\b)",
+                       lambda m: re.sub(MOT, lambda x: m[1] if x[0] == parametre else x[0], corps), texte)
+    return texte
 
 
 def suite(texte, debut):
@@ -47,7 +59,7 @@ def lire(dossier, nom, variables, poses, vus):
     if fichier in vus or not fichier.is_file():
         return
     vus.add(fichier)
-    texte = sans_commentaires(fichier.read_text(errors="replace"))
+    texte = deplier(sans_commentaires(fichier.read_text(errors="replace")))
     for m in INSTRUCTION.finditer(texte):
         if m["var"]:
             variables[m["var"]] = m["valeur"][1:-1]
@@ -93,9 +105,15 @@ raccourci("SUPER + Z", "pleinecran basculer")
 selecteur("ALT + Tab", "appli-suivante", { repeating = true })
 selecteur("ALT + code:49", "fenetre-suivante")
 hl.unbind("SUPER + Z")
+local function key(k) return mod .. " + " .. k end
+hl.bind(key("L"), hl.dsp.exec_cmd("verrou animer"))
+local maj = function(k)
+    return mod .. " + SHIFT + " .. k
+end
+hl.bind(maj("L"), hl.dsp.exec_cmd("verrou verrouiller"))
 ''')
         r = raccourcis(d)
-    assert r == {"lanceur": [["Super", "Espace"]], "glyphes": [["Super", "V"]], "pleinecran": [], "verrou": [],
+    assert r == {"lanceur": [["Super", "Espace"]], "glyphes": [["Super", "V"]], "pleinecran": [], "verrou": [["Super", "L"], ["Super", "Maj", "L"]],
                  "vue": [["Super", "O"]], "capture": [["Super", "Maj", "S"], ["Impr. écran"]],
                  "applis": [["Alt", "Tab"]], "fenetres": [["Alt", "²"]]}, r
     print("ok")
