@@ -175,6 +175,7 @@ D'abord sans rien installer : `outils/essai-greeter.sh` (mot de passe `test`), p
 - [ ] Le glisser le déplace sans trembler ; clic droit : son menu s'ouvre à côté de lui.
 - [ ] Ses bulles n'interrompent pas la frappe. Il n'est ni dans le dock, ni dans Alt+Tab ; sur un espace vide, le dock reste visible.
 - [ ] Il réagit à la frappe, à un terminal, à Fichiers et à une vidéo YouTube ; il s'endort après 2 minutes sans rien toucher et se réveille au retour.
+- [ ] Avec Mochi et ses bulles, sans rien toucher : l'écran se verrouille quand même, 2 minutes plus tard que réglé au plus.
 - [ ] `Ctrl+Alt+E` ouvre ses émotes.
 
 ## À me signaler

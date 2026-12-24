@@ -8,8 +8,10 @@ Comme l'extension, il ne transmet que des catégories : ni titre, ni nom d'appli
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
+import time
 
 NOM = "io.github.mochi_desktop.Mochi.TypingMonitor"
 CHEMIN = "/io/github/mochi_desktop/Mochi/TypingMonitor"
@@ -31,6 +33,7 @@ SUFFIXE_NAVIGATEUR = re.compile(r" [-–—] (google chrome|chromium|chrome|mozi
 YOUTUBE = re.compile(r"(^|.* [-–—] )youtube$")
 COMPTEUR = re.compile(r"^\(\d+\+?\)\s*")   # « (3) Messages » : un non lu de plus n'est pas un autre onglet
 DEMANDES = {"mochi-touche": "Pulse", "mochi-catalogue": "EmoteCatalogueRequested", "mochi-labo": "DeveloperMenuRequested"}
+ABSENCE = 120   # secondes, comme l'extension
 
 
 def categorie(classe, titre):
@@ -51,6 +54,9 @@ class Etat:
         self.categorie = "unknown"
         self.fichiers = self.youtube = self.absent = False
         self.calme = False       # rien touché depuis 2 s : un titre qui change alors n'est pas un changement d'onglet
+        self.touche = False      # une touche depuis le dernier calme
+        self.curseur = ""        # sa position au dernier calme
+        self.derniere = 0        # heure du dernier calme qui suit une vraie activité
         self.adresse = ""        # dernière vraie fenêtre
         self.titre = ""
         self.attente = ("", "")  # activewindow donne classe et titre, activewindowv2 l'adresse juste après
@@ -62,6 +68,9 @@ class Etat:
         elif nom == "activewindowv2":
             self.fenetre(donnees, *self.attente)
         elif nom == "custom" and donnees in DEMANDES:
+            if donnees == "mochi-touche":
+                self.touche = True
+                self.changer_absence(False)
             self.envoyer(DEMANDES[donnees], None)
 
     def fenetre(self, adresse, classe, titre):
@@ -88,12 +97,28 @@ class Etat:
             self.envoyer("BrowserTabChanged", None)
         self.adresse, self.titre = adresse, titre
 
-    def presence(self, mot):
-        if mot in ("calme", "actif"):
-            self.calme = mot == "calme"
-        elif (mot == "absent") != self.absent:
-            self.absent = mot == "absent"
-            self.envoyer("UserIdle" if self.absent else "UserActive", None)
+    def presence(self, mot, curseur, heure):
+        """« calme » ou « actif », de swayidle. Hyprland fait repartir l'inactivité de zéro à chaque fenêtre ouverte ou fermée,
+        donc à chaque bulle de Mochi, qui ne dormirait jamais et empêcherait le verrouillage : seuls une touche ou un curseur
+        qui a bougé comptent ici. Une fois absent, Mochi se tait et l'inactivité peut avancer."""
+        # shortcut: clics et molette sans bouger la souris ne comptent pas, à revoir si Hyprland les signale un jour
+        self.calme = mot == "calme"
+        vraie = self.touche or curseur != self.curseur
+        if vraie:
+            self.changer_absence(False)
+        if self.calme:
+            if vraie:
+                self.derniere = heure
+            self.touche, self.curseur = False, curseur
+
+    def verifier_absence(self, heure):
+        if self.calme and heure - self.derniere >= ABSENCE:   # jamais calme pendant une vidéo : elle retient l'inactivité
+            self.changer_absence(True)
+
+    def changer_absence(self, absent):
+        if absent != self.absent:
+            self.absent = absent
+            self.envoyer("UserIdle" if absent else "UserActive", None)
 
 
 def main():
@@ -120,18 +145,33 @@ def main():
             flux.read_line_async(GLib.PRIORITY_DEFAULT, None, recue)
         flux.read_line_async(GLib.PRIORITY_DEFAULT, None, recue)
 
-    prise = f"{os.environ['XDG_RUNTIME_DIR']}/hypr/{os.environ['HYPRLAND_INSTANCE_SIGNATURE']}/.socket2.sock"
-    connexion = Gio.SocketClient().connect(Gio.UnixSocketAddress.new(prise))
+    prises = f"{os.environ['XDG_RUNTIME_DIR']}/hypr/{os.environ['HYPRLAND_INSTANCE_SIGNATURE']}"
+    connexion = Gio.SocketClient().connect(Gio.UnixSocketAddress.new(f"{prises}/.socket2.sock"))
+
+    def curseur():
+        try:
+            with socket.socket(socket.AF_UNIX) as s:
+                s.settimeout(1)
+                s.connect(f"{prises}/.socket.sock")
+                s.sendall(b"cursorpos")
+                return s.recv(64).decode()
+        except OSError:
+            return ""
+
+    def verifier():
+        etat.verifier_absence(time.monotonic())
+        return GLib.SOURCE_CONTINUE
     try:
         f = json.loads(subprocess.run(["hyprctl", "activewindow", "-j"], capture_output=True, text=True).stdout)
         etat.fenetre(f["address"].removeprefix("0x"), f["class"], f["title"])
     except (ValueError, KeyError):
         pass   # aucune fenêtre active
     lire(Gio.DataInputStream.new(connexion.get_input_stream()), etat.evenement)
-    # 120 s : le délai de l'extension. setpriv : swayidle s'arrête avec le script.
-    veille = Gio.Subprocess.new(["setpriv", "--pdeathsig", "TERM", "swayidle", "-w", "timeout", "2", "echo calme", "resume", "echo actif",
-                                 "timeout", "120", "echo absent", "resume", "echo present"], Gio.SubprocessFlags.STDOUT_PIPE)
-    lire(Gio.DataInputStream.new(veille.get_stdout_pipe()), etat.presence)
+    # setpriv : swayidle s'arrête avec le script
+    veille = Gio.Subprocess.new(["setpriv", "--pdeathsig", "TERM", "swayidle", "-w", "timeout", "2", "echo calme", "resume", "echo actif"],
+                                Gio.SubprocessFlags.STDOUT_PIPE)
+    lire(Gio.DataInputStream.new(veille.get_stdout_pipe()), lambda mot: etat.presence(mot, curseur(), time.monotonic()))
+    GLib.timeout_add_seconds(5, verifier)
     # Nom déjà pris (script déjà lancé) ou perdu : rien à faire de plus
     Gio.bus_own_name_on_connection(bus, NOM, Gio.BusNameOwnerFlags.DO_NOT_QUEUE, None, lambda *_: boucle.quit())
     boucle.run()
@@ -156,19 +196,33 @@ def test():
     assert envoyes("activewindow>>firefox,Un, deux — Mozilla Firefox", "activewindowv2>>a") == [("AppCategoryChanged", "browser"), ("AppFocusChanged", "browser")]
     assert envoyes("activewindow>>firefox,(3) Un, deux — Mozilla Firefox", "activewindowv2>>a") == []
     assert envoyes("activewindow>>firefox,Trois — Mozilla Firefox", "activewindowv2>>a") == [("BrowserTabChanged", None)]
-    e.presence("calme")
+    e.presence("calme", "1, 1", 0)
     assert envoyes("activewindow>>firefox,Quatre — Mozilla Firefox", "activewindowv2>>a") == []
-    e.presence("actif")
+    e.presence("actif", "1, 1", 1)
     assert envoyes("activewindow>>firefox,Chat - YouTube — Mozilla Firefox", "activewindowv2>>a") == [("YouTubeFocusedStarted", None), ("AppCategoryChanged", "media")]
     assert envoyes("activewindow>>mochi,Mochi", "activewindowv2>>b") == []
     assert envoyes("activewindow>>org.gnome.Nautilus,Images", "activewindowv2>>c") == [
         ("FileBrowsingStarted", None), ("YouTubeFocusedStopped", None), ("AppCategoryChanged", "unknown"), ("AppFocusChanged", "unknown")]
     assert envoyes("activewindow>>,", "activewindowv2>>") == [("FileBrowsingStopped", None)]
     assert envoyes("custom>>mochi-touche", "custom>>autre") == [("Pulse", None)]
+    # Absence : une bulle (actif puis calme, curseur immobile) ne la retarde pas ; le curseur ou une touche y met fin
     recus.clear()
-    for mot in ("absent", "absent", "present"):
-        e.presence(mot)
+    e.presence("calme", "2, 2", 100)
+    e.presence("actif", "2, 2", 160)
+    e.verifier_absence(230)
+    assert recus == []
+    e.presence("calme", "2, 2", 162)
+    e.verifier_absence(219)
+    assert recus == []
+    e.verifier_absence(220)
+    e.presence("actif", "2, 2", 230)
+    e.presence("calme", "2, 2", 232)
+    assert recus == [("UserIdle", None)]
+    e.presence("actif", "3, 2", 240)
     assert recus == [("UserIdle", None), ("UserActive", None)]
+    e.presence("calme", "3, 2", 250)
+    e.verifier_absence(370)
+    assert envoyes("custom>>mochi-touche") == [("UserActive", None), ("Pulse", None)]
 
 
 if __name__ == "__main__":
