@@ -125,8 +125,9 @@ Singleton {
                 return;
             }
             root.bulles = [n.id].concat(root.bulles.filter(b => b !== n.id));
-            // Quatre bulles normales au plus : les plus anciennes vont tout de suite dans la pastille
-            for (const v of root.bulles.map(id => root.liste.find(x => x.id === id)).filter(x => x && !root.critique(x)).slice(4))
+            // Quatre bulles normales au plus : les plus anciennes vont tout de suite dans la pastille.
+            // Celle qui arrive est comptée à part : elle n'est pas encore dans la liste.
+            for (const v of root.bulles.map(id => root.liste.find(x => x.id === id)).filter(x => x && x.id !== n.id && !root.critique(x)).slice(root.critique(n) ? 4 : 3))
                 root.ranger(v);
         }
     }
