@@ -157,6 +157,8 @@ EOF
     echo; echo "   À retirer ou commenter (--) dans $HYPR, l'ancien shell :"
     printf '%s\n' "$ANCIENS" | sed 's/^/     /'
   fi
+  # Hyprland recharge à la première écriture et peut manquer les suivantes ; sans effet hors d'une session Hyprland
+  hyprctl reload >/dev/null 2>&1 || true
 else
   note "$HYPR introuvable : voir docs/hyprland.md"
 fi
