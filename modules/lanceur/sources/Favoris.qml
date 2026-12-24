@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 // Favoris de Firefox et de Chrome (outils/favoris.py), relus au plus toutes les 10 minutes
 Source {
@@ -26,5 +27,5 @@ Source {
         }
     }
     resultats: q.length < 2 ? [] : favoris.filter(f => plat(f.nom).includes(q) || f.url.toLowerCase().includes(q)).slice(0, 5)
-        .map(f => ({ titre: f.nom, sousTitre: f.navigateur + " · " + f.url.replace(/^https?:\/\/(www\.)?/, ""), symbole: "user-bookmarks", role: "Ouvrir", action: () => Quickshell.execDetached(["xdg-open", f.url]) }))
+        .map(f => ({ titre: f.nom, sousTitre: f.navigateur + " · " + f.url.replace(/^https?:\/\/(www\.)?/, ""), symbole: "user-bookmarks", role: "Ouvrir", action: () => Compositeur.ouvrirWeb(f.url) }))
 }

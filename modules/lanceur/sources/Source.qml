@@ -14,11 +14,11 @@ Scope {
     readonly property string texte: Config[cle] ? entree.trim() : ""
     // Sans accents ni majuscules
     readonly property string q: plat(texte)
-    // [{ titre, sousTitre, icone (thème) | symbole (Icone) | glyphe (texte), role, action }]
+    // [{ titre, sousTitre, icone (thème) | symbole (Icone), role, action }]
     property var resultats: []
 
     function plat(s) {
-        return (s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return (s ?? "").toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
     // Entrées dont un des mots-clés commence par ce qui est tapé, ou dont le nom le contient
     function filtrer(entrees) {

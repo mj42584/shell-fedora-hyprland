@@ -50,7 +50,7 @@ Singleton {
 
     // Texte comparé à la recherche : minuscules, sans accents (comme le champ « m » des données)
     function simple(texte) {
-        return texte.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+        return texte.trim().toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[̀-ͯ]/g, "");
     }
 
     // Le glyphe à insérer : l'émoji au ton choisi quand il en a, sinon tel quel
@@ -62,11 +62,12 @@ Singleton {
         etat.ton = (etat.ton + 1) % 6;
     }
 
-    // Insère dans la fenêtre active (wtype, une fois le focus clavier rendu), sinon copie
+    // Insère dans la fenêtre active, une fois le focus clavier rendu. Collé (Maj+Inser) et non tapé : Chrome et les applis
+    // Electron perdent la plupart des émojis tapés par wtype. Dans les deux presse-papiers : les terminaux lisent le primaire.
     function inserer(x) {
         retenir(x);
         Etat.glyphes = "";
-        Quickshell.execDetached(["sh", "-c", "sleep 0.25; wtype -- \"$1\" || wl-copy -- \"$1\"", "sh", glyphe(x)]);
+        Quickshell.execDetached(["sh", "-c", "wl-copy -- \"$1\"; wl-copy --primary -- \"$1\"; sleep 0.25; wtype -M shift -k Insert -m shift", "sh", glyphe(x)]);
     }
     function copier(x) {
         retenir(x);

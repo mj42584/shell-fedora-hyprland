@@ -30,6 +30,10 @@ Singleton {
     function activer(fenetre) {
         Hypr.activer(fenetre);
     }
+    // Ouvrir une adresse dans le navigateur et y aller
+    function ouvrirWeb(url) {
+        Hypr.ouvrirWeb(url);
+    }
     // Rang d'une fenêtre dans l'ordre d'utilisation d'avant le lancement du shell
     function rangAvant(fenetre) {
         const i = Hypr.historique.indexOf(Hypr.adresse(fenetre));
