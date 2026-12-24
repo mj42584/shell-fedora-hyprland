@@ -48,8 +48,12 @@ PanelWindow {
 
     function changer() {
         sansImage = voulu === "";
-        if (dessous.voulu === voulu)
+        if (dessous.voulu === voulu) {
+            // Revenu au fond affiché : un autre, encore en chargement, ne doit plus arriver
+            dessus.voulu = "";
+            dessus.source = "";
             return;
+        }
         dessus.opacity = 0;
         dessus.voulu = voulu;
         dessus.source = ""; // si c'était déjà cette image, le statut doit repasser par Ready
@@ -108,7 +112,11 @@ PanelWindow {
         onTriggered: {
             const calque = fenetre.dessous;
             const chemin = fenetre.cache(calque.voulu);
-            calque.grabToImage(r => r.saveToFile(chemin), fenetre.taillePixels);
+            calque.grabToImage(r => {
+                r.saveToFile(chemin);
+                // Les copies des fonds précédents ne servent plus
+                Quickshell.execDetached(["sh", Quickshell.shellPath("outils/garder.sh"), fenetre.dossierCache].concat(Quickshell.screens.map(e => Theme.copieFond(e.name).split("/").pop())));
+            }, fenetre.taillePixels);
         }
     }
 

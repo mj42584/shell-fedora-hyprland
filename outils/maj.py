@@ -301,8 +301,11 @@ def config_qs():
     """Options qui désignent ce shell pour qs. Le nom du dossier est libre (shell-fedora-niri, shell-fedora-hyprland…) :
     celui du shell en marche, donc celui des raccourcis de Hyprland, sinon celui du dossier. À lire avant d'arrêter le shell."""
     for p in processus_shell():
-        with open("/proc/%d/cmdline" % p) as f:
-            args = f.read().split("\0")
+        try:
+            with open("/proc/%d/cmdline" % p) as f:
+                args = f.read().split("\0")
+        except OSError:
+            continue  # parti entre-temps
         for option in ("-c", "-p"):
             if option in args[:-1]:
                 return [option, args[args.index(option) + 1]]
@@ -323,8 +326,11 @@ def arreter_shell():
     # Ses commandes suivies (anti-veille, nmcli monitor…) ne s'arrêtent pas avec lui
     enfants = []
     for liste in (f for p in pids for f in glob.glob("/proc/%d/task/*/children" % p)):
-        with open(liste) as f:
-            enfants += map(int, f.read().split())
+        try:
+            with open(liste) as f:
+                enfants += map(int, f.read().split())
+        except OSError:
+            pass  # parti entre-temps
     for signal_ in (signal.SIGTERM, signal.SIGKILL):
         for p in processus_shell() + enfants:
             try:
@@ -646,8 +652,80 @@ def tests_internes():
     assert juger({"teste": ["*"]}, "20251201") == "teste" and juger({"teste": ["*"]}, "7", "7") == "casse"
     assert "papirus-icon-theme-20251001-1.fc44.noarch".rsplit("-", 2)[0] == "papirus-icon-theme"
     assert set(regles()) == set(FICHIERS) and set(ORDRE) == set(FICHIERS) | {"shell"}
+    test_retour()
     print("ok")
     return 0
+
+
+def test_retour():
+    """Installer, échouer, revenir en arrière : avec un faux système (ni dnf, ni rpm, ni git, ni mot de passe)."""
+    from unittest import mock
+    ordres = []         # ce qui est demandé à l'administrateur et à git
+    installe = {}       # paquet : version-révision
+    essais = {}         # test : réussit ?
+    refus = set()       # ordres qui échouent
+
+    def faux_racine(ordre, *args):
+        ordres.append((ordre, *map(os.path.basename, args)))
+        if ordre in refus:
+            return 1, "refusé"
+        for a in args:
+            if ordre == "installer":
+                installe[a] = "2-1"
+            elif ordre == "remettre":
+                nom, v, r = os.path.basename(a).removesuffix(".x86_64.rpm").rsplit("-", 2)
+                installe[nom] = v + "-" + r
+        return 0, ""
+
+    def faux_git(*args, **_):
+        ordres.append(("git", args[0], args[-1]))
+        return (1, "") if args[0] in refus else (0, "nouveau" if args[0] == "rev-parse" else "")
+
+    def brique(ident):
+        return {"id": ident, "nom": ident, "paquet": ident, "installe": "1", "dispo": "2", "avis": "teste"}
+
+    def point(ident, commit, **paquets):
+        return {"id": ident, "dit": "", "commit": commit, "paquets": paquets}
+
+    with tempfile.TemporaryDirectory() as d, open(os.devnull, "w") as rien, mock.patch.multiple(
+            __name__, ETAT=d, FICHIER=d + "/maj.json", PAQUETS=d + "/paquets", racine=faux_racine, git=faux_git, version=lambda nom: installe[nom],
+            verifier=lambda etat, reseau=True: etat, arreter_shell=lambda: ordres.append(("arreter",)), remplaces=lambda nom: [nom + "-1-1.x86_64"],
+            telecharger_ancien=lambda nevra: True, ouvrir_secours=lambda: None,
+            TESTS={i: (i, functools.partial(lambda i: essais[i](), i)) for i in TESTS}), mock.patch.multiple(sys, stdout=rien, stderr=rien):
+
+        # Tout marche : installé, verrou remis sur la nouvelle version, un point de retour gardé
+        installe.update(quickshell="1-1", hyprland="1-1", matugen="1-1")
+        essais.update(dict.fromkeys(TESTS, lambda: True))
+        etat = {"briques": [brique("quickshell")], "bloque": True}
+        assert cmd_installer(etat, []) == 0 and installe["quickshell"] == "2-1"
+        assert ordres == [("installer", "quickshell"), ("bloquer", "quickshell")]
+        assert etat["points"][0]["paquets"] == {"quickshell": ["quickshell-1-1.x86_64"]}
+
+        # La nouvelle version casse les couleurs : elle seule est retirée, et on s'en souvient
+        essais["matugen"] = lambda: installe["matugen"] == "1-1"
+        etat = {"briques": [brique("hyprland"), brique("matugen")], "bloque": False}
+        assert cmd_installer(etat, []) == 0
+        assert installe["matugen"] == "1-1" and installe["hyprland"] == "2-1" and etat["echecs"] == {"matugen": "2"}
+
+        # En forçant, elle reste
+        etat = {"briques": [brique("matugen")], "bloque": False}
+        assert cmd_installer(etat, ["--forcer"]) == 1 and installe["matugen"] == "2-1" and etat["points"]
+        essais["matugen"] = lambda: True
+
+        # Revenir de deux points d'un coup : la version et le commit du plus ancien, le plus vieux point reste
+        points = [point(3, "c2", quickshell=["quickshell-1.5-1.x86_64"]), point(2, "c1", quickshell=["quickshell-1-1.x86_64"]), point(1, "c0")]
+        etat = {"briques": [brique("quickshell")], "bloque": True, "points": list(points)}
+        ordres.clear()
+        assert cmd_retour(etat, ["2"]) == 0 and installe["quickshell"] == "1-1" and etat["points"] == points[2:]
+        assert ("git", "reset", "c1") in ordres and ordres.index(("arreter",)) < ordres.index(("git", "reset", "c1"))
+        assert ordres[-2:] == [("remettre", "quickshell-1-1.x86_64.rpm"), ("bloquer", "quickshell")]
+
+        # Un retour raté le dit, et garde ses points pour réessayer
+        for ordre in ("remettre", "reset", "merge-base"):
+            refus.add(ordre)
+            etat = {"briques": [brique("quickshell")], "bloque": False, "points": list(points)}
+            assert cmd_retour(etat, []) == 1 and etat["points"] == points and etat["course"]["etapes"][0]["etat"] == "echec"
+            refus.clear()
 
 
 def main():

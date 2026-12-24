@@ -106,7 +106,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
      barre de défilement) ; en pied, séparateur + « Paramètres … ». Retour par ‹ ou Échap.
    - La limite de charge à 80 % n'est pas ici (elle est dans les paramètres d'alimentation, comme GNOME).
 5. **Dialogues** (comme GNOME) : écran assombri à 50 %, dialogue centré 400 px.
-   Extinction : « Éteindre » / « Le système va s'éteindre automatiquement dans 60 secondes. » avec Annuler et Éteindre (accent) ; même dialogue pour Redémarrer.
+   Extinction : « Éteindre » / « Le système va s'éteindre automatiquement dans 60 secondes. » avec Annuler et Éteindre (accent) ; même dialogue pour Redémarrer et Se déconnecter.
    Mot de passe d'un réseau Wi-Fi protégé : même composition, champ en pilule.
 6. **Lanceur** (`modules/lanceur/`) : panneau centré 720×660, écran assombri à 35 %, champ 64 px, ⚙ vers ses paramètres.
    Champ vide : la **grille des applis** (6 colonnes, icônes 48 ; 40 ou 60 au choix) : « Dans le dock », « Souvent utilisées » (une rangée, sans répéter le dock), « Toutes les applications ».
@@ -124,6 +124,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
 7. **Notifications** :
    - Normale : bulle 360 px en haut à droite, ou sous la pastille (réglable ; à droite quand même tant que la pastille est ouverte), à 56 px du haut (16 en plein écran), pendant 5 s (réglable), puis elle part vers la droite (les autres glissent à leur place)
      et un point accent apparaît dans la pastille. Les non lues sont gardées et listées dans sa page Notifications.
+   - Quatre bulles normales au plus, les plus anciennes vont dans la pastille. Une notification passagère (`transient`) n'est pas gardée après sa bulle.
    - **Croix toujours visible** (28 px) sur chaque bulle et chaque carte : elle efface la notification. « Tout effacer » vide la liste (sauf les urgentes).
    - **Urgente** (ex. batterie 5 %) : bulle sur fond accent en haut à droite, qui **reste tant que le problème n'est pas réglé**
      (jusqu'au branchement du chargeur). Sa croix la range dans la pastille, le point reste allumé ; action « Activer l'économie d'énergie ».
@@ -137,7 +138,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     À droite, un **œil** (`view-reveal` / `view-conceal`) affiche le mot de passe en clair (Adwaita Mono, la largeur suit le texte) ou le masque.
     **Verr. Maj** : marqueur orange (rond 24 px, `composants/VerrMaj.qml`) dès le réveil, à droite du cadenas, puis avant l'œil pendant la saisie (état du clavier principal par `hyprctl devices -j`, relu au relâchement de la touche) ; sa place s'ouvre avec la largeur, puis il arrive en fondu.
     Erreur : vibration 400 ms, points à l'accent d'un coup, puis effacés (800 ms) et le cadenas revient. Succès : le cadenas s'ouvre (350 ms), puis on déverrouille.
-    10 s sans rien, ou Échap : la pastille remonte et le champ se vide. Seul texte possible : PAM inutilisable, sous la pastille. Pas de bouton Éteindre.
+    10 s sans rien, ou Échap : la pastille remonte et le champ se vide. Shell planté écran verrouillé : relancé, il reprend le verrou (`hyprctl locked`). Seul texte possible : PAM inutilisable, sous la pastille. Pas de bouton Éteindre.
     **Entrée et sortie** : bouton Verrouiller ou inactivité (`Etat.verrouiller()`) → la pastille ouverte se referme d'abord, puis elle remonte
     et le fond d'écran recouvre les fenêtres en fondu (250 ms, dans la surface du haut, sous la pastille, décodé dès le démarrage ; la place réservée ne bouge pas),
     puis on verrouille sur le même fond (décodé avant la première image : pas d'aplat). Au déverrouillage, ce voile s'efface ; la pastille est déjà en place. L'IPC `verrou verrouiller` (signal lock, avant la veille) verrouille tout de suite, sans animation.
@@ -148,7 +149,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     - Émojis : grille 8 colonnes, catégories en haut (Récents puis les 9 groupes Unicode, Tab pour passer à la suivante), bouton de ton de peau ;
       noms et mots-clés **en français** (CLDR), nom de l'émoji actif en pied. Caractères : même grille (ponctuation, devises, latin, grec,
       flèches, maths, nombres, formes, technique), recherche par nom anglais ou `U+…`.
-    - ↵ ou clic : le panneau se ferme et le contenu est collé dans la fenêtre active (`wtype` ; les émojis aussi, par Maj+Inser : tapés, Chrome les perd) ; Ctrl+C copie seulement.
+    - ↵ ou clic : le panneau se ferme et le contenu est collé dans la fenêtre active (`wtype` : Maj+Inser, que les terminaux prennent aussi, et Ctrl+V pour une image ; un émoji tapé, Chrome le perd) ; Ctrl+C copie seulement.
       Données : `outils/glyphes.py` (paquets `unicode-emoji`, `cldr-emoji-annotation`), police `google-noto-color-emoji-fonts`.
 12. **Capture d'écran** (comme GNOME, disposition de Windows 11) : `Impr. écran`.
     Zone : écran assombri à 50 % autour d'une zone **modifiable** (cadre blanc, poignées aux coins ; un bord ou un coin redimensionne,
@@ -265,7 +266,7 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
 - La bordure de la fenêtre active prend l'accent (`hyprctl eval`, dans `services/Hypr.qml`).
 
 ## Code
-- Installation : `install.sh` (paquets, matugen, Papirus, `require`, lancement et raccourcis dans `hyprland.lua`). Checklist de test sur le PC : `docs/tests.md`.
+- Installation : `install.sh` (paquets, matugen, Papirus, `require`, lancement et raccourcis dans `hyprland.lua`). Checklist de test sur le PC : `docs/tests.md`. Tests des outils (`--test`) : `.github/workflows/tests.yml`.
 - Imports `qs.*` ; services en singletons dans `services/` ; composants partagés dans `composants/`.
 - Une surface par écran pour le haut (`modules/barre/Haut.qml`) : la pastille et ce qu'elle ouvre, avec un masque de saisie.
 - Commandes externes (paramètres, éclairage nocturne, terminal, dossier des fonds) réglables dans `config.json`.

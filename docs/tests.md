@@ -5,8 +5,8 @@ pour voir les messages : `qs -c shell-fedora-niri` (Ctrl+C pour l'arrêter).
 Le shell se recharge tout seul quand un fichier `.qml` change.
 
 **Sécurité verrouillage.** Si le shell plante pendant que l'écran est verrouillé, Hyprland garde l'écran noir
-(c'est voulu). Passer sur un TTY (Ctrl+Alt+F3), puis :
-`WAYLAND_DISPLAY=wayland-1 qs -c shell-fedora-niri -d` et `WAYLAND_DISPLAY=wayland-1 qs -c shell-fedora-niri ipc call verrou verrouiller`,
+(c'est voulu). Relancé, le shell reprend le verrou tout seul (`allow_session_lock_restore`). S'il ne revient pas : passer sur un TTY (Ctrl+Alt+F3), puis :
+`WAYLAND_DISPLAY=wayland-1 HYPRLAND_INSTANCE_SIGNATURE=$(ls -t $XDG_RUNTIME_DIR/hypr | head -1) qs -c shell-fedora-niri -d`,
 revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 
 ## 1. Pastille et plein écran
@@ -46,6 +46,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Page Notifications : non lues + calendrier ; le point s'éteint ; une croix par notification ; « Tout effacer ».
 - [ ] `notify-send -u critical "Urgent" "Reste affichée"` : bulle accent qui reste ; sa croix la range dans la pastille, le point reste allumé.
 - [ ] Ne pas déranger : plus de bulle normale, l'urgente passe quand même.
+- [ ] `notify-send -e "Passagère"` : bulle, puis plus rien dans la liste ni de point. Six `notify-send` d'affilée : quatre bulles au plus, les six dans la liste.
 - [ ] Batterie ≤ 5 % sur batterie : bulle « Batterie presque vide » qui part au branchement du chargeur.
 
 ## 4. OSD et lanceur
@@ -102,8 +103,8 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Main du bouton de ton : chaque clic change le ton ; 👋 et les autres mains suivent ; la catégorie Récents se remplit.
 - [ ] Onglet Caractères : « arrow » ou « U+2192 » trouve →, « euro » trouve € ; ↵ insère le caractère.
 - [ ] Un second `Super+V`, Échap ou un clic à côté ferme ; `Super+D` ferme le panneau et ouvre le lanceur.
-- [ ] Dans un terminal (Ctrl+Maj+V pour coller), les émojis et caractères s'insèrent bien ; l'historique
-      se colle avec Ctrl+V : noter si le terminal ne le prend pas.
+- [ ] Dans un terminal (Ctrl+Maj+V pour coller), les émojis et caractères s'insèrent bien ; les textes
+      de l'historique aussi (Maj+Inser) ; une image se colle avec Ctrl+V dans une appli qui les prend.
 
 ## 7. Lecteur multimédia (MPRIS)
 - [ ] Lancer une musique (Spotify, Firefox, VLC…) : la page Lecture apparaît dans la pastille.

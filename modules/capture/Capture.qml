@@ -134,14 +134,19 @@ Scope {
         }
     }
 
+    function echec(titre, dit, code) {
+        console.warn("capture : " + titre + " (code " + code + ")");
+        Quickshell.execDetached(["notify-send", "-a", "Capture d’écran", "-i", "dialog-error", titre, dit]);
+    }
+
     // Capture d'image ou de texte ; un éclair blanc sur la zone quand elle a réussi (comme GNOME)
     Process {
         id: capture
         onExited: code => {
             if (code === 0)
                 eclair.lancer();
-            else
-                console.warn("capture : échec (code " + code + ")");
+            else if (!root.ocr) // la copie de texte prévient elle-même
+                root.echec("La capture a échoué", "Aucune image n’a été enregistrée.", code);
         }
     }
 
@@ -170,7 +175,7 @@ Scope {
         // La notification (clic = ouvrir) vient du script
         onExited: code => {
             if (code !== 0)
-                console.warn("capture : l'enregistrement a échoué (code " + code + ")");
+                root.echec("L’enregistrement a échoué", "La vidéo est absente ou incomplète.", code);
         }
     }
     Timer {

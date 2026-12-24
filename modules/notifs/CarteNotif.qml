@@ -97,7 +97,8 @@ Rectangle {
             Text {
                 width: parent.width
                 visible: text !== ""
-                text: root.corps
+                // Gras et liens, mais pas d'image : Qt irait la chercher, même sur le réseau. Le second passage prend les balises coupées.
+                text: root.corps.replace(/<\s*\/?\s*img[^>]*>/gi, "").replace(/<(?=\s*\/?\s*img)/gi, "&lt;")
                 textFormat: Text.StyledText
                 wrapMode: Text.Wrap
                 maximumLineCount: root.bulle ? 3 : 4

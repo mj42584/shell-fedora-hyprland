@@ -37,8 +37,8 @@ wait "$pid"
 wait "$pid"
 code=$?
 [ -s "$f" ] || exit 1
+[ "$code" -eq 0 ] || exit "$code"   # le shell affiche l'échec
 (
     a=$(notify-send -a "Capture d’écran" -i camera-video -A default=Ouvrir "Enregistrement d’écran effectué" "Enregistré dans ${d##*/} › Screencasts")
     [ "$a" = default ] && xdg-open "$f"
 ) >/dev/null 2>&1 &
-exit "$code"

@@ -54,7 +54,8 @@ Singleton {
     function decaler(pas) {
         if (images.length === 0)
             return;
-        const i = images.indexOf(actuel);
+        // Fond hors du dossier : la première image en avançant, la dernière en reculant
+        const i = Math.max(images.indexOf(actuel), pas < 0 ? 0 : -1);
         choisir(images[(i + pas + images.length) % images.length]);
     }
 

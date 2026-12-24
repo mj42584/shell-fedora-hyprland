@@ -228,7 +228,7 @@ PanelWindow {
         onTriggered: {
             recherche.running = false;
             if (fenetre.requete.length >= 2 && Config.chercherFichiers && !Sources.commande) {
-                recherche.command = ["sh", "-c", "find \"$HOME\" -maxdepth 5 -path '*/.*' -prune -o -iname \"*$1*\" -printf '%y\\t%p\\n' 2>/dev/null | head -n 30", "sh", fenetre.requete];
+                recherche.command = ["sh", "-c", "timeout 5 find \"$HOME\" -maxdepth 5 -path '*/.*' -prune -o -iname \"*$1*\" -printf '%y\\t%p\\n' 2>/dev/null | head -n 30", "sh", fenetre.requete];
                 recherche.running = true;
             } else {
                 fenetre.fichiers = [];

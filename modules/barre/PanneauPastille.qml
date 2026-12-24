@@ -350,7 +350,7 @@ Item {
                     { nom: "Mettre en veille", icone: "veille", choisir: () => { Etat.fermer(); Quickshell.execDetached(["systemctl", "suspend"]); } },
                     { nom: "Redémarrer…", icone: "redemarrer", choisir: () => { Etat.fermer(); Etat.extinction = "redemarrer"; } },
                     { nom: "Éteindre…", icone: "eteindre", choisir: () => { Etat.fermer(); Etat.extinction = "eteindre"; } },
-                    { nom: "Se déconnecter…", icone: "deconnecter", choisir: () => { Etat.fermer(); Compositeur.quitter(); } }
+                    { nom: "Se déconnecter…", icone: "deconnecter", choisir: () => { Etat.fermer(); Etat.extinction = "deconnecter"; } }
                 ]
                 LigneMenu {
                     required property var modelData
