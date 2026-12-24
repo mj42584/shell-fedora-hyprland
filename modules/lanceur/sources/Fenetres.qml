@@ -19,6 +19,6 @@ Source {
         id: attente
         property var cible: null
         interval: 250
-        onTriggered: cible?.activate()
+        onTriggered: if (cible) Compositeur.activer(cible)
     }
 }

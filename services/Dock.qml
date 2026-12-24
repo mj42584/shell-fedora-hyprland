@@ -107,7 +107,7 @@ Singleton {
             return;
         }
         const i = a.fenetres.findIndex(t => t.activated);
-        a.fenetres[i >= 0 ? (i + 1) % n : 0].activate();
+        Compositeur.activer(a.fenetres[i >= 0 ? (i + 1) % n : 0]);
     }
 
     function quitter(a) {

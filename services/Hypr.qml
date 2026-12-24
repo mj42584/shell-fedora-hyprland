@@ -39,6 +39,43 @@ Singleton {
         Hyprland.dispatch('hl.dsp.dpms({ action = "' + (oui ? "enable" : "disable") + '" })');
     }
 
+    function adresse(t) {
+        const h = Hyprland.toplevels.values.find(h => h.wayland === t);
+        return h?.address ? "0x" + h.address : "";
+    }
+
+    // Aller à une fenêtre. activate() change d'espace sans faire défiler jusqu'à elle (elle peut rester à moitié hors de l'écran) :
+    // le focus demandé ensuite à Hyprland la montre en entier. Après activate() et non à sa place : seul, il passe
+    // par la dernière fenêtre de l'espace, ce qui fausse l'ordre d'Alt+Tab.
+    function activer(t) {
+        t.activate();
+        montrer.adresse = adresse(t);
+        if (montrer.adresse)
+            montrer.restart();
+    }
+    Timer {
+        id: montrer
+        property string adresse: ""
+        interval: 50
+        onTriggered: Hyprland.dispatch('hl.dsp.focus({ window = "address:' + adresse + '" })')
+    }
+
+    // Adresses des fenêtres au lancement du shell, de la dernière active à la plus ancienne (ordre d'Alt+Tab)
+    property var historique: []
+    Process {
+        running: true
+        command: ["hyprctl", "clients", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.historique = JSON.parse(text).sort((a, b) => a.focusHistoryID - b.focusHistoryID).map(c => c.address);
+                } catch (e) {
+                    console.warn("hyprctl clients illisible");
+                }
+            }
+        }
+    }
+
     function quitter() {
         Hyprland.dispatch("hl.dsp.exit()");
     }

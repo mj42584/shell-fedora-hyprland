@@ -228,7 +228,8 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
 19. **Sélecteur de tâches** (`Alt+Tab`, comme GNOME ; `modules/alttab/Selecteur.qml`) : panneau centré sur l'écran actif, une case de 112 px par appli (icône 64, anneau accent
     comme dans la grille du lanceur), la dernière utilisée d'abord, tous espaces confondus. Alt+Maj+Tab à l'envers. Une appli à plusieurs fenêtres montre leurs titres dessous :
     Alt + la touche au-dessus de Tab (²) passe de l'une à l'autre, aussi à froid pour l'appli active. ← → et ↑ ↓, souris. Alt relâché ou ↵ : on y va ; Échap ou clic à côté : rien ne change.
-    Montré après 150 ms (`Theme.delaiAltTab`) : un Alt+Tab court ne montre rien. Il disparaît d'un coup : la surface doit rendre le clavier avant `activate()`.
+    Montré après 150 ms (`Theme.delaiAltTab`) : un Alt+Tab court ne montre rien. Il disparaît d'un coup : la surface doit rendre le clavier avant `Compositeur.activer()`.
+    L'ordre d'avant le lancement du shell vient de `focusHistoryID` (`hyprctl clients`).
     Touches par raccourcis globaux de Hyprland (`hl.dsp.global`, `GlobalShortcut`), pas par `qs ipc` : l'ordre est sûr et rien n'est lancé à chaque Alt.
     Le relâchement est posé sur `code:64` et non `ALT_L`, qui ne se déclenche pas si Tab est encore enfoncé.
 

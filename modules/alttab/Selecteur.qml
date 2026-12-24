@@ -27,7 +27,7 @@ PanelWindow {
     onActiveChanged: if (active) recentes = [active].concat(recentes.filter(t => t && t !== active))
 
     screen: Etat.ecranActif
-    // Fermé d'un coup, sans fondu : la surface doit avoir rendu le clavier avant activate(),
+    // Fermé d'un coup, sans fondu : la surface doit avoir rendu le clavier avant Compositeur.activer(),
     // sinon Hyprland revient à la fenêtre d'avant
     visible: ouvert
     anchors {
@@ -45,7 +45,7 @@ PanelWindow {
 
     function age(t) {
         const i = recentes.indexOf(t);
-        return i < 0 ? recentes.length : i;
+        return i < 0 ? recentes.length + Compositeur.rangAvant(t) : i;
     }
     function lister() {
         return Dock.applis.filter(a => a.fenetres.length).map(a => ({
@@ -87,7 +87,8 @@ PanelWindow {
             return;
         const f = fenetres[rang];
         ouvert = false;
-        f?.activate();
+        if (f)
+            Compositeur.activer(f);
     }
 
     // Une fenêtre fermée pendant le choix

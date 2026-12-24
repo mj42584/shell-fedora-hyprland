@@ -369,7 +369,7 @@ PanelWindow {
         function lignes() {
             const a = appli, r = [];
             for (const t of a.fenetres)
-                r.push({ fenetre: t, texte: t.title || (a.entree?.name ?? a.id), faire: () => t.activate() });
+                r.push({ fenetre: t, texte: t.title || (a.entree?.name ?? a.id), faire: () => Compositeur.activer(t) });
             if (r.length)
                 r.push({ sep: true });
             for (const act of a.entree?.actions ?? [])
