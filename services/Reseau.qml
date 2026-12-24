@@ -65,9 +65,6 @@ Singleton {
             actualiser.restart();
         }
     }
-    function rechercher() {
-        lancer(["nmcli", "device", "wifi", "rescan"]);
-    }
     function basculerAvion() {
         lancer(["rfkill", avion ? "unblock" : "block", "all"]);
     }

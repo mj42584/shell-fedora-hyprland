@@ -65,7 +65,7 @@ The config (`layout = "scrolling"`, gestures, vertical animation, plugin) is in 
 
 ## Settings
 
-`~/.config/shell-fedora-niri/config.json`: bar or pill, theme, accent color, wallpaper folder, external commands.
+`~/.config/shell-fedora-niri/config.json`: theme, accent color, wallpaper folder, external commands.
 IPC commands: `qs -c shell-fedora-niri ipc show`.
 
 ## Learn more
@@ -75,7 +75,6 @@ The interface and the docs are in French.
 - [`CLAUDE.md`](CLAUDE.md): the full spec.
 - [`docs/tests.md`](docs/tests.md): the test checklist.
 - [`greeter/`](greeter/): the login screen (greetd).
-- [`design/`](design/): the reference mockup.
 
 ## License
 
