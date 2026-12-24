@@ -98,10 +98,6 @@ Scope {
         pipette = true;
     }
 
-    function horodatage() {
-        return Qt.formatDateTime(new Date(), "yyyy-MM-dd HH-mm-ss");
-    }
-
     // Cible pour grim et wf-recorder : -g "x,y lxh" en coordonnées globales, ou -o sortie
     function cible() {
         if (mode === 1)
