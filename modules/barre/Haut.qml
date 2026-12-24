@@ -264,6 +264,14 @@ PanelWindow {
                 AnimCouleur {}
             }
 
+            // Un clic dans un vide du panneau (ou avant que l'en-tête apparaisse) ne passe pas au « clic à côté », qui fermerait ;
+            // ouvert au survol, il le garde ouvert (sauf clic gauche désactivé)
+            MouseArea {
+                anchors.fill: parent
+                enabled: fenetre.panneauIci
+                onClicked: if (Config.clic) Etat.parSurvol = false
+            }
+
             // ---- L'heure, le témoin, la tasse, le point (ou la cloche) ----
             // Ils restent affichés à l'ouverture : ils glissent au rythme du ressort jusqu'à leur place dans l'en-tête,
             // à droite de la date (qui, elle, apparaît en fondu avec le panneau).
