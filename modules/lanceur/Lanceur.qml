@@ -56,7 +56,7 @@ PanelWindow {
 
     // Sans accents ni majuscules
     function plat(s) {
-        return (s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return (s ?? "").toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
 
     // ---- Grille ----

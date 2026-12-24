@@ -56,7 +56,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Taper « fi » : Applications puis Fichiers ; « editeur » trouve « Éditeur de texte » ; Échap efface, puis ferme.
 - [ ] ⚙ du lanceur : ouvre ses paramètres.
 - [ ] Sources (paquet `qalculate` installé) : `12*8`, `20 usd en eur`, ↵ copie ; un favori de Firefox et un de Chrome ; « verrouiller » ; « wifi » ouvre la sous-page ; le titre d'une fenêtre ouverte : ↵ y va ;
-      `:coeur` insère l'émoji ; un texte copié se colle ; `> htop` ouvre un terminal ; Ctrl+↵ cherche sur Google. Chaque interrupteur des paramètres du lanceur retire sa source.
+      `:coeur` insère l'émoji (dans Chrome et dans un terminal) ; un texte copié se colle ; `> htop` ouvre un terminal ; Ctrl+↵ cherche sur Google et va à la fenêtre du navigateur, même sur un autre espace (pareil avec un favori). Chaque interrupteur des paramètres du lanceur retire sa source.
 - [ ] Impr. écran : écran assombri autour de la zone, barre d'outils sur une ligne en bas au centre ; ← / →, V, T, C, P, Entrée, Échap.
 - [ ] Zone : tirer un coin ou un bord la redimensionne, l'intérieur la déplace, ailleurs on en trace une nouvelle ; un simple clic la garde.
 - [ ] Image (zone, écran, fenêtre) : ni l'outil ni le voile dans l'image ; presse-papiers, Images › Screenshots, nom « Capture d’écran du … » (fenêtre comprise) ; un clic sur la notification ouvre l'image.

@@ -120,7 +120,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
    **Sources de recherche** (`services/Sources.qml`, un fichier par source dans `modules/lanceur/sources/`, un interrupteur chacune dans les paramètres du lanceur) :
    calcul et conversions (`qalc`, cours des devises une fois par jour), commandes (`> htop`), émojis (`:coeur`) ; puis Applications ; puis actions du shell, paramètres,
    fenêtres ouvertes, favoris de Firefox et de Chrome (`outils/favoris.py`) ; puis Fichiers ; puis presse-papiers, Wallpaper et la recherche web (Google par défaut, **Ctrl+↵** depuis n'importe quelle ligne ;
-   rien n'est envoyé avant). Pour en ajouter une : voir `Source.qml`. Pas d'addons externes.
+   rien n'est envoyé avant ; une recherche ou un favori ouvert donne le focus au navigateur, `Compositeur.ouvrirWeb`). Pour en ajouter une : voir `Source.qml`. Pas d'addons externes.
 7. **Notifications** :
    - Normale : bulle 360 px en haut à droite, ou sous la pastille (réglable ; à droite quand même tant que la pastille est ouverte), à 56 px du haut (16 en plein écran), pendant 5 s (réglable), puis elle part vers la droite (les autres glissent à leur place)
      et un point accent apparaît dans la pastille. Les non lues sont gardées et listées dans sa page Notifications.
@@ -148,7 +148,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     - Émojis : grille 8 colonnes, catégories en haut (Récents puis les 9 groupes Unicode, Tab pour passer à la suivante), bouton de ton de peau ;
       noms et mots-clés **en français** (CLDR), nom de l'émoji actif en pied. Caractères : même grille (ponctuation, devises, latin, grec,
       flèches, maths, nombres, formes, technique), recherche par nom anglais ou `U+…`.
-    - ↵ ou clic : le panneau se ferme et le contenu est collé / inséré dans la fenêtre active (`wtype`) ; Ctrl+C copie seulement.
+    - ↵ ou clic : le panneau se ferme et le contenu est collé dans la fenêtre active (`wtype` ; les émojis aussi, par Maj+Inser : tapés, Chrome les perd) ; Ctrl+C copie seulement.
       Données : `outils/glyphes.py` (paquets `unicode-emoji`, `cldr-emoji-annotation`), police `google-noto-color-emoji-fonts`.
 12. **Capture d'écran** (comme GNOME, disposition de Windows 11) : `Impr. écran`.
     Zone : écran assombri à 50 % autour d'une zone **modifiable** (cadre blanc, poignées aux coins ; un bord ou un coin redimensionne,

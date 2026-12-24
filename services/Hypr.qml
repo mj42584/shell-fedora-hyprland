@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import Quickshell.Wayland
 import qs
 
 // Hyprland (0.57, config en Lua) par le module natif de Quickshell.
@@ -58,6 +59,32 @@ Singleton {
         property string adresse: ""
         interval: 50
         onTriggered: Hyprland.dispatch('hl.dsp.focus({ window = "address:' + adresse + '" })')
+    }
+
+    // Ouvrir une adresse, puis aller à la dernière fenêtre utilisée du navigateur : déjà lancé, il ouvre l'onglet sans
+    // demander le focus. Pas encore lancé, sa nouvelle fenêtre le prend d'elle-même.
+    function ouvrirWeb(url) {
+        Quickshell.execDetached(["xdg-open", url]);
+        navigateur.running = true;
+    }
+    Process {
+        id: navigateur
+        // Le lanceur doit d'abord avoir rendu le clavier, sinon le compositeur revient à la fenêtre d'avant
+        command: ["sh", "-c", "sleep 0.25; xdg-settings get default-web-browser; hyprctl clients -j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const i = text.indexOf("\n");
+                const id = text.slice(0, i).replace(/\.desktop$/, "");
+                try {
+                    const c = JSON.parse(text.slice(i + 1)).sort((a, b) => a.focusHistoryID - b.focusHistoryID).find(c => Dock.entreeDe(c.class)?.id === id);
+                    const t = c && ToplevelManager.toplevels.values.find(t => root.adresse(t) === c.address);
+                    if (t)
+                        root.activer(t);
+                } catch (e) {
+                    console.warn("hyprctl clients illisible");
+                }
+            }
+        }
     }
 
     // Adresses des fenêtres au lancement du shell, de la dernière active à la plus ancienne (ordre d'Alt+Tab)

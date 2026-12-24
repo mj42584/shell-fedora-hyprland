@@ -16,6 +16,8 @@ FIREFOX = [".mozilla/firefox", ".config/mozilla/firefox", ".var/app/org.mozilla.
 CHROME = [(".config/google-chrome", "Chrome"), (".config/chromium", "Chromium"),
           (".var/app/com.google.Chrome/config/google-chrome", "Chrome"),
           (".var/app/org.chromium.Chromium/config/chromium", "Chromium")]
+# Le second : les favoris rangés dans le compte Google
+FICHIERS = ("Bookmarks", "AccountBookmarks")
 
 
 def firefox(base):
@@ -47,7 +49,7 @@ def chrome(fichier):
 
 def tous(maison):
     sources = [(f, firefox, "Firefox") for d in FIREFOX for f in sorted(Path(maison, d).glob("*/places.sqlite"))]
-    sources += [(f, chrome, nom) for d, nom in CHROME for f in sorted(Path(maison, d).glob("*/Bookmarks"))]
+    sources += [(f, chrome, nom) for d, nom in CHROME for n in FICHIERS for f in sorted(Path(maison, d).glob(f"*/{n}"))]
     r, vus = [], set()
     for fichier, lire, navigateur in sources:
         try:
@@ -78,8 +80,10 @@ def test():
             {"type": "url", "name": "Double", "url": "https://a.fr/"},
             {"type": "folder", "children": [{"type": "url", "name": "B", "url": "https://b.fr/"}]},
             {"type": "url", "name": "js", "url": "javascript:x"}]}, "sync": "x"}}))
+        (g / "AccountBookmarks").write_text(json.dumps({"roots": {"other": {"type": "folder", "children": [
+            {"type": "url", "name": "C", "url": "https://c.fr/"}]}}}))
         # La base reste ouverte, comme quand Firefox tourne
-        attendu = [("A", "https://a.fr/", "Firefox"), ("B", "https://b.fr/", "Chrome")]
+        attendu = [("A", "https://a.fr/", "Firefox"), ("B", "https://b.fr/", "Chrome"), ("C", "https://c.fr/", "Chrome")]
         assert [tuple(f.values()) for f in tous(m)] == attendu, tous(m)
         c.close()
     print("ok")
