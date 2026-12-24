@@ -124,6 +124,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Deux écrans : un dock par écran.
 
 ### Sélecteur de tâches (`Alt+Tab`)
+Essai automatique du focus et de l'ordre, dans une fenêtre à part : `outils/essai-alttab.sh`.
 Après un `git pull`, relancer `install.sh` une fois (il ajoute les raccourcis). `hyprctl globalshortcuts` doit lister cinq `shell-fedora-niri:…`.
 - [ ] Alt+Tab très court : la fenêtre d'avant revient, rien ne s'affiche ; de nouveau : retour. Aussi en relâchant Alt avant Tab.
 - [ ] Alt gardé : le panneau se montre ; Tab et Maj+Tab avancent et reculent, ← → aussi ; relâcher Alt y va ; Échap ne change rien.

@@ -8,7 +8,8 @@ terminal="${TERMINAL:-kitty}"
 case "$terminal" in foot) classe=--app-id ;; *) classe=--class ;; esac
 tmp="$(mktemp -d)"
 pids=()
-trap 'kill "${pids[@]}" 2>/dev/null; sleep 0.5; kill -9 "${pids[@]}" 2>/dev/null; rm -rf "$tmp"' EXIT INT TERM
+imbrique=""
+trap 'kill "${pids[@]}" 2>/dev/null; sleep 0.5; kill -9 "${pids[@]}" 2>/dev/null; rm -rf "$tmp"; [ -z "$imbrique" ] || rm -rf "$XDG_RUNTIME_DIR/hypr/$imbrique"' EXIT INT TERM
 
 # Le shell réduit au sélecteur ; ces deux scripts écrivent hors du dossier temporaire
 mkdir "$tmp/shell" "$tmp/home"
@@ -40,7 +41,8 @@ hl.layer_rule({ name = "sans-anim", match = { namespace = "^shell-fedora-niri-" 
 EOF
 
 avant="$(ls "$XDG_RUNTIME_DIR/hypr")"
-Hyprland -c "$tmp/hyprland.lua" >"$tmp/hyprland.log" 2>&1 &
+# Sinon il remplacerait WAYLAND_DISPLAY et les autres variables de la vraie session dans systemd
+HYPRLAND_NO_SD_VARS=1 Hyprland -c "$tmp/hyprland.lua" >"$tmp/hyprland.log" 2>&1 &
 pids+=($!)
 for _ in $(seq 50); do
     sleep 0.2
@@ -52,6 +54,7 @@ done
 sleep 1
 WAYLAND_DISPLAY="$(sed -n 2p "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/hyprland.lock")"
 export HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY
+imbrique="$HYPRLAND_INSTANCE_SIGNATURE"
 export GSETTINGS_BACKEND=memory XDG_CONFIG_HOME="$tmp/home/config" XDG_STATE_HOME="$tmp/home/state" XDG_CACHE_HOME="$tmp/home/cache"
 
 for f in "a 1" "b 1" "c 2" "d 2"; do
