@@ -18,13 +18,12 @@ hl.window_rule({
     center = true,
 })
 
--- Mochi (docs/mochi.md) : posé par-dessus les fenêtres, sur tous les espaces, sans jamais prendre le clavier en apparaissant.
+-- Mochi (docs/mochi.md) : posé par-dessus les fenêtres, sur tous les espaces.
 hl.window_rule({
     name             = "shell-fedora-niri-mochi",
     match            = { class = "^mochi$", xwayland = true },
     float            = true,
     pin              = true,
-    no_initial_focus = true,
     border_size      = 0,
     rounding         = 0,
     no_shadow        = true,
@@ -38,6 +37,33 @@ hl.window_rule({
     match           = { class = "^mochi$", title = "^Mochi$", xwayland = true },
     no_follow_mouse = true,
 })
+-- Ses fenêtres (bulles) apparaissent sans prendre le clavier, sauf quand il l'a déjà : son menu, après un clic droit sur lui,
+-- se ferme alors avec Échap ou un clic à côté.
+local mochiDiscret = hl.window_rule({
+    name             = "shell-fedora-niri-mochi-discret",
+    match            = { class = "^mochi$", xwayland = true },
+    no_initial_focus = true,
+})
+local function estMochi(f)
+    return f ~= nil and f.class == "mochi"
+end
+hl.on("window.active", function(f)
+    mochiDiscret:set_enabled(not estMochi(f))
+end)
+-- Sur un espace vide, Hyprland lui donne le clavier et le lui laisse ensuite (fenêtre épinglée) :
+-- en arrivant sur un espace, on le rend à la dernière fenêtre utilisée.
+hl.on("workspace.active", function(espace)
+    if not estMochi(hl.get_active_window()) then return end
+    local derniere
+    for _, f in ipairs(espace:get_windows()) do
+        if not estMochi(f) and f.focus_history_id >= 0 and (not derniere or f.focus_history_id < derniere.focus_history_id) then
+            derniere = f
+        end
+    end
+    if derniere then
+        hl.dispatch(hl.dsp.focus({ window = "address:" .. derniere.address }))
+    end
+end)
 -- Lancé avec la session s'il est installé. GDK_BACKEND=x11 : son menu et son déplacement ne marchent que par XWayland.
 -- Ses mises à jour réécrivent son .desktop : la variable y est remise à chaque fois.
 hl.on("hyprland.start", function()
