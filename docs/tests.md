@@ -56,7 +56,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Taper « fi » : Applications puis Fichiers ; « editeur » trouve « Éditeur de texte » ; Échap efface, puis ferme.
 - [ ] ⚙ du lanceur : ouvre ses paramètres.
 - [ ] Sources (paquet `qalculate` installé) : `12*8`, `20 usd en eur`, ↵ copie ; un favori de Firefox et un de Chrome ; « verrouiller » ; « wifi » ouvre la sous-page ; le titre d'une fenêtre ouverte : ↵ y va ;
-      `:coeur` insère l'émoji (dans Chrome et dans un terminal) ; un texte copié se colle ; `> htop` ouvre un terminal ; Ctrl+↵ cherche sur Google et va à la fenêtre du navigateur, même sur un autre espace (pareil avec un favori). Chaque interrupteur des paramètres du lanceur retire sa source.
+      `> htop` ouvre un terminal ; Ctrl+↵ cherche sur Google et va à la fenêtre du navigateur, même sur un autre espace (pareil avec un favori). Chaque interrupteur des paramètres du lanceur retire sa source.
 - [ ] Impr. écran : écran assombri autour de la zone, barre d'outils sur une ligne en bas au centre ; ← / →, V, T, C, P, Entrée, Échap.
 - [ ] Zone : tirer un coin ou un bord la redimensionne, l'intérieur la déplace, ailleurs on en trace une nouvelle ; un simple clic la garde.
 - [ ] Image (zone, écran, fenêtre) : ni l'outil ni le voile dans l'image ; presse-papiers, Images › Screenshots, nom « Capture d’écran du … » (fenêtre comprise) ; un clic sur la notification ouvre l'image.
@@ -98,7 +98,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Épingle (ou Ctrl+P) : l'élément passe en tête, garde son épingle accent ; « Tout effacer » vide le reste,
       l'épinglé reste, même après un redémarrage du shell.
 - [ ] Ctrl+Tab : onglet Émojis, le contenu arrive en fondu avec un léger glissement (pareil en changeant de catégorie) ; grille en couleur (police Noto Color Emoji), catégories en haut, Tab pour la suivante ;
-      flèches pour se déplacer, nom en français en pied ; « coeur » ou « chat » trouve les bons émojis ; ↵ insère l'émoji.
+      flèches pour se déplacer, nom en français en pied ; « coeur » ou « chat » trouve les bons émojis ; ↵ insère l'émoji (dans Chrome et dans un terminal).
 - [ ] Main du bouton de ton : chaque clic change le ton ; 👋 et les autres mains suivent ; la catégorie Récents se remplit.
 - [ ] Onglet Caractères : « arrow » ou « U+2192 » trouve →, « euro » trouve € ; ↵ insère le caractère.
 - [ ] Un second `Super+V`, Échap ou un clic à côté ferme ; `Super+D` ferme le panneau et ouvre le lanceur.

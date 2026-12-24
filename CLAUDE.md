@@ -118,9 +118,9 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
    (aide en pied seulement sur une ligne Wallpaper), puis `matugen image` recolore. Le fond est dessiné par le shell (`modules/fond/Fond.qml`, fondu au changement).
    Dossier et commande dans `config.json`.
    **Sources de recherche** (`services/Sources.qml`, un fichier par source dans `modules/lanceur/sources/`, un interrupteur chacune dans les paramètres du lanceur) :
-   calcul et conversions (`qalc`, cours des devises une fois par jour), commandes (`> htop`), émojis (`:coeur`) ; puis Applications ; puis actions du shell, paramètres,
-   fenêtres ouvertes, favoris de Firefox et de Chrome (`outils/favoris.py`) ; puis Fichiers ; puis presse-papiers, Wallpaper et la recherche web (Google par défaut, **Ctrl+↵** depuis n'importe quelle ligne ;
-   rien n'est envoyé avant ; une recherche ou un favori ouvert donne le focus au navigateur, `Compositeur.ouvrirWeb`). Pour en ajouter une : voir `Source.qml`. Pas d'addons externes.
+   calcul et conversions (`qalc`, cours des devises une fois par jour), commandes (`> htop`) ; puis Applications ; puis actions du shell, paramètres,
+   fenêtres ouvertes, favoris de Firefox et de Chrome (`outils/favoris.py`) ; puis Fichiers ; puis Wallpaper et la recherche web (Google par défaut, **Ctrl+↵** depuis n'importe quelle ligne ;
+   rien n'est envoyé avant ; une recherche ou un favori ouvert donne le focus au navigateur, `Compositeur.ouvrirWeb`). Émojis et presse-papiers : seulement dans `Super+V`. Pour en ajouter une : voir `Source.qml`. Pas d'addons externes.
 7. **Notifications** :
    - Normale : bulle 360 px en haut à droite, ou sous la pastille (réglable ; à droite quand même tant que la pastille est ouverte), à 56 px du haut (16 en plein écran), pendant 5 s (réglable), puis elle part vers la droite (les autres glissent à leur place)
      et un point accent apparaît dans la pastille. Les non lues sont gardées et listées dans sa page Notifications.

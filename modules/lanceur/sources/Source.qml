@@ -14,7 +14,7 @@ Scope {
     readonly property string texte: Config[cle] ? entree.trim() : ""
     // Sans accents ni majuscules
     readonly property string q: plat(texte)
-    // [{ titre, sousTitre, icone (thème) | symbole (Icone) | glyphe (texte), role, action }]
+    // [{ titre, sousTitre, icone (thème) | symbole (Icone), role, action }]
     property var resultats: []
 
     function plat(s) {

@@ -170,7 +170,7 @@ PanelWindow {
 
     readonly property var applis: {
         const q = plat(requete);
-        if (q === "" || Sources.prefixee)
+        if (q === "" || Sources.commande)
             return [];
         const r = [];
         for (const e of toutes) {
@@ -227,7 +227,7 @@ PanelWindow {
         interval: 150
         onTriggered: {
             recherche.running = false;
-            if (fenetre.requete.length >= 2 && Config.chercherFichiers && !Sources.prefixee) {
+            if (fenetre.requete.length >= 2 && Config.chercherFichiers && !Sources.commande) {
                 recherche.command = ["sh", "-c", "find \"$HOME\" -maxdepth 5 -path '*/.*' -prune -o -iname \"*$1*\" -printf '%y\\t%p\\n' 2>/dev/null | head -n 30", "sh", fenetre.requete];
                 recherche.running = true;
             } else {
@@ -512,7 +512,6 @@ PanelWindow {
                             icone: r.icone ?? ""
                             miniature: r.miniature ?? ""
                             symbole: r.symbole ?? ""
-                            glyphe: r.glyphe ?? ""
                             tailleIcone: r.tailleIcone ?? 32
                             titre: r.titre
                             role: r.role ?? "Ouvrir"
