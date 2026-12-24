@@ -18,6 +18,32 @@ hl.window_rule({
     center = true,
 })
 
+-- Mochi (docs/mochi.md) : posé par-dessus les fenêtres, sur tous les espaces, sans jamais prendre le clavier en apparaissant.
+hl.window_rule({
+    name             = "shell-fedora-niri-mochi",
+    match            = { class = "^mochi$", xwayland = true },
+    float            = true,
+    pin              = true,
+    no_initial_focus = true,
+    border_size      = 0,
+    rounding         = 0,
+    no_shadow        = true,
+    no_blur          = true,
+    no_dim           = true,
+    no_anim          = true,
+})
+-- Le personnage seul (« Mochi ») : la souris qui passe dessus laisse le clavier à la fenêtre. Son menu (« mochi ») le prend.
+hl.window_rule({
+    name            = "shell-fedora-niri-mochi-souris",
+    match           = { class = "^mochi$", title = "^Mochi$", xwayland = true },
+    no_follow_mouse = true,
+})
+-- Lancé avec la session s'il est installé. GDK_BACKEND=x11 : son menu et son déplacement ne marchent que par XWayland.
+-- Ses mises à jour réécrivent son .desktop : la variable y est remise à chaque fois.
+hl.on("hyprland.start", function()
+    hl.exec_cmd([[sh -c '[ -x ~/.local/bin/mochi ] || exit 0; sed -i "s|^Exec=/|Exec=env GDK_BACKEND=x11 /|" "${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.mochi_desktop.Mochi.desktop"; GDK_BACKEND=x11 exec ~/.local/bin/mochi']])
+end)
+
 -- Démarrage de la session : noir, comme la fin de l'écran de connexion, jusqu'au fondu du fond d'écran du shell
 -- (ni logo, ni fond d'écran par défaut, ni citation en bas de l'écran, et un fond noir au lieu du gris de Hyprland).
 hl.config({

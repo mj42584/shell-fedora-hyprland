@@ -37,6 +37,8 @@ Singleton {
         const parId = {};
         const ordre = [];
         for (const t of ToplevelManager.toplevels.values) {
+            if (Compositeur.compagnon(t))
+                continue;
             const e = entreeDe(t.appId);
             const id = e?.id ?? t.appId ?? "";
             if (!id)

@@ -27,6 +27,10 @@ Singleton {
         const e = espacesDe(sortie).find(e => e.is_active);
         return e ? e.vide : false;
     }
+    // Mochi (docs/mochi.md) est un compagnon posé sur le bureau, pas une fenêtre : ni dock, ni Alt+Tab, ni recherche
+    function compagnon(fenetre) {
+        return fenetre?.appId === "mochi";
+    }
     function activer(fenetre) {
         Hypr.activer(fenetre);
     }

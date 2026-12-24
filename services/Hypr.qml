@@ -19,7 +19,7 @@ Singleton {
         output: w.monitor?.name ?? "",
         is_active: w.active,
         is_focused: w.focused,
-        vide: w.toplevels.values.length === 0
+        vide: w.toplevels.values.every(t => Compositeur.compagnon(t.wayland))
     }))
     readonly property string ecranActif: Hyprland.focusedMonitor?.name ?? ""
 
