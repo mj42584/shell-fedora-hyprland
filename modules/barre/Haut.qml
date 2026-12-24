@@ -91,8 +91,7 @@ PanelWindow {
     // droit ou milieu (tap à trois doigts sur le pavé tactile) = plein écran, et retour ----
     function cliquer(bouton, nom) {
         if (bouton === Qt.LeftButton) {
-            // Clic désactivé : il garde quand même ouverte celle que le survol a ouverte
-            if (Config.clic || panneauIci)
+            if (Config.clic)
                 Etat.basculer(nom, fenetre.sortie);
         } else {
             survolBloque = true;
@@ -367,8 +366,13 @@ PanelWindow {
                 ouvert: fenetre.panneauIci
                 ecran: fenetre.sortie
                 largeurHeure: rangeeHeure.width
-                // Un clic gauche sur l'heure de l'en-tête referme, même ouverte au survol
-                onCliquerHeure: bouton => bouton === Qt.LeftButton ? Etat.fermer() : fenetre.cliquer(bouton, Etat.panneau)
+                // Un clic gauche sur l'heure de l'en-tête referme, même ouverte au survol (sauf clic gauche désactivé)
+                onCliquerHeure: bouton => {
+                    if (bouton !== Qt.LeftButton)
+                        fenetre.cliquer(bouton, Etat.panneau);
+                    else if (Config.clic)
+                        Etat.fermer();
+                }
                 opacity: fenetre.panneauIci ? 1 : 0
                 visible: opacity > 0
                 // Ouverture : la pastille s'étire d'abord, le contenu apparaît 250 ms après (fermeture : tout de suite)

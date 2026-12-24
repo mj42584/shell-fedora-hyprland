@@ -41,7 +41,7 @@ TONS = range(0x1F3FB, 0x1F400)
 
 def simple(texte):
     """Minuscules, sans accents : la recherche du shell compare sous cette forme."""
-    nfd = unicodedata.normalize("NFD", texte.lower())
+    nfd = unicodedata.normalize("NFD", texte.lower().replace("œ", "oe"))
     return "".join(c for c in nfd if not unicodedata.combining(c))
 
 

@@ -47,7 +47,7 @@ Page {
         }
         LigneBascule {
             cle: "clic"
-            titre: "Ouvrir au clic gauche"
+            titre: "Ouvrir et fermer au clic gauche"
         }
         LigneListe {
             cle: "pageOuverture"

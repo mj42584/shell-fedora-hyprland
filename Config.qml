@@ -71,8 +71,6 @@ Singleton {
     property alias chercherActions: json.chercherActions
     property alias chercherParametres: json.chercherParametres
     property alias chercherFenetres: json.chercherFenetres
-    property alias chercherEmojis: json.chercherEmojis
-    property alias chercherPresse: json.chercherPresse
     property alias chercherCommandes: json.chercherCommandes
     property alias chercherFonds: json.chercherFonds
     // Adresse du moteur de recherche ; la requête s'ajoute à la fin
@@ -182,8 +180,6 @@ Singleton {
             property bool chercherActions: true
             property bool chercherParametres: true
             property bool chercherFenetres: true
-            property bool chercherEmojis: true
-            property bool chercherPresse: true
             property bool chercherCommandes: true
             property bool chercherFonds: true
             property string moteurWeb: "https://www.google.com/search?q="

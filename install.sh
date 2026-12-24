@@ -34,7 +34,7 @@ sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkMa
   matugen swayidle gammastep hyprpolkitagent qt6-qtimageformats \
   wl-clipboard cliphist wtype grim slurp xdg-user-dirs unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts \
   wf-recorder libnotify tesseract tesseract-langpack-fra pulseaudio-utils \
-  python3 git-core dnf5-plugins zenity libqalculate
+  python3 git-core dnf5-plugins zenity qalculate
 for c in qs matugen swayidle gammastep brightnessctl cliphist wtype grim wf-recorder wl-copy notify-send tesseract pactl qalc; do
   command -v "$c" >/dev/null || note "attention : $c introuvable après dnf (paquet absent des dépôts ?)"
 done

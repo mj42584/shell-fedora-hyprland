@@ -1,5 +1,5 @@
-import Quickshell
 import qs
+import qs.services
 
 // Dernière ligne : la recherche dans le navigateur. Rien n'est envoyé avant ↵.
 Source {
@@ -16,5 +16,5 @@ Source {
     ]
     readonly property string moteur: moteurs.find(m => m.id === Config.moteurWeb)?.nom ?? "le web"
     resultats: texte === "" ? [] : [{ titre: "Chercher « " + texte + " » sur " + moteur, symbole: "web-browser", role: "Chercher",
-        action: () => Quickshell.execDetached(["xdg-open", Config.moteurWeb + encodeURIComponent(texte)]) }]
+        action: () => Compositeur.ouvrirWeb(Config.moteurWeb + encodeURIComponent(texte)) }]
 }

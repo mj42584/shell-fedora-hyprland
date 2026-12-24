@@ -11,18 +11,16 @@ Singleton {
 
     // Ce qui est tapé dans le lanceur
     property string texte: ""
-    // « > » et « : » ne s'adressent qu'à leur source
+    // « > » ne s'adresse qu'à sa source
     readonly property bool commande: Config.chercherCommandes && texte.startsWith(">")
-    readonly property bool emoji: Config.chercherEmojis && texte.startsWith(":")
-    readonly property bool prefixee: commande || emoji
-    readonly property string libre: prefixee ? "" : texte
+    readonly property string libre: commande ? "" : texte
 
     // Au-dessus des applications, entre elles et les fichiers, puis sous les fichiers
-    readonly property var avant: [calcul, commandes, emojis]
+    readonly property var avant: [calcul, commandes]
     readonly property var milieu: [actions, parametres, fenetres, favoris]
-    readonly property var apres: [presse, fonds, web]
+    readonly property var apres: [fonds, web]
     // Dans l'ordre des paramètres
-    readonly property var liste: [web, favoris, calcul, actions, parametres, fenetres, presse, emojis, commandes, fonds]
+    readonly property var liste: [web, favoris, calcul, actions, parametres, fenetres, commandes, fonds]
     readonly property alias web: web
 
     function resultats(sources) {
@@ -36,10 +34,6 @@ Singleton {
     Commandes {
         id: commandes
         entree: root.commande ? root.texte.slice(1) : ""
-    }
-    Emojis {
-        id: emojis
-        entree: root.emoji ? root.texte.slice(1) : ""
     }
     Actions {
         id: actions
@@ -55,10 +49,6 @@ Singleton {
     }
     Favoris {
         id: favoris
-        entree: root.libre
-    }
-    Presse {
-        id: presse
         entree: root.libre
     }
     FondsEcran {

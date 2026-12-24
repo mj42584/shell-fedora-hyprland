@@ -14,9 +14,8 @@ MouseArea {
     property int tailleIcone: 32
     property string titre
     property string sousTitre
-    // Au lieu de l'icône : une icône du shell (Icone) ou un caractère
+    // Au lieu de l'icône : une icône du shell (Icone)
     property string symbole
-    property string glyphe
     property string role: "Ouvrir"
     // Chemin d'une image à montrer en miniature (rubrique Wallpaper) au lieu de l'icône
     property string miniature
@@ -37,7 +36,7 @@ MouseArea {
 
     IconImage {
         id: image
-        visible: root.miniature === "" && root.symbole === "" && root.glyphe === ""
+        visible: root.miniature === "" && root.symbole === ""
         x: 16 + (32 - root.tailleIcone) / 2
         anchors.verticalCenter: parent.verticalCenter
         implicitSize: root.tailleIcone
@@ -52,16 +51,6 @@ MouseArea {
         nom: root.symbole
         taille: 20
         couleur: root.avantPlan
-    }
-    Text {
-        visible: root.glyphe !== ""
-        x: 16
-        width: 32
-        horizontalAlignment: Text.AlignHCenter
-        anchors.verticalCenter: parent.verticalCenter
-        text: root.glyphe
-        font.pixelSize: 24
-        color: root.avantPlan
     }
 
     // Miniature recadrée au carré ; arrondi concentrique : ligne (12) − 6 de marge

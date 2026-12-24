@@ -268,7 +268,7 @@ Item {
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             cursorShape: Qt.PointingHandCursor
             Accessible.role: Accessible.Button
-            Accessible.name: Horloge.dateLongue + ", " + Horloge.heure + ". Refermer"
+            Accessible.name: Horloge.dateLongue + ", " + Horloge.heure + (Config.clic ? ". Refermer" : "")
             onClicked: mouse => root.cliquerHeure(mouse.button)
             Row {
                 id: ligneHeure
