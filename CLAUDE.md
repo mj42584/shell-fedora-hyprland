@@ -107,7 +107,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
    - La limite de charge à 80 % n'est pas ici (elle est dans les paramètres d'alimentation, comme GNOME).
 5. **Dialogues** (comme GNOME) : écran assombri à 50 %, dialogue centré 400 px.
    Extinction : « Éteindre » / « Le système va s'éteindre automatiquement dans 60 secondes. » avec Annuler et Éteindre (accent) ; même dialogue pour Redémarrer.
-   Mot de passe d'un réseau Wi-Fi protégé : même composition, champ en pilule.
+   Mot de passe d'un réseau Wi-Fi protégé : même composition, champ en pilule avec l'œil pour afficher le mot de passe (masqué de nouveau à chaque ouverture).
 6. **Lanceur** (`modules/lanceur/`) : panneau centré 720×660, écran assombri à 35 %, champ 64 px, ⚙ vers ses paramètres.
    Champ vide : la **grille des applis** (6 colonnes, icônes 48 ; 40 ou 60 au choix) : « Dans le dock », « Souvent utilisées » (une rangée, sans répéter le dock), « Toutes les applications ».
    Catégories en pastilles au-dessus (Tab / Maj+Tab), d'après les `Categories` des `.desktop`, les vides sont cachées. Flèches dans la grille, appli choisie = anneau accent.

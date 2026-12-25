@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Templates as T
 import qs
 
-// Champ mot de passe en pilule (connexion, mot de passe Wi-Fi) ; à la connexion, il a aussi le marqueur Verr. Maj,
-// l'œil pour voir le mot de passe et le bouton accent
+// Champ mot de passe en pilule (connexion, mot de passe Wi-Fi), avec l'œil pour voir le mot de passe ;
+// à la connexion, il a aussi le marqueur Verr. Maj et le bouton accent
 Rectangle {
     id: root
 
@@ -28,7 +28,7 @@ Rectangle {
         id: champ
         anchors.left: parent.left
         anchors.leftMargin: 22
-        anchors.right: root.avecBouton ? outils.left : parent.right
+        anchors.right: outils.left
         anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
         height: parent.height
@@ -58,9 +58,8 @@ Rectangle {
 
     Row {
         id: outils
-        visible: root.avecBouton
         anchors.right: parent.right
-        anchors.rightMargin: (root.height - bouton.height) / 2
+        anchors.rightMargin: (root.height - height) / 2
         anchors.verticalCenter: parent.verticalCenter
         spacing: 4
         Icone {
@@ -82,7 +81,7 @@ Rectangle {
             }
         }
         BoutonRond {
-            id: bouton
+            visible: root.avecBouton
             implicitWidth: 40
             implicitHeight: 40
             opacity: root.occupe ? 0.6 : 1
