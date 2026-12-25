@@ -38,6 +38,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Flèche de Wi-Fi, Bluetooth, Énergie : sous-page en fondu qui remplace la page (pas plus haute que la vue principale, réduite à son contenu, sans espace vide) ;
       retour par ‹ ou Échap ; interrupteur Wi-Fi / Bluetooth ; liste défilante, l'élément actif en tête et coché ; lien « Paramètres … ».
 - [ ] Wi-Fi : connexion à un réseau connu ; Bluetooth : connexion du casque.
+- [ ] Wi-Fi protégé inconnu : l'œil affiche / masque le mot de passe, la frappe continue après le clic ; annulé puis rouvert, le champ est vide et masqué.
 - [ ] Navigation au clavier (Tab) : anneau accent seulement au clavier, jamais au clic.
 
 ## 3. Notifications

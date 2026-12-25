@@ -60,6 +60,9 @@ Scope {
                         Connections {
                             target: root
                             function onOuvertChanged() {
+                                // Ni le texte ni l'œil ouvert ne passent au réseau suivant
+                                champ.texte = "";
+                                champ.revele = false;
                                 if (root.ouvert)
                                     champ.champ.forceActiveFocus();
                             }
