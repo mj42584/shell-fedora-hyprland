@@ -152,15 +152,15 @@ def test():
         appli("perso/applications/retiree.desktop", "Hidden=true")
         appli("systeme/applications/kde/images.desktop", "MimeType=image/jpeg;image/png;video/mp4;")
         term = "Categories=System;TerminalEmulator;\nExec="
-        appli("systeme/applications/a.desktop", term + "/usr/bin/ptyxis --new-window %U")
-        appli("systeme/applications/b.desktop", term + "kitty\nX-TerminalArgExec=")
-        appli("systeme/applications/c.desktop", term + "alacritty")
+        appli("systeme/applications/a.desktop", term + "/absent/ptyxis --new-window %U")
+        appli("systeme/applications/b.desktop", term + "kitty-absent\nX-TerminalArgExec=")
+        appli("systeme/applications/c.desktop", term + "alacritty-absent")
         appli("systeme/applications/d.desktop", term + "'abime")
 
         r = lister()
         assert r["applis"]["web"] == ["chrome", "renard"], r
         assert r["applis"]["photos"] == ["kde-images"] and r["applis"]["agenda"] == [] and r["actuels"]["agenda"] == "", r
-        assert [t["commande"] for t in r["terminaux"]] == [["/usr/bin/ptyxis", "--new-window", "--"], ["kitty"], ["alacritty", "-e"]], r
+        assert [t["commande"] for t in r["terminaux"]] == [["/absent/ptyxis", "--new-window", "--"], ["kitty-absent"], ["alacritty-absent", "-e"]], r
         for choix in ("renard", "chrome"):
             choisir("web", choix)
             assert lister()["actuels"]["web"] == actuel("text/html") == actuel("x-scheme-handler/https") == choix
