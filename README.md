@@ -39,7 +39,7 @@ and colors pulled from your wallpaper.
 
 ## Installation
 
-Fedora with Hyprland 0.55 or newer (Lua config).
+Fedora with Hyprland 0.55 or newer (Lua config) and Quickshell 0.3 or newer.
 
 ```bash
 git clone https://github.com/mj42584/shell-fedora-hyprland ~/.config/quickshell/shell-fedora-niri

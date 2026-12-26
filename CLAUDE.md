@@ -7,7 +7,7 @@ Ce fichier décrit l'interface telle qu'elle est dessinée dans la maquette et c
 Réponds toujours en français.
 
 ## Stack
-- Fedora, compositeur **Hyprland** 0.57 (config Lua), shell en **Quickshell 0.2.1** (dépôts Fedora, Qt 6.12), en QML.
+- Fedora, compositeur **Hyprland** 0.57 (config Lua), shell en **Quickshell 0.3** (0.3.2 sur le PC de mj ; la 0.2 ne suffit plus) (dépôts Fedora, Qt 6.12), en QML.
 - Le dépôt s'appelle `shell-fedora-hyprland`, mais le nom technique reste **`shell-fedora-niri`** partout :
   config Quickshell `~/.config/quickshell/shell-fedora-niri/` (lancée par `qs -c shell-fedora-niri`), réglages `~/.config/shell-fedora-niri/config.json`,
   (le dossier de la config peut porter un autre nom : sur le PC de mj c'est `shell-fedora-hyprland`, lancé par `qs -c shell-fedora-hyprland` ;
@@ -15,8 +15,7 @@ Réponds toujours en français.
   état `~/.local/state/shell-fedora-niri/`, espaces de noms des couches, fichiers du greeter. Niri n'est plus géré.
 - Hyprland par le module natif `Quickshell.Hyprland` (`services/Hypr.qml`, derrière la façade `services/Compositeur.qml`).
   Démarrage et raccourcis dans `~/.config/hypr/hyprland.lua` (`hl.on("hyprland.start", …)`), qui charge `hyprland/shell-fedora-niri.lua` ; voir `docs/hyprland.md`.
-- Services : Pipewire (son, témoins micro/caméra/écran), NetworkManager (par `nmcli` et `nmcli monitor` : Quickshell 0.2 n'a pas de module réseau,
-  passer à `Quickshell.Networking` avec la 0.3), Bluetooth, UPower + power-profiles-daemon, notifications freedesktop (avec le niveau d'urgence),
+- Services : Pipewire (son, témoins micro/caméra/écran), NetworkManager (module natif `Quickshell.Networking`, service `Reseau` ; mode avion par `rfkill`), Bluetooth, UPower + power-profiles-daemon, notifications freedesktop (avec le niveau d'urgence),
   verrouillage `WlSessionLock`. Le mot de passe administrateur est demandé par `hyprpolkitagent`, pas par le shell.
 
 ## Décisions
@@ -98,6 +97,12 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
      Éclairage nocturne, Style sombre (coché = Sombre, décoché = Mixte), Ne pas déranger, Mode avion,
      **Anti-veille** (comme Caffeine : ni verrouillage, ni écran éteint, ni veille automatiques ; sous-titre = temps restant ; sa flèche ouvre les durées :
      jusqu'à désactivation, 30 min, 1 h, 2 h ; choisir une durée la coche et reste sur la sous-page ; non enregistré).
+   - **Wi-Fi et Ethernet** (service `Reseau`) : la liste cherche les réseaux tant qu'elle est ouverte ; le réseau actif d'abord, puis les connus, puis par signal.
+     Sous le nom : Connexion…, Connecté ou la raison de l'échec. Chevron à droite : Se déconnecter, Oublier ; pendant une connexion, Annuler revient au réseau d'avant.
+     Mot de passe demandé avant de se connecter (la connexion en cours n'est pas coupée) ; refusé, le dialogue reste avec le texte sélectionné.
+     Un réseau nouveau qui échoue ou qu'on annule n'est pas gardé. Wi-Fi d'entreprise : « Paramètres Wi-Fi ».
+     Câble branché : ligne « Ethernet » en tête (vitesse du lien) ; câble utilisé : la tuile s'appelle Ethernet et son clic ouvre la liste.
+     Essai sans toucher à la vraie connexion : `outils/faux-nm.py`.
    - **Sous-pages (écart assumé avec GNOME, façon Windows 11)** : la flèche de Wi-Fi, Bluetooth, Énergie, Anti-veille, Sortie son
      ouvre une sous-page qui remplace tout le contenu du panneau, au rythme de GNOME : la vue affichée s'efface (150 ms),
      le panneau prend la nouvelle hauteur (200 ms), puis l'autre vue apparaît en fondu (150 ms) ; aucun glissement ni zoom ; pareil au retour.

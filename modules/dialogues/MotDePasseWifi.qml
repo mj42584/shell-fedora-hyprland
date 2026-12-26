@@ -53,9 +53,13 @@ Scope {
                         occupe: Reseau.connexionEnCours
                         champ.placeholderText: "Mot de passe"
                         onValide: {
-                            if (texte !== "")
+                            if (texte !== "" && !occupe)
                                 Reseau.connecterAvecMotDePasse(texte);
-                            texte = "";
+                        }
+                        // Refusé : le texte reste, sélectionné, à corriger ou à remplacer
+                        onOccupeChanged: if (!occupe && root.ouvert) {
+                            champ.champ.forceActiveFocus();
+                            champ.champ.selectAll();
                         }
                         Connections {
                             target: root
@@ -88,7 +92,7 @@ Scope {
                         }
                         BoutonDialogue {
                             width: (colonne.largeur - Theme.espace.m) / 2
-                            texte: "Se connecter"
+                            texte: Reseau.connexionEnCours ? "Connexion…" : "Se connecter"
                             principal: true
                             enabled: !Reseau.connexionEnCours
                             onClicked: champ.valide()
