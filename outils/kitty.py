@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Couleurs et onglets de kitty assortis aux panneaux du shell.
+"""Couleurs, onglets et invite (starship) de kitty assortis aux panneaux du shell.
 
 Usage : kitty.py "#BB4F4F" "#FFFFFF" "#18232B"   (accent, texte sur l'accent, panneau sombre ; lancé par Theme.qml)
         kitty.py --test
 
 Écrit ~/.config/kitty/shell-fedora-niri.conf, que kitty.conf doit inclure en dernier (install.sh ajoute la ligne),
+et ~/.config/kitty/starship.toml (lu si STARSHIP_CONFIG le désigne : export dans ~/.bashrc.d/starship.sh),
 puis fait relire leur config aux kitty ouverts. Ne fait rien sans dossier ~/.config/kitty.
 """
 import os
@@ -80,6 +81,57 @@ def config(accent, sur_accent, panneau):
     return "\n".join(lignes + [f"color{i} {c}" for i, c in enumerate(ANSI)]) + "\n"
 
 
+def invite(accent, panneau):
+    """Dossier en pilule comme les onglets, branche et état de git, durée au-delà de 2 s ; ❯ dessous, rouge après une erreur.
+    Une partie vide ne laisse rien à l'écran."""
+    vif = lisible(melange(accent, accent, 1), panneau)
+    fond, discret = melange("#FFFFFF", panneau, 0.08), melange("#FFFFFF", panneau, 0.72)
+    return f"""# Généré par le shell (outils/kitty.py) : ne pas modifier, il est réécrit à chaque changement de couleur.
+format = "($username$hostname )$directory$git_branch$git_state$git_status$python$cmd_duration$line_break$character"
+
+[username]
+format = "[$user]({discret})"
+
+[hostname]
+format = "[@$hostname]({discret})"
+
+[directory]
+format = "[](fg:{fond})[$path( $read_only)](bold fg:{TEXTE} bg:{fond})[](fg:{fond}) "
+read_only = ""
+truncation_symbol = "…/"
+
+[git_branch]
+format = "[$branch]({vif}) "
+
+[git_status]
+format = "([$all_status$ahead_behind]({ANSI[3]}) )"
+
+[python]
+format = "([$virtualenv]({discret}) )"
+
+[cmd_duration]
+format = "[$duration]({discret})"
+
+[character]
+success_symbol = "[❯](bold {vif})"
+error_symbol = "[❯](bold {ANSI[1]})"
+"""
+
+
+def ecrire(fichier, neuf):
+    """Vrai si le contenu a changé."""
+    try:
+        with open(fichier, encoding="utf-8") as f:
+            if f.read() == neuf:
+                return False
+    except OSError:
+        pass
+    with open(fichier + ".tmp", "w", encoding="utf-8") as f:
+        f.write(neuf)
+    os.replace(fichier + ".tmp", fichier)
+    return True
+
+
 def main():
     if sys.argv[1:] == ["--test"]:
         # Les palettes prêtes de Theme.qml : curseur visible, couleurs du terminal lisibles
@@ -89,6 +141,8 @@ def main():
             assert all(contraste(c, panneau) >= 4.5 for c in ANSI[1:]), panneau
         assert lisible("#FFFFFF", "#18232B") == "#FFFFFF"
         assert "\nbackground #18232B\n" in config("#ffbb4f4f", "#ffffff", "#ff18232b")
+        import tomllib
+        assert tomllib.loads(invite("#ffbb4f4f", "#18232B"))["character"]
         print("ok")
         return
     if len(sys.argv) != 4:
@@ -97,18 +151,10 @@ def main():
     dossier = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "kitty")
     if not os.path.isdir(dossier):
         return
-    fichier = os.path.join(dossier, "shell-fedora-niri.conf")
-    neuf = config(*sys.argv[1:])
-    try:
-        with open(fichier, encoding="utf-8") as f:
-            if f.read() == neuf:
-                return
-    except OSError:
-        pass
-    with open(fichier + ".tmp", "w", encoding="utf-8") as f:
-        f.write(neuf)
-    os.replace(fichier + ".tmp", fichier)
-    subprocess.run(["pkill", "-USR1", "-u", str(os.getuid()), "-x", "kitty"])
+    accent, _, panneau = sys.argv[1:]
+    ecrire(os.path.join(dossier, "starship.toml"), invite(accent, panneau))
+    if ecrire(os.path.join(dossier, "shell-fedora-niri.conf"), config(*sys.argv[1:])):
+        subprocess.run(["pkill", "-USR1", "-u", str(os.getuid()), "-x", "kitty"])
 
 
 if __name__ == "__main__":

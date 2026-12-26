@@ -282,6 +282,7 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
   (teinte Papirus la plus proche ; copie perso de Papirus dans `~/.local/share/icons`, sans sudo).
 - **Kitty** : fond des panneaux sombres du shell, opaque, dans les trois thèmes ; curseur et sélection à l'accent, onglets en pilules,
   16 couleurs adoucies fixes. `outils/kitty.py`, lancé par `Theme.qml`, écrit `~/.config/kitty/shell-fedora-niri.conf`, inclus en dernier par `kitty.conf` ; police, marges et opacité restent dans `kitty.conf`.
+  Il écrit aussi l'invite **starship** (`~/.config/kitty/starship.toml`, désigné par `STARSHIP_CONFIG` dans `~/.bashrc.d/starship.sh`) : dossier en pilule, git, durée, ❯ dessous ; aucune partie vide.
 - La bordure de la fenêtre active prend l'accent (`hyprctl eval`, dans `services/Hypr.qml`).
 
 ## Code

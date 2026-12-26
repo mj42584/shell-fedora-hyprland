@@ -205,7 +205,7 @@ Singleton {
         interval: 2000
         onTriggered: Quickshell.execDetached(["python3", Quickshell.shellPath("outils/dossiers-accent.py"), root.accent.toString()])
     }
-    // Kitty : fond des panneaux (toujours sombre), accent et onglets en pilules (outils/kitty.py), dans les fenêtres déjà ouvertes aussi
+    // Kitty : fond des panneaux (toujours sombre), accent et onglets en pilules, invite starship (outils/kitty.py), dans les fenêtres déjà ouvertes aussi
     readonly property var kitty: [accent, surAccent, fondPanneau(false)].map(String)
     readonly property string signatureKitty: kitty.join("|")
     onSignatureKittyChanged: kittySync.restart()
