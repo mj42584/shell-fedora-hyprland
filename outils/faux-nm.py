@@ -3,7 +3,7 @@
 
 À lancer sur un bus privé, jamais sur le vrai bus système :
   dbus-run-session -- sh -c 'export DBUS_SYSTEM_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS; outils/faux-nm.py & qs -p .'
-Réseaux : Maison (connu, connecté), Bureau (connu, mot de passe périmé), Voisin (WPA2), Cafe (ouvert), Muet (pas d'adresse IP),
+Réseaux : Maison (connu, connecté), Bureau (connu, mot de passe périmé), Vacances (connu, absent), Voisin (WPA2), Cafe (ouvert), Muet (pas d'adresse IP),
 Entreprise (802.1X). Le bon mot de passe est « bonmotdepasse ». Chaque appel reçu est écrit sur la sortie.
 """
 import os
@@ -91,6 +91,7 @@ class Profil(Objet):
     def Update(self, r):
         dire("Update", self.nom, sorted(r))
         self.psk = r.get("802-11-wireless-security", {}).get("psk", self.psk)
+        self.reglages["connection"] = r["connection"]
         self.Updated()
 
     @dbus.service.method(NM + ".Settings.Connection", in_signature="a{sa{sv}}ua{sv}", out_signature="a{sv}")
@@ -270,7 +271,14 @@ class Gestionnaire(Objet):
 
     @dbus.service.method(NM, out_signature="u")
     def CheckConnectivity(self):
-        return 4
+        dire("CheckConnectivity")
+        return self.props[NM]["Connectivity"]
+
+    # Pour les essais : 2 page de connexion, 3 sans Internet, 4 tout va bien
+    #   dbus-send --print-reply --dest=org.freedesktop.NetworkManager /org/freedesktop/NetworkManager shell.essai.Internet uint32:2
+    @dbus.service.method("shell.essai", in_signature="u")
+    def Internet(self, n):
+        self.mettre(NM, Connectivity=n)
 
     @dbus.service.method(NM, in_signature="ooo", out_signature="o")
     def ActivateConnection(self, c, carte, borne):
@@ -327,6 +335,7 @@ cable = Carte("eth0", 1, Carrier="cable" in sys.argv, Speed=dbus.UInt32(2500), H
 gestionnaire.props[NM]["Devices"] = gestionnaire.props[NM]["AllDevices"] = chemins([wifi, cable])
 ajouter(Profil("Maison", "802-11-wireless", BON, PSK))
 ajouter(Profil("Bureau", "802-11-wireless", "perime123", PSK))
+ajouter(Profil("Vacances", "802-11-wireless", BON, PSK))  # connu, hors de portée
 wifi.automatique()
 if "cable" in sys.argv:
     cable.activer(ajouter(Profil("Filaire", "802-3-ethernet")), None)

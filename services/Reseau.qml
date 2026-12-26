@@ -6,7 +6,7 @@ import Quickshell.Io
 import Quickshell.Networking
 import qs
 
-// Réseau : NetworkManager par le module natif de Quickshell 0.3 (Wi-Fi et Ethernet), et mode avion (rfkill).
+// Réseau : NetworkManager par le module natif de Quickshell 0.3 (Wi-Fi et Ethernet), réseau masqué (outils/wifi-masque.sh) et mode avion (rfkill).
 Singleton {
     id: root
 
@@ -15,18 +15,24 @@ Singleton {
     readonly property var filaires: Networking.devices.values.filter(d => d.type === DeviceType.Wired && d.nmManaged && d.hasLink)
     // Celle qui sert ; câble branché mais connexion coupée : la tuile reste au Wi-Fi
     readonly property var filaire: filaires.find(d => d.connected) ?? filaires.find(d => d.state === ConnectionState.Connecting) ?? null
+    function nomFilaire(d) {
+        return filaires.length > 1 ? "Ethernet (" + d.name + ")" : "Ethernet";
+    }
     function etatFilaire(d) {
         if (!d.connected)
             return etat(d) || "Non connecté";
         const v = d.linkSpeed;
-        return v <= 0 ? "Connecté" : "Connecté · " + (v >= 1000 ? String(v / 1000).replace(".", ",") + " Gb/s" : v + " Mb/s");
+        return manque !== "" ? "Connecté · " + manque : v <= 0 ? "Connecté" : "Connecté · " + (v >= 1000 ? String(v / 1000).replace(".", ",") + " Gb/s" : v + " Mb/s");
     }
 
     // ---- Wi-Fi ----
     // shortcut: une seule carte Wi-Fi, la première ; à revoir pour un PC qui en a deux
     readonly property var carteWifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property bool wifiActive: Networking.wifiEnabled
-    readonly property var visibles: wifiActive ? (carteWifi?.networks.values.filter(r => r.name !== "") ?? []) : []
+    readonly property var tous: carteWifi?.networks.values.filter(r => r.name !== "") ?? []
+    // Quickshell garde aussi les réseaux enregistrés hors de portée, avec un signal nul
+    readonly property var visibles: wifiActive ? tous.filter(r => r.signalStrength > 0 || r.connected || r.stateChanging) : []
+    readonly property var enregistres: tous.filter(r => r.known).sort((a, b) => b.connected - a.connected || a.name.localeCompare(b.name))
     // Le réseau actif, puis les connus, puis par force du signal : par paliers, pour que les lignes ne bougent pas sans cesse
     readonly property var reseaux: visibles.slice().sort((a, b) => b.connected - a.connected || b.stateChanging - a.stateChanging || b.known - a.known
         || palier(b) - palier(a) || a.name.localeCompare(b.name))
@@ -44,7 +50,7 @@ Singleton {
         return r.state === ConnectionState.Connecting ? "Connexion…" : r.state === ConnectionState.Disconnecting ? "Déconnexion…" : r.connected ? "Connecté" : "";
     }
     function etatWifi(r) {
-        return essai === r.name ? "Connexion…" : etat(r) || (echec.ssid === r.name ? echec.texte : "");
+        return essai === r.name ? "Connexion…" : r.connected && !filaire && manque !== "" ? "Connecté · " + manque : etat(r) || (echec.ssid === r.name ? echec.texte : "");
     }
     function protege(r) {
         return r.security !== WifiSecurityType.Open && r.security !== WifiSecurityType.Owe;
@@ -66,7 +72,58 @@ Singleton {
         target: root.carteWifi
         when: root.carteWifi !== null
         property: "scannerEnabled"
-        value: Etat.page === "wifi" || root.ssidDemande !== "" || root.essai !== ""
+        value: Etat.page === "wifi" || Etat.parametres === "reseau" || root.ssidDemande !== "" || root.demandeMasque || root.essai !== ""
+    }
+
+    // Connexion automatique : portée par le profil enregistré, vraie par défaut
+    property int profilsLus: 0
+    function auto(r) {
+        profilsLus;
+        return r.nmSettings.some(p => p.read()?.connection?.autoconnect ?? true);
+    }
+    function basculerAuto(r) {
+        const oui = !auto(r);
+        for (const p of r.nmSettings)
+            p.write({ connection: { autoconnect: oui } });
+    }
+    Instantiator {
+        model: root.enregistres.reduce((l, r) => l.concat(r.nmSettings), [])
+        Connections {
+            required property var modelData
+            target: modelData
+            function onLoaded() {
+                root.profilsLus++;
+            }
+            function onSettingsChanged() {
+                root.profilsLus++;
+            }
+        }
+    }
+
+    // ---- Accès à Internet (vérifié par NetworkManager) ----
+    // Page à remplir avant d'avoir Internet (hôtel, gare)
+    readonly property bool portail: Networking.connectivity === NetworkConnectivity.Portal
+    readonly property string manque: portail ? "page à ouvrir" : Networking.connectivity === NetworkConnectivity.Limited ? "sans Internet" : ""
+    onPortailChanged: if (portail) avisPortail.running = true
+    function ouvrirPortail() {
+        Etat.fermer();
+        // La page d'essai de GNOME, en http : c'est elle que le réseau détourne vers la sienne
+        Compositeur.ouvrirWeb("http://nmcheck.gnome.org/");
+    }
+    Process {
+        id: avisPortail
+        command: ["notify-send", "-a", "Réseau", "-i", "network-wireless", "-A", "default=Ouvrir", "-A", "ouvrir=Ouvrir la page",
+            "Connexion à terminer", "Ce réseau demande de passer par sa page avant de donner accès à Internet."]
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim() !== "" && root.portail) root.ouvrirPortail()
+        }
+    }
+    // NetworkManager ne revérifie que toutes les quelques minutes : la page remplie, il faut le voir tout de suite
+    Timer {
+        interval: 10000
+        running: root.portail
+        repeat: true
+        onTriggered: Networking.checkConnectivity()
     }
 
     // ---- Connexion ----
@@ -84,7 +141,7 @@ Singleton {
     // Réseau protégé : le shell demande le mot de passe (modules/dialogues/MotDePasseWifi.qml), comme GNOME
     property string ssidDemande: ""
     property string erreurWifi: ""
-    readonly property bool connexionEnCours: essai !== ""
+    readonly property bool connexionEnCours: essai !== "" || masque.running
 
     function connecter(r) {
         if (r.connected || r.stateChanging || essai !== "")
@@ -169,11 +226,60 @@ Singleton {
         if (avant)
             avant.connect();
         else
-            r.disconnect();
+            // Par la carte : Quickshell refuse de déconnecter un réseau pas encore connecté
+            r.device.disconnect();
         if (mien && nouveau)
             r.forget();
     }
+    // Réseau masqué : le même dialogue, avec le nom à taper
+    property bool demandeMasque: false
+    function demanderMasque() {
+        erreurWifi = "";
+        demandeMasque = true;
+    }
+    function connecterMasque(ssid, motDePasse) {
+        const r = trouver(ssid) ?? enregistres.find(e => e.name === ssid);
+        erreurWifi = "";
+        if (r) {
+            // Il est dans la liste, ou déjà enregistré : comme un clic dessus
+            demandeMasque = false;
+            connecter(r);
+            if (ssidDemande === ssid && motDePasse !== "")
+                connecterAvecMotDePasse(motDePasse);
+        } else if (motDePasse !== "" && motDePasse.length < 8) {
+            erreurWifi = "Le mot de passe a au moins 8 caractères.";
+        } else {
+            masque.ssid = ssid;
+            masque.motDePasse = motDePasse;
+            masque.running = true;
+        }
+    }
+    Process {
+        id: masque
+        property string ssid
+        property string motDePasse
+        command: ["sh", Quickshell.shellPath("outils/wifi-masque.sh"), ssid]
+        stdinEnabled: true
+        onStarted: {
+            write(motDePasse + "\n");
+            motDePasse = "";
+        }
+        stderr: StdioCollector {
+            id: sortieMasque
+        }
+        onExited: code => {
+            if (code === 0)
+                root.demandeMasque = false;
+            else if (root.demandeMasque)
+                root.erreurWifi = root.texteEchec(/secrets/i.test(sortieMasque.text) ? ConnectionFailReason.NoSecrets
+                    : /could not be found|timeout/i.test(sortieMasque.text) ? ConnectionFailReason.WifiNetworkLost : ConnectionFailReason.Unknown);
+        }
+    }
+
     function annulerDemande() {
+        demandeMasque = false;
+        // Le script retire lui-même son profil
+        masque.running = false;
         const r = trouver(ssidDemande);
         ssidDemande = "";
         erreurWifi = "";

@@ -13,6 +13,7 @@ Source {
         { id: "dock", titre: "Dock", mots: ["epingler"], symbole: "view-app-grid" },
         { id: "lanceur", titre: "Lanceur", mots: ["recherche", "grille"], symbole: "chercher" },
         { id: "notifs", titre: "Notifications", mots: ["bulles"], symbole: "notifications" },
+        { id: "reseau", titre: "Réseau", mots: ["wifi", "ethernet", "internet", "oublier", "masque"], symbole: "wifi" },
         { id: "verrou", titre: "Verrouillage et veille", mots: ["inactivite"], symbole: "cadenas" },
         { id: "connexion", titre: "Écran de connexion", mots: ["session", "photo", "greeter"], symbole: "utilisateur" },
         { id: "raccourcis", titre: "Raccourcis", mots: ["clavier", "touches"], symbole: "input-keyboard" },

@@ -199,33 +199,37 @@ Item {
         elements: p?.elements ?? []
         vide: p?.vide ?? ""
         // Lien masqué tant qu'aucune appli n'est réglée dans config.json (commande vide)
-        parametres: (p?.commandeParametres?.length ?? 0) > 0 ? p.parametres : ""
+        parametres: p?.pageParametres || (p?.commandeParametres?.length ?? 0) > 0 ? p.parametres : ""
         onRetour: root.ouvrirPage("")
         onBasculer: p.basculer()
-        onOuvrirParametres: root.lancer(p.commandeParametres)
+        onOuvrirParametres: p.pageParametres ? Etat.ouvrirParametres(p.pageParametres) : root.lancer(p.commandeParametres)
 
+        // Page de connexion d'un hôtel, sur la connexion qui sert (l'Ethernet passe avant le Wi-Fi)
+        function page(c) {
+            return Reseau.portail && c.connected && (!Reseau.filaire || c === Reseau.filaire) ? [{ nom: "Ouvrir la page", faire: Reseau.ouvrirPortail }] : [];
+        }
         readonly property var sousPages: ({
             wifi: {
                 titre: "Wi-Fi", active: Reseau.wifiActive, basculer: Reseau.basculerWifi,
                 elements: Reseau.filaires.map(d => ({
-                    nom: Reseau.filaires.length > 1 ? "Ethernet (" + d.name + ")" : "Ethernet", icone: "filaire",
+                    nom: Reseau.nomFilaire(d), icone: "filaire",
                     coche: d.connected, etat: Reseau.etatFilaire(d),
                     choisir: d.connected || d.state === ConnectionState.Connecting ? null : () => d.network?.connect(),
-                    actions: d.connected ? [{ nom: "Se déconnecter", faire: () => d.disconnect() }]
+                    deplie: d.connected && Reseau.portail,
+                    actions: d.connected ? page(d).concat([{ nom: "Se déconnecter", faire: () => d.disconnect() }])
                         : d.state === ConnectionState.Connecting ? [{ nom: "Annuler", faire: () => d.disconnect() }] : []
                 })).concat(Reseau.reseaux.map(r => {
                     const enCours = Reseau.essai === r.name || r.state === ConnectionState.Connecting;
                     return {
                         nom: r.name, icone: Reseau.iconeSignal(r), protege: Reseau.protege(r),
-                        coche: r.connected, etat: Reseau.etatWifi(r), deplie: enCours,
+                        coche: r.connected, etat: Reseau.etatWifi(r), deplie: enCours || page(r).length > 0,
                         choisir: r.connected || enCours ? null : () => Reseau.connecter(r),
                         actions: enCours ? [{ nom: "Annuler", faire: () => Reseau.annuler(r) }]
-                            : (r.connected ? [{ nom: "Se déconnecter", faire: () => r.disconnect() }] : [])
-                                .concat(r.known ? [{ nom: "Oublier", faire: () => r.forget() }] : [])
+                            : page(r).concat(r.connected ? [{ nom: "Se déconnecter", faire: () => r.disconnect() }] : [])
                     };
                 })),
                 vide: !Reseau.carteWifi ? "Pas de carte Wi-Fi" : Reseau.wifiActive ? "Recherche des réseaux…" : "Wi-Fi désactivé",
-                parametres: "Paramètres Wi-Fi", commandeParametres: Config.commandeParametresWifi
+                parametres: "Paramètres réseau", pageParametres: "reseau"
             },
             bluetooth: {
                 titre: "Bluetooth", active: Bt.actif, basculer: Bt.basculer,
@@ -267,15 +271,16 @@ Item {
 
     QtObject {
         id: grille
+        readonly property string manque: Reseau.manque.charAt(0).toUpperCase() + Reseau.manque.slice(1)
         readonly property var boutons: [
             // Câble utilisé : la tuile montre l'Ethernet, et son clic ouvre la liste au lieu de couper le Wi-Fi
             Reseau.filaire ? {
                 id: "wifi", icone: Reseau.icone, titre: "Ethernet",
-                sousTitre: Reseau.filaire.connected ? "Connecté" : Reseau.etatFilaire(Reseau.filaire),
+                sousTitre: Reseau.filaire.connected ? (manque || "Connecté") : Reseau.etatFilaire(Reseau.filaire),
                 coche: Reseau.filaire.connected, basculer: () => root.ouvrirPage("wifi"), page: true
             } : {
                 id: "wifi", icone: Reseau.icone, titre: "Wi-Fi",
-                sousTitre: Reseau.enCours || Reseau.connexionEnCours ? "Connexion…" : Reseau.connecte?.name ?? "",
+                sousTitre: Reseau.enCours || Reseau.connexionEnCours ? "Connexion…" : Reseau.connecte ? (manque || Reseau.connecte.name) : "",
                 coche: Reseau.wifiActive, basculer: Reseau.basculerWifi, page: true
             },
             {
