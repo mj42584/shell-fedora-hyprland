@@ -170,7 +170,7 @@ Après un `git pull`, relancer `install.sh` une fois (zenity, entrée du lanceur
 - [ ] Icônes et curseur : choisir un curseur change aussitôt la souris (bureau, applis GTK) ; il est encore là après une reconnexion. Pareil pour la taille.
 - [ ] Icônes et curseur : choisir un autre thème d'icônes change le dock, le lanceur et Fichiers sans rien relancer.
 - [ ] Logiciels par défaut : changer le navigateur, puis `Ctrl+↵` dans le lanceur ouvre le nouveau ; `xdg-settings get default-web-browser` le confirme. Le choix est encore là en rouvrant la page.
-- [ ] Logiciels par défaut : changer le terminal, puis `> htop` dans le lanceur s'ouvre dedans.
+- [ ] Logiciels par défaut : changer le terminal, puis `> htop` dans le lanceur s'ouvre dedans ; `Super+T` aussi, une fois relié (`docs/hyprland.md`).
 - [ ] Raccourcis : « Ouvrir le fichier » ouvre `hyprland.lua`.
 - [ ] Raccourcis : les touches affichées sont celles de `hyprland.lua`. En changer une, « Actualiser » : la page et le raccourci suivent.
 - [ ] Après un redémarrage de la session, tous ces réglages sont gardés.

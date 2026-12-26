@@ -2,10 +2,12 @@
 """Logiciels par défaut, comme la page « Applications par défaut » de GNOME : les mêmes réglages (mimeapps.list, par `gio mime`).
   defauts.py lister            {"actuels": {"web": id}, "applis": {"web": [ids]}, "terminaux": [{"id", "commande"}]}
   defauts.py choisir web ID    l'appli devient celle par défaut pour tous les types de cette sorte qu'elle sait ouvrir
+  defauts.py lancer terminal   ouvre l'appli par défaut de cette sorte, ou le terminal du shell, pour un raccourci de hyprland.lua (sans passer par qs)
 Les ids sont ceux des fichiers .desktop, sans l'extension."""
 import json
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 from fnmatch import fnmatchcase
@@ -68,12 +70,17 @@ def actuel(type_mime):
     return ligne.rpartition(": ")[2].removesuffix(".desktop") if ": " in ligne else ""
 
 
+def executable(entree):
+    """Les mots de Exec, sans %U et les autres ; [] s'il est illisible."""
+    try:
+        return [m for m in shlex.split(entree.get("Exec", "")) if not (len(m) == 2 and m[0] == "%")]
+    except ValueError:
+        return []
+
+
 def commande(entree):
     """La ligne à mettre devant une commande pour la lancer dans ce terminal, ou None."""
-    try:
-        mots = [m for m in shlex.split(entree.get("Exec", "")) if not (len(m) == 2 and m[0] == "%")]
-    except ValueError:
-        return None
+    mots = executable(entree)
     if not mots:
         return None
     avant = entree.get("X-TerminalArgExec", AVANT_COMMANDE.get(os.path.basename(mots[0]), "-e"))
@@ -103,6 +110,26 @@ def choisir(sorte, appli):
             p = gio(t, appli + ".desktop")
             if p.returncode:
                 sys.exit(p.stderr.strip() or f"gio mime {t} a échoué")
+
+
+def terminal():
+    """Celui du shell (config.json), sinon le premier installé ; prêt à recevoir une commande."""
+    try:
+        dossier = os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
+        c = json.loads((Path(dossier) / "shell-fedora-niri/config.json").read_text())["terminal"]
+        if shutil.which(c[0]):
+            return c
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        pass
+    return next((t["commande"] for t in lister()["terminaux"] if shutil.which(t["commande"][0])), [])
+
+
+def a_lancer(sorte):
+    if sorte == "terminal":
+        c = terminal()
+        return c[:-1] if c and c[-1] in ("--", "-e") else c
+    entree = entrees().get(actuel(SORTES[sorte][0]), {})
+    return (terminal() if entree.get("Terminal") == "true" else []) + executable(entree)
 
 
 def test():
@@ -143,6 +170,13 @@ def test():
         appli("systeme/applications/chrome.desktop", web + "\nExec=true --chrome")
         choisir("pdf", "com.chrome")
         assert actuel("application/pdf") == "com.chrome" and lister()["actuels"]["pdf"] == "chrome"
+        config = Path(d) / "config/shell-fedora-niri/config.json"
+        config.parent.mkdir()
+        assert a_lancer("pdf") == ["true", "--chrome"] and a_lancer("agenda") == []
+        appli("systeme/applications/e.desktop", term + "sh")
+        for contenu, attendu in (('{"terminal": ["env", "--"]}', ["env"]), ('{"terminal": ["env"]}', ["env"]), ('{"terminal": ["absent-xyz", "-e"]}', ["sh"]), ("abime", ["sh"])):
+            config.write_text(contenu)
+            assert a_lancer("terminal") == attendu, contenu
         choisir("photos", "kde-images")
         fichier = (Path(d) / "config/mimeapps.list").read_text()
         assert "image/png=kde-images.desktop" in fichier and "video/mp4" not in fichier, fichier
@@ -156,5 +190,8 @@ if __name__ == "__main__":
         print(json.dumps(lister(), ensure_ascii=False))
     elif len(sys.argv) == 4 and sys.argv[1] == "choisir" and sys.argv[2] in SORTES:
         choisir(*sys.argv[2:])
+    elif len(sys.argv) == 3 and sys.argv[1] == "lancer" and sys.argv[2] in (*SORTES, "terminal"):
+        c = a_lancer(sys.argv[2]) or sys.exit("aucune appli par défaut : " + sys.argv[2])
+        os.execvp(c[0], c)
     else:
         sys.exit(__doc__)

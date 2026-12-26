@@ -239,7 +239,8 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
       (`modules/dialogues/PartageWifi.qml`, `outils/wifi-partage.sh`, paquet `qrencode`) ; copié, le mot de passe ne va pas dans l'historique de cliphist.
       Les nouveaux réglages réseau vont ici, pas dans le panneau.
     - **Logiciels par défaut** (`PageDefauts.qml`, `outils/defauts.py`) : navigateur, courriel, agenda, fichiers, photos, musique, vidéos, PDF, texte ; les mêmes réglages que GNOME
-      (`gio mime`, `mimeapps.list`), une appli prend tous les types de sa sorte qu'elle sait ouvrir. Terminal : `terminal` de `config.json`, pas le raccourci de `hyprland.lua`.
+      (`gio mime`, `mimeapps.list`), une appli prend tous les types de sa sorte qu'elle sait ouvrir. Terminal : `terminal` de `config.json`.
+      Un raccourci de `hyprland.lua` suit ces choix en lançant `~/.local/bin/shell-defaut lancer terminal` (ou `web`, `fichiers`…), sans passer par qs : il marche shell planté.
     - **Raccourcis** (`PageRaccourcis.qml`) : les touches sont lues dans `hyprland.lua` et les fichiers qu'il charge (`outils/raccourcis.py`, `hyprctl binds` ne disant pas
       ce que lance un raccourci Lua) ; « Actualiser » fait `hyprctl reload` puis relit. Une action sans raccourci lisible affiche « Introuvable ».
 19. **Sélecteur de tâches** (`Alt+Tab`, comme GNOME ; `modules/alttab/Selecteur.qml`) : panneau centré sur l'écran actif, une case de 112 px par appli (icône 64, anneau accent

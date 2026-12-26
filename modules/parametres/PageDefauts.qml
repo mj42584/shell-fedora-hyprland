@@ -86,7 +86,7 @@ Page {
                 { sorte: "videos", titre: "Vidéos" },
                 { sorte: "pdf", titre: "PDF" },
                 { sorte: "texte", titre: "Texte" },
-                { sorte: "terminal", titre: "Terminal", sousTitre: "Pour ce que le shell y lance ; un raccourci vers un terminal reste dans hyprland.lua" }
+                { sorte: "terminal", titre: "Terminal", sousTitre: "Pour le shell, et les raccourcis de hyprland.lua qui lancent shell-defaut" }
             ]
             LigneListe {
                 id: ligne
