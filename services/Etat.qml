@@ -22,7 +22,7 @@ Singleton {
     property string glyphes: ""
     // "" | "eteindre" | "redemarrer"
     property string extinction: ""
-    // Fenêtre des paramètres, par sa page : "" (fermée) | "fond" | "couleurs" | "icones" | "pastille" | "dock" | "lanceur" | "notifs" | "reseau" | "verrou" | "connexion" | "defauts" | "raccourcis" | "maj"
+    // Fenêtre des paramètres, par sa page : "" (fermée) | "fond" | "couleurs" | "icones" | "pastille" | "dock" | "lanceur" | "notifs" | "reseau" | "verrou" | "connexion" | "langue" | "defauts" | "raccourcis" | "maj"
     property string parametres: ""
     function ouvrirParametres(nom) {
         fermer();

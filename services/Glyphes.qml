@@ -12,8 +12,8 @@ Singleton {
     id: root
 
     // Catégories, dans l'ordre de outils/glyphes.py ; la première est « Récents ». [icône, nom]
-    readonly property var categoriesEmojis: [["🕒", "Récents"], ["😀", "Smileys et émotions"], ["👋", "Personnes et corps"], ["🐻", "Animaux et nature"], ["🍔", "Nourriture et boissons"], ["✈️", "Voyages et lieux"], ["⚽", "Activités"], ["💡", "Objets"], ["🔣", "Symboles"], ["🏳️", "Drapeaux"]]
-    readonly property var categoriesCaracteres: [["↺", "Récents"], ["¶", "Ponctuation"], ["€", "Devises"], ["É", "Latin et accents"], ["Ω", "Grec"], ["→", "Flèches"], ["∑", "Maths"], ["½", "Nombres et fractions"], ["■", "Formes"], ["℃", "Technique"]]
+    readonly property var categoriesEmojis: [["🕒", Langue.tr("Récents")], ["😀", Langue.tr("Smileys et émotions")], ["👋", Langue.tr("Personnes et corps")], ["🐻", Langue.tr("Animaux et nature")], ["🍔", Langue.tr("Nourriture et boissons")], ["✈️", Langue.tr("Voyages et lieux")], ["⚽", Langue.tr("Activités")], ["💡", Langue.tr("Objets")], ["🔣", Langue.tr("Symboles")], ["🏳️", Langue.tr("Drapeaux")]]
+    readonly property var categoriesCaracteres: [["↺", Langue.tr("Récents")], ["¶", Langue.tr("Ponctuation")], ["€", Langue.tr("Devises")], ["É", Langue.tr("Latin et accents")], ["Ω", Langue.tr("Grec")], ["→", Langue.tr("Flèches")], ["∑", Langue.tr("Maths")], ["½", Langue.tr("Nombres et fractions")], ["■", Langue.tr("Formes")], ["℃", Langue.tr("Technique")]]
     // Ton de peau (0 = jaune, puis 5 tons de clair à foncé), montré sur la main du bouton de ton
     readonly property var mainsTons: ["✋", "✋🏻", "✋🏼", "✋🏽", "✋🏾", "✋🏿"]
 
@@ -26,23 +26,30 @@ Singleton {
     readonly property var recentsEmojis: etat.emojis
     readonly property var recentsCaracteres: etat.caracteres
 
+    // Les noms des émojis suivent la langue
+    Connections {
+        target: Langue
+        function onCodeChanged() {
+            root.charge = false;
+        }
+    }
     function charger() {
         if (!charge && !lecture.running)
             lecture.running = true;
     }
     Process {
         id: lecture
-        command: ["python3", Quickshell.shellPath("outils/glyphes.py")]
+        command: ["python3", Quickshell.shellPath("outils/glyphes.py"), "--langue", Langue.code]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
                     const d = JSON.parse(text);
                     root.emojis = d.emojis;
                     root.caracteres = d.caracteres;
-                    root.erreur = d.erreur ?? "";
+                    root.erreur = d.erreur ? Langue.tr("%1 introuvable (sudo dnf install unicode-emoji cldr-emoji-annotation)", d.erreur) : "";
                     root.charge = true;
                 } catch (e) {
-                    root.erreur = "outils/glyphes.py n'a pas répondu (python3 installé ?)";
+                    root.erreur = Langue.tr("outils/glyphes.py n'a pas répondu (python3 installé ?)");
                 }
             }
         }

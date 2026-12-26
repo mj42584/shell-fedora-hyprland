@@ -13,7 +13,7 @@ Singleton {
 
     readonly property string dossier: Quickshell.env("GREETER_THEME") || "/etc/greetd/shell-fedora-niri/theme"
 
-    // profil.json : { accent, surAccent, panneau, fond, avatar, nom, identifiant, session }
+    // profil.json : { accent, surAccent, panneau, fond, avatar, nom, identifiant, session, langue }
     property var profil: null
 
     readonly property bool shellClair: false

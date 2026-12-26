@@ -104,7 +104,7 @@ Item {
             BoutonRond {
                 icone: Audio.icone
                 fond: "transparent"
-                Accessible.name: Audio.muet ? "Rétablir le son" : "Couper le son"
+                Accessible.name: Audio.muet ? Langue.tr("Rétablir le son") : Langue.tr("Couper le son")
                 onClicked: Audio.basculerMuet()
             }
             Curseur {
@@ -112,12 +112,12 @@ Item {
                 width: parent.width - 2 * 36 - 2 * 6
                 value: Audio.muet ? 0 : Audio.volume
                 onMoved: Audio.regler(value)
-                Accessible.name: "Volume"
+                Accessible.name: Langue.tr("Volume")
             }
             BoutonRond {
                 id: boutonSon
                 icone: "droite"
-                Accessible.name: "Sortie son"
+                Accessible.name: Langue.tr("Sortie son")
                 onClicked: root.ouvrirPage("son")
             }
         }
@@ -130,7 +130,7 @@ Item {
             BoutonRond {
                 icone: "micro"
                 fond: "transparent"
-                Accessible.name: Audio.microMuet ? "Réactiver le micro" : "Couper le micro"
+                Accessible.name: Audio.microMuet ? Langue.tr("Réactiver le micro") : Langue.tr("Couper le micro")
                 onClicked: Audio.basculerMicroMuet()
             }
             Curseur {
@@ -138,7 +138,7 @@ Item {
                 width: parent.width - 36 - 6
                 value: Audio.microMuet ? 0 : Audio.volumeMicro
                 onMoved: Audio.reglerMicro(value)
-                Accessible.name: "Micro"
+                Accessible.name: Langue.tr("Micro")
             }
         }
 
@@ -159,7 +159,7 @@ Item {
                 width: parent.width - 36 - 6
                 value: Luminosite.niveau
                 onMoved: Luminosite.regler(value)
-                Accessible.name: "Luminosité"
+                Accessible.name: Langue.tr("Luminosité")
             }
         }
 
@@ -206,7 +206,7 @@ Item {
 
         // Page de connexion d'un hôtel, sur la connexion qui sert (l'Ethernet passe avant le Wi-Fi)
         function page(c) {
-            return Reseau.portail && c.connected && (!Reseau.filaire || c === Reseau.filaire) ? [{ nom: "Ouvrir la page", faire: Reseau.ouvrirPortail }] : [];
+            return Reseau.portail && c.connected && (!Reseau.filaire || c === Reseau.filaire) ? [{ nom: Langue.tr("Ouvrir la page"), faire: Reseau.ouvrirPortail }] : [];
         }
         readonly property var sousPages: ({
             wifi: {
@@ -216,50 +216,50 @@ Item {
                     coche: d.connected, etat: Reseau.etatFilaire(d),
                     choisir: d.connected || d.state === ConnectionState.Connecting ? null : () => d.network?.connect(),
                     deplie: d.connected && Reseau.portail,
-                    actions: d.connected ? page(d).concat([{ nom: "Se déconnecter", faire: () => d.disconnect() }])
-                        : d.state === ConnectionState.Connecting ? [{ nom: "Annuler", faire: () => d.disconnect() }] : []
+                    actions: d.connected ? page(d).concat([{ nom: Langue.tr("Se déconnecter"), faire: () => d.disconnect() }])
+                        : d.state === ConnectionState.Connecting ? [{ nom: Langue.tr("Annuler"), faire: () => d.disconnect() }] : []
                 })).concat(Reseau.reseaux.map(r => {
                     const enCours = Reseau.essai === r.name || r.state === ConnectionState.Connecting;
                     return {
                         nom: r.name, icone: Reseau.iconeSignal(r), protege: Reseau.protege(r),
                         coche: r.connected, etat: Reseau.etatWifi(r), deplie: enCours || page(r).length > 0,
                         choisir: r.connected || enCours ? null : () => Reseau.connecter(r),
-                        actions: enCours ? [{ nom: "Annuler", faire: () => Reseau.annuler(r) }]
-                            : page(r).concat(r.connected ? [{ nom: "Se déconnecter", faire: () => r.disconnect() }] : [])
+                        actions: enCours ? [{ nom: Langue.tr("Annuler"), faire: () => Reseau.annuler(r) }]
+                            : page(r).concat(r.connected ? [{ nom: Langue.tr("Se déconnecter"), faire: () => r.disconnect() }] : [])
                     };
                 })),
-                vide: !Reseau.carteWifi ? "Pas de carte Wi-Fi" : Reseau.wifiActive ? "Recherche des réseaux…" : "Wi-Fi désactivé",
-                parametres: "Paramètres réseau", pageParametres: "reseau"
+                vide: !Reseau.carteWifi ? Langue.tr("Pas de carte Wi-Fi") : Reseau.wifiActive ? Langue.tr("Recherche des réseaux…") : Langue.tr("Wi-Fi désactivé"),
+                parametres: Langue.tr("Paramètres réseau"), pageParametres: "reseau"
             },
             bluetooth: {
                 titre: "Bluetooth", active: Bt.actif, basculer: Bt.basculer,
                 elements: Bt.actif ? Bt.appareils.map(d => ({
                     nom: d.name, icone: (d.icon || "bluetooth-active"),
-                    coche: d.connected, etat: d.connected ? "Connecté" : "",
+                    coche: d.connected, etat: d.connected ? Langue.tr("Connecté") : "",
                     choisir: () => Bt.basculerAppareil(d)
                 })) : [],
-                vide: !Bt.disponible ? "Pas d’adaptateur Bluetooth" : Bt.actif ? "Aucun appareil appairé" : "Bluetooth désactivé",
-                parametres: "Paramètres Bluetooth", commandeParametres: Config.commandeParametresBluetooth
+                vide: !Bt.disponible ? Langue.tr("Pas d’adaptateur Bluetooth") : Bt.actif ? Langue.tr("Aucun appareil appairé") : Langue.tr("Bluetooth désactivé"),
+                parametres: Langue.tr("Paramètres Bluetooth"), commandeParametres: Config.commandeParametresBluetooth
             },
             energie: {
-                titre: "Mode d’alimentation",
+                titre: Langue.tr("Mode d’alimentation"),
                 elements: Energie.profils.map(p => ({
                     nom: p.nom, icone: p.icone, coche: Energie.profil === p.valeur,
                     choisir: () => Energie.choisirProfil(p.valeur)
                 })),
-                parametres: "Paramètres d’alimentation", commandeParametres: Config.commandeParametresEnergie
+                parametres: Langue.tr("Paramètres d’alimentation"), commandeParametres: Config.commandeParametresEnergie
             },
             son: {
-                titre: "Sortie son",
+                titre: Langue.tr("Sortie son"),
                 elements: Audio.sorties.slice().sort((a, b) => (b === Audio.sortie) - (a === Audio.sortie)).map(n => ({
                     nom: Audio.nomNoeud(n), icone: (n.name ?? "").startsWith("bluez") ? "casque" : "haut-parleurs",
                     coche: n === Audio.sortie, choisir: () => Audio.choisirSortie(n)
                 })),
-                vide: "Aucune sortie",
-                parametres: "Paramètres son", commandeParametres: Config.commandeParametresSon
+                vide: Langue.tr("Aucune sortie"),
+                parametres: Langue.tr("Paramètres son"), commandeParametres: Config.commandeParametresSon
             },
             antiveille: {
-                titre: "Anti-veille", active: AntiVeille.actif, basculer: AntiVeille.basculer,
+                titre: Langue.tr("Anti-veille"), active: AntiVeille.actif, basculer: AntiVeille.basculer,
                 elements: AntiVeille.durees.map(d => ({
                     nom: d.nom, icone: "antiveille",
                     coche: AntiVeille.actif && AntiVeille.minutes === d.minutes,
@@ -276,11 +276,11 @@ Item {
             // Câble utilisé : la tuile montre l'Ethernet, et son clic ouvre la liste au lieu de couper le Wi-Fi
             Reseau.filaire ? {
                 id: "wifi", icone: Reseau.icone, titre: "Ethernet",
-                sousTitre: Reseau.filaire.connected ? (manque || "Connecté") : Reseau.etatFilaire(Reseau.filaire),
+                sousTitre: Reseau.filaire.connected ? (manque || Langue.tr("Connecté")) : Reseau.etatFilaire(Reseau.filaire),
                 coche: Reseau.filaire.connected, basculer: () => root.ouvrirPage("wifi"), page: true
             } : {
                 id: "wifi", icone: Reseau.icone, titre: "Wi-Fi",
-                sousTitre: Reseau.enCours || Reseau.connexionEnCours ? "Connexion…" : Reseau.connecte ? (manque || Reseau.connecte.name) : "",
+                sousTitre: Reseau.enCours || Reseau.connexionEnCours ? Langue.tr("Connexion…") : Reseau.connecte ? (manque || Reseau.connecte.name) : "",
                 coche: Reseau.wifiActive, basculer: Reseau.basculerWifi, page: true
             },
             {
@@ -289,28 +289,28 @@ Item {
                 coche: Bt.actif, basculer: Bt.basculer, page: true
             },
             {
-                id: "energie", icone: Energie.profilActuel.icone, titre: "Énergie",
+                id: "energie", icone: Energie.profilActuel.icone, titre: Langue.tr("Énergie"),
                 sousTitre: Energie.profilActuel.court,
                 coche: Energie.profil !== PowerProfile.Balanced, basculer: () => root.ouvrirPage("energie"), page: true
             },
             {
-                id: "nuit", icone: "nuit", titre: "Éclairage nocturne",
+                id: "nuit", icone: "nuit", titre: Langue.tr("Éclairage nocturne"),
                 coche: Nuit.actif, basculer: Nuit.basculer
             },
             {
-                id: "sombre", icone: "sombre", titre: "Style sombre",
+                id: "sombre", icone: "sombre", titre: Langue.tr("Style sombre"),
                 coche: Theme.styleSombre, basculer: Theme.basculerStyleSombre
             },
             {
-                id: "deranger", icone: "deranger", titre: "Ne pas déranger",
+                id: "deranger", icone: "deranger", titre: Langue.tr("Ne pas déranger"),
                 coche: Notifs.nePasDeranger, basculer: Notifs.basculerNePasDeranger
             },
             {
-                id: "avion", icone: "avion", titre: "Mode avion",
+                id: "avion", icone: "avion", titre: Langue.tr("Mode avion"),
                 coche: Reseau.avion, basculer: Reseau.basculerAvion
             },
             {
-                id: "antiveille", icone: "antiveille", titre: "Anti-veille",
+                id: "antiveille", icone: "antiveille", titre: Langue.tr("Anti-veille"),
                 sousTitre: AntiVeille.sousTitre,
                 coche: AntiVeille.actif, basculer: AntiVeille.basculer, page: true
             }

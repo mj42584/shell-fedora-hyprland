@@ -37,10 +37,7 @@ Column {
             anchors.left: parent.left
             anchors.leftMargin: 4
             anchors.verticalCenter: parent.verticalCenter
-            text: {
-                const s = root.mois.toLocaleDateString(Horloge.fr, "MMMM yyyy");
-                return s.charAt(0).toUpperCase() + s.slice(1);
-            }
+            text: Langue.dateTitre(root.mois, Langue.tr("MMMM yyyy"))
             font.pixelSize: Theme.taille.libelle
             font.weight: Theme.poidsFort
         }
@@ -52,7 +49,7 @@ Column {
                 fond: "transparent"
                 icone: "pan-start"
                 tailleIcone: 14
-                Accessible.name: "Mois précédent"
+                Accessible.name: Langue.tr("Mois précédent")
                 onClicked: root.decaler(-1)
             }
             BoutonRond {
@@ -61,7 +58,7 @@ Column {
                 fond: "transparent"
                 icone: "droite"
                 tailleIcone: 14
-                Accessible.name: "Mois suivant"
+                Accessible.name: Langue.tr("Mois suivant")
                 onClicked: root.decaler(1)
             }
         }
@@ -70,13 +67,13 @@ Column {
     Grid {
         columns: 7
         Repeater {
-            model: ["L", "M", "M", "J", "V", "S", "D"]
+            model: [1, 2, 3, 4, 5, 6, 0]
             Texte {
-                required property string modelData
+                required property int modelData
                 width: root.largeurCase
                 height: 24
                 horizontalAlignment: Text.AlignHCenter
-                text: modelData
+                text: Langue.locale.standaloneDayName(modelData, Locale.NarrowFormat)
                 font.pixelSize: Theme.taille.secondaire
                 font.weight: Theme.poidsFort
                 color: Theme.texteSecondaire

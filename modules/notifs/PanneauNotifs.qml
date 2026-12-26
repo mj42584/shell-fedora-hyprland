@@ -33,7 +33,7 @@ Item {
                 anchors.left: parent.left
                 anchors.leftMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Notifications"
+                text: Langue.tr("Notifications")
                 font.pixelSize: Theme.taille.libelle
                 font.weight: Theme.poidsFort
             }
@@ -46,7 +46,7 @@ Item {
                 visible: Notifs.liste.some(n => !Notifs.critique(n))
                 onClicked: Notifs.toutEffacer()
                 contentItem: Texte {
-                    text: "Tout effacer"
+                    text: Langue.tr("Tout effacer")
                     font.pixelSize: Theme.taille.secondaire
                     font.weight: Theme.poidsFort
                 }
@@ -99,7 +99,7 @@ Item {
                 anchors.fill: parent
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                text: "Rien de nouveau"
+                text: Langue.tr("Rien de nouveau")
                 color: Theme.texteDiscret
             }
         }

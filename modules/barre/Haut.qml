@@ -297,7 +297,7 @@ PanelWindow {
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
-                Accessible.name: Horloge.heure + ". Notifications et réglages"
+                Accessible.name: Langue.tr("%1. Notifications et réglages", Horloge.heure)
                 // La page d'ouverture dépend de la situation (Etat.pageAuto : urgence, nouvelles, lecture, 30 s)
                 onClicked: mouse => fenetre.cliquer(mouse.button, Etat.pageAuto())
                 Fondu on opacity {}

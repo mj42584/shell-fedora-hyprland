@@ -2,14 +2,15 @@
 """Émojis et caractères pour le panneau Presse-papiers / Émojis / Caractères du shell.
 
 Écrit sur la sortie standard un JSON lu une fois par services/Glyphes.qml :
-  {"emojis": [{"e", "n", "m", "g", "t"?}], "caracteres": [{"c", "n", "m", "g"}], "erreur"?}
-e/c : le glyphe ; n : son nom (français pour les émojis) ; m : texte de recherche (minuscules, sans accents) ;
+  {"emojis": [{"e", "n", "m", "g", "t"?}], "caracteres": [{"c", "n", "m", "g"}], "erreur"?}   (erreur : le fichier introuvable)
+e/c : le glyphe ; n : son nom (dans la langue du shell pour les émojis) ; m : texte de recherche (minuscules, sans accents) ;
 g : indice de la catégorie (voir Glyphes.qml) ; t : les 5 tons de peau, quand l'émoji en a.
 
 Sources (paquets Fedora) : unicode-emoji (liste et groupes), cldr-emoji-annotation (noms et mots-clés
-en français) ; les caractères viennent de la base Unicode de Python (noms en anglais).
-Usage : glyphes.py [dossier-unicode]   (par défaut /usr/share/unicode)
+dans la langue du shell) ; les caractères viennent de la base Unicode de Python (noms en anglais).
+Usage : glyphes.py [dossier-unicode] [--langue fr]   (par défaut /usr/share/unicode)
 """
+import argparse
 import json
 import re
 import sys
@@ -17,7 +18,11 @@ import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-BASE = Path(sys.argv[1] if len(sys.argv) > 1 else "/usr/share/unicode")
+options = argparse.ArgumentParser()
+options.add_argument("dossier", nargs="?", default="/usr/share/unicode")
+options.add_argument("--langue", default="fr")
+options = options.parse_args()
+BASE = Path(options.dossier)
 
 # Groupes de emoji-test.txt, dans l'ordre des catégories du shell (« Component » est écarté)
 GROUPES = ["Smileys & Emotion", "People & Body", "Animals & Nature", "Food & Drink", "Travel & Places",
@@ -50,10 +55,12 @@ def sans_fe0f(s):
 
 
 def annotations():
-    """{glyphe sans FE0F: (nom, mots-clés)} depuis le CLDR français (de base, puis dérivées : tons, drapeaux…)."""
+    """{glyphe sans FE0F: (nom, mots-clés)} depuis le CLDR (de base, puis dérivées : tons, drapeaux…)."""
     noms, mots = {}, {}
     for dossier in ("annotations", "annotationsDerived"):
-        fichier = BASE / "cldr/common" / dossier / "fr.xml"
+        fichier = BASE / "cldr/common" / dossier / f"{options.langue}.xml"
+        if not fichier.exists():
+            fichier = fichier.with_name(options.langue.split("_")[0] + ".xml")
         if not fichier.exists():
             continue
         for a in ET.parse(fichier).iter("annotation"):
@@ -68,8 +75,8 @@ def annotations():
 def emojis():
     fichier = BASE / "emoji/emoji-test.txt"
     if not fichier.exists():
-        return [], f"{fichier} introuvable (sudo dnf install unicode-emoji cldr-emoji-annotation)"
-    fr = annotations()
+        return [], str(fichier)
+    noms = annotations()
     liste, par_cle, groupe = [], {}, -1
     ligne_re = re.compile(r"^([0-9A-F ]+?)\s*; fully-qualified\s*# (\S+) E[\d.]+ (.+)$")
     for ligne in fichier.read_text(encoding="utf-8").splitlines():
@@ -90,7 +97,7 @@ def emojis():
                 if base is not None:
                     base.setdefault("t", [None] * 5)[tons.pop() - 0x1F3FB] = e
             continue
-        nom, mots = fr.get(sans_fe0f(e), ("", ""))
+        nom, mots = noms.get(sans_fe0f(e), ("", ""))
         entree = {"e": e, "n": nom or anglais, "m": simple(f"{nom} {mots} {anglais}"), "g": groupe}
         liste.append(entree)
         par_cle[sans_fe0f(e)] = entree

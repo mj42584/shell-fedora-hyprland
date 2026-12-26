@@ -59,7 +59,7 @@ Scope {
                             fillMode: Image.PreserveAspectFit
                             mipmap: true
                             Accessible.role: Accessible.Graphic
-                            Accessible.name: "QR code du réseau " + Reseau.partageNom
+                            Accessible.name: Langue.tr("QR code du réseau %1", Reseau.partageNom)
                         }
                     }
                     Texte {
@@ -79,13 +79,13 @@ Scope {
                         BoutonDialogue {
                             visible: parent.deux
                             width: (colonne.largeur - Theme.espace.m) / 2
-                            texte: Reseau.partageCopie ? "Copié" : "Copier"
-                            Accessible.name: "Copier le mot de passe"
+                            texte: Reseau.partageCopie ? Langue.tr("Copié") : Langue.tr("Copier")
+                            Accessible.name: Langue.tr("Copier le mot de passe")
                             onClicked: Reseau.copierMotDePasse()
                         }
                         BoutonDialogue {
                             width: parent.deux ? (colonne.largeur - Theme.espace.m) / 2 : colonne.largeur
-                            texte: "Fermer"
+                            texte: Langue.tr("Fermer")
                             principal: true
                             onClicked: Reseau.partageOuvert = false
                         }

@@ -224,7 +224,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     rangée par Hyprland (pas flottante) ; sous 820 px de large, les rubriques se réduisent à leurs icônes
     (⚙ de la pastille ouverte, « Paramètres du shell » dans le lanceur, `ipc call parametres ouvrir`), rubriques à gauche (`Etat.parametres` = la rubrique affichée).
     Une page par rubrique (`PageXxx.qml`), faite de `Groupe` et de lignes (`LigneBascule`, `LigneSegments`, `LigneReglette`, `LigneListe`) qui prennent
-    le nom du réglage dans `Config` (`cle`). Son icône d'appli : celle des Paramètres de GNOME (`org.gnome.Settings`), dans le thème choisi. `ipc call parametres page <rubrique>` : fond, couleurs, icones, pastille, dock, lanceur, notifs, reseau, verrou, connexion, defauts, raccourcis, maj.
+    le nom du réglage dans `Config` (`cle`). Son icône d'appli : celle des Paramètres de GNOME (`org.gnome.Settings`), dans le thème choisi. `ipc call parametres page <rubrique>` : fond, couleurs, icones, pastille, dock, lanceur, notifs, reseau, verrou, connexion, langue, defauts, raccourcis, maj.
     - **Fond d'écran** (`PageFond.qml`) : aperçu, « Choisir une image… » (zenity), grille des images du dossier (un clic l'applique, sans quitter la page),
       « Dossier des images ». Aucun réglage de couleur ici.
     - **Couleurs** (`PageCouleurs.qml`) : les trois thèmes, puis accent et panneaux au choix : « Fond d'écran » (`couleursAuto`, matugen),
@@ -241,6 +241,8 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     - **Logiciels par défaut** (`PageDefauts.qml`, `outils/defauts.py`) : navigateur, courriel, agenda, fichiers, photos, musique, vidéos, PDF, texte ; les mêmes réglages que GNOME
       (`gio mime`, `mimeapps.list`), une appli prend tous les types de sa sorte qu'elle sait ouvrir. Terminal : `terminal` de `config.json`.
       Un raccourci de `hyprland.lua` suit ces choix en lançant `~/.local/bin/shell-defaut lancer terminal` (ou `web`, `fichiers`…), sans passer par qs : il marche shell planté.
+    - **Langue** (`PageLangue.qml`) : celle du système par défaut, ou une des traductions (`langue` dans `config.json`) ; changée tout de suite, sans relancer.
+      Les dates, le calendrier, les noms des émojis et l'écran de connexion suivent. Seule l'interface du shell change : les applis gardent la langue du système.
     - **Raccourcis** (`PageRaccourcis.qml`) : les touches sont lues dans `hyprland.lua` et les fichiers qu'il charge (`outils/raccourcis.py`, `hyprctl binds` ne disant pas
       ce que lance un raccourci Lua) ; « Actualiser » fait `hyprctl reload` puis relit. Une action sans raccourci lisible affiche « Introuvable ».
 19. **Sélecteur de tâches** (`Alt+Tab`, comme GNOME ; `modules/alttab/Selecteur.qml`) : panneau centré sur l'écran actif, une case de 112 px par appli (icône 64, anneau accent
@@ -287,6 +289,13 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
   16 couleurs adoucies fixes. `outils/kitty.py`, lancé par `Theme.qml`, écrit `~/.config/kitty/shell-fedora-niri.conf`, inclus en dernier par `kitty.conf` ; police, marges et opacité restent dans `kitty.conf`.
   Il écrit aussi l'invite **starship** (`~/.config/kitty/starship.toml`, désigné par `STARSHIP_CONFIG` dans `~/.bashrc.d/starship.sh`) : une seule ligne, dossier, git, ❯ (rouge après une erreur) ; ni pilule ni ligne vide.
 - La bordure de la fenêtre active prend l'accent (`hyprctl eval`, dans `services/Hypr.qml`).
+
+## Langues
+- Les textes sont écrits **en français dans le code** et passent tous par `Langue.tr("…")` (`Langue.qml`), avec `%1`, `%2` pour les valeurs : jamais de morceaux de phrase collés avec `+`.
+  Dates : `Langue.date(d, Langue.tr("d MMMM"))`. `outils/maj.py` a son `tr()` (langue reçue par `SHELL_LANGUE`) ; `capture.sh` et `enregistrer.sh` reçoivent leurs textes en variables `T_…`.
+- Une langue = un fichier `traductions/<code>.json` (texte français → traduit) ; marche à suivre dans `traductions/LISEZMOI.md`. Un texte vide s'affiche en anglais.
+- **Après avoir ajouté ou changé un texte** : `python3 outils/traduire.py en`, puis remplir l'anglais dans `traductions/en.json` (`traduire.py --test`, lancé par GitHub, le réclame).
+- Pas traduits : les commandes dans un terminal, `install.sh`, les commentaires.
 
 ## Code
 - Installation : `install.sh` (paquets, matugen, Papirus, `require`, lancement et raccourcis dans `hyprland.lua`). Checklist de test sur le PC : `docs/tests.md`. Tests des outils (`--test`) : `.github/workflows/tests.yml`.

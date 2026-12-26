@@ -25,7 +25,7 @@ Item {
 
     readonly property real hauteurEntete: 40
     readonly property var ids: Media.actif ? ["notifs", "centre", "lecture"] : ["notifs", "centre"]
-    readonly property var noms: ({ notifs: "Notifications", centre: "Réglages", lecture: "Lecture" })
+    readonly property var noms: ({ notifs: Langue.tr("Notifications"), centre: Langue.tr("Réglages"), lecture: Langue.tr("Lecture") })
     // Page affichée : suit Etat.panneau, mais garde la dernière pendant la fermeture (sinon on voit glisser vers Notifications)
     property string affichee: "centre"
     Connections {
@@ -206,7 +206,7 @@ Item {
                 width: 10
                 height: choisi ? 22 : 10
                 Accessible.role: Accessible.PageTab
-                Accessible.name: "Page " + (index + 1) + " : " + root.noms[modelData]
+                Accessible.name: Langue.tr("Page %1 : %2", index + 1, root.noms[modelData])
                 Rectangle {
                     anchors.centerIn: parent
                     width: 6
@@ -240,7 +240,7 @@ Item {
             leftPadding: Theme.espace.m
             rightPadding: Theme.espace.m
             fond: Theme.bouton
-            Accessible.name: "Batterie " + Energie.pourcent + " %, mode d’alimentation"
+            Accessible.name: Langue.tr("Batterie %1 %, mode d’alimentation", Energie.pourcent)
             onClicked: {
                 Etat.panneau = "centre";
                 Etat.page = "energie";
@@ -254,7 +254,7 @@ Item {
                 }
                 Texte {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Energie.pourcent + " %"
+                    text: Langue.tr("%1 %", Energie.pourcent)
                     font.weight: Theme.poidsFort
                 }
             }
@@ -268,7 +268,7 @@ Item {
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             cursorShape: Qt.PointingHandCursor
             Accessible.role: Accessible.Button
-            Accessible.name: Horloge.dateLongue + ", " + Horloge.heure + (Config.clic ? ". Refermer" : "")
+            Accessible.name: Horloge.dateLongue + ", " + Horloge.heure + (Config.clic ? ". " + Langue.tr("Refermer") : "")
             onClicked: mouse => root.cliquerHeure(mouse.button)
             Row {
                 id: ligneHeure
@@ -300,7 +300,7 @@ Item {
                 implicitWidth: 32
                 implicitHeight: 32
                 icone: "parametres"
-                Accessible.name: "Paramètres du shell"
+                Accessible.name: Langue.tr("Paramètres du shell")
                 onClicked: Etat.ouvrirParametres("fond")
             }
             BoutonRond {
@@ -308,7 +308,7 @@ Item {
                 implicitHeight: 32
                 icone: "eteindre"
                 fond: menu.ouvert ? Theme.zoneOuverte : Theme.bouton
-                Accessible.name: "Éteindre, redémarrer, verrouiller…"
+                Accessible.name: Langue.tr("Éteindre, redémarrer, verrouiller…")
                 onClicked: menu.ouvert = !menu.ouvert
             }
         }
@@ -346,11 +346,11 @@ Item {
             width: parent.width - 12
             Repeater {
                 model: [
-                    { nom: "Verrouiller", icone: "verrou", choisir: () => Etat.verrouiller() },
-                    { nom: "Mettre en veille", icone: "veille", choisir: () => { Etat.fermer(); Quickshell.execDetached(["systemctl", "suspend"]); } },
-                    { nom: "Redémarrer…", icone: "redemarrer", choisir: () => { Etat.fermer(); Etat.extinction = "redemarrer"; } },
-                    { nom: "Éteindre…", icone: "eteindre", choisir: () => { Etat.fermer(); Etat.extinction = "eteindre"; } },
-                    { nom: "Se déconnecter…", icone: "deconnecter", choisir: () => { Etat.fermer(); Etat.extinction = "deconnecter"; } }
+                    { nom: Langue.tr("Verrouiller"), icone: "verrou", choisir: () => Etat.verrouiller() },
+                    { nom: Langue.tr("Mettre en veille"), icone: "veille", choisir: () => { Etat.fermer(); Quickshell.execDetached(["systemctl", "suspend"]); } },
+                    { nom: Langue.tr("Redémarrer…"), icone: "redemarrer", choisir: () => { Etat.fermer(); Etat.extinction = "redemarrer"; } },
+                    { nom: Langue.tr("Éteindre…"), icone: "eteindre", choisir: () => { Etat.fermer(); Etat.extinction = "eteindre"; } },
+                    { nom: Langue.tr("Se déconnecter…"), icone: "deconnecter", choisir: () => { Etat.fermer(); Etat.extinction = "deconnecter"; } }
                 ]
                 LigneMenu {
                     required property var modelData

@@ -16,30 +16,30 @@ Page {
         }
     }
     Groupe {
-        titre: "Plein écran"
+        titre: Langue.tr("Plein écran")
         LigneBascule {
             premiere: true
             cle: "pleinEcran"
-            titre: "Plein écran permanent"
-            sousTitre: "La pastille reste cachée, les fenêtres prennent tout l’écran. Aussi par Super+Z."
+            titre: Langue.tr("Plein écran permanent")
+            sousTitre: Langue.tr("La pastille reste cachée, les fenêtres prennent tout l’écran. Aussi par Super+Z.")
         }
         LigneSegments {
             cle: "bordHaut"
-            titre: "La faire revenir"
-            choix: [{ id: true, nom: "Bord du haut" }, { id: false, nom: "Clavier seulement" }]
+            titre: Langue.tr("La faire revenir")
+            choix: [{ id: true, nom: Langue.tr("Bord du haut") }, { id: false, nom: Langue.tr("Clavier seulement") }]
         }
     }
     Groupe {
-        titre: "Ouverture"
+        titre: Langue.tr("Ouverture")
         LigneBascule {
             premiere: true
             cle: "survol"
-            titre: "Ouvrir au survol"
+            titre: Langue.tr("Ouvrir au survol")
         }
         LigneReglette {
             visible: Config.survol
             cle: "delaiSurvol"
-            titre: "Délai du survol"
+            titre: Langue.tr("Délai du survol")
             min: 100
             max: 1000
             pas: 50
@@ -47,13 +47,13 @@ Page {
         }
         LigneBascule {
             cle: "clic"
-            titre: "Ouvrir et fermer au clic gauche"
+            titre: Langue.tr("Ouvrir et fermer au clic gauche")
         }
         LigneListe {
             cle: "pageOuverture"
-            titre: "Première page affichée"
-            sousTitre: "Automatique : ce qui est nouveau d’abord"
-            choix: [{ id: "auto", nom: "Automatique" }, { id: "notifs", nom: "Notifications" }, { id: "centre", nom: "Réglages" }, { id: "derniere", nom: "Dernière page vue" }]
+            titre: Langue.tr("Première page affichée")
+            sousTitre: Langue.tr("Automatique : ce qui est nouveau d’abord")
+            choix: [{ id: "auto", nom: Langue.tr("Automatique") }, { id: "notifs", nom: Langue.tr("Notifications") }, { id: "centre", nom: Langue.tr("Réglages") }, { id: "derniere", nom: Langue.tr("Dernière page vue") }]
         }
     }
 }

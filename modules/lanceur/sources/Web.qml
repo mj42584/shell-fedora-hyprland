@@ -5,8 +5,8 @@ import qs.services
 Source {
     id: root
     cle: "chercherWeb"
-    nom: "Recherche web"
-    description: "Rien n’est envoyé avant ↵ ou Ctrl+↵"
+    nom: Langue.tr("Recherche web")
+    description: Langue.tr("Rien n’est envoyé avant ↵ ou Ctrl+↵")
     // id : l'adresse, où la requête s'ajoute à la fin (`moteurWeb` de config.json, une autre est possible)
     readonly property var moteurs: [
         { id: "https://www.google.com/search?q=", nom: "Google" },
@@ -14,7 +14,7 @@ Source {
         { id: "https://www.bing.com/search?q=", nom: "Bing" },
         { id: "https://www.startpage.com/do/search?q=", nom: "Startpage" }
     ]
-    readonly property string moteur: moteurs.find(m => m.id === Config.moteurWeb)?.nom ?? "le web"
-    resultats: texte === "" ? [] : [{ titre: "Chercher « " + texte + " » sur " + moteur, symbole: "web-browser", role: "Chercher",
+    readonly property string moteur: moteurs.find(m => m.id === Config.moteurWeb)?.nom ?? Langue.tr("le web")
+    resultats: texte === "" ? [] : [{ titre: Langue.tr("Chercher « %1 » sur %2", texte, moteur), symbole: "web-browser", role: Langue.tr("Chercher"),
         action: () => Compositeur.ouvrirWeb(Config.moteurWeb + encodeURIComponent(texte)) }]
 }

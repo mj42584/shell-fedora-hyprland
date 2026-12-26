@@ -1,8 +1,8 @@
 #!/bin/sh
-# Recopie l'apparence du shell pour le greeter : accent, fond des panneaux, fond d'écran, photo du compte, curseur.
+# Recopie l'apparence du shell pour le greeter : accent, fond des panneaux, fond d'écran, photo du compte, curseur, langue.
 # Appelé par Theme.qml à chaque changement ; ne fait rien tant que le greeter n'est pas installé
 # (dossier /etc/greetd/shell-fedora-niri/theme absent ou pas à nous).
-#   greeter-sync.sh ACCENT SUR_ACCENT PANNEAU FOND [SESSION [CURSEUR TAILLE]]
+#   greeter-sync.sh ACCENT SUR_ACCENT PANNEAU FOND [SESSION [CURSEUR TAILLE [LANGUE]]]
 # Sans argument : valeurs lues dans ~/.config/shell-fedora-niri (installation, essai).
 # shortcut: sans argument, une palette prête ou des panneaux personnalisés ne sont pas lus ; le shell les recopie à son démarrage.
 set -eu
@@ -10,13 +10,16 @@ dossier="${GREETER_THEME:-/etc/greetd/shell-fedora-niri/theme}"
 [ -d "$dossier" ] && [ -w "$dossier" ] || exit 0
 
 if [ $# -ge 4 ]; then
-    accent="$1"; surAccent="$2"; panneau="$3"; source="$4"; session="${5:-}"; curseur="${6:-}"; taille="${7:-24}"
+    accent="$1"; surAccent="$2"; panneau="$3"; source="$4"; session="${5:-}"; curseur="${6:-}"; taille="${7:-24}"; langue="${8:-fr}"
 else
     conf="${XDG_CONFIG_HOME:-$HOME/.config}/shell-fedora-niri"
     lire() { python3 -c "import json,sys
 try: print(eval(sys.argv[2], {'c': json.load(open(sys.argv[1]))}) or '')
 except Exception: print('')" "$1" "$2"; }
     session="$(lire "$conf/config.json" "c['connexionSession']")"
+    langue="$(lire "$conf/config.json" "c['langue']")"
+    [ -n "$langue" ] || langue="${LANG%%.*}"
+    case $langue in ""|C|POSIX) langue=fr ;; esac
     couleurs="$conf/couleurs.json"
     [ "$(lire "$conf/config.json" "not c.get('couleursAuto', True)")" != True ] || couleurs=""
     [ "$(lire "$conf/config.json" "not c.get('connexionSuit', True)")" != True ] || { conf=""; couleurs=""; }
@@ -78,6 +81,16 @@ else
     chmod -R u+w,a+rX "$dossier/icons"
 fi
 
+# Textes dans la langue du shell ; en français, il n'y a rien à traduire
+traduction="$(cd "$(dirname "$0")/.." && pwd)/traductions"
+[ -f "$traduction/$langue.json" ] || langue="${langue%%_*}"
+[ "$langue" = fr ] || [ -f "$traduction/$langue.json" ] || langue=en
+if [ "$langue" = fr ]; then
+    rm -f "$dossier/traduction.json"
+else
+    cp -f "$traduction/$langue.json" "$dossier/traduction.json.tmp" && chmod 644 "$dossier/traduction.json.tmp" && mv -f "$dossier/traduction.json.tmp" "$dossier/traduction.json"
+fi
+
 nom="$(getent passwd "$USER" | cut -d: -f5 | cut -d, -f1)"
 [ -n "$nom" ] || nom="$USER"
 nom="$(printf %s "$nom" | sed 's/[\\"]/\\&/g')"
@@ -91,7 +104,8 @@ cat > "$dossier/profil.json.tmp" <<FIN
     "avatar": "$avatar",
     "identifiant": "$USER",
     "nom": "$nom",
-    "session": "$session"
+    "session": "$session",
+    "langue": "$langue"
 }
 FIN
 mv -f "$dossier/profil.json.tmp" "$dossier/profil.json"

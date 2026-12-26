@@ -23,6 +23,12 @@ Singleton {
 
     readonly property string programme: Quickshell.shellPath("outils/maj.py")
 
+    // maj.py écrit lui-même une partie des textes de la page : il lui faut la langue
+    readonly property var environnement: ({ SHELL_LANGUE: Langue.code })
+    function lancer(args) {
+        Quickshell.execDetached({ command: [programme].concat(args), environment: environnement });
+    }
+
     function ouvrir() {
         Etat.ouvrirParametres("maj");
     }
@@ -30,15 +36,15 @@ Singleton {
         verificateur.running = true;
     }
     function installer(ids, forcer) {
-        Quickshell.execDetached([programme, "installer"].concat(forcer ? ["--forcer"] : [], ids));
+        lancer(["installer"].concat(forcer ? ["--forcer"] : [], ids));
     }
     function revenir(id) {
-        Quickshell.execDetached([programme, "retour"].concat(id ? [String(id)] : []));
+        lancer(["retour"].concat(id ? [String(id)] : []));
     }
     // Referme le résultat (« Terminé »)
     function terminer() {
         if (course?.fini)
-            Quickshell.execDetached([programme, "fermer"]);
+            lancer(["fermer"]);
     }
     function bloquer(oui) {
         bloqueur.command = [programme, oui ? "bloquer" : "debloquer"];
@@ -46,12 +52,13 @@ Singleton {
     }
     // hyprpm demande le mot de passe et compile : dans un terminal
     function recompilerVue() {
-        Quickshell.execDetached(Config.terminal.concat(["sh", "-c", "hyprpm update && hyprpm reload && hyprctl reload; echo; echo 'Entrée pour fermer'; read _"]));
+        Quickshell.execDetached(Config.terminal.concat(["sh", "-c", "hyprpm update && hyprpm reload && hyprctl reload; echo; echo \"$1\"; read _", "sh", Langue.tr("Entrée pour fermer")]));
     }
 
     Process {
         id: verificateur
         command: [root.programme, "verifier"]
+        environment: root.environnement
         onExited: if (root.alerteDue) {
             root.alerteDue = false;
             alerte.restart();
@@ -59,6 +66,7 @@ Singleton {
     }
     Process {
         id: bloqueur
+        environment: root.environnement
     }
 
     FileView {
@@ -122,8 +130,8 @@ Singleton {
             const n = root.dispo.filter(b => root.etat.nouvelles?.includes(b.id) && (!testees || b.avis === "teste"));
             if (Config.majAlerte === "jamais" || n.length === 0 || Etat.parametres === "maj")
                 return;
-            notification.command = ["notify-send", "-a", "Mises à jour", "-i", "system-software-update", "-A", "default=Voir", "-A", "voir=Voir",
-                n.length > 1 ? n.length + " mises à jour pour ton shell" : "Une mise à jour pour ton shell", root.resume(n)];
+            notification.command = ["notify-send", "-a", Langue.tr("Mises à jour"), "-i", "system-software-update", "-A", "default=" + Langue.tr("Voir"), "-A", "voir=" + Langue.tr("Voir"),
+                n.length > 1 ? Langue.tr("%1 mises à jour pour ton shell", n.length) : Langue.tr("Une mise à jour pour ton shell"), root.resume(n)];
             notification.running = true;
         }
     }
@@ -137,7 +145,7 @@ Singleton {
     function resume(liste) {
         const nb = avis => liste.filter(b => b.avis === avis).length;
         const t = nb("teste"), i = nb("inconnu"), c = nb("casse");
-        return [t && t + (t > 1 ? " testées" : " testée"), i && i + " à essayer", c && c + " à attendre"].filter(x => x).join(", ");
+        return [t && (t > 1 ? Langue.tr("%1 testées", t) : Langue.tr("1 testée")), i && Langue.tr("%1 à essayer", i), c && Langue.tr("%1 à attendre", c)].filter(x => x).join(", ");
     }
 
     IpcHandler {

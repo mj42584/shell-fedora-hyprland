@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.UPower
+import qs
 
 // Batterie (UPower) et mode d'alimentation (power-profiles-daemon).
 Singleton {
@@ -25,9 +26,9 @@ Singleton {
         PowerProfiles.profile = p;
     }
     readonly property var profils: [
-        { valeur: PowerProfile.Performance, nom: "Performance", court: "Performance", icone: "power-profile-performance" },
-        { valeur: PowerProfile.Balanced, nom: "Équilibré", court: "Équilibré", icone: "power-profile-balanced" },
-        { valeur: PowerProfile.PowerSaver, nom: "Économie d’énergie", court: "Économie", icone: "power-profile-power-saver" }
+        { valeur: PowerProfile.Performance, nom: Langue.tr("Performance"), court: Langue.tr("Performance"), icone: "power-profile-performance" },
+        { valeur: PowerProfile.Balanced, nom: Langue.tr("Équilibré"), court: Langue.tr("Équilibré"), icone: "power-profile-balanced" },
+        { valeur: PowerProfile.PowerSaver, nom: Langue.tr("Économie d’énergie"), court: Langue.tr("Économie"), icone: "power-profile-power-saver" }
     ].filter(p => p.valeur !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
     readonly property var profilActuel: profils.find(p => p.valeur === profil) ?? profils.find(p => p.valeur === PowerProfile.Balanced)
 }

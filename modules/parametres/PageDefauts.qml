@@ -60,7 +60,7 @@ Page {
             }
         }
         onExited: code => {
-            page.erreur = code ? "Le choix n’a pas pu être enregistré" : "";
+            page.erreur = code ? Langue.tr("Le choix n’a pas pu être enregistré") : "";
             const a = page.attente;
             page.attente = null;
             if (a)
@@ -71,22 +71,22 @@ Page {
     Texte {
         width: parent.width
         wrapMode: Text.Wrap
-        text: page.erreur || "L’appli qui s’ouvre pour un lien ou un fichier, dans le shell comme dans les autres applis."
+        text: page.erreur || Langue.tr("L’appli qui s’ouvre pour un lien ou un fichier, dans le shell comme dans les autres applis.")
         color: page.erreur ? Theme.erreur : Theme.texteSecondaire
     }
     Groupe {
         Repeater {
             model: [
-                { sorte: "web", titre: "Navigateur web" },
-                { sorte: "courriel", titre: "Courriel" },
-                { sorte: "agenda", titre: "Agenda" },
-                { sorte: "fichiers", titre: "Fichiers", sousTitre: "Pour ouvrir un dossier" },
-                { sorte: "photos", titre: "Photos" },
-                { sorte: "musique", titre: "Musique" },
-                { sorte: "videos", titre: "Vidéos" },
+                { sorte: "web", titre: Langue.tr("Navigateur web") },
+                { sorte: "courriel", titre: Langue.tr("Courriel") },
+                { sorte: "agenda", titre: Langue.tr("Agenda") },
+                { sorte: "fichiers", titre: Langue.tr("Fichiers"), sousTitre: Langue.tr("Pour ouvrir un dossier") },
+                { sorte: "photos", titre: Langue.tr("Photos") },
+                { sorte: "musique", titre: Langue.tr("Musique") },
+                { sorte: "videos", titre: Langue.tr("Vidéos") },
                 { sorte: "pdf", titre: "PDF" },
-                { sorte: "texte", titre: "Texte" },
-                { sorte: "terminal", titre: "Terminal", sousTitre: "Pour le shell, et les raccourcis de hyprland.lua qui lancent shell-defaut" }
+                { sorte: "texte", titre: Langue.tr("Texte") },
+                { sorte: "terminal", titre: Langue.tr("Terminal"), sousTitre: Langue.tr("Pour le shell, et les raccourcis de hyprland.lua qui lancent shell-defaut") }
             ]
             LigneListe {
                 id: ligne
@@ -98,7 +98,7 @@ Page {
                 titre: modelData.titre
                 sousTitre: modelData.sousTitre ?? ""
                 choix: (page.applis?.[modelData.sorte] ?? []).map(id => ({ id: id, nom: page.nomDe(id) })).sort((a, b) => a.nom.localeCompare(b.nom))
-                valeur: appli || (!page.applis ? "" : choix.length ? "Choisir…" : "Aucune appli")
+                valeur: appli || (!page.applis ? "" : choix.length ? Langue.tr("Choisir…") : Langue.tr("Aucune appli"))
                 onChoisi: id => page.choisir(modelData.sorte, id)
                 gauche: IconImage {
                     implicitSize: 32
