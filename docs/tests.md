@@ -155,7 +155,7 @@ Après un `git pull`, relancer `install.sh` une fois (commande `shell-maj`, entr
 
 ## 10. Paramètres du shell
 Après un `git pull`, relancer `install.sh` une fois (zenity, entrée du lanceur), puis fermer et rouvrir la session.
-- [ ] La roue dentée de la pastille ouverte, à gauche de ⏻, ferme la pastille et ouvre une fenêtre flottante au centre ; pareil avec « Paramètres du shell » dans le lanceur.
+- [ ] La roue dentée de la pastille ouverte, à gauche de ⏻, ferme la pastille et ouvre la fenêtre des paramètres, rangée avec les autres (pas flottante) ; colonne étroite (moins de 820 px) : les rubriques n'ont plus que leurs icônes ; pareil avec « Paramètres du shell » dans le lanceur.
 - [ ] Un clic sur une image change le fond et les couleurs du shell ; la coche suit.
 - [ ] « Choisir une image… » ouvre le sélecteur de fichiers ; une image hors du dossier devient le fond et apparaît en tête de la grille.
 - [ ] « Changer… » : la grille montre les images du nouveau dossier, le lanceur (« wallpaper ») aussi.

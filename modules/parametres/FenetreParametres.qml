@@ -34,6 +34,8 @@ FloatingWindow {
         { id: "raccourcis", nom: "Raccourcis", icone: "input-keyboard", page: pageRaccourcis },
         { id: "maj", nom: "Mises à jour", icone: "software-update-available", page: pageMaj }
     ]
+    // Colonne étroite de Hyprland : les rubriques se réduisent à leurs icônes
+    readonly property bool etroite: width < minimumSize.width
     readonly property var rubrique: rubriques.find(r => r.id === Etat.parametres) ?? rubriques[0]
 
     FocusScope {
@@ -43,10 +45,11 @@ FloatingWindow {
 
         Rectangle {
             id: menu
-            width: 224
+            width: fenetre.etroite ? 56 : 224
             height: parent.height
             color: Theme.inactif
             Texte {
+                visible: !fenetre.etroite
                 x: 20
                 height: 52
                 text: "Paramètres du shell"
@@ -81,6 +84,7 @@ FloatingWindow {
                                 couleur: rubrique.choisie ? Theme.surAccent : Theme.texte
                             }
                             Texte {
+                                visible: !fenetre.etroite
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: rubrique.modelData.nom
                                 font.weight: rubrique.choisie ? Theme.poidsFort : Theme.poidsNormal
