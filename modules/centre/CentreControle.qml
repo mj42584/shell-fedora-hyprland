@@ -199,10 +199,10 @@ Item {
         elements: p?.elements ?? []
         vide: p?.vide ?? ""
         // Lien masqué tant qu'aucune appli n'est réglée dans config.json (commande vide)
-        parametres: (p?.commandeParametres?.length ?? 0) > 0 ? p.parametres : ""
+        parametres: p?.pageParametres || (p?.commandeParametres?.length ?? 0) > 0 ? p.parametres : ""
         onRetour: root.ouvrirPage("")
         onBasculer: p.basculer()
-        onOuvrirParametres: root.lancer(p.commandeParametres)
+        onOuvrirParametres: p.pageParametres ? Etat.ouvrirParametres(p.pageParametres) : root.lancer(p.commandeParametres)
 
         // Page de connexion d'un hôtel, sur la connexion qui sert (l'Ethernet passe avant le Wi-Fi)
         function page(c) {
@@ -212,7 +212,7 @@ Item {
             wifi: {
                 titre: "Wi-Fi", active: Reseau.wifiActive, basculer: Reseau.basculerWifi,
                 elements: Reseau.filaires.map(d => ({
-                    nom: Reseau.filaires.length > 1 ? "Ethernet (" + d.name + ")" : "Ethernet", icone: "filaire",
+                    nom: Reseau.nomFilaire(d), icone: "filaire",
                     coche: d.connected, etat: Reseau.etatFilaire(d),
                     choisir: d.connected || d.state === ConnectionState.Connecting ? null : () => d.network?.connect(),
                     deplie: d.connected && Reseau.portail,
@@ -226,12 +226,10 @@ Item {
                         choisir: r.connected || enCours ? null : () => Reseau.connecter(r),
                         actions: enCours ? [{ nom: "Annuler", faire: () => Reseau.annuler(r) }]
                             : page(r).concat(r.connected ? [{ nom: "Se déconnecter", faire: () => r.disconnect() }] : [])
-                                .concat(r.known ? [{ nom: "Oublier", faire: () => r.forget() },
-                                    { nom: "Connexion auto", coche: Reseau.auto(r), faire: () => Reseau.basculerAuto(r) }] : [])
                     };
-                })).concat(Reseau.wifiActive && Reseau.carteWifi ? [{ nom: "Réseau masqué…", icone: "chercher", choisir: Reseau.demanderMasque }] : []),
-                vide: Reseau.carteWifi ? "Wi-Fi désactivé" : "Pas de carte Wi-Fi",
-                parametres: "Paramètres Wi-Fi", commandeParametres: Config.commandeParametresWifi
+                })),
+                vide: !Reseau.carteWifi ? "Pas de carte Wi-Fi" : Reseau.wifiActive ? "Recherche des réseaux…" : "Wi-Fi désactivé",
+                parametres: "Paramètres réseau", pageParametres: "reseau"
             },
             bluetooth: {
                 titre: "Bluetooth", active: Bt.actif, basculer: Bt.basculer,

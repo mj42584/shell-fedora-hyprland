@@ -15,6 +15,9 @@ Singleton {
     readonly property var filaires: Networking.devices.values.filter(d => d.type === DeviceType.Wired && d.nmManaged && d.hasLink)
     // Celle qui sert ; câble branché mais connexion coupée : la tuile reste au Wi-Fi
     readonly property var filaire: filaires.find(d => d.connected) ?? filaires.find(d => d.state === ConnectionState.Connecting) ?? null
+    function nomFilaire(d) {
+        return filaires.length > 1 ? "Ethernet (" + d.name + ")" : "Ethernet";
+    }
     function etatFilaire(d) {
         if (!d.connected)
             return etat(d) || "Non connecté";
@@ -26,7 +29,10 @@ Singleton {
     // shortcut: une seule carte Wi-Fi, la première ; à revoir pour un PC qui en a deux
     readonly property var carteWifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property bool wifiActive: Networking.wifiEnabled
-    readonly property var visibles: wifiActive ? (carteWifi?.networks.values.filter(r => r.name !== "") ?? []) : []
+    readonly property var tous: carteWifi?.networks.values.filter(r => r.name !== "") ?? []
+    // Quickshell garde aussi les réseaux enregistrés hors de portée, avec un signal nul
+    readonly property var visibles: wifiActive ? tous.filter(r => r.signalStrength > 0 || r.connected || r.stateChanging) : []
+    readonly property var enregistres: tous.filter(r => r.known).sort((a, b) => b.connected - a.connected || a.name.localeCompare(b.name))
     // Le réseau actif, puis les connus, puis par force du signal : par paliers, pour que les lignes ne bougent pas sans cesse
     readonly property var reseaux: visibles.slice().sort((a, b) => b.connected - a.connected || b.stateChanging - a.stateChanging || b.known - a.known
         || palier(b) - palier(a) || a.name.localeCompare(b.name))
@@ -66,7 +72,7 @@ Singleton {
         target: root.carteWifi
         when: root.carteWifi !== null
         property: "scannerEnabled"
-        value: Etat.page === "wifi" || root.ssidDemande !== "" || root.demandeMasque || root.essai !== ""
+        value: Etat.page === "wifi" || Etat.parametres === "reseau" || root.ssidDemande !== "" || root.demandeMasque || root.essai !== ""
     }
 
     // Connexion automatique : portée par le profil enregistré, vraie par défaut
@@ -81,7 +87,7 @@ Singleton {
             p.write({ connection: { autoconnect: oui } });
     }
     Instantiator {
-        model: root.visibles.reduce((l, r) => l.concat(r.nmSettings), [])
+        model: root.enregistres.reduce((l, r) => l.concat(r.nmSettings), [])
         Connections {
             required property var modelData
             target: modelData
@@ -232,10 +238,10 @@ Singleton {
         demandeMasque = true;
     }
     function connecterMasque(ssid, motDePasse) {
-        const r = trouver(ssid);
+        const r = trouver(ssid) ?? enregistres.find(e => e.name === ssid);
         erreurWifi = "";
         if (r) {
-            // Il est dans la liste : comme un clic dessus
+            // Il est dans la liste, ou déjà enregistré : comme un clic dessus
             demandeMasque = false;
             connecter(r);
             if (ssidDemande === ssid && motDePasse !== "")

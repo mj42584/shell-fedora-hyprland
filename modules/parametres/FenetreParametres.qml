@@ -11,7 +11,7 @@ FloatingWindow {
     title: "Paramètres du shell"
     implicitWidth: 980
     implicitHeight: 700
-    minimumSize: Qt.size(820, 480)
+    minimumSize: Qt.size(820, 560)
     color: Theme.panneau
     onClosed: fermer()
 
@@ -28,6 +28,7 @@ FloatingWindow {
         { id: "dock", nom: "Dock", icone: "view-app-grid", page: pageDock },
         { id: "lanceur", nom: "Lanceur", icone: "chercher", page: pageLanceur },
         { id: "notifs", nom: "Notifications", icone: "notifications", page: pageNotifs },
+        { id: "reseau", nom: "Réseau", icone: "wifi", page: pageReseau },
         { id: "verrou", nom: "Verrouillage et veille", icone: "cadenas", page: pageVerrou },
         { id: "connexion", nom: "Écran de connexion", icone: "utilisateur", page: pageConnexion },
         { id: "raccourcis", nom: "Raccourcis", icone: "input-keyboard", page: pageRaccourcis },
@@ -158,6 +159,10 @@ FloatingWindow {
     Component {
         id: pageNotifs
         PageNotifs {}
+    }
+    Component {
+        id: pageReseau
+        PageReseau {}
     }
     Component {
         id: pageVerrou

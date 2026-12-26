@@ -98,12 +98,12 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
      **Anti-veille** (comme Caffeine : ni verrouillage, ni écran éteint, ni veille automatiques ; sous-titre = temps restant ; sa flèche ouvre les durées :
      jusqu'à désactivation, 30 min, 1 h, 2 h ; choisir une durée la coche et reste sur la sous-page ; non enregistré).
    - **Wi-Fi et Ethernet** (service `Reseau`) : la liste cherche les réseaux tant qu'elle est ouverte ; le réseau actif d'abord, puis les connus, puis par signal.
-     Sous le nom : Connexion…, Connecté ou la raison de l'échec. Chevron à droite : Se déconnecter, Oublier ; pendant une connexion, Annuler revient au réseau d'avant.
+     Sous le nom : Connexion…, Connecté ou la raison de l'échec. Chevron à droite du réseau actif : Se déconnecter ; pendant une connexion, Annuler revient au réseau d'avant.
      Mot de passe demandé avant de se connecter (la connexion en cours n'est pas coupée) ; refusé, le dialogue reste avec le texte sélectionné.
-     « Connexion auto » (accent = oui) : le réseau se rejoint seul ou non (`autoconnect` du profil). En fin de liste, « Réseau masqué… » : même dialogue avec le nom à taper (`outils/wifi-masque.sh`).
+     La liste reste courte : le reste est dans la page « Réseau » des paramètres (« Paramètres réseau » en pied).
      « Connecté · sans Internet » ou « page à ouvrir » (hôtel, gare : notification et bouton « Ouvrir la page »), aussi en sous-titre de la tuile ;
      il faut le paquet `NetworkManager-config-connectivity-fedora`, sinon NetworkManager ne vérifie rien.
-     Un réseau nouveau qui échoue ou qu'on annule n'est pas gardé. Wi-Fi d'entreprise : « Paramètres Wi-Fi ».
+     Un réseau nouveau qui échoue ou qu'on annule n'est pas gardé. Wi-Fi d'entreprise : ouvre `commandeParametresWifi`.
      Câble branché : ligne « Ethernet » en tête (vitesse du lien) ; câble utilisé : la tuile s'appelle Ethernet et son clic ouvre la liste.
      Essai sans toucher à la vraie connexion : `outils/faux-nm.py`.
    - **Sous-pages (écart assumé avec GNOME, façon Windows 11)** : la flèche de Wi-Fi, Bluetooth, Énergie, Anti-veille, Sortie son
@@ -223,7 +223,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
 18. **Paramètres du shell** (planche « Paramètres du shell » de la nouvelle maquette ; `modules/parametres/FenetreParametres.qml`) : une fenêtre flottante
     (⚙ de la pastille ouverte, « Paramètres du shell » dans le lanceur, `ipc call parametres ouvrir`), rubriques à gauche (`Etat.parametres` = la rubrique affichée).
     Une page par rubrique (`PageXxx.qml`), faite de `Groupe` et de lignes (`LigneBascule`, `LigneSegments`, `LigneReglette`, `LigneListe`) qui prennent
-    le nom du réglage dans `Config` (`cle`). Son icône d'appli : celle des Paramètres de GNOME (`org.gnome.Settings`), dans le thème choisi. `ipc call parametres page <rubrique>` : fond, couleurs, icones, pastille, dock, lanceur, notifs, verrou, connexion, raccourcis, maj.
+    le nom du réglage dans `Config` (`cle`). Son icône d'appli : celle des Paramètres de GNOME (`org.gnome.Settings`), dans le thème choisi. `ipc call parametres page <rubrique>` : fond, couleurs, icones, pastille, dock, lanceur, notifs, reseau, verrou, connexion, raccourcis, maj.
     - **Fond d'écran** (`PageFond.qml`) : aperçu, « Choisir une image… » (zenity), grille des images du dossier (un clic l'applique, sans quitter la page),
       « Dossier des images ». Aucun réglage de couleur ici.
     - **Couleurs** (`PageCouleurs.qml`) : les trois thèmes, puis accent et panneaux au choix : « Fond d'écran » (`couleursAuto`, matugen),
@@ -232,6 +232,9 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     - **Icônes et curseur** (`PageIcones.qml`) : les thèmes installés, chacun avec son aperçu (`outils/apparence.py` : fichiers d'icônes, Xcursor converti en PNG).
       Icônes des applis (`icones`, service `Icones`, sans relancer le shell ; aussi `gsettings`) ; curseur et taille 24 / 32 / 48 (`curseur`, `curseurTaille`,
       par `hyprctl setcursor`, `XCURSOR_*` et `gsettings`, dans `services/Hypr.qml`). Rien choisi = Papirus-Dark, et le curseur de Hyprland n'est pas touché.
+    - **Réseau** (`PageReseau.qml`) : interrupteur Wi-Fi, Ethernet, réseaux enregistrés (même hors de portée) avec « Connexion auto » (`autoconnect` du profil) et Oublier,
+      « Réseau masqué » (le dialogue du mot de passe, avec le nom à taper ; `outils/wifi-masque.sh`), « Réglages avancés » (`commandeParametresWifi`).
+      Les nouveaux réglages réseau vont ici, pas dans le panneau.
     - **Raccourcis** (`PageRaccourcis.qml`) : les touches sont lues dans `hyprland.lua` et les fichiers qu'il charge (`outils/raccourcis.py`, `hyprctl binds` ne disant pas
       ce que lance un raccourci Lua) ; « Actualiser » fait `hyprctl reload` puis relit. Une action sans raccourci lisible affiche « Introuvable ».
 19. **Sélecteur de tâches** (`Alt+Tab`, comme GNOME ; `modules/alttab/Selecteur.qml`) : panneau centré sur l'écran actif, une case de 112 px par appli (icône 64, anneau accent

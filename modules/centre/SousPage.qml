@@ -11,8 +11,7 @@ Item {
     property string titre
     property bool aInterrupteur: false
     property bool active: false
-    // [{ nom, icone, etat, protege, coche, choisir: function, actions: [{ nom, faire: function, coche }], deplie }]
-    // Une action avec coche (vrai ou faux) est un réglage : accent quand il est actif, et les actions restent montrées.
+    // [{ nom, icone, etat, protege, coche, choisir: function, actions: [{ nom, faire: function }], deplie }]
     // actions : boutons sous la ligne, montrés par un chevron (ou d'office avec deplie) ; sans choisir, un clic sur la ligne les montre aussi
     property var elements: []
     property string vide: ""
@@ -113,8 +112,7 @@ Item {
                     onClicked: element.basculer()
                 }
             }
-            Flow {
-                width: parent.width
+            Row {
                 visible: element.deplie
                 topPadding: Theme.espace.xs
                 bottomPadding: Theme.espace.s
@@ -127,18 +125,13 @@ Item {
                         implicitHeight: 32
                         leftPadding: Theme.espace.m
                         rightPadding: Theme.espace.m
-                        readonly property bool reglage: modelData.coche !== undefined
-                        fond: modelData.coche ? Theme.accent : Theme.bouton
-                        Accessible.checkable: reglage
-                        Accessible.checked: modelData.coche ?? false
+                        fond: Theme.bouton
                         contentItem: Texte {
                             text: modelData.nom
-                            color: modelData.coche ? Theme.surAccent : Theme.texte
                             verticalAlignment: Text.AlignVCenter
                         }
                         onClicked: {
-                            if (!reglage)
-                                root.ouverte = "";
+                            root.ouverte = "";
                             modelData.faire();
                         }
                     }
