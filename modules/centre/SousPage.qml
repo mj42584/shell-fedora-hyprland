@@ -11,10 +11,16 @@ Item {
     property string titre
     property bool aInterrupteur: false
     property bool active: false
-    // [{ nom, icone, etat, protege, coche, choisir: function }]
+    // [{ nom, icone, etat, protege, coche, choisir: function, actions: [{ nom, faire: function }], deplie }]
+    // actions : boutons sous la ligne, montrés par un chevron (ou d'office avec deplie) ; sans choisir, un clic sur la ligne les montre aussi
     property var elements: []
     property string vide: ""
     property string parametres: ""
+
+    // Ligne dont les actions sont montrées, par son nom
+    property string ouverte: ""
+    onVisibleChanged: ouverte = ""
+    onTitreChanged: ouverte = ""
 
     signal retour
     signal basculer
@@ -69,17 +75,68 @@ Item {
         clip: true
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
-        model: root.elements
+        // Par le nombre de lignes : un tableau neuf recréerait tout et remonterait la liste à chaque changement (signal Wi-Fi)
+        model: root.elements.length
         T.ScrollBar.vertical: BarreDefilement {}
-        delegate: LigneMenu {
-            required property var modelData
+        delegate: Column {
+            id: element
+            required property int index
+            readonly property var e: root.elements[index] ?? ({})
+            readonly property var actions: e.actions ?? []
+            readonly property bool deplie: actions.length > 0 && (e.deplie || root.ouverte === e.nom)
             width: haut.width
-            texte: modelData.nom
-            icone: modelData.icone ?? ""
-            etat: modelData.etat ?? ""
-            protege: modelData.protege ?? false
-            coche: modelData.coche ?? false
-            onClicked: modelData.choisir()
+            function basculer() {
+                root.ouverte = root.ouverte === e.nom ? "" : e.nom;
+            }
+            LigneMenu {
+                width: parent.width
+                texte: element.e.nom ?? ""
+                icone: element.e.icone ?? ""
+                etat: element.e.etat ?? ""
+                protege: element.e.protege ?? false
+                coche: element.e.coche ?? false
+                rightPadding: chevron.visible ? 44 : 12
+                onClicked: element.e.choisir ? element.e.choisir() : element.basculer()
+                BoutonRond {
+                    id: chevron
+                    visible: element.actions.length > 0 && !element.e.deplie
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitWidth: 32
+                    implicitHeight: 32
+                    fond: "transparent"
+                    icone: "bas"
+                    rotation: element.deplie ? 180 : 0
+                    Accessible.name: "Actions pour " + element.e.nom
+                    onClicked: element.basculer()
+                }
+            }
+            Row {
+                visible: element.deplie
+                topPadding: Theme.espace.xs
+                bottomPadding: Theme.espace.s
+                leftPadding: 12
+                spacing: Theme.espace.s
+                Repeater {
+                    model: element.deplie ? element.actions : []
+                    Bouton {
+                        required property var modelData
+                        implicitHeight: 32
+                        leftPadding: Theme.espace.m
+                        rightPadding: Theme.espace.m
+                        fond: Theme.bouton
+                        contentItem: Texte {
+                            text: modelData.nom
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        onClicked: {
+                            root.ouverte = "";
+                            modelData.faire();
+                        }
+                    }
+                }
+            }
         }
 
         Texte {

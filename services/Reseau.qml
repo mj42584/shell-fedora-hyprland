@@ -3,157 +3,254 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Networking
 import qs
 
-// Réseau (NetworkManager via nmcli) et mode avion (rfkill).
-// Quickshell 0.2 n'a pas encore de module réseau : on lit nmcli et on suit `nmcli monitor`.
+// Réseau : NetworkManager par le module natif de Quickshell 0.3 (Wi-Fi et Ethernet), et mode avion (rfkill).
 Singleton {
     id: root
 
-    property bool wifiActive: false
-    property bool filaire: false
-    // [{ ssid, signal, securise, actif }] trié par signal
-    property var reseaux: []
-    readonly property var connecte: reseaux.find(r => r.actif) ?? null
-    readonly property string icone: filaire && !connecte ? "network-wired" : !wifiActive ? "network-wireless-offline" : !connecte ? "network-wireless-signal-none" : iconeSignal(connecte.signal)
-    function iconeSignal(signal) {
-        return "network-wireless-signal-" + (signal >= 75 ? "excellent" : signal >= 50 ? "good" : signal >= 25 ? "ok" : "weak");
+    // ---- Ethernet ----
+    // Seulement les cartes dont le câble est branché
+    readonly property var filaires: Networking.devices.values.filter(d => d.type === DeviceType.Wired && d.nmManaged && d.hasLink)
+    // Celle qui sert ; câble branché mais connexion coupée : la tuile reste au Wi-Fi
+    readonly property var filaire: filaires.find(d => d.connected) ?? filaires.find(d => d.state === ConnectionState.Connecting) ?? null
+    function etatFilaire(d) {
+        if (!d.connected)
+            return etat(d) || "Non connecté";
+        const v = d.linkSpeed;
+        return v <= 0 ? "Connecté" : "Connecté · " + (v >= 1000 ? String(v / 1000).replace(".", ",") + " Gb/s" : v + " Mb/s");
     }
 
-    property bool avion: false
+    // ---- Wi-Fi ----
+    // shortcut: une seule carte Wi-Fi, la première ; à revoir pour un PC qui en a deux
+    readonly property var carteWifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
+    readonly property bool wifiActive: Networking.wifiEnabled
+    readonly property var visibles: wifiActive ? (carteWifi?.networks.values.filter(r => r.name !== "") ?? []) : []
+    // Le réseau actif, puis les connus, puis par force du signal : par paliers, pour que les lignes ne bougent pas sans cesse
+    readonly property var reseaux: visibles.slice().sort((a, b) => b.connected - a.connected || b.stateChanging - a.stateChanging || b.known - a.known
+        || palier(b) - palier(a) || a.name.localeCompare(b.name))
+    readonly property var connecte: visibles.find(r => r.connected) ?? null
+    readonly property var enCours: visibles.find(r => r.state === ConnectionState.Connecting) ?? null
+    readonly property string icone: filaire ? "filaire" : !wifiActive ? "network-wireless-offline" : !connecte ? "network-wireless-signal-none" : iconeSignal(connecte)
+
+    function palier(r) {
+        return Math.min(3, Math.floor(r.signalStrength * 4));
+    }
+    function iconeSignal(r) {
+        return "network-wireless-signal-" + ["weak", "ok", "good", "excellent"][palier(r)];
+    }
+    function etat(r) {
+        return r.state === ConnectionState.Connecting ? "Connexion…" : r.state === ConnectionState.Disconnecting ? "Déconnexion…" : r.connected ? "Connecté" : "";
+    }
+    function etatWifi(r) {
+        return essai === r.name ? "Connexion…" : etat(r) || (echec.ssid === r.name ? echec.texte : "");
+    }
+    function protege(r) {
+        return r.security !== WifiSecurityType.Open && r.security !== WifiSecurityType.Owe;
+    }
+    // Protégé par un simple mot de passe (le reste, comme le Wi-Fi d'entreprise, se règle dans les paramètres réseau)
+    function parMotDePasse(r) {
+        return [WifiSecurityType.WpaPsk, WifiSecurityType.Wpa2Psk, WifiSecurityType.Sae].includes(r.security);
+    }
+    function trouver(ssid) {
+        return visibles.find(r => r.name === ssid) ?? null;
+    }
 
     function basculerWifi() {
-        lancer(["nmcli", "radio", "wifi", wifiActive ? "off" : "on"]);
-    }
-    // Un essai raté laisse un profil, qui empêcherait de redemander le mot de passe : on le retire, sauf s'il existait déjà
-    // (il a peut-être ses réglages). $1 : réseau ; $2 : --ask ou rien.
-    readonly property string essai: 'nmcli connection show id "$1" </dev/null >/dev/null 2>&1; connu=$?; nmcli $2 device wifi connect "$1"; code=$?; '
-        + '[ $code -eq 0 ] || [ $connu -eq 0 ] || nmcli connection delete id "$1" </dev/null >/dev/null 2>&1; exit $code'
-    function connecter(ssid) {
-        lancer(["sh", "-c", essai, "sh", ssid], ssid);
+        Networking.wifiEnabled = !Networking.wifiEnabled;
     }
 
-    // Réseau protégé inconnu : le shell demande le mot de passe (modules/dialogues/MotDePasseWifi.qml), comme GNOME
+    // Recherche des réseaux tant que la liste est affichée. Pendant un essai aussi : sans elle, Quickshell oublie les réseaux inconnus.
+    Binding {
+        target: root.carteWifi
+        when: root.carteWifi !== null
+        property: "scannerEnabled"
+        value: Etat.page === "wifi" || root.ssidDemande !== "" || root.essai !== ""
+    }
+
+    // ---- Connexion ----
+    // Réseau que l'on essaie de rejoindre, à la demande de l'utilisateur ("" : aucun)
+    property string essai: ""
+    readonly property Network cible: essai !== "" ? trouver(essai) : null
+    // Son profil n'existait pas avant l'essai : on le retire si l'essai échoue
+    property bool nouveau: false
+    property bool commence: false
+    // Réseau quitté pour cet essai, à reprendre si l'on annule
+    property string precedent: ""
+    // Dernier échec, affiché sur la ligne du réseau
+    property var echec: ({ ssid: "", texte: "" })
+
+    // Réseau protégé : le shell demande le mot de passe (modules/dialogues/MotDePasseWifi.qml), comme GNOME
     property string ssidDemande: ""
     property string erreurWifi: ""
-    readonly property bool connexionEnCours: connexion.running
+    readonly property bool connexionEnCours: essai !== ""
+
+    function connecter(r) {
+        if (r.connected || r.stateChanging || essai !== "")
+            return;
+        echec = { ssid: "", texte: "" };
+        nouveau = !r.known;
+        if (r.known || !protege(r)) {
+            essayer(r, "");
+        } else if (parMotDePasse(r)) {
+            // Demandé d'abord : un essai sans mot de passe couperait la connexion en cours pour rien
+            demander(r.name, "");
+        } else if (Config.commandeParametresWifi.length > 0) {
+            Etat.fermer();
+            Quickshell.execDetached(Config.commandeParametresWifi);
+        }
+    }
+    function demander(ssid, erreur) {
+        erreurWifi = erreur;
+        ssidDemande = ssid;
+    }
     function connecterAvecMotDePasse(motDePasse) {
+        const r = trouver(ssidDemande);
+        if (!r)
+            erreurWifi = texteEchec(ConnectionFailReason.WifiNetworkLost);
+        else if (r.security !== WifiSecurityType.Sae && motDePasse.length < 8)
+            erreurWifi = "Le mot de passe a au moins 8 caractères.";
+        else
+            essayer(r, motDePasse);
+    }
+    function essayer(r, motDePasse) {
         erreurWifi = "";
-        connexion.motDePasse = motDePasse;
-        connexion.ssid = ssidDemande;
-        connexion.running = true;
+        commence = false;
+        precedent = connecte?.name ?? precedent;
+        essai = r.name;
+        demarrage.restart();
+        if (motDePasse !== "")
+            r.connectWithPsk(motDePasse);
+        else
+            r.connect();
+    }
+    function finir() {
+        demarrage.stop();
+        sansRaison.stop();
+        essai = "";
+    }
+    function reussir() {
+        finir();
+        nouveau = false;
+        precedent = "";
+        ssidDemande = "";
+    }
+    function rater(raison) {
+        const ssid = essai, r = cible;
+        finir();
+        if (ssidDemande === ssid) {
+            erreurWifi = texteEchec(raison);
+        } else if (raison === ConnectionFailReason.NoSecrets && r && parMotDePasse(r)) {
+            demander(ssid, "Le mot de passe enregistré ne convient pas.");
+        } else {
+            echec = { ssid: ssid, texte: raison === ConnectionFailReason.NoSecrets ? "Connexion impossible" : texteEchec(raison) };
+            if (nouveau)
+                r?.forget();
+        }
+    }
+    function texteEchec(raison) {
+        switch (raison) {
+        case ConnectionFailReason.NoSecrets:
+            return "Mot de passe incorrect. Veuillez réessayer.";
+        case ConnectionFailReason.WifiAuthTimeout:
+            return "Le réseau ne répond pas.";
+        case ConnectionFailReason.WifiNetworkLost:
+            return "Réseau introuvable.";
+        }
+        return "Connexion impossible.";
+    }
+    // Annuler une connexion en cours : on revient au réseau d'avant
+    function annuler(r) {
+        const mien = essai === r.name;
+        const avant = mien ? trouver(precedent) : null;
+        if (mien)
+            finir();
+        if (avant)
+            avant.connect();
+        else
+            r.disconnect();
+        if (mien && nouveau)
+            r.forget();
     }
     function annulerDemande() {
+        const r = trouver(ssidDemande);
         ssidDemande = "";
         erreurWifi = "";
+        if (r && essai === r.name)
+            annuler(r);
+        else if (r && nouveau)
+            r.forget();
     }
-    // --ask : le mot de passe passe par stdin, pas par la ligne de commande (visible dans ps)
-    Process {
-        id: connexion
-        property string ssid
-        property string motDePasse
-        command: ["sh", "-c", root.essai, "sh", ssid, "--ask"]
-        stdinEnabled: true
-        onStarted: {
-            write(motDePasse + "\n");
-            motDePasse = "";
-        }
-        onExited: code => {
-            if (code === 0) {
-                root.annulerDemande();
-            } else {
-                // Codes de nmcli : 3 = délai dépassé, 4 = connexion refusée, 10 = réseau introuvable
-                root.erreurWifi = code === 4 ? "Mot de passe incorrect. Veuillez réessayer."
-                    : code === 3 ? "Le réseau ne répond pas. Vérifiez le mot de passe, puis réessayez."
-                    : code === 10 ? "Réseau introuvable. Rapprochez-vous, puis réessayez."
-                    : "Connexion impossible. Veuillez réessayer.";
+
+    onCibleChanged: if (essai !== "" && !cible) rater(ConnectionFailReason.WifiNetworkLost)
+    Connections {
+        target: root.cible
+        function onStateChanged() {
+            const e = root.cible.state;
+            if (e === ConnectionState.Connected) {
+                root.reussir();
+            } else if (e === ConnectionState.Connecting) {
+                root.commence = true;
+                demarrage.stop();
+                sansRaison.stop();
+            } else if (e === ConnectionState.Disconnected && root.commence) {
+                sansRaison.restart();
             }
-            actualiser.restart();
+        }
+        function onConnectionFailed(raison) {
+            root.rater(raison);
         }
     }
+    // Quickshell ne signale pas tous les échecs (pas d'adresse IP, par exemple) : retombé sans raison, c'est raté
+    Timer {
+        id: sansRaison
+        interval: 500
+        onTriggered: root.rater(ConnectionFailReason.Unknown)
+    }
+    // NetworkManager a refusé l'essai sans même le commencer
+    Timer {
+        id: demarrage
+        interval: 10000
+        onTriggered: root.rater(ConnectionFailReason.Unknown)
+    }
+
+    // ---- Mode avion ----
+    property bool avion: false
     function basculerAvion() {
-        lancer(["rfkill", avion ? "unblock" : "block", "all"]);
+        rfkill.command = ["rfkill", avion ? "unblock" : "block", "all"];
+        rfkill.running = true;
     }
-
-    function lancer(cmd, ssid) {
-        const p = action.createObject(root, { command: cmd, ssid: ssid ?? "" });
-        p.running = true;
+    Process {
+        id: rfkill
+        onExited: lireAvion.restart()
     }
-    Component {
-        id: action
-        Process {
-            property string ssid
-            stderr: StdioCollector {
-                onStreamFinished: {
-                    if (text.trim() === "")
-                        return;
-                    console.warn(text.trim());
-                    if (/secrets|password|mot de passe/i.test(text) && ssid !== "")
-                        root.ssidDemande = ssid;
-                }
-            }
-            onExited: {
-                actualiser.restart();
-                destroy();
-            }
+    // Une ligne par changement, d'où qu'il vienne (touche du clavier, autre appli)
+    Process {
+        running: true
+        command: ["rfkill", "event"]
+        stdout: SplitParser {
+            onRead: lireAvion.restart()
         }
     }
-
-    // nmcli -t échappe les « : » des noms en « \: »
-    function champs(ligne) {
-        return ligne.replace(/\\:/g, "\u0001").split(":").map(c => c.replace(/\u0001/g, ":"));
+    Timer {
+        id: lireAvion
+        interval: 100
+        running: true
+        onTriggered: lecture.running = true
     }
-
     Process {
         id: lecture
-        // LC_ALL : sinon nmcli répond dans la langue du système (« oui », « connecté »)
-        command: ["sh", "-c", "export LC_ALL=C.UTF-8; nmcli -t -f WIFI general; echo --; nmcli -t -f TYPE,STATE device; echo --; nmcli -t -f ACTIVE,SSID,SIGNAL,SECURITY device wifi list --rescan no; echo --; rfkill -J -o SOFT 2>/dev/null"]
+        command: ["rfkill", "-J", "-o", "SOFT"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const parts = text.split("--\n");
-                root.wifiActive = (parts[0] ?? "").trim() === "enabled";
-                root.filaire = (parts[1] ?? "").split("\n").some(l => l.startsWith("ethernet:connected"));
-                const vus = {};
-                for (const l of (parts[2] ?? "").split("\n")) {
-                    if (!l)
-                        continue;
-                    const [actif, ssid, signal, secu] = root.champs(l);
-                    if (!ssid || (vus[ssid] && !actif.startsWith("yes")))
-                        continue;
-                    vus[ssid] = { ssid: ssid, signal: parseInt(signal) || 0, securise: !!secu, actif: actif === "yes" };
-                }
-                root.reseaux = Object.values(vus).sort((a, b) => b.actif - a.actif || b.signal - a.signal);
                 try {
-                    const rf = Object.values(JSON.parse(parts[3] || "{}"))[0] ?? [];
+                    const rf = Object.values(JSON.parse(text || "{}"))[0] ?? [];
                     root.avion = rf.length > 0 && rf.every(d => d.soft === "blocked");
                 } catch (e) {
                     root.avion = false;
                 }
             }
         }
-    }
-
-    Timer {
-        id: actualiser
-        interval: 300
-        running: true
-        onTriggered: lecture.running = true
-    }
-
-    // Toute modification signalée par NetworkManager relance une lecture
-    Process {
-        running: true
-        command: ["nmcli", "monitor"]
-        stdout: SplitParser {
-            onRead: actualiser.restart()
-        }
-    }
-
-    // Le signal Wi-Fi bouge sans événement : relecture lente
-    Timer {
-        interval: 30000
-        running: true
-        repeat: true
-        onTriggered: actualiser.restart()
     }
 }
