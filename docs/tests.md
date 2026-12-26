@@ -43,6 +43,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Page Réseau des paramètres : réseaux à portée (se connecter, annuler, se déconnecter, comme dans le panneau) ; réseaux enregistrés, ceux hors de portée compris ; Oublier.
 - [ ] Connexion auto coupée sur un réseau : il n'est plus rejoint tout seul (Wi-Fi coupé puis rallumé) ; remise, il l'est.
 - [ ] Réseau masqué (partage de connexion du téléphone, nom caché) : mauvais mot de passe refusé et rien n'est gardé ; bon : connecté, et rejoint tout seul ensuite.
+- [ ] Page Réseau, Détails : IP, passerelle, DNS et MAC justes, et le bouton copie. Partager : un téléphone rejoint le réseau avec le QR code ; le mot de passe copié n'est pas dans `Super+V`. nmtui s'ouvre dans le terminal.
 - [ ] Sans Internet (box débranchée d'Internet, paquet `NetworkManager-config-connectivity-fedora` installé) : « Connecté · sans Internet » en quelques minutes ; Wi-Fi d'hôtel : notification, la page s'ouvre.
 - [ ] Ethernet : câble branché, la tuile devient « Ethernet », la vitesse est dans la liste ; Se déconnecter, puis reprendre ; débranché, la tuile revient au Wi-Fi.
 - [ ] Mode avion depuis la tuile et depuis la touche du clavier : la tuile suit.

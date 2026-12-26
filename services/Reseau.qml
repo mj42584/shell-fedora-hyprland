@@ -276,6 +276,63 @@ Singleton {
         }
     }
 
+    // Partager un réseau enregistré : son mot de passe et son QR code (modules/dialogues/PartageWifi.qml)
+    property bool partageOuvert: false
+    property string partageNom: ""
+    property string partageTexte: ""
+    property string partageMotDePasse: ""
+    property string partageQr: ""
+    property bool partageCopie: false
+    // Un réseau ouvert ou à simple mot de passe ; la sécurité vient du profil : un réseau hors de portée n'en annonce pas
+    function partageable(r) {
+        profilsLus;
+        return [undefined, "wpa-psk", "sae"].includes(r.nmSettings[0]?.read()?.["802-11-wireless-security"]?.["key-mgmt"]);
+    }
+    function partager(r) {
+        oublierPartage();
+        partageNom = r.name;
+        partage.command = ["sh", Quickshell.shellPath("outils/wifi-partage.sh"), r.nmSettings[0].read().connection.uuid];
+        partage.protege = r.nmSettings[0].read()["802-11-wireless-security"] !== undefined;
+        partage.running = true;
+    }
+    function oublierPartage() {
+        partageMotDePasse = "";
+        partageQr = "";
+        partageCopie = false;
+    }
+    function copierMotDePasse() {
+        copie.running = true;
+    }
+    Process {
+        id: partage
+        property bool protege
+        stdout: StdioCollector {
+            id: sortiePartage
+        }
+        onExited: code => {
+            const [motDePasse, qr] = sortiePartage.text.split("\n");
+            root.partageMotDePasse = motDePasse;
+            root.partageQr = qr ?? "";
+            root.partageTexte = code !== 0 ? "Impossible de lire ce réseau." : partage.protege && motDePasse === "" ? "Le mot de passe de ce réseau n’est pas enregistré."
+                : root.partageQr !== "" ? "Scannez le code avec un téléphone pour rejoindre ce réseau." : "Installez le paquet qrencode pour afficher aussi un QR code.";
+            root.partageOuvert = true;
+        }
+    }
+    // Par stdin, pour ne pas le montrer dans ps ; « sensitive » : cliphist ne le garde pas dans l'historique (wl-clipboard 2.3)
+    Process {
+        id: copie
+        command: ["sh", "-c", "wl-copy --sensitive 2>/dev/null || wl-copy"]
+        stdinEnabled: true
+        onStarted: {
+            write(root.partageMotDePasse);
+            stdinEnabled = false;
+        }
+        onExited: code => {
+            stdinEnabled = true;
+            root.partageCopie = code === 0;
+        }
+    }
+
     function annulerDemande() {
         demandeMasque = false;
         // Le script retire lui-même son profil

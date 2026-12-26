@@ -7,13 +7,21 @@ import qs.composants
 
 // Page « Réseau » : tout ce que fait la liste du panneau, et ce qui sert rarement (réseaux enregistrés, réseau masqué, réglages avancés)
 Page {
+    id: root
+    // Carte dont les adresses sont affichées, par son nom
+    property string details: ""
     Groupe {
         LigneBloc {
             premiere: true
             titre: "Wi-Fi"
             sousTitre: !Reseau.carteWifi ? "Pas de carte Wi-Fi" : !Reseau.wifiActive ? "Désactivé" : Reseau.enCours || Reseau.connexionEnCours ? "Connexion…"
                 : Reseau.connecte ? Reseau.connecte.name + " · " + Reseau.etatWifi(Reseau.connecte) : "Non connecté"
+            BoutonDetails {
+                visible: Reseau.connecte !== null
+                carte: Reseau.carteWifi?.name ?? ""
+            }
             Interrupteur {
+                anchors.verticalCenter: parent.verticalCenter
                 visible: Reseau.carteWifi !== null
                 checked: Reseau.wifiActive
                 Accessible.name: "Wi-Fi"
@@ -23,17 +31,33 @@ Page {
                 }
             }
         }
+        DetailsReseau {
+            visible: Reseau.connecte !== null && root.details === carte
+            carte: Reseau.carteWifi?.name ?? ""
+        }
         Repeater {
             model: Reseau.filaires
-            LigneBloc {
+            Column {
+                id: filaire
                 required property var modelData
-                titre: Reseau.nomFilaire(modelData)
-                sousTitre: Reseau.etatFilaire(modelData)
-                BoutonPilule {
-                    readonly property bool enCours: modelData.state === ConnectionState.Connecting
-                    texte: enCours ? "Annuler" : modelData.connected ? "Se déconnecter" : "Se connecter"
-                    enabled: modelData.network !== null && modelData.state !== ConnectionState.Disconnecting
-                    onClicked: enCours || modelData.connected ? modelData.disconnect() : modelData.network.connect()
+                width: parent.width
+                LigneBloc {
+                    titre: Reseau.nomFilaire(modelData)
+                    sousTitre: Reseau.etatFilaire(modelData)
+                    BoutonDetails {
+                        visible: modelData.connected
+                        carte: modelData.name
+                    }
+                    BoutonPilule {
+                        readonly property bool enCours: modelData.state === ConnectionState.Connecting
+                        texte: enCours ? "Annuler" : modelData.connected ? "Se déconnecter" : "Se connecter"
+                        enabled: modelData.network !== null && modelData.state !== ConnectionState.Disconnecting
+                        onClicked: enCours || modelData.connected ? modelData.disconnect() : modelData.network.connect()
+                    }
+                }
+                DetailsReseau {
+                    visible: filaire.modelData.connected && root.details === carte
+                    carte: filaire.modelData.name
                 }
             }
         }
@@ -120,6 +144,12 @@ Page {
                     }
                 }
                 BoutonPilule {
+                    visible: Reseau.partageable(ligne.modelData)
+                    texte: "Partager"
+                    Accessible.name: "Partager " + ligne.titre
+                    onClicked: Reseau.partager(ligne.modelData)
+                }
+                BoutonPilule {
                     texte: "Oublier"
                     Accessible.name: "Oublier " + ligne.titre
                     onClicked: ligne.modelData.forget()
@@ -147,5 +177,21 @@ Page {
                 onClicked: Quickshell.execDetached(Config.commandeParametresWifi)
             }
         }
+        LigneBloc {
+            titre: "nmtui"
+            sousTitre: "Les mêmes réglages, dans un terminal"
+            BoutonPilule {
+                texte: "Ouvrir…"
+                Accessible.name: "Ouvrir nmtui"
+                onClicked: Quickshell.execDetached(Config.terminal.concat(["nmtui"]))
+            }
+        }
+    }
+
+    component BoutonDetails: BoutonPilule {
+        property string carte
+        texte: root.details === carte ? "Masquer" : "Détails"
+        Accessible.name: texte + " : " + carte
+        onClicked: root.details = root.details === carte ? "" : carte
     }
 }

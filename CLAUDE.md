@@ -233,7 +233,9 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
       Icônes des applis (`icones`, service `Icones`, sans relancer le shell ; aussi `gsettings`) ; curseur et taille 24 / 32 / 48 (`curseur`, `curseurTaille`,
       par `hyprctl setcursor`, `XCURSOR_*` et `gsettings`, dans `services/Hypr.qml`). Rien choisi = Papirus-Dark, et le curseur de Hyprland n'est pas touché.
     - **Réseau** (`PageReseau.qml`) : tout ce que fait la liste du panneau (interrupteur, Ethernet, réseaux à portée avec Se connecter / Annuler / Se déconnecter), puis réseaux enregistrés (même hors de portée) avec « Connexion auto » (`autoconnect` du profil) et Oublier,
-      « Réseau masqué » (le dialogue du mot de passe, avec le nom à taper ; `outils/wifi-masque.sh`), « Réglages avancés » (`commandeParametresWifi`).
+      « Réseau masqué » (le dialogue du mot de passe, avec le nom à taper ; `outils/wifi-masque.sh`), « Réglages avancés » (`commandeParametresWifi`), et `nmtui` dans le terminal.
+      « Détails » (Wi-Fi et Ethernet, `DetailsReseau.qml`) : IP, passerelle, DNS, MAC, chacun à copier. « Partager » (réseau enregistré) : QR code et mot de passe en clair
+      (`modules/dialogues/PartageWifi.qml`, `outils/wifi-partage.sh`, paquet `qrencode`) ; copié, le mot de passe ne va pas dans l'historique de cliphist.
       Les nouveaux réglages réseau vont ici, pas dans le panneau.
     - **Raccourcis** (`PageRaccourcis.qml`) : les touches sont lues dans `hyprland.lua` et les fichiers qu'il charge (`outils/raccourcis.py`, `hyprctl binds` ne disant pas
       ce que lance un raccourci Lua) ; « Actualiser » fait `hyprctl reload` puis relit. Une action sans raccourci lisible affiche « Introuvable ».
