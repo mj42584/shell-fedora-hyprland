@@ -40,6 +40,9 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Bluetooth : connexion du casque.
 - [ ] Wi-Fi : la liste se remplit à l'ouverture ; connexion à un réseau connu (« Connexion… » puis « Connecté ») ; Annuler revient au réseau d'avant ; Se déconnecter ; Oublier.
 - [ ] Wi-Fi, mauvais mot de passe de plus de 8 caractères : refusé en quelques secondes, le texte reste ; Annuler : le réseau n'est pas gardé et l'ancien revient.
+- [ ] Connexion auto coupée sur un réseau : il n'est plus rejoint tout seul (Wi-Fi coupé puis rallumé) ; remise, il l'est.
+- [ ] Réseau masqué (partage de connexion du téléphone, nom caché) : mauvais mot de passe refusé et rien n'est gardé ; bon : connecté, et rejoint tout seul ensuite.
+- [ ] Sans Internet (box débranchée d'Internet, paquet `NetworkManager-config-connectivity-fedora` installé) : « Connecté · sans Internet » en quelques minutes ; Wi-Fi d'hôtel : notification, la page s'ouvre.
 - [ ] Ethernet : câble branché, la tuile devient « Ethernet », la vitesse est dans la liste ; Se déconnecter, puis reprendre ; débranché, la tuile revient au Wi-Fi.
 - [ ] Mode avion depuis la tuile et depuis la touche du clavier : la tuile suit.
 - [ ] Wi-Fi protégé inconnu : l'œil affiche / masque le mot de passe, la frappe continue après le clic ; annulé puis rouvert, le champ est vide et masqué.

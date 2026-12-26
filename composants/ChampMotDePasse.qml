@@ -10,6 +10,8 @@ Rectangle {
     property alias texte: champ.text
     property alias champ: champ
     property bool avecBouton: true
+    // Faux : un champ de texte ordinaire (nom d'un réseau masqué)
+    property bool secret: true
     property bool occupe: false
     property bool majuscules: false
     property bool enErreur: false
@@ -33,7 +35,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         height: parent.height
         verticalAlignment: TextInput.AlignVCenter
-        echoMode: root.revele ? TextInput.Normal : TextInput.Password
+        echoMode: root.revele || !root.secret ? TextInput.Normal : TextInput.Password
         passwordCharacter: "●"
         color: Theme.texte
         placeholderText: "Mot de passe"
@@ -71,6 +73,7 @@ Rectangle {
             Accessible.name: "Verrouillage majuscules activé"
         }
         BoutonRond {
+            visible: root.secret
             anchors.verticalCenter: parent.verticalCenter
             fond: "transparent"
             icone: root.revele ? "oeil-barre" : "oeil"

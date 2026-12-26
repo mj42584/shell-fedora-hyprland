@@ -100,6 +100,9 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
    - **Wi-Fi et Ethernet** (service `Reseau`) : la liste cherche les réseaux tant qu'elle est ouverte ; le réseau actif d'abord, puis les connus, puis par signal.
      Sous le nom : Connexion…, Connecté ou la raison de l'échec. Chevron à droite : Se déconnecter, Oublier ; pendant une connexion, Annuler revient au réseau d'avant.
      Mot de passe demandé avant de se connecter (la connexion en cours n'est pas coupée) ; refusé, le dialogue reste avec le texte sélectionné.
+     « Connexion auto » (accent = oui) : le réseau se rejoint seul ou non (`autoconnect` du profil). En fin de liste, « Réseau masqué… » : même dialogue avec le nom à taper (`outils/wifi-masque.sh`).
+     « Connecté · sans Internet » ou « page à ouvrir » (hôtel, gare : notification et bouton « Ouvrir la page »), aussi en sous-titre de la tuile ;
+     il faut le paquet `NetworkManager-config-connectivity-fedora`, sinon NetworkManager ne vérifie rien.
      Un réseau nouveau qui échoue ou qu'on annule n'est pas gardé. Wi-Fi d'entreprise : « Paramètres Wi-Fi ».
      Câble branché : ligne « Ethernet » en tête (vitesse du lien) ; câble utilisé : la tuile s'appelle Ethernet et son clic ouvre la liste.
      Essai sans toucher à la vraie connexion : `outils/faux-nm.py`.

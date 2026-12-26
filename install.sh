@@ -28,7 +28,7 @@ note()  { printf '   %s\n' "$*"; }
 command -v dnf >/dev/null || { echo "dnf introuvable : ce script est fait pour Fedora."; exit 1; }
 
 etape "1. Paquets"
-sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkManager bluez upower \
+sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkManager NetworkManager-config-connectivity-fedora bluez upower \
   power-profiles-daemon brightnessctl polkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
   adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme \
   matugen swayidle gammastep hyprpolkitagent qt6-qtimageformats \

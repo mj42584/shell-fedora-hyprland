@@ -91,6 +91,7 @@ class Profil(Objet):
     def Update(self, r):
         dire("Update", self.nom, sorted(r))
         self.psk = r.get("802-11-wireless-security", {}).get("psk", self.psk)
+        self.reglages["connection"] = r["connection"]
         self.Updated()
 
     @dbus.service.method(NM + ".Settings.Connection", in_signature="a{sa{sv}}ua{sv}", out_signature="a{sv}")
@@ -270,7 +271,14 @@ class Gestionnaire(Objet):
 
     @dbus.service.method(NM, out_signature="u")
     def CheckConnectivity(self):
-        return 4
+        dire("CheckConnectivity")
+        return self.props[NM]["Connectivity"]
+
+    # Pour les essais : 2 page de connexion, 3 sans Internet, 4 tout va bien
+    #   dbus-send --print-reply --dest=org.freedesktop.NetworkManager /org/freedesktop/NetworkManager shell.essai.Internet uint32:2
+    @dbus.service.method("shell.essai", in_signature="u")
+    def Internet(self, n):
+        self.mettre(NM, Connectivity=n)
 
     @dbus.service.method(NM, in_signature="ooo", out_signature="o")
     def ActivateConnection(self, c, carte, borne):
