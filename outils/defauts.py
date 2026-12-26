@@ -33,7 +33,7 @@ def dossiers():
 
 
 def entrees():
-    """{id: clés de [Desktop Entry]} des applis visibles ; le premier dossier gagne, même pour en cacher une."""
+    """{id: clés de [Desktop Entry]} des applis, cachées comprises ; le premier dossier gagne, même pour en cacher une."""
     r = {}
     for d in dossiers():
         for f in sorted(d.rglob("*.desktop")):
@@ -51,7 +51,7 @@ def entrees():
                 elif section == "[Desktop Entry]" and "=" in ligne:
                     cle, valeur = ligne.split("=", 1)
                     r[nom][cle.strip()] = valeur.strip()
-    return {i: e for i, e in r.items() if e.get("Type") == "Application" and "true" not in (e.get("NoDisplay"), e.get("Hidden"))}
+    return r
 
 
 def liste(entree, cle):
@@ -81,10 +81,15 @@ def commande(entree):
 
 
 def lister():
-    applis = entrees()
+    toutes = entrees()
+    applis = {i: e for i, e in toutes.items() if e.get("Type") == "Application" and "true" not in (e.get("NoDisplay"), e.get("Hidden"))}
     r = {"actuels": {}, "applis": {}, "terminaux": []}
     for sorte, types in SORTES.items():
-        a = r["actuels"][sorte] = actuel(types[0])
+        a = actuel(types[0])
+        if a and a not in applis:
+            # Chrome a deux .desktop, et le système prend parfois le caché : on montre le visible qui lance la même commande
+            a = next((i for i, e in applis.items() if types[0] in liste(e, "MimeType") and e.get("Exec") == toutes.get(a, {}).get("Exec")), a)
+        r["actuels"][sorte] = a
         r["applis"][sorte] = [i for i, e in applis.items() if types[0] in liste(e, "MimeType") or i == a]
     for i, e in applis.items():
         if "TerminalEmulator" in liste(e, "Categories") and (c := commande(e)):
@@ -134,6 +139,10 @@ def test():
             assert lister()["actuels"]["web"] == actuel("text/html") == actuel("x-scheme-handler/https") == choix
         choisir("pdf", "renard")
         assert actuel("application/pdf") == "renard" and actuel("text/html") == "chrome"
+        appli("systeme/applications/com.chrome.desktop", web + "\nNoDisplay=true\nExec=true --chrome")
+        appli("systeme/applications/chrome.desktop", web + "\nExec=true --chrome")
+        choisir("pdf", "com.chrome")
+        assert actuel("application/pdf") == "com.chrome" and lister()["actuels"]["pdf"] == "chrome"
         choisir("photos", "kde-images")
         fichier = (Path(d) / "config/mimeapps.list").read_text()
         assert "image/png=kde-images.desktop" in fichier and "video/mp4" not in fichier, fichier
