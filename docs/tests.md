@@ -104,8 +104,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Main du bouton de ton : chaque clic change le ton ; 👋 et les autres mains suivent ; la catégorie Récents se remplit.
 - [ ] Onglet Caractères : « arrow » ou « U+2192 » trouve →, « euro » trouve € ; ↵ insère le caractère.
 - [ ] Un second `Super+V`, Échap ou un clic à côté ferme ; `Super+D` ferme le panneau et ouvre le lanceur.
-- [ ] Dans un terminal (Ctrl+Maj+V pour coller), les émojis et caractères s'insèrent bien ; les textes
-      de l'historique aussi (Maj+Inser) ; une image se colle avec Ctrl+V dans une appli qui les prend.
+- [ ] Dans un terminal, dans Firefox et dans Chrome : un texte de l'historique et un émoji se collent.
 
 ## 7. Lecteur multimédia (MPRIS)
 - [ ] Lancer une musique (Spotify, Firefox, VLC…) : la page Lecture apparaît dans la pastille.

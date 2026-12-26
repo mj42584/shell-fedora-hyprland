@@ -56,13 +56,11 @@ Singleton {
         return e.fichier ?? (miniaturesPretes ? dossierMiniatures + "/" + e.id : "");
     }
 
-    // Colle dans la fenêtre active : l'élément revient dans le presse-papiers, puis il est collé (wtype) une fois le focus rendu.
-    // Texte : par Maj+Inser et dans les deux presse-papiers, comme les émojis (Glyphes.inserer), pour les terminaux. Image : Ctrl+V.
+    // L'élément revient dans le presse-papiers, puis il est collé dans la fenêtre active (outils/coller.sh)
     function coller(e) {
         Etat.glyphes = "";
-        const lire = e.fichier ? "cat \"$1\"" : "cliphist decode \"$1\"";
-        const coller = e.image ? "; sleep 0.25; wtype -M ctrl v -m ctrl" : "; " + lire + " | wl-copy --primary; sleep 0.25; wtype -M shift -k Insert -m shift";
-        Quickshell.execDetached(["sh", "-c", lire + " | wl-copy" + coller, "sh", e.fichier ?? e.id]);
+        const copie = e.fichier ? "wl-copy < \"$1\"" : "cliphist decode \"$1\" | wl-copy";
+        Quickshell.execDetached(["sh", "-c", copie + "; exec sh \"$0\" $2", Quickshell.shellPath("outils/coller.sh"), e.fichier ?? e.id, e.image ? "image" : ""]);
     }
     function copier(e) {
         Etat.glyphes = "";

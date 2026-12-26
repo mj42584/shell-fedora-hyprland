@@ -62,12 +62,12 @@ Singleton {
         etat.ton = (etat.ton + 1) % 6;
     }
 
-    // Insère dans la fenêtre active, une fois le focus clavier rendu. Collé (Maj+Inser) et non tapé : Chrome et les applis
-    // Electron perdent la plupart des émojis tapés par wtype. Dans les deux presse-papiers : les terminaux lisent le primaire.
+    // Insère dans la fenêtre active. Collé (outils/coller.sh) et non tapé : Chrome et les applis Electron perdent
+    // la plupart des émojis tapés par wtype.
     function inserer(x) {
         retenir(x);
         Etat.glyphes = "";
-        Quickshell.execDetached(["sh", "-c", "wl-copy -- \"$1\"; wl-copy --primary -- \"$1\"; sleep 0.25; wtype -M shift -k Insert -m shift", "sh", glyphe(x)]);
+        Quickshell.execDetached(["sh", "-c", "wl-copy -- \"$1\"; exec sh \"$0\"", Quickshell.shellPath("outils/coller.sh"), glyphe(x)]);
     }
     function copier(x) {
         retenir(x);

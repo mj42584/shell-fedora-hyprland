@@ -149,7 +149,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     - Émojis : grille 8 colonnes, catégories en haut (Récents puis les 9 groupes Unicode, Tab pour passer à la suivante), bouton de ton de peau ;
       noms et mots-clés **en français** (CLDR), nom de l'émoji actif en pied. Caractères : même grille (ponctuation, devises, latin, grec,
       flèches, maths, nombres, formes, technique), recherche par nom anglais ou `U+…`.
-    - ↵ ou clic : le panneau se ferme et le contenu est collé dans la fenêtre active (`wtype` : Maj+Inser, que les terminaux prennent aussi, et Ctrl+V pour une image ; un émoji tapé, Chrome le perd) ; Ctrl+C copie seulement.
+    - ↵ ou clic : le panneau se ferme et le contenu est collé dans la fenêtre active (`outils/coller.sh` : Ctrl+V, ou Ctrl+Maj+V dans un terminal ; un émoji tapé, Chrome le perd) ; Ctrl+C copie seulement.
       Données : `outils/glyphes.py` (paquets `unicode-emoji`, `cldr-emoji-annotation`), police `google-noto-color-emoji-fonts`.
 12. **Capture d'écran** (comme GNOME, disposition de Windows 11) : `Impr. écran`.
     Zone : écran assombri à 50 % autour d'une zone **modifiable** (cadre blanc, poignées aux coins ; un bord ou un coin redimensionne,
