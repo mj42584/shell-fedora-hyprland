@@ -69,6 +69,13 @@ Singleton {
         bulles = bulles.filter(b => b !== id);
     }
 
+    // Bulle finie : la notification reste dans les non lues, sauf si l'appli l'a voulue passagère (« transient »)
+    function ranger(n) {
+        retirerBulle(n.id);
+        if (n.transient)
+            n.expire();
+    }
+
     function toutEffacer() {
         for (const n of liste.slice())
             if (!critique(n))
@@ -101,15 +108,27 @@ Singleton {
 
         onNotification: n => {
             n.tracked = true;
-            n.closed.connect(() => root.retirerBulle(n.id));
+            n.closed.connect(() => {
+                root.retirerBulle(n.id);
+                const r = Object.assign({}, root.recues);
+                delete r[n.id];
+                root.recues = r;
+            });
             // Après un rechargement du shell, les notifications gardées sont renvoyées : pas de nouvelle bulle
             if (n.lastGeneration)
                 return;
             const r = Object.assign({}, root.recues);
             r[n.id] = Date.now();
             root.recues = r;
-            if (!root.nePasDeranger || root.critique(n))
-                root.bulles = [n.id].concat(root.bulles.filter(b => b !== n.id));
+            if (root.nePasDeranger && !root.critique(n)) {
+                root.ranger(n);
+                return;
+            }
+            root.bulles = [n.id].concat(root.bulles.filter(b => b !== n.id));
+            // Quatre bulles normales au plus : les plus anciennes vont tout de suite dans la pastille.
+            // Celle qui arrive est comptée à part : elle n'est pas encore dans la liste.
+            for (const v of root.bulles.map(id => root.liste.find(x => x.id === id)).filter(x => x && x.id !== n.id && !root.critique(x)).slice(root.critique(n) ? 4 : 3))
+                root.ranger(v);
         }
     }
 

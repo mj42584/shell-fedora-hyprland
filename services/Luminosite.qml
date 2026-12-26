@@ -18,8 +18,8 @@ Singleton {
     function regler(v) {
         v = Math.max(0.01, Math.min(1, v));
         niveau = v;
-        ecriture.command = ["brightnessctl", "--class=backlight", "--quiet", "set", Math.round(v * 100) + "%"];
-        ecriture.running = true;
+        // exec : remplace la commande en cours, la dernière valeur du geste passe toujours
+        ecriture.exec(["brightnessctl", "--class=backlight", "--quiet", "set", Math.round(v * 100) + "%"]);
     }
 
     Process {

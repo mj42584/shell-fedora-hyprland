@@ -129,6 +129,15 @@ Scope {
         }
     }
 
+    // Relancé après un plantage, écran verrouillé : on reprend le verrou que Hyprland a gardé (allow_session_lock_restore)
+    Process {
+        running: true
+        command: ["hyprctl", "locked"]
+        stdout: StdioCollector {
+            onStreamFinished: if (/\btrue\b/.test(text)) Etat.verrouille = true
+        }
+    }
+
     WlSessionLock {
         locked: Etat.verrouille
         onLockedChanged: if (!locked) {

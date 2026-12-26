@@ -95,5 +95,7 @@ hl.config({
         force_default_wallpaper  = 0,
         disable_splash_rendering = true,
         background_color         = "rgb(000000)",
+        -- Shell planté écran verrouillé : relancé, il peut reprendre le verrou (modules/verrou/Verrou.qml)
+        allow_session_lock_restore = true,
     },
 })

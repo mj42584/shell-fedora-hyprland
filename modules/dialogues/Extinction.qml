@@ -4,21 +4,24 @@ import qs
 import qs.services
 import qs.composants
 
-// Dialogue d'extinction / redémarrage (comme GNOME) : écran assombri, dialogue centré 400 px,
+// Dialogue d'extinction, de redémarrage et de déconnexion (comme GNOME) : écran assombri, dialogue centré 400 px,
 // compte à rebours de 60 s puis l'action.
 Scope {
     id: root
 
     readonly property bool ouvert: Etat.extinction !== ""
-    readonly property bool redemarrer: Etat.extinction === "redemarrer"
+    readonly property var choix: ({
+            redemarrer: { titre: "Redémarrer", phrase: "Le système va redémarrer", agir: () => Quickshell.execDetached(["systemctl", "reboot"]) },
+            deconnecter: { titre: "Se déconnecter", phrase: "La session va se fermer", agir: () => Compositeur.quitter() }
+        })[Etat.extinction] ?? { titre: "Éteindre", phrase: "Le système va s’éteindre", agir: () => Quickshell.execDetached(["systemctl", "poweroff"]) }
     property int restant: 60
 
     onOuvertChanged: if (ouvert) restant = 60
 
     function confirmer() {
-        const cmd = redemarrer ? "reboot" : "poweroff";
+        const agir = choix.agir; // avant de fermer : « choix » suit Etat.extinction
         Etat.extinction = "";
-        Quickshell.execDetached(["systemctl", cmd]);
+        agir();
     }
 
     Timer {
@@ -55,7 +58,7 @@ Scope {
                     Texte {
                         width: parent.width - 2 * parent.padding
                         horizontalAlignment: Text.AlignHCenter
-                        text: root.redemarrer ? "Redémarrer" : "Éteindre"
+                        text: root.choix.titre
                         font.pixelSize: Theme.taille.dialogue
                         font.weight: Theme.poidsFort
                     }
@@ -63,7 +66,7 @@ Scope {
                         width: parent.width - 2 * parent.padding
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
-                        text: (root.redemarrer ? "Le système va redémarrer automatiquement dans " : "Le système va s’éteindre automatiquement dans ") + root.restant + (root.restant > 1 ? " secondes." : " seconde.")
+                        text: root.choix.phrase + " automatiquement dans " + root.restant + (root.restant > 1 ? " secondes." : " seconde.")
                         color: Theme.texteSecondaire
                     }
                     Item {
@@ -80,7 +83,7 @@ Scope {
                         BoutonDialogue {
                             id: confirmation
                             width: (400 - 2 * Theme.espace.xl - Theme.espace.m) / 2
-                            texte: root.redemarrer ? "Redémarrer" : "Éteindre"
+                            texte: root.choix.titre
                             principal: true
                             focus: true
                             onClicked: root.confirmer()

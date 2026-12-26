@@ -41,7 +41,8 @@ Singleton {
                 });
                 const images = root.historique.filter(e => e.image).map(e => e.id);
                 root.miniaturesPretes = false;
-                miniatures.command = ["sh", "-c", "d=$1; shift; for i; do [ -s \"$d/$i\" ] || cliphist decode \"$i\" > \"$d/$i\"; done", "sh", root.dossierMiniatures].concat(images);
+                // Celles qui ne sont plus dans l'historique sont supprimées (outils/garder.sh)
+                miniatures.command = ["sh", "-c", "d=$1; shift; for i; do [ -s \"$d/$i\" ] || cliphist decode \"$i\" > \"$d/$i\"; done; exec sh \"$0\" \"$d\" \"$@\"", Quickshell.shellPath("outils/garder.sh"), root.dossierMiniatures].concat(images);
                 miniatures.running = true;
             }
         }
@@ -55,11 +56,11 @@ Singleton {
         return e.fichier ?? (miniaturesPretes ? dossierMiniatures + "/" + e.id : "");
     }
 
-    // Colle dans la fenêtre active : l'élément revient dans le presse-papiers, puis Ctrl+V (wtype) une fois le focus rendu
+    // L'élément revient dans le presse-papiers, puis il est collé dans la fenêtre active (outils/coller.sh)
     function coller(e) {
         Etat.glyphes = "";
         const copie = e.fichier ? "wl-copy < \"$1\"" : "cliphist decode \"$1\" | wl-copy";
-        Quickshell.execDetached(["sh", "-c", copie + "; sleep 0.25; wtype -M ctrl v -m ctrl", "sh", e.fichier ?? e.id]);
+        Quickshell.execDetached(["sh", "-c", copie + "; exec sh \"$0\" $2", Quickshell.shellPath("outils/coller.sh"), e.fichier ?? e.id, e.image ? "image" : ""]);
     }
     function copier(e) {
         Etat.glyphes = "";
@@ -72,13 +73,13 @@ Singleton {
             return;
         }
         root.historique = root.historique.filter(x => x.id !== e.id);
-        Quickshell.execDetached(["sh", "-c", "printf '%s\\n' \"$1\" | cliphist delete", "sh", e.ligne]);
+        Quickshell.execDetached(["sh", "-c", "printf '%s\\n' \"$1\" | cliphist delete; rm -f -- \"$2\"", "sh", e.ligne, dossierMiniatures + "/" + e.id]);
     }
 
     // Efface l'historique ; les éléments épinglés restent (comme Windows)
     function vider() {
         root.historique = [];
-        Quickshell.execDetached(["cliphist", "wipe"]);
+        Quickshell.execDetached(["sh", "-c", "cliphist wipe; exec sh \"$1\" \"$2\"", "sh", Quickshell.shellPath("outils/garder.sh"), dossierMiniatures]);
     }
 
     function epingler(e) {

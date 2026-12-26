@@ -58,7 +58,7 @@ Item {
             }
         }
         ScriptAction {
-            script: Notifs.retirerBulle(root.notif.id)
+            script: Notifs.ranger(root.notif)
         }
     }
 

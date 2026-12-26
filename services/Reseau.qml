@@ -25,8 +25,12 @@ Singleton {
     function basculerWifi() {
         lancer(["nmcli", "radio", "wifi", wifiActive ? "off" : "on"]);
     }
+    // Un essai raté laisse un profil, qui empêcherait de redemander le mot de passe : on le retire, sauf s'il existait déjà
+    // (il a peut-être ses réglages). $1 : réseau ; $2 : --ask ou rien.
+    readonly property string essai: 'nmcli connection show id "$1" </dev/null >/dev/null 2>&1; connu=$?; nmcli $2 device wifi connect "$1"; code=$?; '
+        + '[ $code -eq 0 ] || [ $connu -eq 0 ] || nmcli connection delete id "$1" </dev/null >/dev/null 2>&1; exit $code'
     function connecter(ssid) {
-        lancer(["nmcli", "device", "wifi", "connect", ssid], ssid);
+        lancer(["sh", "-c", essai, "sh", ssid], ssid);
     }
 
     // Réseau protégé inconnu : le shell demande le mot de passe (modules/dialogues/MotDePasseWifi.qml), comme GNOME
@@ -48,7 +52,7 @@ Singleton {
         id: connexion
         property string ssid
         property string motDePasse
-        command: ["nmcli", "--ask", "device", "wifi", "connect", ssid]
+        command: ["sh", "-c", root.essai, "sh", ssid, "--ask"]
         stdinEnabled: true
         onStarted: {
             write(motDePasse + "\n");
@@ -58,9 +62,11 @@ Singleton {
             if (code === 0) {
                 root.annulerDemande();
             } else {
-                root.erreurWifi = "Mot de passe incorrect. Veuillez réessayer.";
-                // Le profil enregistré avec le mauvais mot de passe empêcherait de redemander
-                Quickshell.execDetached(["nmcli", "connection", "delete", "id", ssid]);
+                // Codes de nmcli : 3 = délai dépassé, 4 = connexion refusée, 10 = réseau introuvable
+                root.erreurWifi = code === 4 ? "Mot de passe incorrect. Veuillez réessayer."
+                    : code === 3 ? "Le réseau ne répond pas. Vérifiez le mot de passe, puis réessayez."
+                    : code === 10 ? "Réseau introuvable. Rapprochez-vous, puis réessayez."
+                    : "Connexion impossible. Veuillez réessayer.";
             }
             actualiser.restart();
         }

@@ -29,7 +29,7 @@ command -v dnf >/dev/null || { echo "dnf introuvable : ce script est fait pour F
 
 etape "1. Paquets"
 sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkManager bluez upower \
-  power-profiles-daemon brightnessctl polkit xdg-desktop-portal-gnome \
+  power-profiles-daemon brightnessctl polkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
   adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme \
   matugen swayidle gammastep hyprpolkitagent qt6-qtimageformats \
   wl-clipboard cliphist wtype grim slurp xdg-user-dirs unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts \
@@ -76,8 +76,9 @@ fi
 etape "4. Dossiers Papirus à la couleur d'accent"
 mkdir -p "$HOME/.local/bin" "$HOME/.local/share/icons"
 if [ ! -x "$HOME/.local/bin/papirus-folders" ]; then
+  # v1.9.0, par son commit : une étiquette peut être déplacée
   curl -fsSLo "$HOME/.local/bin/papirus-folders" \
-    https://raw.githubusercontent.com/PapirusDevelopmentTeam/papirus-folders/master/papirus-folders
+    https://raw.githubusercontent.com/PapirusDevelopmentTeam/papirus-folders/b11466c4411ebe4de99ef24b1bb9d12c2bbacbbe/papirus-folders
   chmod +x "$HOME/.local/bin/papirus-folders"
 fi
 for t in Papirus Papirus-Dark; do
