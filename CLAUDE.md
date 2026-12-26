@@ -287,6 +287,7 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
 - Une surface par écran pour le haut (`modules/barre/Haut.qml`) : la pastille et ce qu'elle ouvre, avec un masque de saisie.
 - Commandes externes (paramètres, éclairage nocturne, terminal, dossier des fonds) réglables dans `config.json`.
 - Ne pas arrêter le shell avec `qs kill` dans un script : la 0.2 peut rester bloquée en quittant et la 0.3 ne voit pas un shell lancé en 0.2 (voir `arreter_shell` dans `outils/maj.py`).
+- Un `component` en ligne dans un nouveau fichier peut casser le rechargement à chaud de Quickshell (« is not a type », toute l’interface disparaît) alors qu’un démarrage à neuf marche : préférer un fichier à part, et essayer aussi le rechargement (`git pull` avec le shell ouvert).
 - Commandes IPC : `qs -c shell-fedora-niri ipc show`.
 - Variantes abandonnées gardées dans Git : barre complète (avant le 22 déc., `f4e0b00`), pastille à onglets (étiquette `pastille-onglets`), sous-pages en zoom-fondu (`a322309`)
   ou en carte sous la rangée comme GNOME (`ac65e01`).

@@ -16,9 +16,11 @@ Page {
             titre: "Wi-Fi"
             sousTitre: !Reseau.carteWifi ? "Pas de carte Wi-Fi" : !Reseau.wifiActive ? "Désactivé" : Reseau.enCours || Reseau.connexionEnCours ? "Connexion…"
                 : Reseau.connecte ? Reseau.connecte.name + " · " + Reseau.etatWifi(Reseau.connecte) : "Non connecté"
-            BoutonDetails {
+            BoutonPilule {
                 visible: Reseau.connecte !== null
-                carte: Reseau.carteWifi?.name ?? ""
+                texte: adresses.visible ? "Masquer" : "Détails"
+                Accessible.name: texte + " : Wi-Fi"
+                onClicked: root.details = adresses.visible ? "" : adresses.carte
             }
             Interrupteur {
                 anchors.verticalCenter: parent.verticalCenter
@@ -32,6 +34,7 @@ Page {
             }
         }
         DetailsReseau {
+            id: adresses
             visible: Reseau.connecte !== null && root.details === carte
             carte: Reseau.carteWifi?.name ?? ""
         }
@@ -44,9 +47,11 @@ Page {
                 LigneBloc {
                     titre: Reseau.nomFilaire(modelData)
                     sousTitre: Reseau.etatFilaire(modelData)
-                    BoutonDetails {
+                    BoutonPilule {
                         visible: modelData.connected
-                        carte: modelData.name
+                        texte: adressesFilaire.visible ? "Masquer" : "Détails"
+                        Accessible.name: texte + " : " + Reseau.nomFilaire(modelData)
+                        onClicked: root.details = adressesFilaire.visible ? "" : modelData.name
                     }
                     BoutonPilule {
                         readonly property bool enCours: modelData.state === ConnectionState.Connecting
@@ -56,6 +61,7 @@ Page {
                     }
                 }
                 DetailsReseau {
+                    id: adressesFilaire
                     visible: filaire.modelData.connected && root.details === carte
                     carte: filaire.modelData.name
                 }
@@ -186,12 +192,5 @@ Page {
                 onClicked: Quickshell.execDetached(Config.terminal.concat(["nmtui"]))
             }
         }
-    }
-
-    component BoutonDetails: BoutonPilule {
-        property string carte
-        texte: root.details === carte ? "Masquer" : "Détails"
-        Accessible.name: texte + " : " + carte
-        onClicked: root.details = root.details === carte ? "" : carte
     }
 }
