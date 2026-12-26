@@ -220,7 +220,8 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     - `outils/maj.py` vit à part de qs, qu'il relance ; état dans `maj.json`. En secours dans un terminal ou un TTY : `shell-maj retour`.
       Un seul mot de passe par mise à jour (pkexec, ou sudo dans un terminal).
     - Alerte quand une nouvelle version sort (vérification chaque jour, chaque semaine ou jamais ; `majVerifier`, `majAlerte` dans `config.json`).
-18. **Paramètres du shell** (planche « Paramètres du shell » de la nouvelle maquette ; `modules/parametres/FenetreParametres.qml`) : une fenêtre flottante
+18. **Paramètres du shell** (planche « Paramètres du shell » de la nouvelle maquette ; `modules/parametres/FenetreParametres.qml`) : une fenêtre comme les autres,
+    rangée par Hyprland (pas flottante) ; sous 820 px de large, les rubriques se réduisent à leurs icônes
     (⚙ de la pastille ouverte, « Paramètres du shell » dans le lanceur, `ipc call parametres ouvrir`), rubriques à gauche (`Etat.parametres` = la rubrique affichée).
     Une page par rubrique (`PageXxx.qml`), faite de `Groupe` et de lignes (`LigneBascule`, `LigneSegments`, `LigneReglette`, `LigneListe`) qui prennent
     le nom du réglage dans `Config` (`cle`). Son icône d'appli : celle des Paramètres de GNOME (`org.gnome.Settings`), dans le thème choisi. `ipc call parametres page <rubrique>` : fond, couleurs, icones, pastille, dock, lanceur, notifs, reseau, verrou, connexion, raccourcis, maj.

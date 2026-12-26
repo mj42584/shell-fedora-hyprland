@@ -10,14 +10,6 @@ hl.layer_rule({
     no_anim = true,
 })
 
--- Les paramètres du shell sont une vraie fenêtre : flottante et centrée, pas dans la bande défilante.
-hl.window_rule({
-    name   = "shell-fedora-niri-parametres",
-    match  = { title = "^Paramètres du shell$" },
-    float  = true,
-    center = true,
-})
-
 -- Mochi (docs/mochi.md) : lui (« Mochi »), ses bulles et son menu (« mochi ») sont posés par-dessus les fenêtres, sur tous les espaces.
 -- Ses autres fenêtres (émotes, Focus…) ont leur propre titre : flottantes, mais des fenêtres comme les autres.
 hl.window_rule({
