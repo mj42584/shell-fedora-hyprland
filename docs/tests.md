@@ -24,6 +24,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Page Lecture : pochette, ⏮ ⏯ ⏭, progression, volume du lecteur, « Sortie son » ouvre la sous-page des Réglages ; deux lecteurs → choix en bas.
 - [ ] Toutes les icônes sont celles de Papirus (Papirus-Dark en sombre et mixte, Papirus en clair).
 - [ ] Bordure de la fenêtre active à la couleur de l'accent (posée par `hyprctl eval`).
+- [ ] Kitty ouvert : changer d'accent ou de palette le recolore en 2 s (fond, curseur, onglets), sans le relancer.
 
 ## 2. Réglages rapides (page de la pastille)
 - [ ] Curseur de volume (et muet) ; flèche → sous-page Sortie son : changer de sortie marche.

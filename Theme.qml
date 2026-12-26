@@ -194,6 +194,7 @@ Singleton {
         appliquerFenetres();
         dossiersAccent.restart();
         greeterSync.restart();
+        kittySync.restart();
     }
 
     // Dossiers de Papirus (Nautilus, lanceur) à la teinte la plus proche de l'accent (outils/dossiers-accent.py).
@@ -203,6 +204,15 @@ Singleton {
         id: dossiersAccent
         interval: 2000
         onTriggered: Quickshell.execDetached(["python3", Quickshell.shellPath("outils/dossiers-accent.py"), root.accent.toString()])
+    }
+    // Kitty : fond des panneaux (toujours sombre), accent et onglets en pilules (outils/kitty.py), dans les fenêtres déjà ouvertes aussi
+    readonly property var kitty: [accent, surAccent, fondPanneau(false)].map(String)
+    readonly property string signatureKitty: kitty.join("|")
+    onSignatureKittyChanged: kittySync.restart()
+    Timer {
+        id: kittySync
+        interval: 2000
+        onTriggered: Quickshell.execDetached(["python3", Quickshell.shellPath("outils/kitty.py")].concat(root.kitty))
     }
     // Greeter (écran de connexion) : même accent, même fond, même curseur, recopiés là où l'utilisateur greetd peut les lire
     // (outils/greeter-sync.sh, sans effet tant que le greeter n'est pas installé).

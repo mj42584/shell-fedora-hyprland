@@ -280,6 +280,8 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
 - Applications (lanceur 32 px, notifications 40 px, fichiers 24 px) : le thème choisi dans les paramètres (Papirus-Dark par défaut, et pour ce qu'il n'a pas), par `Icones.chemin(nom, secours)`.
 - Dossiers : couleur de l'accent avec `papirus-folders`, appliquée par `outils/dossiers-accent.py` à chaque changement d'accent
   (teinte Papirus la plus proche ; copie perso de Papirus dans `~/.local/share/icons`, sans sudo).
+- **Kitty** : fond des panneaux sombres du shell, opaque, dans les trois thèmes ; curseur et sélection à l'accent, onglets en pilules,
+  16 couleurs adoucies fixes. `outils/kitty.py`, lancé par `Theme.qml`, écrit `~/.config/kitty/shell-fedora-niri.conf`, inclus en dernier par `kitty.conf` ; police, marges et opacité restent dans `kitty.conf`.
 - La bordure de la fenêtre active prend l'accent (`hyprctl eval`, dans `services/Hypr.qml`).
 
 ## Code

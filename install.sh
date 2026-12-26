@@ -9,6 +9,7 @@
 #   2. met le shell dans ~/.config/quickshell/shell-fedora-niri (lien vers ce dossier s'il est ailleurs) ;
 #   3. branche matugen, crée le dossier des fonds d'écran avec la lune s'il manque ;
 #   4. prépare Papirus pour les dossiers à la couleur d'accent (copie perso, sans sudo) ;
+#      ajoute les couleurs du shell à la fin de ~/.config/kitty/kitty.conf s'il existe (sauvegarde .bak avant) ;
 #      met « Paramètres du shell » et « Mises à jour du shell » dans le lanceur, et la commande shell-maj ;
 #   5. Hyprland : ajoute à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant) require("shell-fedora-niri"),
 #      puis le lancement du shell et ses raccourcis (hyprland/demarrage.lua) si la config ne lance pas déjà le shell.
@@ -85,6 +86,13 @@ for t in Papirus Papirus-Dark; do
   [ -d "$HOME/.local/share/icons/$t" ] || cp -a "/usr/share/icons/$t" "$HOME/.local/share/icons/"
 done
 note "copie perso dans ~/.local/share/icons (refaite par l'assistant de mise à jour quand Papirus change)"
+
+KITTY="$HOME/.config/kitty/kitty.conf"
+if [ -f "$KITTY" ] && ! grep -q '^include shell-fedora-niri.conf' "$KITTY"; then
+  cp "$KITTY" "$KITTY.bak.$(date +%Y%m%d-%H%M%S)"
+  printf '\n# Couleurs et onglets du shell (ajouté par install.sh), à garder en dernier\ninclude shell-fedora-niri.conf\n' >> "$KITTY"
+  note "kitty prend les couleurs du shell (sauvegarde .bak à côté de $KITTY)"
+fi
 
 etape "Paramètres et assistant de mise à jour"
 ln -sfn "$CIBLE/outils/maj.py" "$HOME/.local/bin/shell-maj"
