@@ -82,12 +82,12 @@ def config(accent, sur_accent, panneau):
 
 
 def invite(accent, panneau):
-    """Dossier en pilule comme les onglets, branche et état de git, durée au-delà de 2 s ; ❯ dessous, rouge après une erreur.
-    Une partie vide ne laisse rien à l'écran."""
+    """Une seule ligne : dossier, branche et état de git, ❯ (rouge après une erreur). Une partie vide ne laisse rien."""
     vif = lisible(melange(accent, accent, 1), panneau)
-    fond, discret = melange("#FFFFFF", panneau, 0.08), melange("#FFFFFF", panneau, 0.72)
+    discret = melange("#FFFFFF", panneau, 0.72)
     return f"""# Généré par le shell (outils/kitty.py) : ne pas modifier, il est réécrit à chaque changement de couleur.
-format = "($username$hostname )$directory$git_branch$git_state$git_status$python$cmd_duration$line_break$character"
+add_newline = false
+format = "($username$hostname )$directory$git_branch$git_state$git_status$python$character"
 
 [username]
 format = "[$user]({discret})"
@@ -96,8 +96,7 @@ format = "[$user]({discret})"
 format = "[@$hostname]({discret})"
 
 [directory]
-format = "[](fg:{fond})[$path( $read_only)](bold fg:{TEXTE} bg:{fond})[](fg:{fond}) "
-read_only = ""
+format = "[$path](bold {TEXTE}) "
 truncation_symbol = "…/"
 
 [git_branch]
@@ -108,9 +107,6 @@ format = "([$all_status$ahead_behind]({ANSI[3]}) )"
 
 [python]
 format = "([$virtualenv]({discret}) )"
-
-[cmd_duration]
-format = "[$duration]({discret})"
 
 [character]
 success_symbol = "[❯](bold {vif})"
