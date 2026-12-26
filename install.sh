@@ -96,6 +96,7 @@ fi
 
 etape "Paramètres et assistant de mise à jour"
 ln -sfn "$CIBLE/outils/maj.py" "$HOME/.local/bin/shell-maj"
+ln -sfn "$CIBLE/outils/defauts.py" "$HOME/.local/bin/shell-defaut"
 mkdir -p "$HOME/.local/share/applications"
 lanceur() { # fichier, nom, commentaire, mots-clés, icône, appel IPC
   cat > "$HOME/.local/share/applications/shell-fedora-niri-$1.desktop" <<EOF

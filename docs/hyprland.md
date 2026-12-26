@@ -31,6 +31,14 @@ Le verrouillage, l'extinction de l'écran et la veille automatiques sont dans le
 
 Les touches volume restent sur `wpctl` (l'OSD suit tout seul).
 
+Pour qu'un raccourci suive la page « Logiciels par défaut » des paramètres (`shell-defaut` est installé par `install.sh`) :
+
+```lua
+local terminal = "~/.local/bin/shell-defaut lancer terminal || kitty"
+hl.bind("SUPER + T", hl.dsp.exec_cmd(terminal))
+hl.bind("SUPER + B", hl.dsp.exec_cmd("~/.local/bin/shell-defaut lancer web"))   -- aussi : fichiers, courriel, agenda, photos, musique, videos, pdf, texte
+```
+
 ## À retirer
 
 - `hyprpaper`, `hyprlock`, `hypridle`, `waybar`, `mako`… : fond, verrouillage, pastille et notifications sont dans le shell.

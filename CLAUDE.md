@@ -224,7 +224,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     rangée par Hyprland (pas flottante) ; sous 820 px de large, les rubriques se réduisent à leurs icônes
     (⚙ de la pastille ouverte, « Paramètres du shell » dans le lanceur, `ipc call parametres ouvrir`), rubriques à gauche (`Etat.parametres` = la rubrique affichée).
     Une page par rubrique (`PageXxx.qml`), faite de `Groupe` et de lignes (`LigneBascule`, `LigneSegments`, `LigneReglette`, `LigneListe`) qui prennent
-    le nom du réglage dans `Config` (`cle`). Son icône d'appli : celle des Paramètres de GNOME (`org.gnome.Settings`), dans le thème choisi. `ipc call parametres page <rubrique>` : fond, couleurs, icones, pastille, dock, lanceur, notifs, reseau, verrou, connexion, raccourcis, maj.
+    le nom du réglage dans `Config` (`cle`). Son icône d'appli : celle des Paramètres de GNOME (`org.gnome.Settings`), dans le thème choisi. `ipc call parametres page <rubrique>` : fond, couleurs, icones, pastille, dock, lanceur, notifs, reseau, verrou, connexion, defauts, raccourcis, maj.
     - **Fond d'écran** (`PageFond.qml`) : aperçu, « Choisir une image… » (zenity), grille des images du dossier (un clic l'applique, sans quitter la page),
       « Dossier des images ». Aucun réglage de couleur ici.
     - **Couleurs** (`PageCouleurs.qml`) : les trois thèmes, puis accent et panneaux au choix : « Fond d'écran » (`couleursAuto`, matugen),
@@ -238,6 +238,9 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
       « Détails » (Wi-Fi et Ethernet, `DetailsReseau.qml`) : IP, passerelle, DNS, MAC, chacun à copier. « Partager » (réseau enregistré) : QR code et mot de passe en clair
       (`modules/dialogues/PartageWifi.qml`, `outils/wifi-partage.sh`, paquet `qrencode`) ; copié, le mot de passe ne va pas dans l'historique de cliphist.
       Les nouveaux réglages réseau vont ici, pas dans le panneau.
+    - **Logiciels par défaut** (`PageDefauts.qml`, `outils/defauts.py`) : navigateur, courriel, agenda, fichiers, photos, musique, vidéos, PDF, texte ; les mêmes réglages que GNOME
+      (`gio mime`, `mimeapps.list`), une appli prend tous les types de sa sorte qu'elle sait ouvrir. Terminal : `terminal` de `config.json`.
+      Un raccourci de `hyprland.lua` suit ces choix en lançant `~/.local/bin/shell-defaut lancer terminal` (ou `web`, `fichiers`…), sans passer par qs : il marche shell planté.
     - **Raccourcis** (`PageRaccourcis.qml`) : les touches sont lues dans `hyprland.lua` et les fichiers qu'il charge (`outils/raccourcis.py`, `hyprctl binds` ne disant pas
       ce que lance un raccourci Lua) ; « Actualiser » fait `hyprctl reload` puis relit. Une action sans raccourci lisible affiche « Introuvable ».
 19. **Sélecteur de tâches** (`Alt+Tab`, comme GNOME ; `modules/alttab/Selecteur.qml`) : panneau centré sur l'écran actif, une case de 112 px par appli (icône 64, anneau accent

@@ -31,6 +31,7 @@ FloatingWindow {
         { id: "reseau", nom: "Réseau", icone: "wifi", page: pageReseau },
         { id: "verrou", nom: "Verrouillage et veille", icone: "cadenas", page: pageVerrou },
         { id: "connexion", nom: "Écran de connexion", icone: "utilisateur", page: pageConnexion },
+        { id: "defauts", nom: "Logiciels par défaut", icone: "preferences-desktop-default-applications", page: pageDefauts },
         { id: "raccourcis", nom: "Raccourcis", icone: "input-keyboard", page: pageRaccourcis },
         { id: "maj", nom: "Mises à jour", icone: "software-update-available", page: pageMaj }
     ]
@@ -175,6 +176,10 @@ FloatingWindow {
     Component {
         id: pageConnexion
         PageConnexion {}
+    }
+    Component {
+        id: pageDefauts
+        PageDefauts {}
     }
     Component {
         id: pageRaccourcis
