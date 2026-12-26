@@ -40,7 +40,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Bluetooth : connexion du casque.
 - [ ] Wi-Fi : la liste se remplit à l'ouverture ; connexion à un réseau connu (« Connexion… » puis « Connecté ») ; Annuler revient au réseau d'avant ; Se déconnecter ; « Paramètres réseau » ouvre la page Réseau.
 - [ ] Wi-Fi, mauvais mot de passe de plus de 8 caractères : refusé en quelques secondes, le texte reste ; Annuler : le réseau n'est pas gardé et l'ancien revient.
-- [ ] Page Réseau des paramètres : réseaux enregistrés, ceux hors de portée compris ; Oublier.
+- [ ] Page Réseau des paramètres : réseaux à portée (se connecter, annuler, se déconnecter, comme dans le panneau) ; réseaux enregistrés, ceux hors de portée compris ; Oublier.
 - [ ] Connexion auto coupée sur un réseau : il n'est plus rejoint tout seul (Wi-Fi coupé puis rallumé) ; remise, il l'est.
 - [ ] Réseau masqué (partage de connexion du téléphone, nom caché) : mauvais mot de passe refusé et rien n'est gardé ; bon : connecté, et rejoint tout seul ensuite.
 - [ ] Sans Internet (box débranchée d'Internet, paquet `NetworkManager-config-connectivity-fedora` installé) : « Connecté · sans Internet » en quelques minutes ; Wi-Fi d'hôtel : notification, la page s'ouvre.

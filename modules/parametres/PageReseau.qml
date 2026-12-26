@@ -1,10 +1,11 @@
 import QtQuick
 import Quickshell
+import Quickshell.Networking
 import qs
 import qs.services
 import qs.composants
 
-// Page « Réseau » : ce qui sert rarement, pour garder courte la liste du panneau (réseaux enregistrés, réseau masqué, réglages avancés)
+// Page « Réseau » : tout ce que fait la liste du panneau, et ce qui sert rarement (réseaux enregistrés, réseau masqué, réglages avancés)
 Page {
     Groupe {
         LigneBloc {
@@ -29,9 +30,10 @@ Page {
                 titre: Reseau.nomFilaire(modelData)
                 sousTitre: Reseau.etatFilaire(modelData)
                 BoutonPilule {
-                    texte: modelData.connected ? "Se déconnecter" : "Se connecter"
-                    enabled: !(modelData.network?.stateChanging ?? true)
-                    onClicked: modelData.connected ? modelData.disconnect() : modelData.network.connect()
+                    readonly property bool enCours: modelData.state === ConnectionState.Connecting
+                    texte: enCours ? "Annuler" : modelData.connected ? "Se déconnecter" : "Se connecter"
+                    enabled: modelData.network !== null && modelData.state !== ConnectionState.Disconnecting
+                    onClicked: enCours || modelData.connected ? modelData.disconnect() : modelData.network.connect()
                 }
             }
         }
@@ -43,6 +45,46 @@ Page {
                 texte: "Ouvrir la page"
                 principal: true
                 onClicked: Reseau.ouvrirPortail()
+            }
+        }
+    }
+    Groupe {
+        visible: Reseau.carteWifi !== null && Reseau.wifiActive
+        titre: "Réseaux à portée"
+        LigneBloc {
+            visible: Reseau.reseaux.length === 0
+            premiere: true
+            titre: "Recherche des réseaux…"
+        }
+        Repeater {
+            // ScriptModel garde les lignes : la liste est refaite à chaque changement de signal
+            model: ScriptModel {
+                values: Reseau.reseaux
+            }
+            LigneBloc {
+                id: portee
+                required property var modelData
+                required property int index
+                readonly property bool enCours: Reseau.essai === modelData.name || modelData.state === ConnectionState.Connecting
+                premiere: index === 0
+                titre: modelData.name
+                gras: modelData.connected
+                sousTitre: Reseau.etatWifi(modelData)
+                gauche: Icone {
+                    nom: Reseau.iconeSignal(portee.modelData)
+                }
+                Icone {
+                    visible: Reseau.protege(portee.modelData)
+                    anchors.verticalCenter: parent.verticalCenter
+                    nom: "protege"
+                    couleur: Theme.texteSecondaire
+                }
+                BoutonPilule {
+                    texte: portee.enCours ? "Annuler" : portee.modelData.connected ? "Se déconnecter" : "Se connecter"
+                    Accessible.name: texte + " : " + portee.titre
+                    enabled: portee.enCours || !portee.modelData.stateChanging && Reseau.essai === ""
+                    onClicked: portee.enCours ? Reseau.annuler(portee.modelData) : portee.modelData.connected ? portee.modelData.disconnect() : Reseau.connecter(portee.modelData)
+                }
             }
         }
     }
