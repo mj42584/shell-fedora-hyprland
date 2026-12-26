@@ -233,7 +233,9 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
       Icônes des applis (`icones`, service `Icones`, sans relancer le shell ; aussi `gsettings`) ; curseur et taille 24 / 32 / 48 (`curseur`, `curseurTaille`,
       par `hyprctl setcursor`, `XCURSOR_*` et `gsettings`, dans `services/Hypr.qml`). Rien choisi = Papirus-Dark, et le curseur de Hyprland n'est pas touché.
     - **Réseau** (`PageReseau.qml`) : tout ce que fait la liste du panneau (interrupteur, Ethernet, réseaux à portée avec Se connecter / Annuler / Se déconnecter), puis réseaux enregistrés (même hors de portée) avec « Connexion auto » (`autoconnect` du profil) et Oublier,
-      « Réseau masqué » (le dialogue du mot de passe, avec le nom à taper ; `outils/wifi-masque.sh`), « Réglages avancés » (`commandeParametresWifi`).
+      « Réseau masqué » (le dialogue du mot de passe, avec le nom à taper ; `outils/wifi-masque.sh`), « Réglages avancés » (`commandeParametresWifi`), et `nmtui` dans le terminal.
+      « Détails » (Wi-Fi et Ethernet, `DetailsReseau.qml`) : IP, passerelle, DNS, MAC, chacun à copier. « Partager » (réseau enregistré) : QR code et mot de passe en clair
+      (`modules/dialogues/PartageWifi.qml`, `outils/wifi-partage.sh`, paquet `qrencode`) ; copié, le mot de passe ne va pas dans l'historique de cliphist.
       Les nouveaux réglages réseau vont ici, pas dans le panneau.
     - **Raccourcis** (`PageRaccourcis.qml`) : les touches sont lues dans `hyprland.lua` et les fichiers qu'il charge (`outils/raccourcis.py`, `hyprctl binds` ne disant pas
       ce que lance un raccourci Lua) ; « Actualiser » fait `hyprctl reload` puis relit. Une action sans raccourci lisible affiche « Introuvable ».
@@ -285,6 +287,7 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
 - Une surface par écran pour le haut (`modules/barre/Haut.qml`) : la pastille et ce qu'elle ouvre, avec un masque de saisie.
 - Commandes externes (paramètres, éclairage nocturne, terminal, dossier des fonds) réglables dans `config.json`.
 - Ne pas arrêter le shell avec `qs kill` dans un script : la 0.2 peut rester bloquée en quittant et la 0.3 ne voit pas un shell lancé en 0.2 (voir `arreter_shell` dans `outils/maj.py`).
+- Un `component` en ligne ajouté à un fichier existant casse le rechargement à chaud de Quickshell (« is not a type », toute l’interface disparaît) alors qu’un démarrage à neuf marche : préférer un fichier à part, et essayer aussi le rechargement (`git pull` avec le shell ouvert).
 - Commandes IPC : `qs -c shell-fedora-niri ipc show`.
 - Variantes abandonnées gardées dans Git : barre complète (avant le 22 déc., `f4e0b00`), pastille à onglets (étiquette `pastille-onglets`), sous-pages en zoom-fondu (`a322309`)
   ou en carte sous la rangée comme GNOME (`ac65e01`).

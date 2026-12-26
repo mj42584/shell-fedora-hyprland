@@ -51,6 +51,7 @@ Scope {
     Verrou {}
     Extinction {}
     MotDePasseWifi {}
+    PartageWifi {}
 
     // Paramètres du shell (Etat.parametres : la page affichée)
     LazyLoader {

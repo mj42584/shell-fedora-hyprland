@@ -48,6 +48,7 @@ Item {
         "gauche": "go-previous",
         "bas": "pan-down",
         "coche": "object-select",
+        "copier": "edit-copy",
         "fermer": "window-close",
         "chercher": "system-search",
         "utilisateur": "avatar-default",

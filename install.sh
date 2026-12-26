@@ -28,14 +28,14 @@ note()  { printf '   %s\n' "$*"; }
 command -v dnf >/dev/null || { echo "dnf introuvable : ce script est fait pour Fedora."; exit 1; }
 
 etape "1. Paquets"
-sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkManager NetworkManager-config-connectivity-fedora bluez upower \
+sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkManager NetworkManager-tui NetworkManager-config-connectivity-fedora bluez upower \
   power-profiles-daemon brightnessctl polkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
   adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme \
   matugen swayidle gammastep hyprpolkitagent qt6-qtimageformats \
-  wl-clipboard cliphist wtype grim slurp xdg-user-dirs unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts \
+  wl-clipboard qrencode cliphist wtype grim slurp xdg-user-dirs unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts \
   wf-recorder libnotify tesseract tesseract-langpack-fra pulseaudio-utils \
   python3 git-core dnf5-plugins zenity qalculate
-for c in qs matugen swayidle gammastep brightnessctl cliphist wtype grim wf-recorder wl-copy notify-send tesseract pactl qalc; do
+for c in qs matugen swayidle gammastep brightnessctl cliphist wtype grim wf-recorder wl-copy notify-send qrencode tesseract pactl qalc; do
   command -v "$c" >/dev/null || note "attention : $c introuvable après dnf (paquet absent des dépôts ?)"
 done
 
