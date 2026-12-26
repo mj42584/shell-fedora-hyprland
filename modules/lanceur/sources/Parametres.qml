@@ -16,6 +16,7 @@ Source {
         { id: "reseau", titre: "Réseau", mots: ["wifi", "ethernet", "internet", "oublier", "masque"], symbole: "wifi" },
         { id: "verrou", titre: "Verrouillage et veille", mots: ["inactivite"], symbole: "cadenas" },
         { id: "connexion", titre: "Écran de connexion", mots: ["session", "photo", "greeter"], symbole: "utilisateur" },
+        { id: "defauts", titre: "Logiciels par défaut", mots: ["applications", "navigateur", "courriel", "terminal", "ouvrir avec"], symbole: "preferences-desktop-default-applications" },
         { id: "raccourcis", titre: "Raccourcis", mots: ["clavier", "touches"], symbole: "input-keyboard" },
         { id: "maj", titre: "Mises à jour", mots: ["update"], symbole: "software-update-available" }
     ].map(p => Object.assign({ sousTitre: "Paramètres du shell", role: "Ouvrir", action: () => Etat.ouvrirParametres(p.id) }, p))

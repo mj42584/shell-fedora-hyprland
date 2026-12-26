@@ -3,30 +3,37 @@ import QtQuick.Templates as T
 import qs
 import qs.composants
 
-// Réglage à choisir dans une liste déroulante : [{ id, nom }], `cle` est son nom dans Config
+// Réglage à choisir dans une liste déroulante : [{ id, nom }], `cle` est son nom dans Config ; sans `cle`, donner `valeur` et suivre `choisi`
 LigneBloc {
     id: root
     property string cle
     property var choix: []
+    property var valeur: Config[cle]
+    signal choisi(var id)
 
     T.ComboBox {
         id: liste
         model: root.choix
         textRole: "nom"
-        currentIndex: root.choix.findIndex(c => c.id === Config[root.cle])
-        onActivated: i => Config[root.cle] = root.choix[i].id
+        currentIndex: root.choix.findIndex(c => c.id === root.valeur)
+        onActivated: i => {
+            if (root.cle)
+                Config[root.cle] = root.choix[i].id;
+            root.choisi(root.choix[i].id);
+        }
         focusPolicy: Qt.TabFocus
         hoverEnabled: true
-        implicitWidth: valeur.implicitWidth + 46
+        opacity: enabled ? 1 : 0.5
+        implicitWidth: texteValeur.implicitWidth + 46
         implicitHeight: 34
         Accessible.name: root.titre
 
         contentItem: Texte {
-            id: valeur
+            id: texteValeur
             leftPadding: 14
             verticalAlignment: Text.AlignVCenter
             // Réglé à la main sur une autre valeur dans config.json : on la montre telle quelle
-            text: liste.currentIndex >= 0 ? liste.displayText : Config[root.cle]
+            text: liste.currentIndex >= 0 ? liste.displayText : root.valeur
         }
         indicator: Icone {
             x: liste.width - width - 12
