@@ -41,6 +41,8 @@ and colors pulled from your wallpaper.
 ## Installation
 
 Fedora with Hyprland 0.55 or newer (Lua config) and Quickshell 0.3 or newer.
+The script does not install Hyprland itself. Tested with this third-party COPR:
+`sudo dnf copr enable lionheartp/Hyprland && sudo dnf install hyprland kitty`.
 
 ```bash
 git clone https://github.com/mj42584/shell-fedora-hyprland ~/.config/quickshell/shell-fedora-niri

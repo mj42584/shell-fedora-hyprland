@@ -28,6 +28,14 @@ note()  { printf '   %s\n' "$*"; }
 
 command -v dnf >/dev/null || { echo "dnf introuvable : ce script est fait pour Fedora."; exit 1; }
 
+# Sans Hyprland, rien ne lancerait le shell. Pas installé d'office : il vient d'un dépôt tiers, à chacun de choisir le sien.
+if ! command -v Hyprland >/dev/null; then
+  echo "Hyprland n'est pas installé, et le shell en a besoin. Par exemple, avec le dépôt COPR (tiers) essayé avec ce shell :"
+  echo "  sudo dnf copr enable lionheartp/Hyprland && sudo dnf install hyprland kitty"
+  echo "Puis relance ce script."
+  exit 1
+fi
+
 etape "1. Paquets"
 sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkManager NetworkManager-tui NetworkManager-config-connectivity-fedora bluez upower \
   power-profiles-daemon brightnessctl polkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
@@ -118,6 +126,12 @@ lanceur maj "Mises à jour du shell" "Mettre à jour le shell, Hyprland, Quicksh
 note "lanceur : « Paramètres du shell » et « Mises à jour du shell » ; terminal : shell-maj"
 
 etape "5. Hyprland"
+# Jamais ouvert : sa config d'exemple, celle qu'il écrit à son premier démarrage
+if [ ! -e "$HYPR" ] && [ ! -e "$(dirname "$HYPR")/hyprland.conf" ] && [ -f /usr/share/hypr/hyprland.lua ]; then
+  mkdir -p "$(dirname "$HYPR")"
+  cp /usr/share/hypr/hyprland.lua "$HYPR"
+  note "$HYPR créé d'après l'exemple de Hyprland"
+fi
 if [ -f "$HYPR" ]; then
   ln -sfn "$CIBLE/hyprland/shell-fedora-niri.lua" "$(dirname "$HYPR")/shell-fedora-niri.lua"
   SAUVE="$HYPR.bak.$(date +%Y%m%d-%H%M%S)"
@@ -189,6 +203,6 @@ else
 fi
 
 etape "Fini"
-note "Déconnecte-toi puis reconnecte-toi, ou lance tout de suite : $QS"
+note "Déconnecte-toi puis reconnecte-toi dans une session Hyprland (depuis une console texte : start-hyprland)"
 note "Facultatif, l'ancien shell : sudo dnf remove waybar mako swaync swayosd rofi mate-polkit"
 note "fuzzel n'est plus utile pour cliphist : Super+V ouvre le presse-papiers du shell"
