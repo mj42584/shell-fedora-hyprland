@@ -16,7 +16,7 @@ PanelWindow {
     readonly property string onglet: Etat.glyphes
     readonly property bool ouvert: onglet !== ""
     readonly property bool surGrille: onglet === "emojis" || onglet === "caracteres"
-    readonly property var onglets: [["presse", "Presse-papiers"], ["emojis", "Émojis"], ["caracteres", "Caractères"]]
+    readonly property var onglets: [["presse", Langue.tr("Presse-papiers")], ["emojis", Langue.tr("Émojis")], ["caracteres", Langue.tr("Caractères")]]
 
     screen: Etat.ecranActif
     visible: ouvert || panneau.opacity > 0
@@ -249,7 +249,7 @@ PanelWindow {
                         height: 32
                         verticalAlignment: TextInput.AlignVCenter
                         color: Theme.texte
-                        placeholderText: ({ presse: "Rechercher dans le presse-papiers", emojis: "Rechercher un émoji", caracteres: "Rechercher un caractère (nom ou U+…)" })[fenetre.onglet] ?? ""
+                        placeholderText: ({ presse: Langue.tr("Rechercher dans le presse-papiers"), emojis: Langue.tr("Rechercher un émoji"), caracteres: Langue.tr("Rechercher un caractère (nom ou U+…)") })[fenetre.onglet] ?? ""
                         placeholderTextColor: Theme.texteDiscret
                         selectionColor: Theme.accent
                         selectedTextColor: Theme.surAccent
@@ -327,7 +327,7 @@ PanelWindow {
                         visible: fenetre.onglet === "emojis"
                         width: parent.width / 11
                         height: 32
-                        Accessible.name: "Ton de peau"
+                        Accessible.name: Langue.tr("Ton de peau")
                         onClicked: {
                             Glyphes.changerTon();
                             champ.forceActiveFocus();
@@ -391,7 +391,7 @@ PanelWindow {
                     height: 80
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: Glyphes.erreur !== "" ? Glyphes.erreur : !Glyphes.charge ? "Chargement…" : fenetre.requete !== "" ? "Aucun résultat" : fenetre.onglet === "emojis" ? "Aucun émoji récent" : "Aucun caractère récent"
+                    text: Glyphes.erreur !== "" ? Glyphes.erreur : !Glyphes.charge ? Langue.tr("Chargement…") : fenetre.requete !== "" ? Langue.tr("Aucun résultat") : fenetre.onglet === "emojis" ? Langue.tr("Aucun émoji récent") : Langue.tr("Aucun caractère récent")
                     color: Theme.texteDiscret
                 }
             }
@@ -464,7 +464,7 @@ PanelWindow {
                         anchors.top: parent.top
                         anchors.topMargin: 6
                         Repeater {
-                            model: [["view-pin", carte.epingle ? "Désépingler" : "Épingler", carte.epingle], ["user-trash", "Supprimer", false]]
+                            model: [["view-pin", carte.epingle ? Langue.tr("Désépingler") : Langue.tr("Épingler"), carte.epingle], ["user-trash", Langue.tr("Supprimer"), false]]
                             Bouton {
                                 required property var modelData
                                 width: 32
@@ -498,7 +498,7 @@ PanelWindow {
                     Texte {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: champ.text !== "" ? "Aucun résultat" : "Rien n'a encore été copié"
+                        text: champ.text !== "" ? Langue.tr("Aucun résultat") : Langue.tr("Rien n'a encore été copié")
                         font.pixelSize: Theme.taille.libelle
                         font.weight: Theme.poidsFort
                     }
@@ -506,7 +506,7 @@ PanelWindow {
                         visible: champ.text === ""
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: "Les éléments copiés apparaîtront ici."
+                        text: Langue.tr("Les éléments copiés apparaîtront ici.")
                         color: Theme.texteSecondaire
                     }
                 }
@@ -546,7 +546,7 @@ PanelWindow {
                     Texte {
                         id: aideGrille
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "↵ Insérer · Ctrl+C Copier"
+                        text: Langue.tr("↵ Insérer · Ctrl+C Copier")
                         font.pixelSize: Theme.taille.secondaire
                         color: Theme.texteSecondaire
                     }
@@ -558,7 +558,7 @@ PanelWindow {
                     height: 40
                     spacing: 14
                     Repeater {
-                        model: [["↵", "Coller"], ["Ctrl+P", "Épingler"], ["Suppr", "Supprimer"]]
+                        model: [["↵", Langue.tr("Coller")], ["Ctrl+P", Langue.tr("Épingler")], [Langue.tr("Suppr"), Langue.tr("Supprimer")]]
                         Row {
                             required property var modelData
                             anchors.verticalCenter: parent.verticalCenter
@@ -589,7 +589,7 @@ PanelWindow {
                     fondSurvol: Theme.survol
                     onClicked: PressePapiers.vider()
                     contentItem: Texte {
-                        text: "Tout effacer"
+                        text: Langue.tr("Tout effacer")
                         font.pixelSize: Theme.taille.secondaire
                         font.weight: Theme.poidsFort
                     }

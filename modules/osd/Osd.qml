@@ -125,7 +125,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             width: 40
             horizontalAlignment: Text.AlignRight
-            text: fenetre.muet ? "Muet" : Math.round(fenetre.valeur * 100)
+            text: fenetre.muet ? Langue.tr("Muet") : Math.round(fenetre.valeur * 100)
             font.weight: Theme.poidsFort
             color: Theme.texteSecondaire
         }

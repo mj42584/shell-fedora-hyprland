@@ -146,7 +146,7 @@ Rectangle {
         fond: root.urgente ? Qt.rgba(1, 1, 1, 0.2) : Theme.bouton
         couleur: root.avantPlan
         icone: "fermer"
-        Accessible.name: "Fermer la notification"
+        Accessible.name: Langue.tr("Fermer la notification")
         onClicked: root.fermer()
     }
 }

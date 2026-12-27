@@ -65,12 +65,12 @@ PanelWindow {
     readonly property bool accueil: requete === "" && Config.lanceurGrille
     // Catégories des fichiers .desktop regroupées en six rubriques
     readonly property var rubriques: [
-        { id: "net", nom: "Internet", de: ["Network"] },
-        { id: "bur", nom: "Bureautique", de: ["Office"] },
-        { id: "img", nom: "Création", de: ["Graphics"] },
-        { id: "med", nom: "Multimédia", de: ["AudioVideo", "Audio", "Video"] },
-        { id: "dev", nom: "Développement", de: ["Development"] },
-        { id: "sys", nom: "Système", de: ["System", "Settings"] }
+        { id: "net", nom: Langue.tr("Internet"), de: ["Network"] },
+        { id: "bur", nom: Langue.tr("Bureautique"), de: ["Office"] },
+        { id: "img", nom: Langue.tr("Création"), de: ["Graphics"] },
+        { id: "med", nom: Langue.tr("Multimédia"), de: ["AudioVideo", "Audio", "Video"] },
+        { id: "dev", nom: Langue.tr("Développement"), de: ["Development"] },
+        { id: "sys", nom: Langue.tr("Système"), de: ["System", "Settings"] }
     ]
     // La première catégorie connue de l'appli ; les utilitaires sans autre catégorie vont dans Système
     function rubriqueDe(e) {
@@ -97,7 +97,7 @@ PanelWindow {
         grille.forceLayout();
         grille.contentY = y;
     }
-    readonly property var chips: [{ id: "", nom: "Tout" }].concat(rubriques.filter(r => toutes.some(e => rubriqueDe(e) === r)))
+    readonly property var chips: [{ id: "", nom: Langue.tr("Tout") }].concat(rubriques.filter(r => toutes.some(e => rubriqueDe(e) === r)))
     property string categorie: ""
     onCategorieChanged: choix = 0
     function changerCategorie(sens) {
@@ -113,12 +113,12 @@ PanelWindow {
         const r = [];
         const dock = Config.lanceurDock ? Dock.epingles.map(id => toutes.find(e => e.id === id)).filter(e => e) : [];
         if (dock.length)
-            r.push({ nom: "Dans le dock", applis: dock });
+            r.push({ nom: Langue.tr("Dans le dock"), applis: dock });
         // Celles du dock sont déjà juste au-dessus : on montre les suivantes
         const souvent = Config.lanceurSouvent ? toutes.filter(e => Dock.usages[e.id] > 0 && !dock.includes(e)).sort((a, b) => Dock.usages[b.id] - Dock.usages[a.id]).slice(0, colonnes) : [];
         if (souvent.length)
-            r.push({ nom: "Souvent utilisées", applis: souvent });
-        r.push({ nom: "Toutes les applications", applis: toutes });
+            r.push({ nom: Langue.tr("Souvent utilisées"), applis: souvent });
+        r.push({ nom: Langue.tr("Toutes les applications"), applis: toutes });
         return r;
     }
     readonly property int colonnes: 6
@@ -187,10 +187,10 @@ PanelWindow {
 
     // Liste à plat pour le clavier : [{ type, rubrique, titre… }] (voir modules/lanceur/sources/Source.qml)
     readonly property var resultats: Sources.resultats(Sources.avant).concat(
-        applis.map(e => ({ type: "appli", rubrique: "Applications", entree: e, titre: e.name, icone: e.icon || "application-x-executable",
-            sousTitre: [rubriqueDe(e)?.nom || e.genericName || e.comment, Dock.estEpingle(e.id) ? "Dans le dock" : ""].filter(t => t).join(" · ") })),
+        applis.map(e => ({ type: "appli", rubrique: Langue.tr("Applications"), entree: e, titre: e.name, icone: e.icon || "application-x-executable",
+            sousTitre: [rubriqueDe(e)?.nom || e.genericName || e.comment, Dock.estEpingle(e.id) ? Langue.tr("Dans le dock") : ""].filter(t => t).join(" · ") })),
         Sources.resultats(Sources.milieu),
-        fichiers.map(f => ({ type: "fichier", rubrique: "Fichiers", titre: f.nom, sousTitre: f.dossier, icone: f.icone, tailleIcone: 24, action: () => Quickshell.execDetached(["xdg-open", f.chemin]) })),
+        fichiers.map(f => ({ type: "fichier", rubrique: Langue.tr("Fichiers"), titre: f.nom, sousTitre: f.dossier, icone: f.icone, tailleIcone: 24, action: () => Quickshell.execDetached(["xdg-open", f.chemin]) })),
         Sources.resultats(Sources.apres))
     readonly property var elements: accueil ? [].concat(...groupes.map(g => g.applis)).map(e => ({ type: "appli", entree: e })) : resultats
     property int choix: 0
@@ -324,7 +324,7 @@ PanelWindow {
                     fond: "transparent"
                     couleur: Theme.texteSecondaire
                     icone: "parametres"
-                    Accessible.name: "Réglages du lanceur"
+                    Accessible.name: Langue.tr("Réglages du lanceur")
                     onClicked: Etat.ouvrirParametres("lanceur")
                 }
                 T.TextField {
@@ -337,7 +337,7 @@ PanelWindow {
                     height: 40
                     verticalAlignment: TextInput.AlignVCenter
                     color: Theme.texte
-                    placeholderText: Config.chercherFichiers ? "Rechercher une application ou un fichier" : "Rechercher une application"
+                    placeholderText: Config.chercherFichiers ? Langue.tr("Rechercher une application ou un fichier") : Langue.tr("Rechercher une application")
                     placeholderTextColor: Theme.texteDiscret
                     selectionColor: Theme.accent
                     selectedTextColor: Theme.surAccent
@@ -514,7 +514,7 @@ PanelWindow {
                             symbole: r.symbole ?? ""
                             tailleIcone: r.tailleIcone ?? 32
                             titre: r.titre
-                            role: r.role ?? "Ouvrir"
+                            role: r.role ?? Langue.tr("Ouvrir")
                             sousTitre: r.sousTitre ?? ""
                             onClicked: fenetre.ouvrir(r)
                             onSurvole: (sx, sy) => fenetre.survoler(resultat, sx, sy, ligne.index)
@@ -525,7 +525,7 @@ PanelWindow {
                         y: 64
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: "Aucun résultat pour « " + champ.text.trim() + " »"
+                        text: Langue.tr("Aucun résultat pour « %1 »", champ.text.trim())
                         color: Theme.texteDiscret
                     }
                 }
@@ -548,35 +548,35 @@ PanelWindow {
                     spacing: 20
                     Aide {
                         touche: "↵"
-                        role: fenetre.elements[fenetre.choix]?.role ?? "Ouvrir"
+                        role: fenetre.elements[fenetre.choix]?.role ?? Langue.tr("Ouvrir")
                     }
                     Aide {
                         visible: Sources.web.resultats.length > 0
                         touche: "Ctrl ↵"
-                        role: "Chercher sur " + Sources.web.moteur
+                        role: Langue.tr("Chercher sur %1", Sources.web.moteur)
                     }
                     Aide {
                         visible: fenetre.accueil && Config.lanceurCategories
                         touche: "Tab"
-                        role: "Catégorie suivante"
+                        role: Langue.tr("Catégorie suivante")
                     }
                     Aide {
                         visible: !!fenetre.appliActive
                         touche: "Ctrl D"
-                        role: Dock.estEpingle(fenetre.appliActive?.id) ? "Retirer du dock" : "Épingler au dock"
+                        role: Dock.estEpingle(fenetre.appliActive?.id) ? Langue.tr("Retirer du dock") : Langue.tr("Épingler au dock")
                     }
                     Aide {
                         visible: fenetre.surFond
                         touche: "Ctrl W"
-                        role: "Définir comme fond d’écran"
+                        role: Langue.tr("Définir comme fond d’écran")
                     }
                 }
                 Aide {
                     anchors.right: parent.right
                     anchors.rightMargin: 24
                     height: parent.height
-                    touche: "Échap"
-                    role: champ.text !== "" ? "Effacer" : "Fermer"
+                    touche: Langue.tr("Échap")
+                    role: champ.text !== "" ? Langue.tr("Effacer") : Langue.tr("Fermer")
                 }
             }
         }

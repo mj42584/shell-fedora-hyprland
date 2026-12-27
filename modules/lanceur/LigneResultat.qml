@@ -16,7 +16,7 @@ MouseArea {
     property string sousTitre
     // Au lieu de l'icône : une icône du shell (Icone)
     property string symbole
-    property string role: "Ouvrir"
+    property string role: Langue.tr("Ouvrir")
     // Chemin d'une image à montrer en miniature (rubrique Wallpaper) au lieu de l'icône
     property string miniature
     // Position de la souris dans la ligne : le lanceur ne la suit que si elle a vraiment bougé

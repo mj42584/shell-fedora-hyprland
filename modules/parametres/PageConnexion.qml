@@ -45,39 +45,39 @@ Page {
         visible: !page.installe
         LigneBloc {
             premiere: true
-            titre: "L’écran de connexion du shell n’est pas installé"
-            sousTitre: "Lance greeter/installer.sh depuis le dossier du shell ; ces réglages s’appliqueront ensuite."
+            titre: Langue.tr("L’écran de connexion du shell n’est pas installé")
+            sousTitre: Langue.tr("Lance greeter/installer.sh depuis le dossier du shell ; ces réglages s’appliqueront ensuite.")
         }
     }
     Groupe {
         LigneBascule {
             premiere: true
             cle: "connexionSuit"
-            titre: "Même apparence que le bureau"
-            sousTitre: "Fond, couleurs et curseur. Sinon, ceux d’origine du shell"
+            titre: Langue.tr("Même apparence que le bureau")
+            sousTitre: Langue.tr("Fond, couleurs et curseur. Sinon, ceux d’origine du shell")
         }
         LigneListe {
             cle: "connexionSession"
-            titre: "Session par défaut"
-            choix: page.sessions.concat([{ id: "", nom: "Dernière utilisée" }])
+            titre: Langue.tr("Session par défaut")
+            choix: page.sessions.concat([{ id: "", nom: Langue.tr("Dernière utilisée") }])
         }
         LigneBloc {
-            titre: "Photo du compte"
+            titre: Langue.tr("Photo du compte")
             sousTitre: "~/.face"
             Avatar {
                 taille: 34
             }
             BoutonPilule {
                 visible: Utilisateur.avatar !== ""
-                texte: "Retirer"
+                texte: Langue.tr("Retirer")
                 enabled: !copie.running
                 // À la corbeille : c'est peut-être la seule copie de l'image
                 onClicked: copie.exec(["gio", "trash", "--", Quickshell.env("HOME") + "/.face"])
             }
             BoutonPilule {
-                texte: "Changer…"
+                texte: Langue.tr("Changer…")
                 enabled: !dialogue.running
-                onClicked: dialogue.demander("Photo du compte", dialogue.images)
+                onClicked: dialogue.demander(Langue.tr("Photo du compte"), dialogue.images)
             }
         }
     }

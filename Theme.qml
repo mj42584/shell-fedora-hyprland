@@ -29,14 +29,14 @@ Singleton {
     readonly property var couleurs: Config.couleursAuto ? palette : palettes.find(p => p.id === Config.palette) ?? perso
     // Palettes prêtes, de la même forme que couleurs.json
     readonly property var palettes: [
-        ["corail", "Corail", "#BB4F4F", "#18232B", "#F5F0E7"],
-        ["petrole", "Pétrole", "#3F6C7F", "#16242B", "#EAF1F3"],
-        ["bleu", "Bleu", "#2B6FC7", "#171F2E", "#EBF0F8"],
-        ["ocre", "Ocre", "#94652A", "#28211A", "#F6EFE3"],
-        ["foret", "Forêt", "#3E7A52", "#18251D", "#EBF3EC"],
-        ["prune", "Prune", "#8A4F8F", "#261B29", "#F5ECF5"],
-        ["rose", "Rose", "#B84A78", "#2A1A22", "#FAECF1"],
-        ["ardoise", "Ardoise", "#5B6472", "#1E2126", "#EEF0F2"]
+        ["corail", Langue.tr("Corail"), "#BB4F4F", "#18232B", "#F5F0E7"],
+        ["petrole", Langue.tr("Pétrole"), "#3F6C7F", "#16242B", "#EAF1F3"],
+        ["bleu", Langue.tr("Bleu"), "#2B6FC7", "#171F2E", "#EBF0F8"],
+        ["ocre", Langue.tr("Ocre"), "#94652A", "#28211A", "#F6EFE3"],
+        ["foret", Langue.tr("Forêt"), "#3E7A52", "#18251D", "#EBF3EC"],
+        ["prune", Langue.tr("Prune"), "#8A4F8F", "#261B29", "#F5ECF5"],
+        ["rose", Langue.tr("Rose"), "#B84A78", "#2A1A22", "#FAECF1"],
+        ["ardoise", Langue.tr("Ardoise"), "#5B6472", "#1E2126", "#EEF0F2"]
     ].map(([id, nom, accent, sombre, clair]) => ({ id: id, nom: nom, accent: accent, sombre: { panneau: sombre }, clair: { panneau: clair } }))
     // Couleurs personnalisées : la teinte des panneaux est gardée assez sombre (ou assez claire) pour que le texte reste lisible
     readonly property var perso: {
@@ -216,7 +216,7 @@ Singleton {
     }
     // Greeter (écran de connexion) : même accent, même fond, même curseur, recopiés là où l'utilisateur greetd peut les lire
     // (outils/greeter-sync.sh, sans effet tant que le greeter n'est pas installé).
-    readonly property var greeter: (Config.connexionSuit ? [accent, surAccent, fondPanneau(false), fondEcran, Config.connexionSession, Config.curseur, Config.curseurTaille] : ["#BB4F4F", "#FFFFFF", "#18232B", fondDefaut, Config.connexionSession]).map(String)
+    readonly property var greeter: (Config.connexionSuit ? [accent, surAccent, fondPanneau(false), fondEcran, Config.connexionSession, Config.curseur, Config.curseurTaille, Langue.code] : ["#BB4F4F", "#FFFFFF", "#18232B", fondDefaut, Config.connexionSession, "", 24, Langue.code]).map(String)
     readonly property string signatureGreeter: greeter.join("|")
     onSignatureGreeterChanged: greeterSync.restart()
     Timer {

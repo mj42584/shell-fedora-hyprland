@@ -30,7 +30,7 @@ Page {
         width: parent.width
         spacing: 10
         Texte {
-            text: "Curseur de la souris"
+            text: Langue.tr("Curseur de la souris")
             font.weight: Theme.poidsFort
         }
         ChoixTheme {
@@ -42,10 +42,10 @@ Page {
     Groupe {
         LigneBloc {
             premiere: true
-            titre: "Taille du curseur"
+            titre: Langue.tr("Taille du curseur")
             Segments {
                 enabled: page.curseur !== ""
-                choix: [{ id: 24, nom: "Normal" }, { id: 32, nom: "Grand" }, { id: 48, nom: "Très grand" }]
+                choix: [{ id: 24, nom: Langue.tr("Normal") }, { id: 32, nom: Langue.tr("Grand") }, { id: 48, nom: Langue.tr("Très grand") }]
                 valeur: page.taille
                 onChoisi: id => page.choisirCurseur(page.curseur, id)
             }
@@ -56,13 +56,13 @@ Page {
         width: parent.width
         spacing: 10
         Texte {
-            text: "Icônes des applis"
+            text: Langue.tr("Icônes des applis")
             font.weight: Theme.poidsFort
         }
         Texte {
             width: parent.width
             wrapMode: Text.Wrap
-            text: "Dans le dock, le lanceur, les notifications et les applis. Les symboles du shell restent en Papirus."
+            text: Langue.tr("Dans le dock, le lanceur, les notifications et les applis. Les symboles du shell restent en Papirus.")
             color: Theme.texteSecondaire
         }
         ChoixTheme {
@@ -75,10 +75,10 @@ Page {
     Groupe {
         LigneBloc {
             premiere: true
-            titre: "Ajouter un thème"
-            sousTitre: "Décompresse-le dans ~/.local/share/icons, puis rouvre cette page"
+            titre: Langue.tr("Ajouter un thème")
+            sousTitre: Langue.tr("Décompresse-le dans ~/.local/share/icons, puis rouvre cette page")
             BoutonPilule {
-                texte: "Ouvrir le dossier"
+                texte: Langue.tr("Ouvrir le dossier")
                 onClicked: Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && xdg-open "$1"', "sh", (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/icons"])
             }
         }

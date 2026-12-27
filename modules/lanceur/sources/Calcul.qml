@@ -1,14 +1,15 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 
 // Calculatrice et conversions, par qalc (paquet qalculate). Seul un vrai calcul ou « 5 km en miles » y est envoyé.
 Source {
     id: root
     cle: "chercherCalcul"
-    nom: "Calculatrice et conversions"
-    description: "12*8, 15% * 80, 5 km en miles, 20 usd en eur"
-    rubrique: "Calcul"
+    nom: Langue.tr("Calculatrice et conversions")
+    description: Langue.tr("12*8, 15% * 80, 5 km en miles, 20 usd en eur")
+    rubrique: Langue.tr("Calcul")
 
     readonly property var unites: ({ "c": "°C", "f": "°F", "livres": "lb", "livre": "lb", "pouces": "inch", "pouce": "inch", "pieds": "ft", "pied": "ft",
         "heures": "h", "heure": "h", "jours": "days", "jour": "day", "secondes": "s", "euros": "EUR", "euro": "EUR", "dollars": "USD", "dollar": "USD" })
@@ -72,7 +73,7 @@ Source {
         if (sortie === "" || /[·\n:]/.test(sortie) || compact(calcul).startsWith(compact(sortie) + "to"))
             return;
         const m = sortie.match(/^(−|-)?([€$£¥]|[A-Z]{3} )([\d.]+)$/);
-        const valeur = (m ? (m[1] ?? "") + Number(m[3]).toFixed(2) + " " + m[2].trim() : sortie).replace(".", ",");
-        resultats = [{ titre: valeur, sousTitre: texte, symbole: "accessories-calculator", role: "Copier", action: () => Quickshell.execDetached(["wl-copy", "--", valeur]) }];
+        const valeur = (m ? (m[1] ?? "") + Number(m[3]).toFixed(2) + " " + m[2].trim() : sortie).replace(".", Langue.locale.decimalPoint);
+        resultats = [{ titre: valeur, sousTitre: texte, symbole: "accessories-calculator", role: Langue.tr("Copier"), action: () => Quickshell.execDetached(["wl-copy", "--", valeur]) }];
     }
 }

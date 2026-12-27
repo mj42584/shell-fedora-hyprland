@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 
 // Anti-veille, inspiré de l'extension GNOME Caffeine : tant qu'il est actif, ni verrouillage
 // automatique (voir modules/verrou/Verrou.qml) ni mise en veille automatique
@@ -21,19 +22,19 @@ Singleton {
 
     // Comme le menu minuteur de Caffeine
     readonly property var durees: [
-        { nom: "Jusqu’à désactivation", minutes: 0 },
-        { nom: "30 minutes", minutes: 30 },
-        { nom: "1 heure", minutes: 60 },
-        { nom: "2 heures", minutes: 120 }
+        { nom: Langue.tr("Jusqu’à désactivation"), minutes: 0 },
+        { nom: Langue.tr("%1 minutes", 30), minutes: 30 },
+        { nom: Langue.tr("1 heure"), minutes: 60 },
+        { nom: Langue.tr("2 heures"), minutes: 120 }
     ]
 
     readonly property string sousTitre: {
         if (!actif)
             return "";
         if (fin === 0)
-            return "Activé";
+            return Langue.tr("Activé");
         const reste = Math.max(1, Math.ceil((fin - maintenant) / 60000));
-        return reste >= 60 ? Math.floor(reste / 60) + " h " + String(reste % 60).padStart(2, "0") : reste + " min";
+        return reste >= 60 ? Langue.tr("%1 h %2", Math.floor(reste / 60), String(reste % 60).padStart(2, "0")) : Langue.tr("%1 min", reste);
     }
 
     function activer(minutes) {

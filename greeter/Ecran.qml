@@ -146,7 +146,7 @@ Item {
                     leftPadding: 12
                     rightPadding: 10
                     fond: Theme.bouton
-                    Accessible.name: "Session : " + (root.greeter.session?.nom ?? "")
+                    Accessible.name: Langue.tr("Session : %1", root.greeter.session?.nom ?? "")
                     onClicked: root.menu = root.menu === "session" ? "" : "session"
                     contentItem: Row {
                         spacing: Theme.espace.s
@@ -169,7 +169,7 @@ Item {
                     implicitWidth: 32
                     implicitHeight: 32
                     icone: "eteindre"
-                    Accessible.name: "Veille, redémarrer, éteindre"
+                    Accessible.name: Langue.tr("Veille, redémarrer, éteindre")
                     onClicked: root.menu = root.menu === "arret" ? "" : "arret"
                 }
 
@@ -222,7 +222,7 @@ Item {
                         implicitHeight: 28
                         fond: "transparent"
                         icone: "gauche"
-                        Accessible.name: "Utilisateur précédent"
+                        Accessible.name: Langue.tr("Utilisateur précédent")
                         onClicked: root.changerUtilisateur(-1)
                     }
                     Texte {
@@ -238,7 +238,7 @@ Item {
                         implicitHeight: 28
                         fond: "transparent"
                         icone: "droite"
-                        Accessible.name: "Utilisateur suivant"
+                        Accessible.name: Langue.tr("Utilisateur suivant")
                         onClicked: root.changerUtilisateur(1)
                     }
                 }
@@ -289,7 +289,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 246
                     width: Math.min(implicitWidth, parent.width - 32)
-                    text: root.greeter.erreur || (root.greeter.occupe ? "Connexion…" : "Entrée pour se connecter")
+                    text: root.greeter.erreur || (root.greeter.occupe ? Langue.tr("Connexion…") : Langue.tr("Entrée pour se connecter"))
                     font.pixelSize: Theme.taille.secondaire
                     font.weight: root.greeter.erreur ? Theme.poidsFort : Theme.poidsNormal
                     color: root.greeter.erreur ? Theme.erreur : Theme.texteSecondaire
@@ -303,7 +303,7 @@ Item {
                 Menu {
                     x: parent.width - width - 4
                     ouvert: root.menu === "arret"
-                    modele: [["Mettre en veille", "veille", "suspend"], ["Redémarrer", "redemarrer", "reboot"], ["Éteindre", "eteindre", "poweroff"]].map(([texte, icone, action]) => ({ texte: texte, icone: icone, choisir: () => Quickshell.execDetached(["systemctl", action]) }))
+                    modele: [[Langue.tr("Mettre en veille"), "veille", "suspend"], [Langue.tr("Redémarrer"), "redemarrer", "reboot"], [Langue.tr("Éteindre"), "eteindre", "poweroff"]].map(([texte, icone, action]) => ({ texte: texte, icone: icone, choisir: () => Quickshell.execDetached(["systemctl", action]) }))
                 }
             }
         }

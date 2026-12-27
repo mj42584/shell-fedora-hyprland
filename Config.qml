@@ -11,6 +11,8 @@ Singleton {
 
     readonly property string dossier: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/shell-fedora-niri"
 
+    // Langue du shell, un fichier de traductions/ ("fr", "en"…) ; "" = celle du système
+    property alias langue: json.langue
     // "sombre", "mixte" ou "clair"
     property alias theme: json.theme
     // Couleurs personnalisées (`palette` vide) ; panneau : leur teinte, "" = celle d'origine.
@@ -136,6 +138,7 @@ Singleton {
 
         JsonAdapter {
             id: json
+            property string langue: ""
             property string theme: "sombre"
             property string accent: "#BB4F4F"
             property string panneau: ""

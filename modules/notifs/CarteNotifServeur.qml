@@ -14,7 +14,7 @@ CarteNotif {
     readonly property var entree: notif?.desktopEntry ? DesktopEntries.byId(notif.desktopEntry) : null
 
     icone: notif?.image || notif?.appIcon || entree?.icon || ""
-    appli: notif?.appName || entree?.name || "Notification"
+    appli: notif?.appName || entree?.name || Langue.tr("Notification")
     // Notifs.minute : recalcul de « il y a … » chaque minute
     quand: Notifs.minute >= 0 ? Notifs.ilYA(notif?.id) : ""
     titre: notif?.summary ?? ""

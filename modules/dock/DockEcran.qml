@@ -173,7 +173,7 @@ PanelWindow {
                         }
                         Bulle {
                             montre: boutonApplis.containsMouse
-                            texte: "Afficher les applications"
+                            texte: Langue.tr("Afficher les applications")
                         }
                     }
                 }
@@ -375,14 +375,14 @@ PanelWindow {
             for (const act of a.entree?.actions ?? [])
                 r.push({ texte: act.name, faire: () => act.execute() });
             if (!(a.entree?.actions ?? []).length && a.entree)
-                r.push({ texte: n ? "Nouvelle fenêtre" : "Ouvrir", faire: () => kase.lancer() });
+                r.push({ texte: n ? Langue.tr("Nouvelle fenêtre") : Langue.tr("Ouvrir"), faire: () => kase.lancer() });
             r.push({ sep: true });
             if (a.entree)
-                r.push({ texte: a.epingle ? "Retirer du dock" : "Épingler au dock", faire: () => Dock.basculerEpingle(a.id) });
-            r.push({ texte: "Infos de l’application", faire: () => Dock.infos(a) });
+                r.push({ texte: a.epingle ? Langue.tr("Retirer du dock") : Langue.tr("Épingler au dock"), faire: () => Dock.basculerEpingle(a.id) });
+            r.push({ texte: Langue.tr("Infos de l’application"), faire: () => Dock.infos(a) });
             if (n) {
                 r.push({ sep: true });
-                r.push({ texte: n > 1 ? "Quitter (" + n + " fenêtres)" : "Quitter", faire: () => Dock.quitter(a) });
+                r.push({ texte: n > 1 ? Langue.tr("Quitter (%1 fenêtres)", n) : Langue.tr("Quitter"), faire: () => Dock.quitter(a) });
             }
             return r;
         }

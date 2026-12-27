@@ -68,19 +68,19 @@ Page {
         LigneBascule {
             premiere: true
             cle: "dock"
-            titre: "Afficher le dock"
+            titre: Langue.tr("Afficher le dock")
         }
         LigneSegments {
             visible: Config.dock
             cle: "dockMasque"
-            titre: "Masquage"
-            sousTitre: "Automatique : il monte quand la souris touche le bord bas"
-            choix: [{ id: "auto", nom: "Automatique" }, { id: "toujours", nom: "Toujours visible" }]
+            titre: Langue.tr("Masquage")
+            sousTitre: Langue.tr("Automatique : il monte quand la souris touche le bord bas")
+            choix: [{ id: "auto", nom: Langue.tr("Automatique") }, { id: "toujours", nom: Langue.tr("Toujours visible") }]
         }
         LigneReglette {
             visible: Config.dock
             cle: "dockTaille"
-            titre: "Taille des icônes"
+            titre: Langue.tr("Taille des icônes")
             min: 24
             max: 56
             pas: 4
@@ -89,23 +89,23 @@ Page {
         LigneBascule {
             visible: Config.dock
             cle: "dockPoints"
-            titre: "Points sous les applis ouvertes"
+            titre: Langue.tr("Points sous les applis ouvertes")
         }
         LigneSegments {
             visible: Config.dock && Quickshell.screens.length > 1
             cle: "dockEcrans"
-            titre: "Écrans"
-            choix: [{ id: "tous", nom: "Tous" }, { id: "principal", nom: "Principal" }]
+            titre: Langue.tr("Écrans")
+            choix: [{ id: "tous", nom: Langue.tr("Tous") }, { id: "principal", nom: Langue.tr("Principal") }]
         }
     }
 
     Groupe {
         // Aussi sans dock : le lanceur les montre en premier
-        titre: "Applications épinglées"
+        titre: Langue.tr("Applications épinglées")
         LigneBloc {
             visible: epinglees.count === 0
             premiere: true
-            titre: "Aucune : Ctrl+D sur une appli du lanceur l’épingle"
+            titre: Langue.tr("Aucune : Ctrl+D sur une appli du lanceur l’épingle")
         }
         Repeater {
             id: epinglees
@@ -127,14 +127,14 @@ Page {
                     opacity: enabled ? 1 : 0.35
                     fond: "transparent"
                     icone: "go-up"
-                    Accessible.name: "Avancer " + ligne.titre
+                    Accessible.name: Langue.tr("Avancer %1", ligne.titre)
                     onClicked: Dock.avancer(ligne.modelData.id)
                 }
                 BoutonRond {
                     implicitWidth: 32
                     implicitHeight: 32
                     icone: "fermer"
-                    Accessible.name: "Retirer " + ligne.titre + " du dock"
+                    Accessible.name: Langue.tr("Retirer %1 du dock", ligne.titre)
                     onClicked: Dock.basculerEpingle(ligne.modelData.id)
                 }
             }
