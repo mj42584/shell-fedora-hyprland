@@ -32,11 +32,11 @@ etape "1. Paquets"
 sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkManager NetworkManager-tui NetworkManager-config-connectivity-fedora bluez upower \
   power-profiles-daemon brightnessctl polkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
   adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme \
-  matugen swayidle gammastep hyprpolkitagent qt6-qtimageformats \
+  matugen swayidle swaylock gammastep hyprpolkitagent qt6-qtimageformats \
   wl-clipboard qrencode cliphist wtype grim slurp xdg-user-dirs unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts \
   wf-recorder libnotify tesseract tesseract-langpack-fra pulseaudio-utils \
   python3 git-core dnf5-plugins zenity qalculate
-for c in qs matugen swayidle gammastep brightnessctl cliphist wtype grim wf-recorder wl-copy notify-send qrencode tesseract pactl qalc; do
+for c in qs matugen swayidle swaylock gammastep brightnessctl cliphist wtype grim wf-recorder wl-copy notify-send qrencode tesseract pactl qalc; do
   command -v "$c" >/dev/null || note "attention : $c introuvable après dnf (paquet absent des dépôts ?)"
 done
 
@@ -125,9 +125,20 @@ if [ -f "$HYPR" ]; then
   # Tous les .lua du dossier (config découpée), lignes commentées exclues
   if ! grep -RqsP --include='*.lua' '^(?!\s*--).*(qs -c shell-fedora-|"qs")' "$(dirname "$HYPR")"; then
     [ -e "$SAUVE" ] || cp "$HYPR" "$SAUVE"
-    sed "s/qs -c shell-fedora-niri/$QS/" "$DEPOT/hyprland/demarrage.lua" >> "$HYPR"
+    sed "s/qs -c shell-fedora-niri/$QS/; s#quickshell/shell-fedora-niri/#quickshell/$(basename "$CIBLE")/#" "$DEPOT/hyprland/demarrage.lua" >> "$HYPR"
     note "lancement du shell et raccourcis ajoutés à la fin de $HYPR (sauvegarde .bak à côté)"
     note "Super+D, V, Z, L, Alt+Tab, Impr. écran, luminosité et touches média vont au shell, à la place de tes raccourcis sur ces touches"
+  fi
+  # Lancement direct des installations d'avant la 0.2 : par le gardien, qui relance le shell s'il plante
+  if ! grep -Rqs --include='*.lua' 'outils/gardien.sh' "$(dirname "$HYPR")"; then
+    DIRECT='^([[:space:]]*)hl\.exec_cmd\((shell|"qs -c shell-fedora-[a-z]+( -d)?")\)'
+    if grep -qE "$DIRECT" "$HYPR"; then
+      [ -e "$SAUVE" ] || cp "$HYPR" "$SAUVE"
+      sed -i -E "s#$DIRECT#\\1hl.exec_cmd(\"~/.config/quickshell/$(basename "$CIBLE")/outils/gardien.sh\")#" "$HYPR"
+      note "le shell est relancé s'il plante, dès la prochaine connexion (outils/gardien.sh)"
+    else
+      note "à faire à la main : dans hyprland.lua, lance le shell par ~/.config/quickshell/$(basename "$CIBLE")/outils/gardien.sh"
+    fi
   fi
   # Super+L, arrivé après les autres : ajouté aux installations déjà faites
   if ! grep -Rqs --include='*.lua' 'verrou animer' "$(dirname "$HYPR")"; then
@@ -175,5 +186,5 @@ fi
 
 etape "Fini"
 note "Déconnecte-toi puis reconnecte-toi, ou lance tout de suite : $QS"
-note "Facultatif, l'ancien shell : sudo dnf remove waybar mako swaync swaylock swayosd rofi mate-polkit"
+note "Facultatif, l'ancien shell : sudo dnf remove waybar mako swaync swayosd rofi mate-polkit"
 note "fuzzel n'est plus utile pour cliphist : Super+V ouvre le presse-papiers du shell"

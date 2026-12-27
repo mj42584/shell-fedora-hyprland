@@ -5,9 +5,9 @@ Le shell reste « omakase » : on ne cherche pas à égaler Noctalia ou DMS fonc
 Point de départ : comparaison du 27 déc. 2026 avec Noctalia 5.8.0, DMS 2.3 bêta et les grands systèmes.
 
 ## 0.2 : solide
-- [ ] Relance automatique du shell après un plantage (service systemd)
-- [ ] Verrouillage de secours quand le shell est mort : `swayidle` s'arrête avec lui (`modules/verrou/Verrou.qml`), l'écran reste ouvert
-- [ ] Alerte de batterie vers 20 % (aujourd'hui : rien avant 5 %)
+- [x] Relance automatique du shell après un plantage (`outils/gardien.sh`, et non un service systemd : les applis ouvertes par le shell gardent leur environnement et lui survivent)
+- [x] Verrouillage de secours quand le shell est mort (`swaylock`, lancé par `outils/gardien.sh`)
+- [x] Alerte de batterie à 20 %
 - [ ] Shell en anglais (PR 77)
 
 ## 0.3 : les vrais trous

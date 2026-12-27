@@ -315,6 +315,18 @@ def config_qs():
     return ["-p", DEPOT]
 
 
+def arreter_gardien():
+    """outils/gardien.sh relancerait le shell qu'on arrête."""
+    try:
+        with open((os.environ.get("XDG_RUNTIME_DIR") or "/run/user/%d" % os.getuid()) + "/shell-fedora-niri-gardien.pid") as f:
+            pid = int(f.read())
+        with open("/proc/%d/cmdline" % pid) as f:
+            if "gardien.sh" in f.read():
+                os.kill(pid, signal.SIGTERM)
+    except (OSError, ValueError):
+        pass  # pas de gardien
+
+
 def arreter_shell():
     """Aussi avant de changer ses fichiers : qs les rechargerait à chaud, et l'arrêter pendant ce temps le fait planter.
     SIGTERM plutôt que `qs kill`, qui peut rester bloqué en quittant et garder la main sur les raccourcis."""
@@ -323,6 +335,7 @@ def arreter_shell():
     # Par le programme du shell en marche : celui qui vient d'être installé ne saurait peut-être pas lui parler.
     while any(lancer("/proc/%d/exe" % p, *qs, "ipc", "call", "verrou", "etat", delai=5)[1] == "verrouille" for p in pids):
         time.sleep(2)
+    arreter_gardien()
     # Ses commandes suivies (anti-veille, nmcli monitor…) ne s'arrêtent pas avec lui
     enfants = []
     for liste in (f for p in pids for f in glob.glob("/proc/%d/task/*/children" % p)):
@@ -349,7 +362,10 @@ def tester_shell():
     env = env_session()
     arreter_shell()
     # Sortie à part : qs garde la main sur ses descripteurs, un tube bloquerait ici
-    subprocess.Popen(["qs", *config_qs(), "-d"], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    # Un retour en arrière peut rendre un shell d'avant le gardien (0.1)
+    gardien = DEPOT + "/outils/gardien.sh"
+    commande = [gardien, *config_qs()] if os.path.exists(gardien) else ["qs", *config_qs(), "-d"]
+    subprocess.Popen(commande, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     fin = time.time() + 20
     while time.time() < fin:
         # « lanceur » est dans Interface.qml, chargé après le fond : sa présence prouve que toute l'interface a chargé

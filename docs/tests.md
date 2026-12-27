@@ -5,7 +5,11 @@ pour voir les messages : `qs -c shell-fedora-niri` (Ctrl+C pour l'arrêter).
 Le shell se recharge tout seul quand un fichier `.qml` change.
 
 **Sécurité verrouillage.** Si le shell plante pendant que l'écran est verrouillé, Hyprland garde l'écran noir
-(c'est voulu). Relancé, le shell reprend le verrou tout seul (`allow_session_lock_restore`). S'il ne revient pas : passer sur un TTY (Ctrl+Alt+F3), puis :
+(c'est voulu). `outils/gardien.sh` le relance et il reprend le verrou tout seul (`allow_session_lock_restore`) ; après trois échecs, `swaylock` prend sa place.
+- [ ] Tuer le shell (`pkill -KILL -x qs`, ou `quickshell`) : il revient en quelques secondes, les applis restent ouvertes.
+- [ ] Le tuer trois fois de suite, dès qu'il revient : message de Hyprland, puis `loginctl lock-session` affiche l'écran uni de `swaylock`, que le mot de passe ouvre. `outils/gardien.sh` relance ensuite le shell.
+
+Si rien ne revient : passer sur un TTY (Ctrl+Alt+F3), puis :
 `WAYLAND_DISPLAY=wayland-1 HYPRLAND_INSTANCE_SIGNATURE=$(ls -t $XDG_RUNTIME_DIR/hypr | head -1) qs -c shell-fedora-niri -d`,
 revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 
@@ -58,6 +62,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] `notify-send -u critical "Urgent" "Reste affichée"` : bulle accent qui reste ; sa croix la range dans la pastille, le point reste allumé.
 - [ ] Ne pas déranger : plus de bulle normale, l'urgente passe quand même.
 - [ ] `notify-send -e "Passagère"` : bulle, puis plus rien dans la liste ni de point. Six `notify-send` d'affilée : quatre bulles au plus, les six dans la liste.
+- [ ] Batterie à 20 % sur batterie : notification « Batterie faible », une seule fois, qui part au branchement du chargeur.
 - [ ] Batterie ≤ 5 % sur batterie : bulle « Batterie presque vide » qui part au branchement du chargeur.
 
 ## 4. OSD et lanceur

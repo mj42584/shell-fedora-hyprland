@@ -23,7 +23,7 @@ Cible : **Hyprland 0.55 ou plus, config en Lua** (dispatchers `hl.dsp.…`). L'a
 
 - `require("shell-fedora-niri")` (lien `~/.config/hypr/shell-fedora-niri.lua` vers le dépôt) ;
 - le contenu de [`hyprland/demarrage.lua`](../hyprland/demarrage.lua), si aucun `.lua` de `~/.config/hypr` ne lance déjà le shell :
-  lancement du shell, presse-papiers, agent polkit et raccourcis. Il remplace les raccourcis déjà posés
+  lancement du shell (par `outils/gardien.sh`, qui le relance s'il plante et verrouille à sa place s'il ne repart plus), presse-papiers, agent polkit et raccourcis. Il remplace les raccourcis déjà posés
   sur ces touches (`Super+D`, `Super+V`, `Super+Z`, `Super+L`, `Alt+Tab`, `Alt+²`, `Impr. écran`, luminosité, touches média). À la main : copier ce fichier à la fin de `hyprland.lua`.
 
 Le verrouillage, l'extinction de l'écran et la veille automatiques sont dans le shell (il lance `swayidle`) et se règlent dans ses paramètres :

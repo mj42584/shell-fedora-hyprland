@@ -15,6 +15,7 @@ jobs:
           for t in maj favoris dossiers-accent kitty apparence raccourcis defauts; do echo "$t"; python3 -I "outils/$t.py" --test; done
           sh outils/garder.sh --test
           sh outils/coller.sh --test
+          sh outils/gardien.sh --test
           sh outils/wifi-partage.sh --test
       - name: shellcheck
         run: shellcheck --severity=warning --exclude=SC2336 install.sh outils/*.sh greeter/*.sh

@@ -134,6 +134,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
      et un point accent apparaît dans la pastille. Les non lues sont gardées et listées dans sa page Notifications.
    - Quatre bulles normales au plus, les plus anciennes vont dans la pastille. Une notification passagère (`transient`) n'est pas gardée après sa bulle.
    - **Croix toujours visible** (28 px) sur chaque bulle et chaque carte : elle efface la notification. « Tout effacer » vide la liste (sauf les urgentes).
+   - **Batterie faible** (20 %) : notification normale, retirée au branchement du chargeur.
    - **Urgente** (ex. batterie 5 %) : bulle sur fond accent en haut à droite, qui **reste tant que le problème n'est pas réglé**
      (jusqu'au branchement du chargeur). Sa croix la range dans la pastille, le point reste allumé ; action « Activer l'économie d'énergie ».
 8. **Témoins de confidentialité** (comme GNOME) : icône orange (micro, caméra ou partage d'écran) entre l'heure et le point de notification.
@@ -292,6 +293,8 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
 - Installation : `install.sh` (paquets, matugen, Papirus, `require`, lancement et raccourcis dans `hyprland.lua`). Checklist de test sur le PC : `docs/tests.md`. Tests des outils (`--test`) : `.github/workflows/tests.yml`.
 - Imports `qs.*` ; services en singletons dans `services/` ; composants partagés dans `composants/`.
 - Une surface par écran pour le haut (`modules/barre/Haut.qml`) : la pastille et ce qu'elle ouvre, avec un masque de saisie.
+- `outils/gardien.sh` lance le shell depuis `hyprland.lua`, le relance s'il s'arrête sans qu'on l'ait demandé, et après trois arrêts courts verrouille à sa place
+  (`swayidle` + `swaylock`, mêmes délais). Sortie normale ou SIGTERM = arrêt voulu. Un script qui arrête le shell doit arrêter le gardien d'abord (`arreter_gardien` dans `outils/maj.py`).
 - Commandes externes (paramètres, éclairage nocturne, terminal, dossier des fonds) réglables dans `config.json`.
 - Ne pas arrêter le shell avec `qs kill` dans un script : la 0.2 peut rester bloquée en quittant et la 0.3 ne voit pas un shell lancé en 0.2 (voir `arreter_shell` dans `outils/maj.py`).
 - Un `component` en ligne ajouté à un fichier existant casse le rechargement à chaud de Quickshell (« is not a type », toute l’interface disparaît) alors qu’un démarrage à neuf marche : préférer un fichier à part, et essayer aussi le rechargement (`git pull` avec le shell ouvert).

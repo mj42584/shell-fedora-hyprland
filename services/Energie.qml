@@ -18,6 +18,8 @@ Singleton {
     // Alerte urgente : reste affichée tant que le chargeur n'est pas branché
     readonly property int seuilCritique: 5
     readonly property bool critique: presente && surBatterie && pourcent <= seuilCritique
+    // Avant elle : une notification ordinaire, retirée au branchement (services/Notifs.qml)
+    readonly property bool faible: presente && surBatterie && pourcent > seuilCritique && pourcent <= 20
 
     // Mode d'alimentation
     readonly property int profil: PowerProfiles.profile

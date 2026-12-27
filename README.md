@@ -34,6 +34,7 @@ and colors pulled from your wallpaper.
 - **Clipboard history and emoji picker** (`Super+V`), **screenshot and screen recording** (`Print`).
 - **Auto-hiding dock**, **MPRIS media player**, **lock screen**, matching **greetd login screen**.
 - **Shell settings**: one window for the wallpaper, colors, pill, dock, launcher, notifications, lock, login screen and updates.
+- **Built to stay up**: the shell restarts after a crash, and a fallback screen lock takes over if it can't.
 - **Update assistant**: locks Hyprland, Quickshell, matugen and Papirus in dnf, updates them one by one, tests the shell and rolls back what breaks it.
 - Material You colors from the wallpaper (matugen), dark / mixed / light themes, multi-monitor, full keyboard navigation.
 
