@@ -13,7 +13,8 @@
 #      met « Paramètres du shell » et « Mises à jour du shell » dans le lanceur, et la commande shell-maj ;
 #   5. Hyprland : sans config, copie celle du dépôt (hyprland/hyprland.lua) ; ajoute à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant) require("shell-fedora-niri"),
 #      puis le lancement du shell et ses raccourcis (hyprland/demarrage.lua) si la config ne lance pas déjà le shell ;
-#   6. compile le plugin de la vue d'ensemble pour ce Hyprland (outils/vue-ensemble.sh).
+#   6. compile le plugin de la vue d'ensemble pour ce Hyprland (outils/vue-ensemble.sh) ;
+#   7. propose de lancer Hyprland depuis une console texte, ou lance le shell si Hyprland tourne déjà.
 # Il ne supprime rien : l'ancien shell (waybar, mako…) se retire à la main, le script dit quoi.
 set -euo pipefail
 
@@ -261,8 +262,24 @@ sudo dnf install -y "hyprland-devel-$(rpm -q --qf '%{version}-%{release}' hyprla
 "$DEPOT/outils/vue-ensemble.sh" --compiler || true
 
 etape "Fini"
-note "Déconnecte-toi puis reconnecte-toi dans une session Hyprland (depuis une console texte : kmscon-launch-gui start-hyprland)"
 [ -d /etc/greetd/shell-fedora-niri ] || note "Facultatif, l'écran de connexion du shell : $CIBLE/greeter/installer.sh"
 [ -n "$(gio mime x-scheme-handler/http 2>/dev/null | grep '\.desktop')" ] || note "Aucun navigateur trouvé, par exemple : sudo dnf install firefox"
 note "Facultatif, l'ancien shell : sudo dnf remove waybar mako swaync swayosd rofi mate-polkit"
 note "fuzzel n'est plus utile pour cliphist : Super+V ouvre le presse-papiers du shell"
+
+# ---- Lancement ----
+GARDIEN="$HOME/.config/quickshell/$(basename "$CIBLE")/outils/gardien.sh"
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+  # Par Hyprland et non d'ici : le shell ne doit pas s'arrêter avec ce terminal. Déjà lancé : on n'y touche pas
+  pgrep -u "$(id -u)" -x 'qs|quickshell' >/dev/null || hyprctl dispatch "hl.dsp.exec_cmd(\"$GARDIEN\")" >/dev/null || true
+  note "Déconnecte-toi puis reconnecte-toi pour que tout soit pris en compte"
+elif [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}${SSH_CONNECTION:-}" ] || [ ! -t 0 ]; then
+  note "Déconnecte-toi puis choisis Hyprland à la connexion"
+else
+  # Console texte. kmscon (Fedora 45) n'est pas un vrai terminal virtuel : il doit céder l'écran
+  LANCER=(start-hyprland)
+  case $(tty) in /dev/tty[0-9]*) ;; *) if command -v kmscon-launch-gui >/dev/null; then LANCER=(kmscon-launch-gui start-hyprland); fi ;; esac
+  note "Pour lancer Hyprland et le shell plus tard : ${LANCER[*]}"
+  read -rp "   Les lancer maintenant ? [O/n] " REPONSE || REPONSE=n
+  case $REPONSE in [nN]*) ;; *) exec "${LANCER[@]}" ;; esac
+fi

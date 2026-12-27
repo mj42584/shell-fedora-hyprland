@@ -54,7 +54,7 @@ Without any Hyprland config yet, it first copies [`hyprland/hyprland.lua`](hyprl
 It also installs what a bare Fedora lacks: Wi-Fi and Bluetooth support, sound, kitty, a file manager if there is none, and the network, Bluetooth and sound settings apps.
 The login screen is separate: run `greeter/installer.sh` afterwards.
 It deletes nothing and lists the lines of your old setup (waybar, mako…) to remove.
-Then log out and back in. Manual setup: [`docs/hyprland.md`](docs/hyprland.md).
+From a text console, it then offers to start Hyprland with the shell; from another desktop, log out and pick Hyprland. Manual setup: [`docs/hyprland.md`](docs/hyprland.md).
 
 > The folder and config still use the project's old name, `shell-fedora-niri`.
 
