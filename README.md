@@ -5,9 +5,15 @@
 **A minimal Hyprland desktop shell for Fedora, built with Quickshell (QML).<br>
 It knows how to disappear, beautifully.**
 
+[![Release](https://img.shields.io/github/v/release/mj42584/shell-fedora-hyprland?include_prereleases&label=release)](https://github.com/mj42584/shell-fedora-hyprland/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 https://github.com/user-attachments/assets/e8203f8c-aa97-4cd7-a83f-d8668cd39205
 
 </div>
+
+> **v0.2.0, pre-release.** Daily-driven on the author's PC, but settings may still change before 1.0
+> ([roadmap](docs/roadmap.md), in French).
 
 ## The idea
 
@@ -28,15 +34,16 @@ and colors pulled from your wallpaper.
 - **A pill** with the time, that morphs into a panel: notifications, quick settings, media.
 - **Fullscreen mode** (`Super+Z`, or right-click the pill): nothing left on screen, the pill comes back at the top edge.
 - **GNOME-style quick settings**: volume, brightness, Wi-Fi, Bluetooth, power profiles, caffeine…
-- **Quiet notifications**: a bubble you can always close, then a dot next to the clock.
-- **App launcher** (`Super+D`) with an app grid: docked, most used, then everything by category.
+- **Quiet notifications**: a bubble you can always close, then a dot next to the clock. Low battery warning at 20 %.
+- **Network**: Wi-Fi and Ethernet, connection details, hidden networks, Wi-Fi sharing by QR code, captive portals.
+- **App launcher** (`Super+D`): app grid, files, calculator and unit conversions, open windows, bookmarks, commands, web search.
 - **Task switcher** (`Alt+Tab`): apps in most recent order, with their windows below, like GNOME.
 - **Clipboard history and emoji picker** (`Super+V`), **screenshot and screen recording** (`Print`).
-- **Auto-hiding dock**, **MPRIS media player**, **lock screen**, matching **greetd login screen**.
-- **Shell settings**: one window for the wallpaper, colors, pill, dock, launcher, notifications, lock, login screen, language and updates.
+- **Auto-hiding dock**, **MPRIS media player**, **lock screen** (Caps Lock warning, show password), matching **greetd login screen**.
+- **Shell settings**: one window for the wallpaper, colors (8 palettes or your own), icons and cursor, pill, dock, launcher, network, default apps, shortcuts, lock, login screen, language and keyboard, updates.
 - **Built to stay up**: the shell restarts after a crash, and a fallback screen lock takes over if it can't.
 - **Update assistant**: locks Hyprland, Quickshell, matugen and Papirus in dnf, updates them one by one, tests the shell and rolls back what breaks it.
-- Material You colors from the wallpaper (matugen), dark / mixed / light themes, multi-monitor, full keyboard navigation.
+- Material You colors from the wallpaper (matugen), followed by kitty too; dark / mixed / light themes, multi-monitor, full keyboard navigation.
 
 ## Installation
 
@@ -58,6 +65,10 @@ From a text console, it then offers to start Hyprland with the shell; from anoth
 
 > The folder and config still use the project's old name, `shell-fedora-niri`.
 
+### Upgrade
+
+From the shell's folder: `git pull && ./install.sh`, then log out and back in.
+
 ## Hyprland, Niri-style
 
 The shell is meant for Hyprland's **scrolling layout**, like Niri: windows line up side by side
@@ -71,7 +82,7 @@ The config (`layout = "scrolling"`, gestures, vertical animation, plugin) is in 
 
 ## Settings
 
-`~/.config/shell-fedora-niri/config.json`: theme, accent color, wallpaper folder, external commands.
+Everything is in **Shell settings** (from the launcher or the open pill). Behind it: `~/.config/shell-fedora-niri/config.json`.
 IPC commands: `qs -c shell-fedora-niri ipc show`.
 
 ## Languages
@@ -85,6 +96,7 @@ Fill it in, choose it in the settings, and the shell updates each time you save.
 The docs are in French.
 
 - [`CLAUDE.md`](CLAUDE.md): the full spec.
+- [`docs/roadmap.md`](docs/roadmap.md): the road to 1.0.
 - [`docs/tests.md`](docs/tests.md): the test checklist.
 - [`greeter/`](greeter/): the login screen (greetd).
 
