@@ -6,7 +6,7 @@ import Quickshell.Io
 
 // Tokens du shell (voir CLAUDE.md, section Tokens).
 // Valeurs par défaut quand matugen n'a pas généré de couleurs
-// (sinon : ~/.config/shell-fedora-niri/couleurs.json, voir matugen/).
+// (sinon : ~/.config/shell-fedora-hyprland/couleurs.json, voir matugen/).
 Singleton {
     id: root
 
@@ -181,7 +181,7 @@ Singleton {
         return chemin ? "file://" + chemin : "";
     }
     // Copie du fond à la taille d'un écran, faite par modules/fond/Fond.qml (décodée bien plus vite que l'original)
-    readonly property string dossierCopiesFond: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/shell-fedora-niri/fond"
+    readonly property string dossierCopiesFond: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/shell-fedora-hyprland/fond"
     function copieFond(ecran) {
         const s = source(fondEcran);
         return s && ecran ? "file://" + dossierCopiesFond + "/" + Qt.md5(s + "|" + ecran) + ".jpg" : "";

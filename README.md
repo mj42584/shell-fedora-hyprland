@@ -44,8 +44,8 @@ Fedora with Hyprland 0.55 or newer (Lua config) and Quickshell 0.3 or newer.
 If Hyprland is missing, the script installs it with kitty from a third-party COPR, `lionheartp/Hyprland`, after asking you.
 
 ```bash
-git clone https://github.com/mj42584/shell-fedora-hyprland ~/.config/quickshell/shell-fedora-niri
-~/.config/quickshell/shell-fedora-niri/install.sh
+git clone https://github.com/mj42584/shell-fedora-hyprland ~/.config/quickshell/shell-fedora-hyprland
+~/.config/quickshell/shell-fedora-hyprland/install.sh
 ```
 
 The script installs the packages, sets up matugen and Papirus, and adds the shell, its startup and its shortcuts
@@ -56,7 +56,7 @@ It sets up the login screen too, unless you already have one (GDM, SDDM…): the
 It deletes nothing and lists the lines of your old setup (waybar, mako…) to remove.
 From a text console, it then offers to start Hyprland with the shell; from another desktop, log out and pick Hyprland. Manual setup: [`docs/hyprland.md`](docs/hyprland.md).
 
-> The folder and config still use the project's old name, `shell-fedora-niri`.
+> The folder and config still use the project's old name, `shell-fedora-hyprland`.
 
 ## Hyprland, Niri-style
 
@@ -71,8 +71,8 @@ The config (`layout = "scrolling"`, gestures, vertical animation, plugin) is in 
 
 ## Settings
 
-`~/.config/shell-fedora-niri/config.json`: theme, accent color, wallpaper folder, external commands.
-IPC commands: `qs -c shell-fedora-niri ipc show`.
+`~/.config/shell-fedora-hyprland/config.json`: theme, accent color, wallpaper folder, external commands.
+IPC commands: `qs -c shell-fedora-hyprland ipc show`.
 
 ## Languages
 

@@ -1,24 +1,24 @@
--- shell-fedora-niri : réglages Hyprland (0.55 ou plus, config en Lua).
+-- shell-fedora-hyprland : réglages Hyprland (0.55 ou plus, config en Lua).
 -- Chargé à la fin de ~/.config/hypr/hyprland.lua par install.sh :
---   require("shell-fedora-niri")   (lien ~/.config/hypr/shell-fedora-niri.lua vers ce fichier)
+--   require("shell-fedora-hyprland")   (lien ~/.config/hypr/shell-fedora-hyprland.lua vers ce fichier)
 -- Le démarrage du shell et les raccourcis sont dans hyprland.lua (install.sh y copie demarrage.lua) : voir docs/hyprland.md.
 
 -- Le shell anime lui-même ses panneaux, bulles et OSD : pas de fondu de Hyprland par-dessus.
 hl.layer_rule({
-    name    = "shell-fedora-niri-sans-anim",
-    match   = { namespace = "^shell-fedora-niri-" },
+    name    = "shell-fedora-hyprland-sans-anim",
+    match   = { namespace = "^shell-fedora-hyprland-" },
     no_anim = true,
 })
 
 -- Mochi (docs/mochi.md) : lui (« Mochi »), ses bulles et son menu (« mochi ») sont posés par-dessus les fenêtres, sur tous les espaces.
 -- Ses autres fenêtres (émotes, Focus…) ont leur propre titre : flottantes, mais des fenêtres comme les autres.
 hl.window_rule({
-    name  = "shell-fedora-niri-mochi-fenetres",
+    name  = "shell-fedora-hyprland-mochi-fenetres",
     match = { class = "^mochi$", xwayland = true },
     float = true,
 })
 hl.window_rule({
-    name             = "shell-fedora-niri-mochi",
+    name             = "shell-fedora-hyprland-mochi",
     match            = { class = "^mochi$", title = "^[Mm]ochi$", xwayland = true },
     pin              = true,
     border_size      = 0,
@@ -30,14 +30,14 @@ hl.window_rule({
 })
 -- Le personnage seul (« Mochi ») : la souris qui passe dessus laisse le clavier à la fenêtre. Son menu (« mochi ») le prend.
 hl.window_rule({
-    name            = "shell-fedora-niri-mochi-souris",
+    name            = "shell-fedora-hyprland-mochi-souris",
     match           = { class = "^mochi$", title = "^Mochi$", xwayland = true },
     no_follow_mouse = true,
 })
 -- Ses fenêtres (bulles) apparaissent sans prendre le clavier, sauf quand il l'a déjà : son menu, après un clic droit sur lui,
 -- se ferme alors avec Échap ou un clic à côté.
 local mochiDiscret = hl.window_rule({
-    name             = "shell-fedora-niri-mochi-discret",
+    name             = "shell-fedora-hyprland-mochi-discret",
     match            = { class = "^mochi$", title = "^[Mm]ochi$", xwayland = true },
     no_initial_focus = true,
 })
@@ -64,7 +64,7 @@ end)
 
 -- Vue d'ensemble (Super+O, coin actif) : le plugin, recompilé quand Hyprland change
 hl.on("hyprland.start", function()
-    hl.exec_cmd([[sh -c 'exec "$(dirname "$(readlink -f ~/.config/hypr/shell-fedora-niri.lua)")/../outils/vue-ensemble.sh"']])
+    hl.exec_cmd([[sh -c 'exec "$(dirname "$(readlink -f ~/.config/hypr/shell-fedora-hyprland.lua)")/../outils/vue-ensemble.sh"']])
 end)
 
 -- Mochi, s'il est installé (après l'installation : hyprctl reload, ou se reconnecter)
@@ -81,7 +81,7 @@ if mochi then
     -- Lancé avec la session. GDK_BACKEND=x11 : son menu et son déplacement ne marchent que par XWayland.
     -- Ses mises à jour réécrivent son .desktop : la variable y est remise à chaque fois.
     hl.on("hyprland.start", function()
-        hl.exec_cmd([[sh -c '"$(dirname "$(readlink -f ~/.config/hypr/shell-fedora-niri.lua)")/../outils/mochi.py" & sed -i "s|^Exec=/|Exec=env GDK_BACKEND=x11 /|" "${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.mochi_desktop.Mochi.desktop"; GDK_BACKEND=x11 exec ~/.local/bin/mochi']])
+        hl.exec_cmd([[sh -c '"$(dirname "$(readlink -f ~/.config/hypr/shell-fedora-hyprland.lua)")/../outils/mochi.py" & sed -i "s|^Exec=/|Exec=env GDK_BACKEND=x11 /|" "${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.mochi_desktop.Mochi.desktop"; GDK_BACKEND=x11 exec ~/.local/bin/mochi']])
     end)
 end
 

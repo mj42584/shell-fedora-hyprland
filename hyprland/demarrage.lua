@@ -1,12 +1,12 @@
 
--- shell-fedora-niri (ajouté par install.sh) : lancement du shell et raccourcis, à modifier librement
+-- shell-fedora-hyprland (ajouté par install.sh) : lancement du shell et raccourcis, à modifier librement
 do
-    local shell   = "qs -c shell-fedora-niri"
+    local shell   = "qs -c shell-fedora-hyprland"
 
     hl.on("hyprland.start", function()
         hl.exec_cmd("systemctl --user reset-failed")   -- efface les échecs de la session d'avant (alerte « Failed units » à la reconnexion)
         hl.exec_cmd("systemctl --user start hyprpolkitagent")   -- mot de passe administrateur (polkit)
-        hl.exec_cmd("~/.config/quickshell/shell-fedora-niri/outils/gardien.sh")   -- lance le shell, et le relance s'il plante
+        hl.exec_cmd("~/.config/quickshell/shell-fedora-hyprland/outils/gardien.sh")   -- lance le shell, et le relance s'il plante
         hl.exec_cmd("wl-paste --type text --watch cliphist store")
         hl.exec_cmd("wl-paste --type image --watch cliphist store")
     end)
@@ -34,7 +34,7 @@ do
     -- code:49 = la touche au-dessus de Tab (²) ; code:64 = Alt gauche, qui valide quand on le relâche, même si Tab est encore enfoncé.
     local function selecteur(touches, nom, options)
         hl.unbind(touches)
-        hl.bind(touches, hl.dsp.global("shell-fedora-niri:" .. nom), options)
+        hl.bind(touches, hl.dsp.global("shell-fedora-hyprland:" .. nom), options)
     end
     selecteur("ALT + Tab",             "appli-suivante",     { repeating = true })
     selecteur("ALT + SHIFT + Tab",     "appli-precedente",   { repeating = true })

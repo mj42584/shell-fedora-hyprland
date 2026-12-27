@@ -71,7 +71,7 @@ Singleton {
 
     FileView {
         id: fichier
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/shell-fedora-niri/maj.json"
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/shell-fedora-hyprland/maj.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()

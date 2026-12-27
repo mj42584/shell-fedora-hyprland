@@ -23,7 +23,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "shell-fedora-niri-dialogue"
+    WlrLayershell.namespace: "shell-fedora-hyprland-dialogue"
     WlrLayershell.keyboardFocus: ouvert && principal ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     Rectangle {

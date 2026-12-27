@@ -32,7 +32,7 @@ PanelWindow {
     }
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "shell-fedora-niri-bulles"
+    WlrLayershell.namespace: "shell-fedora-hyprland-bulles"
 
     // Place pour l'ombre des bulles
     readonly property int marge: 32

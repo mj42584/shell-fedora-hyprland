@@ -1,7 +1,7 @@
 # Mochi sur le bureau
 
 [Mochi Desktop](https://github.com/miflow13/mochi-desktop) (Python, GTK 4, licence MIT) est un petit compagnon animé, prévu d'abord pour GNOME.
-Le shell ne l'embarque pas : il s'installe à part, et le shell lui fait sa place (`hyprland/shell-fedora-niri.lua`).
+Le shell ne l'embarque pas : il s'installe à part, et le shell lui fait sa place (`hyprland/shell-fedora-hyprland.lua`).
 
 ```sh
 git clone https://github.com/miflow13/mochi-desktop.git ~/.local/src/mochi-desktop

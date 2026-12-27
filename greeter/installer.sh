@@ -6,10 +6,10 @@
 # Le changement prend effet à la prochaine déconnexion ou au prochain démarrage : greetd n'est pas redémarré
 # (ce qui fermerait la session en cours).
 # Secours si l'écran de connexion ne répond plus : Ctrl+Alt+Retour arrière repasse sur tuigreet ;
-# sinon Ctrl+Alt+F2 donne une console texte, puis : sudo /etc/greetd/shell-fedora-niri/... --retour
+# sinon Ctrl+Alt+F2 donne une console texte, puis : sudo /etc/greetd/shell-fedora-hyprland/... --retour
 set -eu
 depot="$(cd "$(dirname "$0")/.." && pwd)"
-cible=/etc/greetd/shell-fedora-niri
+cible=/etc/greetd/shell-fedora-hyprland
 conf=/etc/greetd/config.toml
 moi="${SUDO_USER:-$USER}"
 
@@ -34,10 +34,10 @@ sudo install -m 644 "$depot/greeter/shell.qml" "$depot/greeter/Ecran.qml" "$depo
 sudo install -m 755 "$depot/greeter/installer.sh" "$cible/"
 # Les scripts lancés par greetd vont dans /usr/local/bin (type SELinux bin_t) :
 # greetd (domaine xdm_t) peut lire /etc/greetd mais pas y exécuter quoi que ce soit.
-sudo install -m 755 "$depot/greeter/lancer.sh" /usr/local/bin/shell-fedora-niri-greeter
-sudo install -m 755 "$depot/greeter/greeter.sh" /usr/local/bin/shell-fedora-niri-greeter-session
+sudo install -m 755 "$depot/greeter/lancer.sh" /usr/local/bin/shell-fedora-hyprland-greeter
+sudo install -m 755 "$depot/greeter/greeter.sh" /usr/local/bin/shell-fedora-hyprland-greeter-session
 sudo rm -f "$cible/lancer.sh" "$cible/greeter.sh" "$cible/niri.kdl"
-sudo restorecon /usr/local/bin/shell-fedora-niri-greeter /usr/local/bin/shell-fedora-niri-greeter-session
+sudo restorecon /usr/local/bin/shell-fedora-hyprland-greeter /usr/local/bin/shell-fedora-hyprland-greeter-session
 # Tous les composants, comme l'essai (outils/essai-greeter.sh) : avec une liste écrite à la main, un composant oublié
 # empêche l'écran de se charger, et on retombe sur tuigreet
 sudo install -m 644 "$depot"/composants/*.qml "$cible/composants/"
@@ -46,16 +46,24 @@ sudo install -m 644 "$depot"/greeter/services/*.qml "$cible/services/"
 sudo install -d -m 755 -o "$moi" -g "$(id -gn "$moi")" "$cible/theme"
 sudo restorecon -R "$cible" 2>/dev/null || true
 
+# Ancien nom (shell-fedora-niri, jusqu'au 28/12/2026) : le dernier utilisateur connecté est gardé
+etat=$(getent passwd greetd | cut -d: -f6)
+if [ -n "$etat" ] && sudo test -f "$etat/shell-fedora-niri.json" && ! sudo test -e "$etat/shell-fedora-hyprland.json"; then
+    sudo mv "$etat/shell-fedora-niri.json" "$etat/shell-fedora-hyprland.json"
+fi
+
 echo "== Thème (accent, fond d'écran)"
 sudo -u "$moi" GREETER_THEME="$cible/theme" "$depot/outils/greeter-sync.sh"
 
 echo "== greetd"
 [ -f "$conf.tuigreet" ] || sudo cp -p "$conf" "$conf.tuigreet"
 # Si le greeter ne peut même pas démarrer, sh passe directement à tuigreet
-commande="/bin/sh -c '/usr/local/bin/shell-fedora-niri-greeter || exec tuigreet --time --remember --remember-session --cmd start-hyprland'"
+commande="/bin/sh -c '/usr/local/bin/shell-fedora-hyprland-greeter || exec tuigreet --time --remember --remember-session --cmd start-hyprland'"
 sudo sed -i "/^\[default_session\]/,/^\[/ s#^command = .*#command = \"$commande\"#" "$conf"
 echo "branché (ancienne config : $conf.tuigreet)."
 grep '^command' "$conf"
+# Ancien nom : ses fichiers ne servent plus, maintenant que greetd lance ceux-ci
+sudo rm -rf /etc/greetd/shell-fedora-niri /usr/local/bin/shell-fedora-niri-greeter /usr/local/bin/shell-fedora-niri-greeter-session
 # Aucun écran de connexion jusqu'ici (Fedora minimale) : greetd au prochain démarrage. Un autre (GDM, SDDM…) reste en place
 if [ ! -e /etc/systemd/system/display-manager.service ]; then
     sudo systemctl enable greetd

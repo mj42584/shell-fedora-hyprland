@@ -69,5 +69,5 @@ Liste des fenêtres : `ToplevelManager` de Quickshell (wlr-foreign-toplevel) (ap
 
 ## 9. Lien avec le lanceur (demande de mj)
 - ★ Dans le lanceur : « Épingler au dock » / « Retirer du dock » sur une ligne d'appli (raccourci clavier, ex. Ctrl+D, aide en pied comme Ctrl+W), et une épingle sur les lignes déjà épinglées.
-- ★ Épingles enregistrées dans `~/.local/state/shell-fedora-niri/` (comme les épingles du presse-papiers).
+- ★ Épingles enregistrées dans `~/.local/state/shell-fedora-hyprland/` (comme les épingles du presse-papiers).
 - ◇ Applis les plus lancées en tête des résultats (fréquence).

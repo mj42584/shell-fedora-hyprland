@@ -7,14 +7,14 @@ import qs
 
 // Historique du presse-papiers (onglet Presse-papiers de Super+V), façon Win+V de Windows 11.
 // L'historique est celui de cliphist (wl-paste --watch cliphist store, lancé par hyprland.lua).
-// Les éléments épinglés sont copiés dans ~/.local/state/shell-fedora-niri/epingles/ : ils survivent à « Tout effacer ».
+// Les éléments épinglés sont copiés dans ~/.local/state/shell-fedora-hyprland/epingles/ : ils survivent à « Tout effacer ».
 Singleton {
     id: root
 
-    readonly property string dossierEtat: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/shell-fedora-niri"
+    readonly property string dossierEtat: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/shell-fedora-hyprland"
     readonly property string dossierEpingles: dossierEtat + "/epingles"
     // Miniatures des images de l'historique
-    readonly property string dossierMiniatures: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/shell-fedora-niri/presse-papiers"
+    readonly property string dossierMiniatures: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/shell-fedora-hyprland/presse-papiers"
 
     // [{ id, ligne, apercu, image }] du plus récent au plus ancien
     property var historique: []

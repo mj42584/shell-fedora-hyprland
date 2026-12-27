@@ -7,7 +7,7 @@ import Quickshell.Services.Mpris
 
 // Lecteur multimédia (MPRIS, natif dans Quickshell) : Spotify, Firefox, VLC…
 // Le lecteur suivi est celui qui joue ; sinon le dernier qui a joué ; sinon le premier.
-// Touches média : `qs -c shell-fedora-niri ipc call media basculer|suivant|precedent|pause`.
+// Touches média : `qs -c shell-fedora-hyprland ipc call media basculer|suivant|precedent|pause`.
 Singleton {
     id: root
 

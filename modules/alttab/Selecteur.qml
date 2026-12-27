@@ -39,7 +39,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "shell-fedora-niri-alttab"
+    WlrLayershell.namespace: "shell-fedora-hyprland-alttab"
     // Dès l'ouverture : l'appli d'avant ne reçoit pas le relâchement d'Alt (il ouvre le menu de certaines)
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
@@ -110,7 +110,7 @@ PanelWindow {
     }
 
     component Raccourci: GlobalShortcut {
-        appid: "shell-fedora-niri"
+        appid: "shell-fedora-hyprland"
     }
     Raccourci {
         name: "appli-suivante"

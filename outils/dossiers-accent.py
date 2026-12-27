@@ -75,7 +75,7 @@ def main():
 
     couleur = plus_proche(sys.argv[1])
     # Déjà appliquée : rien à faire (évite de reconstruire le cache d'icônes à chaque démarrage)
-    etat = os.path.expanduser("~/.cache/shell-fedora-niri/dossiers")
+    etat = os.path.expanduser("~/.cache/shell-fedora-hyprland/dossiers")
     try:
         with open(etat) as f:
             if f.read().strip() == couleur:

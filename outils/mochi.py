@@ -2,7 +2,7 @@
 """Réactions de Mochi (docs/mochi.md) sous Hyprland, à la place de son extension GNOME Shell (mochi-typing@miflow13).
 
 Mochi écoute le nom D-Bus de l'extension : ce script le prend et envoie les mêmes signaux, d'après les événements de Hyprland
-(fenêtre active, et « mochi-… » posés par hyprland/shell-fedora-niri.lua) et swayidle (absence).
+(fenêtre active, et « mochi-… » posés par hyprland/shell-fedora-hyprland.lua) et swayidle (absence).
 Comme l'extension, il ne transmet que des catégories : ni titre, ni nom d'appli, ni touche. « --test » vérifie le script.
 """
 import json

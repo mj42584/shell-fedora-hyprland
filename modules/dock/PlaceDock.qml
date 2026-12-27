@@ -18,5 +18,5 @@ PanelWindow {
     color: "transparent"
     mask: Region {}
     WlrLayershell.layer: WlrLayer.Bottom
-    WlrLayershell.namespace: "shell-fedora-niri-place-dock"
+    WlrLayershell.namespace: "shell-fedora-hyprland-place-dock"
 }

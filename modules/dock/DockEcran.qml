@@ -36,7 +36,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.namespace: "shell-fedora-niri-dock"
+    WlrLayershell.namespace: "shell-fedora-hyprland-dock"
     WlrLayershell.keyboardFocus: menu !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     // Menu ouvert : toute la surface (un clic à côté le ferme) ; sinon le dock montré, ou la bande du bord bas

@@ -19,7 +19,7 @@ from pathlib import Path
 DONNEES = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
 BASES = [DONNEES / "icons", Path.home() / ".icons"] + [
     Path(d) / "icons" for d in (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":") if d]
-CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "shell-fedora-niri/curseurs"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "shell-fedora-hyprland/curseurs"
 TAILLE = 64   # assez grand pour le lanceur et le dock, même sur un écran à 200 %
 IGNORES = {"actions", "animations", "emotes", "emblems"}
 # Une icône de chaque sorte dans l'aperçu : la première qui existe

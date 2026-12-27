@@ -52,7 +52,7 @@ PanelWindow {
     color: "transparent"
     mask: Region {}
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "shell-fedora-niri-osd"
+    WlrLayershell.namespace: "shell-fedora-hyprland-osd"
 
     readonly property int marge: 24
     readonly property bool muet: type === "son" && Audio.muet
