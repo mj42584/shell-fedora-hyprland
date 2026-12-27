@@ -7,7 +7,7 @@ import qs
 
 // Émojis et caractères du panneau Presse-papiers / Émojis / Caractères (Super+V).
 // Les données viennent de outils/glyphes.py (paquets unicode-emoji et cldr-emoji-annotation), lues à la première ouverture.
-// Récents et ton de peau sont gardés dans ~/.local/state/shell-fedora-niri/glyphes.json.
+// Récents et ton de peau sont gardés dans ~/.local/state/shell-fedora-hyprland/glyphes.json.
 Singleton {
     id: root
 
@@ -88,7 +88,7 @@ Singleton {
         etat[cle] = [x].concat(liste).slice(0, 32);
     }
 
-    readonly property string dossierEtat: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/shell-fedora-niri"
+    readonly property string dossierEtat: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/shell-fedora-hyprland"
     Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", dossierEtat])
 
     FileView {

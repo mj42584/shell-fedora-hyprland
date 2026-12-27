@@ -22,7 +22,7 @@ PanelWindow {
     property bool sansImage: false
     color: sansImage ? Theme.fondRepli : "black"
     WlrLayershell.layer: WlrLayer.Background
-    WlrLayershell.namespace: "shell-fedora-niri-fond"
+    WlrLayershell.namespace: "shell-fedora-hyprland-fond"
 
     // Deux images qui alternent : « dessus » reçoit le nouveau fond et apparaît en fondu
     property Image dessous: a
@@ -37,7 +37,7 @@ PanelWindow {
 
     // Copie du fond à la taille de l'écran : au démarrage de la session, elle se décode bien plus vite
     // que l'original (souvent un gros JPEG), ce qui raccourcit le noir après l'écran de connexion.
-    // shortcut: la copie ne voit pas qu'un fichier est modifié sous le même nom ; effacer ~/.cache/shell-fedora-niri/fond si besoin.
+    // shortcut: la copie ne voit pas qu'un fichier est modifié sous le même nom ; effacer ~/.cache/shell-fedora-hyprland/fond si besoin.
     readonly property string dossierCache: Theme.dossierCopiesFond
     // Taille de l'écran, connue dès la création (celle de la fenêtre ne l'est qu'après coup)
     readonly property size taillePixels: Qt.size(Math.round(modelData.width * modelData.devicePixelRatio), Math.round(modelData.height * modelData.devicePixelRatio))

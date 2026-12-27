@@ -214,7 +214,7 @@ Scope {
         implicitHeight: pilule.height + Theme.decalageMax
         color: "transparent"
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "shell-fedora-niri-enregistrement"
+        WlrLayershell.namespace: "shell-fedora-hyprland-enregistrement"
 
         Rectangle {
             id: pilule
@@ -281,7 +281,7 @@ Scope {
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "shell-fedora-niri-capture"
+        WlrLayershell.namespace: "shell-fedora-hyprland-capture"
         WlrLayershell.keyboardFocus: actif ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         onActifChanged: if (actif) clavier.forceActiveFocus()
 

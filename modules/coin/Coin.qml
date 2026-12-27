@@ -24,7 +24,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "shell-fedora-niri-coin"
+    WlrLayershell.namespace: "shell-fedora-hyprland-coin"
 
     MouseArea {
         anchors.fill: parent

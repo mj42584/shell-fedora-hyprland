@@ -54,7 +54,7 @@ Singleton {
     Process {
         running: root.actif
         // setpriv : il s'arrête avec le shell, même si celui-ci est tué
-        command: ["setpriv", "--pdeathsig", "TERM", "systemd-inhibit", "--what=idle", "--who=shell-fedora-niri", "--why=Anti-veille", "--mode=block", "sleep", "infinity"]
+        command: ["setpriv", "--pdeathsig", "TERM", "systemd-inhibit", "--what=idle", "--who=shell-fedora-hyprland", "--why=Anti-veille", "--mode=block", "sleep", "infinity"]
     }
 
     Timer {

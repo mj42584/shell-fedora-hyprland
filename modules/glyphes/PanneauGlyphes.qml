@@ -29,7 +29,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "shell-fedora-niri-glyphes"
+    WlrLayershell.namespace: "shell-fedora-hyprland-glyphes"
     WlrLayershell.keyboardFocus: ouvert ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     // Super+V : presse ; Super+. (facultatif) : emojis. Un second appui sur le même onglet ferme.

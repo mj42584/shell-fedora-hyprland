@@ -11,7 +11,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property string dossier: Quickshell.env("GREETER_THEME") || "/etc/greetd/shell-fedora-niri/theme"
+    readonly property string dossier: Quickshell.env("GREETER_THEME") || "/etc/greetd/shell-fedora-hyprland/theme"
 
     // profil.json : { accent, surAccent, panneau, fond, avatar, nom, identifiant, session, langue }
     property var profil: null

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Vue d'ensemble (Super+O, coin actif) : compile hyprland-scroll-overview pour le Hyprland installé, puis le charge.
-#   vue-ensemble.sh              au démarrage de Hyprland (shell-fedora-niri.lua) : recompile seul après une mise à jour de Hyprland
+#   vue-ensemble.sh              au démarrage de Hyprland (shell-fedora-hyprland.lua) : recompile seul après une mise à jour de Hyprland
 #   vue-ensemble.sh --compiler   compile seulement, sans session Hyprland (install.sh)
 # Sans hyprpm : il demande une session ouverte et le mot de passe, et télécharge tout Hyprland. Ici, les en-têtes de hyprland-devel suffisent.
 set -u
@@ -25,7 +25,7 @@ mode=${1:-}
 abi=$(Hyprland --version-json 2>/dev/null | sed -n 's/.*"abiHash": *"\([^"]*\)".*/\1/p')
 [ -n "$abi" ] || exit 1
 hypr=${abi%%_*}
-dossier=${XDG_DATA_HOME:-$HOME/.local/share}/shell-fedora-niri/vue-ensemble
+dossier=${XDG_DATA_HOME:-$HOME/.local/share}/shell-fedora-hyprland/vue-ensemble
 plugin=$dossier/$(echo "$COMMIT" | cut -c1-12)-$abi.so
 journal=$dossier/compilation.log
 

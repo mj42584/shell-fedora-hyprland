@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Installation de shell-fedora-niri sur Fedora + Hyprland.
+# Installation de shell-fedora-hyprland sur Fedora + Hyprland.
 #
-#   git clone https://github.com/mj42584/shell-fedora-niri ~/.config/quickshell/shell-fedora-niri
-#   ~/.config/quickshell/shell-fedora-niri/install.sh
+#   git clone https://github.com/mj42584/shell-fedora-hyprland ~/.config/quickshell/shell-fedora-hyprland
+#   ~/.config/quickshell/shell-fedora-hyprland/install.sh
 #
 # Ce que fait le script (chaque étape peut être relancée sans risque) :
 #   1. installe Hyprland et kitty s'il n'y a pas Hyprland (dépôt COPR lionheartp/Hyprland), puis les paquets avec dnf (demande sudo) ;
-#   2. met le shell dans ~/.config/quickshell/shell-fedora-niri (lien vers ce dossier s'il est ailleurs) ;
+#   2. met le shell dans ~/.config/quickshell/shell-fedora-hyprland (lien vers ce dossier s'il est ailleurs) ;
 #   3. branche matugen, crée le dossier des fonds d'écran avec la lune s'il manque ;
 #   4. prépare Papirus pour les dossiers à la couleur d'accent (copie perso, sans sudo) ;
 #      ajoute les couleurs du shell à la fin de ~/.config/kitty/kitty.conf (sauvegarde .bak avant), ou le crée s'il manque ;
 #      met « Paramètres du shell » et « Mises à jour du shell » dans le lanceur, et la commande shell-maj ;
-#   5. Hyprland : sans config, copie celle du dépôt (hyprland/hyprland.lua) ; ajoute à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant) require("shell-fedora-niri"),
+#   5. Hyprland : sans config, copie celle du dépôt (hyprland/hyprland.lua) ; ajoute à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant) require("shell-fedora-hyprland"),
 #      puis le lancement du shell et ses raccourcis (hyprland/demarrage.lua) si la config ne lance pas déjà le shell ;
 #   6. compile le plugin de la vue d'ensemble pour ce Hyprland (outils/vue-ensemble.sh) ;
 #   7. installe l'écran de connexion du shell (greeter/installer.sh), si le PC n'en a pas ;
@@ -21,9 +21,9 @@ set -euo pipefail
 
 DEPOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 # Un clone placé directement dans ~/.config/quickshell garde son nom : c'est celui que prend « qs -c »
-if [ "$(dirname "$DEPOT")" = "$(readlink -f "$HOME/.config/quickshell")" ]; then CIBLE="$DEPOT"; else CIBLE="$HOME/.config/quickshell/shell-fedora-niri"; fi
+if [ "$(dirname "$DEPOT")" = "$(readlink -f "$HOME/.config/quickshell")" ]; then CIBLE="$DEPOT"; else CIBLE="$HOME/.config/quickshell/shell-fedora-hyprland"; fi
 QS="qs -c $(basename "$CIBLE")"
-CONF="$HOME/.config/shell-fedora-niri"
+CONF="$HOME/.config/shell-fedora-hyprland"
 HYPR="$HOME/.config/hypr/hyprland.lua"
 
 etape() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
@@ -80,6 +80,28 @@ if [ "$DEPOT" != "$CIBLE" ]; then
   ln -sfn "$DEPOT" "$CIBLE"
   note "lien $CIBLE -> $DEPOT"
 fi
+# Ancien nom technique (shell-fedora-niri, jusqu'au 28/12/2026) : réglages, état, caches, kitty, matugen et Hyprland passent au nouveau.
+# Le nom du dossier de la config Quickshell (qs -c …) n'est pas touché : il reste celui que l'installation lui a donné
+A=shell-fedora-niri
+for d in "${XDG_CONFIG_HOME:-$HOME/.config}" "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_CACHE_HOME:-$HOME/.cache}" "${XDG_DATA_HOME:-$HOME/.local/share}"; do
+  if [ -d "$d/$A" ] && [ ! -L "$d/$A" ]; then
+    if [ -e "$d/shell-fedora-hyprland" ]; then note "$d/$A et $d/shell-fedora-hyprland existent tous les deux : l'ancien reste, à trier à la main"
+    else mv "$d/$A" "$d/shell-fedora-hyprland"; note "$d/$A renommé en shell-fedora-hyprland"; fi
+  fi
+done
+sed -i "s/\"$A-/\"shell-fedora-hyprland-/g" "${XDG_STATE_HOME:-$HOME/.local/state}/shell-fedora-hyprland/dock.json" 2>/dev/null || true
+rm -f "$HOME/.local/share/applications/$A-"*.desktop   # recréés plus bas sous le nouveau nom
+K="$HOME/.config/kitty"
+[ -f "$K/$A.conf" ] && mv -f "$K/$A.conf" "$K/shell-fedora-hyprland.conf"
+grep -q "^include $A.conf" "$K/kitty.conf" 2>/dev/null && sed -i.bak "s/^include $A\.conf/include shell-fedora-hyprland.conf/" "$K/kitty.conf"
+grep -q "templates\.$A\]" "$HOME/.config/matugen/config.toml" 2>/dev/null &&
+  sed -i.bak "s/templates\.$A\]/templates.shell-fedora-hyprland]/; s#/$A/couleurs\.json#/shell-fedora-hyprland/couleurs.json#" "$HOME/.config/matugen/config.toml"
+if grep -qs "require(\"$A\")\|\"$A:\"" "$HYPR"; then
+  cp "$HYPR" "$HYPR.bak.$(date +%Y%m%d-%H%M%S)"
+  sed -i "s/require(\"$A\")/require(\"shell-fedora-hyprland\")/; s/\"$A:\"/\"shell-fedora-hyprland:\"/; s/^-- $A (ajouté/-- shell-fedora-hyprland (ajouté/" "$HYPR"
+  note "$HYPR passe au nouveau nom (sauvegarde .bak à côté)"
+fi
+[ -L "$(dirname "$HYPR")/$A.lua" ] && rm -f "$(dirname "$HYPR")/$A.lua"
 mkdir -p "$CONF"
 # Réglages enregistrés quand le shell appelait par défaut Ptyxis et les Paramètres de GNOME : remplacés si ces programmes n'existent pas ici
 python3 - "$CONF/config.json" <<'EOF'
@@ -102,22 +124,22 @@ if change:
     os.replace(sys.argv[1] + ".tmp", sys.argv[1])
 EOF
 # Pareil pour le dock, où Ptyxis était épinglé d'office
-if ! command -v ptyxis >/dev/null; then sed -i 's/"org\.gnome\.Ptyxis"/"kitty"/' "$HOME/.local/state/shell-fedora-niri/dock.json" 2>/dev/null || true; fi
+if ! command -v ptyxis >/dev/null; then sed -i 's/"org\.gnome\.Ptyxis"/"kitty"/' "$HOME/.local/state/shell-fedora-hyprland/dock.json" 2>/dev/null || true; fi
 
 etape "3. Couleurs (matugen) et fond d'écran"
 MATU="$HOME/.config/matugen/config.toml"
 mkdir -p "$(dirname "$MATU")"
-if ! grep -q 'templates.shell-fedora-niri' "$MATU" 2>/dev/null; then
+if ! grep -q 'templates.shell-fedora-hyprland' "$MATU" 2>/dev/null; then
   cat >> "$MATU" <<EOF
 
-[templates.shell-fedora-niri]
+[templates.shell-fedora-hyprland]
 input_path = '$CIBLE/matugen/quickshell.json'
 output_path = '$CONF/couleurs.json'
 EOF
   note "modèle ajouté à $MATU"
 elif ! grep -qF "input_path = '$CIBLE/matugen/quickshell.json'" "$MATU"; then
   # Dossier du shell renommé ou déplacé : un modèle introuvable fait échouer matugen, sans message
-  sed -i.bak "/^\[templates\.shell-fedora-niri\]/,/^input_path/ s#^input_path.*#input_path = '$CIBLE/matugen/quickshell.json'#" "$MATU"
+  sed -i.bak "/^\[templates\.shell-fedora-hyprland\]/,/^input_path/ s#^input_path.*#input_path = '$CIBLE/matugen/quickshell.json'#" "$MATU"
   note "chemin du modèle remis à jour dans $MATU (copie : config.toml.bak)"
 fi
 # Le dossier choisi dans les paramètres, s'il y en a un
@@ -159,13 +181,13 @@ enable_audio_bell        no
 scrollback_lines         10000
 
 # Couleurs et onglets du shell, à garder en dernier
-include shell-fedora-niri.conf
+include shell-fedora-hyprland.conf
 EOF
   note "$KITTY créé"
 fi
-if [ -f "$KITTY" ] && ! grep -q '^include shell-fedora-niri.conf' "$KITTY"; then
+if [ -f "$KITTY" ] && ! grep -q '^include shell-fedora-hyprland.conf' "$KITTY"; then
   cp "$KITTY" "$KITTY.bak.$(date +%Y%m%d-%H%M%S)"
-  printf '\n# Couleurs et onglets du shell (ajouté par install.sh), à garder en dernier\ninclude shell-fedora-niri.conf\n' >> "$KITTY"
+  printf '\n# Couleurs et onglets du shell (ajouté par install.sh), à garder en dernier\ninclude shell-fedora-hyprland.conf\n' >> "$KITTY"
   note "kitty prend les couleurs du shell (sauvegarde .bak à côté de $KITTY)"
 fi
 
@@ -174,7 +196,7 @@ ln -sfn "$CIBLE/outils/maj.py" "$HOME/.local/bin/shell-maj"
 ln -sfn "$CIBLE/outils/defauts.py" "$HOME/.local/bin/shell-defaut"
 mkdir -p "$HOME/.local/share/applications"
 lanceur() { # fichier, nom, commentaire, mots-clés, icône, appel IPC
-  cat > "$HOME/.local/share/applications/shell-fedora-niri-$1.desktop" <<EOF
+  cat > "$HOME/.local/share/applications/shell-fedora-hyprland-$1.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=$2
@@ -200,17 +222,17 @@ if [ ! -e "$HYPR" ] && [ ! -e "$(dirname "$HYPR")/hyprland.conf" ]; then
   note "$HYPR créé : colonnes défilantes, raccourcis comme sous niri (clavier : paramètres du shell, page Langue)"
 fi
 if [ -f "$HYPR" ]; then
-  ln -sfn "$CIBLE/hyprland/shell-fedora-niri.lua" "$(dirname "$HYPR")/shell-fedora-niri.lua"
+  ln -sfn "$CIBLE/hyprland/shell-fedora-hyprland.lua" "$(dirname "$HYPR")/shell-fedora-hyprland.lua"
   SAUVE="$HYPR.bak.$(date +%Y%m%d-%H%M%S)"
-  if ! grep -q 'require("shell-fedora-niri")' "$HYPR"; then
+  if ! grep -q 'require("shell-fedora-hyprland")' "$HYPR"; then
     cp "$HYPR" "$SAUVE"
-    printf '\n-- shell-fedora-niri (ajouté par install.sh) : règles des surfaces du shell\nrequire("shell-fedora-niri")\n' >> "$HYPR"
+    printf '\n-- shell-fedora-hyprland (ajouté par install.sh) : règles des surfaces du shell\nrequire("shell-fedora-hyprland")\n' >> "$HYPR"
     note "require ajouté à la fin de $HYPR (sauvegarde .bak à côté)"
   fi
   # Tous les .lua du dossier (config découpée), lignes commentées exclues
   if ! grep -RqsP --include='*.lua' '^(?!\s*--).*(qs -c shell-fedora-|"qs")' "$(dirname "$HYPR")"; then
     [ -e "$SAUVE" ] || cp "$HYPR" "$SAUVE"
-    sed "s/qs -c shell-fedora-niri/$QS/; s#quickshell/shell-fedora-niri/#quickshell/$(basename "$CIBLE")/#" "$DEPOT/hyprland/demarrage.lua" >> "$HYPR"
+    sed "s/qs -c shell-fedora-hyprland/$QS/; s#quickshell/shell-fedora-hyprland/#quickshell/$(basename "$CIBLE")/#" "$DEPOT/hyprland/demarrage.lua" >> "$HYPR"
     note "lancement du shell et raccourcis ajoutés à la fin de $HYPR (sauvegarde .bak à côté)"
     note "Super+D, V, Z, L, Alt+Tab, Impr. écran, luminosité et touches média vont au shell, à la place de tes raccourcis sur ces touches"
   fi
@@ -228,13 +250,13 @@ if [ -f "$HYPR" ]; then
   # Super+L, arrivé après les autres : ajouté aux installations déjà faites
   if ! grep -Rqs --include='*.lua' 'verrou animer' "$(dirname "$HYPR")"; then
     [ -e "$SAUVE" ] || cp "$HYPR" "$SAUVE"
-    printf '\n-- shell-fedora-niri (ajouté par install.sh) : verrouiller\nhl.unbind("SUPER + L")\nhl.bind("SUPER + L", hl.dsp.exec_cmd("%s ipc call verrou animer"))\n' "$QS" >> "$HYPR"
+    printf '\n-- shell-fedora-hyprland (ajouté par install.sh) : verrouiller\nhl.unbind("SUPER + L")\nhl.bind("SUPER + L", hl.dsp.exec_cmd("%s ipc call verrou animer"))\n' "$QS" >> "$HYPR"
     note "Super+L verrouille, à la place de ton raccourci sur ces touches s'il y en avait un"
   fi
   # Alt+Tab, pareil : le même morceau que dans demarrage.lua
   if ! grep -Rqs --include='*.lua' 'appli-suivante' "$(dirname "$HYPR")"; then
     [ -e "$SAUVE" ] || cp "$HYPR" "$SAUVE"
-    { printf '\n-- shell-fedora-niri (ajouté par install.sh)\ndo\n'
+    { printf '\n-- shell-fedora-hyprland (ajouté par install.sh)\ndo\n'
       sed -n '/Sélecteur de tâches (début)/,/Sélecteur de tâches (fin)/p' "$DEPOT/hyprland/demarrage.lua"
       echo end; } >> "$HYPR"
     note "Alt+Tab ouvre le sélecteur de tâches, à la place de ton raccourci sur ces touches s'il y en avait un"
@@ -276,7 +298,7 @@ sudo dnf install -y "hyprland-devel-$(rpm -q --qf '%{version}-%{release}' hyprla
 
 etape "Écran de connexion"
 # Un autre déjà là (GDM, SDDM…) : seulement signalé. Relancé : met à jour celui du shell. Un échec ici n'arrête rien
-if [ -d /etc/greetd/shell-fedora-niri ] || [ ! -e /etc/systemd/system/display-manager.service ]; then
+if [ -d /etc/greetd/shell-fedora-hyprland ] || [ -d /etc/greetd/shell-fedora-niri ] || [ ! -e /etc/systemd/system/display-manager.service ]; then
   "$CIBLE/greeter/installer.sh" || note "attention : écran de connexion pas installé ; pour réessayer : $CIBLE/greeter/installer.sh"
 else
   note "Un écran de connexion existe déjà. Pour prendre celui du shell : $CIBLE/greeter/installer.sh"

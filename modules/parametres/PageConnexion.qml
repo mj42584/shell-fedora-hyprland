@@ -15,7 +15,7 @@ Page {
     // Sessions proposées (nom du fichier, Name), et le greeter est-il installé ?
     Process {
         running: true
-        command: ["sh", "-c", "[ -w /etc/greetd/shell-fedora-niri/theme ] && echo oui || echo non\n"
+        command: ["sh", "-c", "[ -w /etc/greetd/shell-fedora-hyprland/theme ] && echo oui || echo non\n"
             + "for f in /usr/share/wayland-sessions/*.desktop; do [ -f \"$f\" ] || continue; grep -qE '^(NoDisplay|Hidden)=true' \"$f\" && continue;"
             + " printf '%s\\t%s\\n' \"$(basename \"$f\" .desktop)\" \"$(grep -m1 '^Name=' \"$f\" | cut -d= -f2-)\"; done"]
         stdout: StdioCollector {

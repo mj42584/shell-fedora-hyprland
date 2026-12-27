@@ -1,6 +1,6 @@
 -- Hyprland minimal du greeter : pas de raccourcis, pas de fenêtres, seulement l'écran de connexion Quickshell.
--- Installé dans /etc/greetd/shell-fedora-niri/ par greeter/installer.sh ; lancé par lancer.sh
--- (installé en /usr/local/bin/shell-fedora-niri-greeter : SELinux interdit à greetd d'exécuter un fichier de /etc).
+-- Installé dans /etc/greetd/shell-fedora-hyprland/ par greeter/installer.sh ; lancé par lancer.sh
+-- (installé en /usr/local/bin/shell-fedora-hyprland-greeter : SELinux interdit à greetd d'exécuter un fichier de /etc).
 
 -- Disposition clavier du système (localectl, comme GNOME et GDM) ; « us » si rien n'est réglé
 local function localectl(champ)
@@ -13,7 +13,7 @@ end
 local disposition = localectl("Layout")
 
 -- Curseur du bureau, recopié par outils/greeter-sync.sh ; Adwaita sinon
-local theme = "/etc/greetd/shell-fedora-niri/theme/icons"
+local theme = "/etc/greetd/shell-fedora-hyprland/theme/icons"
 local f = io.open(theme .. "/curseur/taille")
 local taille = f and f:read("*l")
 if f then f:close() end
@@ -44,7 +44,7 @@ hl.config({
 })
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("/usr/local/bin/shell-fedora-niri-greeter-session")
+    hl.exec_cmd("/usr/local/bin/shell-fedora-hyprland-greeter-session")
 end)
 
 -- Secours : quitte le greeter graphique, lancer.sh repasse sur tuigreet

@@ -9,7 +9,7 @@
 
 Briques : shell, quickshell, hyprland, matugen, papirus (outils/briques.json).
 La fenêtre « Mises à jour » (services/Maj.qml) lance ces mêmes commandes et lit l'état dans
-~/.local/state/shell-fedora-niri/maj.json. Ce programme vit à part de qs : il le relance, et le répare s'il ne démarre plus.
+~/.local/state/shell-fedora-hyprland/maj.json. Ce programme vit à part de qs : il le relance, et le répare s'il ne démarre plus.
 """
 import datetime
 import fcntl
@@ -27,7 +27,7 @@ import time
 import tomllib
 
 DEPOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-NOM = "shell-fedora-niri"
+NOM = "shell-fedora-hyprland"
 HOME = os.path.expanduser("~")
 CONFIG = os.path.join(os.environ.get("XDG_CONFIG_HOME") or HOME + "/.config", NOM)
 ETAT = os.path.join(os.environ.get("XDG_STATE_HOME") or HOME + "/.local/state", NOM)
@@ -320,7 +320,7 @@ def processus_shell():
 
 @functools.cache
 def config_qs():
-    """Options qui désignent ce shell pour qs. Le nom du dossier est libre (shell-fedora-niri, shell-fedora-hyprland…) :
+    """Options qui désignent ce shell pour qs. Le nom du dossier est libre (shell-fedora-hyprland, mon-shell…) :
     celui du shell en marche, donc celui des raccourcis de Hyprland, sinon celui du dossier. À lire avant d'arrêter le shell."""
     for p in processus_shell():
         try:
@@ -340,7 +340,7 @@ def config_qs():
 def arreter_gardien():
     """outils/gardien.sh relancerait le shell qu'on arrête."""
     try:
-        with open((os.environ.get("XDG_RUNTIME_DIR") or "/run/user/%d" % os.getuid()) + "/shell-fedora-niri-gardien.pid") as f:
+        with open((os.environ.get("XDG_RUNTIME_DIR") or "/run/user/%d" % os.getuid()) + "/shell-fedora-hyprland-gardien.pid") as f:
             pid = int(f.read())
         with open("/proc/%d/cmdline" % pid) as f:
             if "gardien.sh" in f.read():
@@ -557,7 +557,7 @@ def refaire_papirus():
     for t in ("Papirus", "Papirus-Dark"):
         if os.path.isdir(os.path.join(ICONES, t)):
             lancer("cp", "-a", "--remove-destination", "/usr/share/icons/" + t, ICONES + "/")
-    teinte = os.path.expanduser("~/.cache/shell-fedora-niri/dossiers")
+    teinte = os.path.expanduser("~/.cache/shell-fedora-hyprland/dossiers")
     if os.path.exists(teinte):
         os.remove(teinte)
 

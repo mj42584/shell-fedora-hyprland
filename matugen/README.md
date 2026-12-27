@@ -1,14 +1,14 @@
 # Couleurs depuis le fond d'écran (matugen)
 
-Le shell lit `~/.config/shell-fedora-niri/couleurs.json` et le recharge dès qu'il change.
+Le shell lit `~/.config/shell-fedora-hyprland/couleurs.json` et le recharge dès qu'il change.
 Sans ce fichier, il garde les couleurs par défaut de `Theme.qml`.
 
 Ajouter dans `~/.config/matugen/config.toml` :
 
 ```toml
-[templates.shell-fedora-niri]
-input_path = '~/.config/quickshell/shell-fedora-niri/matugen/quickshell.json'
-output_path = '~/.config/shell-fedora-niri/couleurs.json'
+[templates.shell-fedora-hyprland]
+input_path = '~/.config/quickshell/shell-fedora-hyprland/matugen/quickshell.json'
+output_path = '~/.config/shell-fedora-hyprland/couleurs.json'
 ```
 
 Le choix d'un fond dans le lanceur (rubrique Wallpaper, `Ctrl+W`) lance lui-même `matugen image --source-color-index 0 <fond>` à chaque changement

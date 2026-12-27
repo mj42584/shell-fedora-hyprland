@@ -6,7 +6,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Greetd
 import qs
 
-// Greeter de shell-fedora-niri : l'écran de connexion, dans le style de la pastille ouverte.
+// Greeter de shell-fedora-hyprland : l'écran de connexion, dans le style de la pastille ouverte.
 // Lancé par greetd dans un Hyprland minimal (greeter/hyprland.lua, greeter/lancer.sh).
 // Essai sans greetd : outils/essai-greeter.sh (fenêtre + faux greetd).
 ShellRoot {
@@ -17,7 +17,7 @@ ShellRoot {
     settings.watchFiles: false
 
     readonly property bool essai: Quickshell.env("GREETER_ESSAI") === "1"
-    readonly property string fichierEtat: Quickshell.env("GREETER_ETAT") || (Quickshell.env("HOME") || "/var/lib/greetd") + "/shell-fedora-niri.json"
+    readonly property string fichierEtat: Quickshell.env("GREETER_ETAT") || (Quickshell.env("HOME") || "/var/lib/greetd") + "/shell-fedora-hyprland.json"
 
     // [{ identifiant, nom }] et [{ nom, commande: [], fichier, bureaux }]
     property var utilisateurs: []
@@ -208,7 +208,7 @@ ShellRoot {
                     }
                     exclusionMode: ExclusionMode.Ignore
                     WlrLayershell.layer: WlrLayer.Overlay
-                    WlrLayershell.namespace: "shell-fedora-niri-greeter"
+                    WlrLayershell.namespace: "shell-fedora-hyprland-greeter"
                     WlrLayershell.keyboardFocus: chargeur.principal ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
                     Ecran {
                         anchors.fill: parent

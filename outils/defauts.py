@@ -116,7 +116,7 @@ def terminal():
     """Celui du shell (config.json), sinon le premier installé ; prêt à recevoir une commande."""
     try:
         dossier = os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
-        c = json.loads((Path(dossier) / "shell-fedora-niri/config.json").read_text())["terminal"]
+        c = json.loads((Path(dossier) / "shell-fedora-hyprland/config.json").read_text())["terminal"]
         if shutil.which(c[0]):
             return c
     except (OSError, ValueError, KeyError, IndexError, TypeError):
@@ -170,7 +170,7 @@ def test():
         appli("systeme/applications/chrome.desktop", web + "\nExec=true --chrome")
         choisir("pdf", "com.chrome")
         assert actuel("application/pdf") == "com.chrome" and lister()["actuels"]["pdf"] == "chrome"
-        config = Path(d) / "config/shell-fedora-niri/config.json"
+        config = Path(d) / "config/shell-fedora-hyprland/config.json"
         config.parent.mkdir()
         assert a_lancer("pdf") == ["true", "--chrome"] and a_lancer("agenda") == []
         appli("systeme/applications/e.desktop", term + "sh")

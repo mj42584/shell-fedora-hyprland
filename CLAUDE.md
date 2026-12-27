@@ -8,13 +8,12 @@ Réponds toujours en français.
 
 ## Stack
 - Fedora, compositeur **Hyprland** 0.57 (config Lua), shell en **Quickshell 0.3** (0.3.2 sur le PC de mj ; la 0.2 ne suffit plus) (dépôts Fedora, Qt 6.12), en QML.
-- Le dépôt s'appelle `shell-fedora-hyprland`, mais le nom technique reste **`shell-fedora-niri`** partout :
-  config Quickshell `~/.config/quickshell/shell-fedora-niri/` (lancée par `qs -c shell-fedora-niri`), réglages `~/.config/shell-fedora-niri/config.json`,
-  (le dossier de la config peut porter un autre nom : sur le PC de mj c'est `shell-fedora-hyprland`, lancé par `qs -c shell-fedora-hyprland` ;
-  un script ne doit donc pas l'écrire en dur, voir `config_qs` dans `outils/maj.py`),
-  état `~/.local/state/shell-fedora-niri/`, espaces de noms des couches, fichiers du greeter. Niri n'est plus géré.
+- Nom technique partout : **`shell-fedora-hyprland`** (l'ancien, `shell-fedora-niri`, n'existe plus que dans la migration d'`install.sh`) :
+  config Quickshell `~/.config/quickshell/shell-fedora-hyprland/` (lancée par `qs -c shell-fedora-hyprland`), réglages `~/.config/shell-fedora-hyprland/config.json`,
+  (le dossier de la config peut porter un autre nom : un script ne doit donc pas l'écrire en dur, voir `config_qs` dans `outils/maj.py`),
+  état `~/.local/state/shell-fedora-hyprland/`, espaces de noms des couches, fichiers du greeter. Niri n'est plus géré.
 - Hyprland par le module natif `Quickshell.Hyprland` (`services/Hypr.qml`, derrière la façade `services/Compositeur.qml`).
-  Démarrage et raccourcis dans `~/.config/hypr/hyprland.lua` (`hl.on("hyprland.start", …)`), qui charge `hyprland/shell-fedora-niri.lua` ; voir `docs/hyprland.md`.
+  Démarrage et raccourcis dans `~/.config/hypr/hyprland.lua` (`hl.on("hyprland.start", …)`), qui charge `hyprland/shell-fedora-hyprland.lua` ; voir `docs/hyprland.md`.
 - Services : Pipewire (son, témoins micro/caméra/écran), NetworkManager (module natif `Quickshell.Networking`, service `Reseau` ; mode avion par `rfkill`), Bluetooth, UPower + power-profiles-daemon, notifications freedesktop (avec le niveau d'urgence),
   verrouillage `WlSessionLock`. Le mot de passe administrateur est demandé par `hyprpolkitagent`, pas par le shell.
 
@@ -154,7 +153,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
 11. **Presse-papiers, émojis et caractères** (`Super+V`, comme Win+V de Windows 11 et l'extension Glyphous ; planche « Presse-papiers ») :
     panneau centré 400×520, onglets segmentés « Presse-papiers », « Émojis », « Caractères » (Ctrl+Tab), champ de recherche en pilule.
     - Presse-papiers : historique de **cliphist** (le plus récent en haut, images en miniature), cartes dont l'active est en accent ;
-      épingler (Ctrl+P, gardé dans `~/.local/state/shell-fedora-niri/`, survit à « Tout effacer »), supprimer (Suppr), « Tout effacer » en pied.
+      épingler (Ctrl+P, gardé dans `~/.local/state/shell-fedora-hyprland/`, survit à « Tout effacer »), supprimer (Suppr), « Tout effacer » en pied.
     - Émojis : grille 8 colonnes, catégories en haut (Récents puis les 9 groupes Unicode, Tab pour passer à la suivante), bouton de ton de peau ;
       noms et mots-clés **en français** (CLDR), nom de l'émoji actif en pied. Caractères : même grille (ponctuation, devises, latin, grec,
       flèches, maths, nombres, formes, technique), recherche par nom anglais ou `U+…`.
@@ -178,7 +177,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     Page Lecture de la pastille (`modules/notifs/PageLecture.qml`, voir 2) :
     pochette (ou une note), appli · état, titre en gras, artiste · album, ⏮ (au-delà de 3 s : début du morceau), ⏯ rond accent 40, ⏭ ;
     piste 4 px à l'accent avec les temps (cliquable si le lecteur le permet, cachée sans durée). Lecteur suivi : celui qui joue, sinon le dernier qui a joué.
-    Touches média → `qs -c shell-fedora-niri ipc call media basculer|pause|suivant|precedent`.
+    Touches média → `qs -c shell-fedora-hyprland ipc call media basculer|pause|suivant|precedent`.
     Pas encore tranché : note ♪ près de l'heure, OSD du morceau.
 14. **Dock** (comme le dock de GNOME ; planches « Dock » et « Lanceur : épingler au dock » ; service `Dock`, module `modules/dock/DockEcran.qml`) :
     un par écran, en bas au centre à 8 px du bord, cases 48 avec icônes 36 (24 à 56 au choix). Il peut être retiré, ou n'être que sur le premier écran.
@@ -188,7 +187,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     Points sous l'icône = fenêtres ouvertes (3 au plus) ; appli active = pilule accent 14×4 ; pulsation entre le lancement et la fenêtre ; infobulle avec le nom après 500 ms de survol (`Theme.delaiInfobulle`).
     Clic : lance, ou va à la fenêtre ; sur l'appli active, passe à sa fenêtre suivante (pas de réduction sous Hyprland). Clic du milieu : nouvelle fenêtre.
     Clic droit : fenêtres (point accent sur l'active), actions du `.desktop`, Épingler / Retirer du dock, Infos de l'application (Logiciels), Quitter.
-    Fenêtres par `ToplevelManager` (wlr-foreign-toplevel). Épingles dans `~/.local/state/shell-fedora-niri/dock.json`.
+    Fenêtres par `ToplevelManager` (wlr-foreign-toplevel). Épingles dans `~/.local/state/shell-fedora-hyprland/dock.json`.
     Lanceur : **Ctrl+D** épingle ou retire l'appli de la ligne active (aide en pied), « Dans le dock » en sous-titre.
     Idées pour plus tard : `docs/dock.md`.
 15. **Écran de connexion** (greeter Quickshell pour greetd, à la place de tuigreet) : la pastille ouverte en carte, 400×282, en haut au centre.
@@ -199,11 +198,11 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     (la sortie de la session va au journal par `systemd-cat -t session`).
     Code dans `greeter/` (config Quickshell à part, `Theme.qml` réduit, toujours sombre ; composants partagés par liens), lancé par greetd
     dans un Hyprland minimal (`greeter/hyprland.lua`, sans `start-hyprland` pour que le secours marche). greetd ne lit pas `~/.config` : le shell recopie accent,
-    fond des panneaux, fond d'écran, curseur (s'il est choisi dans les paramètres), `~/.face` et la session préférée dans `/etc/greetd/shell-fedora-niri/theme` (`outils/greeter-sync.sh`, depuis `Theme.qml`).
-    Dernier compte et dernière session : `/var/lib/greetd/shell-fedora-niri.json`. Installation : `greeter/installer.sh` (`--retour` remet tuigreet) ;
+    fond des panneaux, fond d'écran, curseur (s'il est choisi dans les paramètres), `~/.face` et la session préférée dans `/etc/greetd/shell-fedora-hyprland/theme` (`outils/greeter-sync.sh`, depuis `Theme.qml`).
+    Dernier compte et dernière session : `/var/lib/greetd/shell-fedora-hyprland.json`. Installation : `greeter/installer.sh` (`--retour` remet tuigreet) ;
     essai sans rien installer : `outils/essai-greeter.sh` (fenêtre + faux greetd, mot de passe `test`).
     Secours : si Quickshell plante ou sur Ctrl+Alt+Retour arrière, `lancer.sh` repasse sur tuigreet ; si le script ne démarre pas, la commande de greetd passe à tuigreet.
-    SELinux : greetd (`xdm_t`) lit `/etc/greetd` mais ne peut pas y exécuter : les scripts vont dans `/usr/local/bin/shell-fedora-niri-greeter*` (`bin_t`).
+    SELinux : greetd (`xdm_t`) lit `/etc/greetd` mais ne peut pas y exécuter : les scripts vont dans `/usr/local/bin/shell-fedora-hyprland-greeter*` (`bin_t`).
 16. **Vue d'ensemble** : celle de Hyprland (plugin hyprland-scroll-overview, `Super+O` ; compilé et chargé par `outils/vue-ensemble.sh`, à une version fixée dans le script), ouverte aussi par le coin actif en haut à gauche (`modules/coin/Coin.qml`).
 
 17. **Assistant de mise à jour** (planche « L'assistant de mise à jour » de la nouvelle maquette ; service `Maj`, `modules/parametres/PageMaj.qml`, `outils/maj.py`) :
@@ -215,7 +214,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
       **Après avoir testé une nouvelle version sur le PC, l'ajouter à `teste`** (ou mettre `casse`).
     - Trois modes : **Sûr** (testé seulement), **Assisté** (aussi le reste, brique par brique ; ce qui échoue aux tests est retiré tout seul),
       **Tout forcer** (rien n'est retiré ; confirmation). Une case cochée à la main sort des modes.
-    - Avant : point de retour (anciens paquets dans `~/.local/state/shell-fedora-niri/paquets`, commit du shell ; 5 au plus). Fedora ne garde que la dernière version
+    - Avant : point de retour (anciens paquets dans `~/.local/state/shell-fedora-hyprland/paquets`, commit du shell ; 5 au plus). Fedora ne garde que la dernière version
       dans ses dépôts : une brique dont l'ancien paquet est introuvable n'est pas installée, sauf en forçant.
     - Tests : le shell relancé répond, les couleurs sortent de matugen, `Hyprland --verify-config`. Puis résultat, avec « Revenir en arrière ».
     - `outils/maj.py` vit à part de qs, qu'il relance ; état dans `maj.json`. En secours dans un terminal ou un TTY : `shell-maj retour`.
@@ -255,7 +254,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     L'ordre d'avant le lancement du shell vient de `focusHistoryID` (`hyprctl clients`).
     Touches par raccourcis globaux de Hyprland (`hl.dsp.global`, `GlobalShortcut`), pas par `qs ipc` : l'ordre est sûr et rien n'est lancé à chaque Alt.
     Le relâchement est posé sur `code:64` et non `ALT_L`, qui ne se déclenche pas si Tab est encore enfoncé.
-20. **Mochi** (facultatif, installé à part ; `docs/mochi.md`) : compagnon animé tiers, par XWayland. Règles et lancement dans `hyprland/shell-fedora-niri.lua` ;
+20. **Mochi** (facultatif, installé à part ; `docs/mochi.md`) : compagnon animé tiers, par XWayland. Règles et lancement dans `hyprland/shell-fedora-hyprland.lua` ;
     `Compositeur.compagnon()` le tient hors du dock, d'Alt+Tab, de la recherche de fenêtres et du compte des fenêtres d'un espace.
     `outils/mochi.py` remplace son extension GNOME (mêmes signaux D-Bus : frappe, appli active, absence).
 
@@ -289,7 +288,7 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
 - Dossiers : couleur de l'accent avec `papirus-folders`, appliquée par `outils/dossiers-accent.py` à chaque changement d'accent
   (teinte Papirus la plus proche ; copie perso de Papirus dans `~/.local/share/icons`, sans sudo).
 - **Kitty** : fond des panneaux sombres du shell, opaque, dans les trois thèmes ; curseur et sélection à l'accent, onglets en pilules,
-  16 couleurs adoucies fixes. `outils/kitty.py`, lancé par `Theme.qml`, écrit `~/.config/kitty/shell-fedora-niri.conf`, inclus en dernier par `kitty.conf` ; police, marges et opacité restent dans `kitty.conf`.
+  16 couleurs adoucies fixes. `outils/kitty.py`, lancé par `Theme.qml`, écrit `~/.config/kitty/shell-fedora-hyprland.conf`, inclus en dernier par `kitty.conf` ; police, marges et opacité restent dans `kitty.conf`.
   Il écrit aussi l'invite **starship** (`~/.config/kitty/starship.toml`, désigné par `STARSHIP_CONFIG` dans `~/.bashrc.d/starship.sh`) : une seule ligne, dossier, git, ❯ (rouge après une erreur) ; ni pilule ni ligne vide.
 - La bordure de la fenêtre active prend l'accent (`hyprctl eval`, dans `services/Hypr.qml`).
 
@@ -310,6 +309,6 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
   Tout programme appelé par défaut doit être installé par `install.sh` : `kitty`, `nm-connection-editor`, `blueman-manager`, `pavucontrol` (les Paramètres de GNOME ne sont pas là sur une Fedora neuve).
 - Ne pas arrêter le shell avec `qs kill` dans un script : la 0.2 peut rester bloquée en quittant et la 0.3 ne voit pas un shell lancé en 0.2 (voir `arreter_shell` dans `outils/maj.py`).
 - Un `component` en ligne ajouté à un fichier existant casse le rechargement à chaud de Quickshell (« is not a type », toute l’interface disparaît) alors qu’un démarrage à neuf marche : préférer un fichier à part, et essayer aussi le rechargement (`git pull` avec le shell ouvert).
-- Commandes IPC : `qs -c shell-fedora-niri ipc show`.
+- Commandes IPC : `qs -c shell-fedora-hyprland ipc show`.
 - Variantes abandonnées gardées dans Git : barre complète (avant le 22 déc., `f4e0b00`), pastille à onglets (`14a6338`), sous-pages en zoom-fondu (`a322309`)
   ou en carte sous la rangée comme GNOME (`ac65e01`).

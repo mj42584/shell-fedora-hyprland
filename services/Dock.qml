@@ -8,11 +8,11 @@ import qs
 
 // Dock (19 déc., comme celui de GNOME) : applis épinglées, puis applis ouvertes non épinglées.
 // Fenêtres : protocole wlr-foreign-toplevel (ToplevelManager), fourni par Hyprland.
-// Épingles et lancements dans ~/.local/state/shell-fedora-niri/dock.json (ids des fichiers .desktop).
+// Épingles et lancements dans ~/.local/state/shell-fedora-hyprland/dock.json (ids des fichiers .desktop).
 Singleton {
     id: root
 
-    readonly property string dossierEtat: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/shell-fedora-niri"
+    readonly property string dossierEtat: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/shell-fedora-hyprland"
 
     readonly property var epingles: etat.epingles
     readonly property var usages: etat.usages
@@ -25,7 +25,7 @@ Singleton {
             return null;
         // La fenêtre des paramètres du shell
         if (appId === "org.quickshell")
-            appId = "shell-fedora-niri-parametres";
+            appId = "shell-fedora-hyprland-parametres";
         return DesktopEntries.byId(appId) ?? (typeof DesktopEntries.heuristicLookup === "function" ? DesktopEntries.heuristicLookup(appId) : null);
     }
 

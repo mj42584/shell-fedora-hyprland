@@ -37,7 +37,7 @@ hl.config({
     cursor    = { no_warps = true },
     misc      = { disable_hyprland_logo = true, disable_splash_rendering = true },
 })
-hl.layer_rule({ name = "sans-anim", match = { namespace = "^shell-fedora-niri-" }, no_anim = true })
+hl.layer_rule({ name = "sans-anim", match = { namespace = "^shell-fedora-hyprland-" }, no_anim = true })
 EOF
 
 avant="$(ls "$XDG_RUNTIME_DIR/hypr")"

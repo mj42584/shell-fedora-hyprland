@@ -20,7 +20,7 @@ fi
 
 if [ "$1" = --test ]; then
     # Faux programmes : qs rend les codes de « codes », un par lancement ; les autres notent leur appel
-    t=$(mktemp -d) && mkdir "$t/bin" "$t/shell-fedora-niri"
+    t=$(mktemp -d) && mkdir "$t/bin" "$t/shell-fedora-hyprland"
     cat > "$t/bin/qs" <<'FIN'
 #!/bin/sh
 case "$*" in *"ipc call"*) exit 255 ;; esac
@@ -36,7 +36,7 @@ FIN
     printf '#!/bin/sh\nexit 0\n' > "$t/bin/sleep"
     for p in swaylock swayidle; do printf '#!/bin/sh\necho "%s $*" >> "$T/appels"\n' $p > "$t/bin/$p"; done
     chmod +x "$t/bin/"*
-    echo '{"verrouMinutes": 7, "verrouAvantVeille": false}' > "$t/shell-fedora-niri/config.json"
+    echo '{"verrouMinutes": 7, "verrouAvantVeille": false}' > "$t/shell-fedora-hyprland/config.json"
     attendre() { # verrou, codes de qs, appels attendus
         rm -f "$t/appels"
         printf '%s\n' $2 > "$t/codes"
@@ -62,7 +62,7 @@ GARDIEN_CONFIG=${2:-$(basename "$(dirname "$(dirname "$soi")")")}
 export GARDIEN_OPTION GARDIEN_CONFIG
 
 # Un seul gardien : le précédent (peut-être en secours) laisse la place
-pid=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/shell-fedora-niri-gardien.pid
+pid=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/shell-fedora-hyprland-gardien.pid
 ancien=$(cat "$pid" 2>/dev/null)
 [ -n "$ancien" ] && grep -qs gardien.sh "/proc/$ancien/cmdline" && kill "$ancien"
 echo $$ > "$pid"
@@ -95,7 +95,7 @@ try:
     c = json.load(open(sys.argv[1]))
 except (OSError, ValueError):
     c = {}
-print(int(c.get("verrouMinutes", 5) * 60), int(c.get("verrouAvantVeille", True)))' "${XDG_CONFIG_HOME:-$HOME/.config}/shell-fedora-niri/config.json")
+print(int(c.get("verrouMinutes", 5) * 60), int(c.get("verrouAvantVeille", True)))' "${XDG_CONFIG_HOME:-$HOME/.config}/shell-fedora-hyprland/config.json")
 secondes=${1:-300} veille=${2:-1}
 commande="'$soi' --verrouiller"
 set -- lock "$commande"

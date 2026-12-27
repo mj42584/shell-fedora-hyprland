@@ -1,7 +1,7 @@
 # Checklist de test sur le PC
 
 Avant de commencer : appliquer [hyprland.md](hyprland.md), puis lancer le shell à la main dans un terminal
-pour voir les messages : `qs -c shell-fedora-niri` (Ctrl+C pour l'arrêter).
+pour voir les messages : `qs -c shell-fedora-hyprland` (Ctrl+C pour l'arrêter).
 Le shell se recharge tout seul quand un fichier `.qml` change.
 
 **Sécurité verrouillage.** Si le shell plante pendant que l'écran est verrouillé, Hyprland garde l'écran noir
@@ -10,7 +10,7 @@ Le shell se recharge tout seul quand un fichier `.qml` change.
 - [ ] Le tuer trois fois de suite, dès qu'il revient : message de Hyprland, puis `loginctl lock-session` affiche l'écran uni de `swaylock` et son anneau, que le mot de passe ouvre. `outils/gardien.sh` relance ensuite le shell.
 
 Si rien ne revient : passer sur un TTY (Ctrl+Alt+F3), puis :
-`WAYLAND_DISPLAY=wayland-1 HYPRLAND_INSTANCE_SIGNATURE=$(ls -t $XDG_RUNTIME_DIR/hypr | head -1) qs -c shell-fedora-niri -d`,
+`WAYLAND_DISPLAY=wayland-1 HYPRLAND_INSTANCE_SIGNATURE=$(ls -t $XDG_RUNTIME_DIR/hypr | head -1) qs -c shell-fedora-hyprland -d`,
 revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 
 ## 1. Pastille et plein écran
@@ -38,7 +38,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 - [ ] Anti-veille : l'icône tasse s'affiche (sinon changer le nom dans `Icone.qml`) ; clic : coché, « Activé » ;
       flèche → sous-page des durées, « 30 minutes » : coché, on reste sur la sous-page ; sous-titre « 30 min » qui décompte, puis il se décoche tout seul ;
       actif : tasse dans la pastille, qui s'élargit ;
-      actif, `systemd-inhibit --list` montre « shell-fedora-niri » ; plus de verrouillage après 5 min ;
+      actif, `systemd-inhibit --list` montre « shell-fedora-hyprland » ; plus de verrouillage après 5 min ;
       le bouton Mettre en veille marche toujours.
 - [ ] Flèche de Wi-Fi, Bluetooth, Énergie : sous-page en fondu qui remplace la page (pas plus haute que la vue principale, réduite à son contenu, sans espace vide) ;
       retour par ‹ ou Échap ; interrupteur Wi-Fi / Bluetooth ; liste défilante, l'élément actif en tête et coché ; lien « Paramètres … ».
@@ -141,7 +141,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 
 ### Sélecteur de tâches (`Alt+Tab`)
 Essai automatique du focus et de l'ordre, dans une fenêtre à part : `outils/essai-alttab.sh`.
-Après un `git pull`, relancer `install.sh` une fois (il ajoute les raccourcis). `hyprctl globalshortcuts` doit lister cinq `shell-fedora-niri:…`.
+Après un `git pull`, relancer `install.sh` une fois (il ajoute les raccourcis). `hyprctl globalshortcuts` doit lister cinq `shell-fedora-hyprland:…`.
 - [ ] Alt+Tab très court : la fenêtre d'avant revient, rien ne s'affiche ; de nouveau : retour. Aussi en relâchant Alt avant Tab.
 - [ ] Alt gardé : le panneau se montre ; Tab et Maj+Tab avancent et reculent, ← → aussi ; relâcher Alt y va ; Échap ne change rien.
 - [ ] Deux fenêtres de la même appli : leurs titres sont dessous, Alt+² passe de l'une à l'autre.

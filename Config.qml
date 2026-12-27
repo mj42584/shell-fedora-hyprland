@@ -4,12 +4,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Réglages persistés du shell, dans ~/.config/shell-fedora-niri/config.json.
+// Réglages persistés du shell, dans ~/.config/shell-fedora-hyprland/config.json.
 // Le fichier est créé au premier lancement ; on peut l'éditer à la main (rechargé à chaud).
 Singleton {
     id: root
 
-    readonly property string dossier: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/shell-fedora-niri"
+    readonly property string dossier: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/shell-fedora-hyprland"
 
     // Langue du shell, un fichier de traductions/ ("fr", "en"…) ; "" = celle du système
     property alias langue: json.langue

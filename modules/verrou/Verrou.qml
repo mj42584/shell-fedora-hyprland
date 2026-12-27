@@ -85,7 +85,7 @@ Scope {
 
     PamContext {
         id: pam
-        config: "shell-fedora-niri"
+        config: "shell-fedora-hyprland"
         configDirectory: Quickshell.shellPath("pam")
         onResponseRequiredChanged: {
             if (responseRequired)

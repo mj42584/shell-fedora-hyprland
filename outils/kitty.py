@@ -4,7 +4,7 @@
 Usage : kitty.py "#BB4F4F" "#FFFFFF" "#18232B"   (accent, texte sur l'accent, panneau sombre ; lancé par Theme.qml)
         kitty.py --test
 
-Écrit ~/.config/kitty/shell-fedora-niri.conf, que kitty.conf doit inclure en dernier (install.sh ajoute la ligne),
+Écrit ~/.config/kitty/shell-fedora-hyprland.conf, que kitty.conf doit inclure en dernier (install.sh ajoute la ligne),
 et ~/.config/kitty/starship.toml (lu si STARSHIP_CONFIG le désigne : export dans ~/.bashrc.d/starship.sh),
 puis fait relire leur config aux kitty ouverts. Ne fait rien sans dossier ~/.config/kitty.
 """
@@ -149,7 +149,7 @@ def main():
         return
     accent, _, panneau = sys.argv[1:]
     ecrire(os.path.join(dossier, "starship.toml"), invite(accent, panneau))
-    if ecrire(os.path.join(dossier, "shell-fedora-niri.conf"), config(*sys.argv[1:])):
+    if ecrire(os.path.join(dossier, "shell-fedora-hyprland.conf"), config(*sys.argv[1:])):
         subprocess.run(["pkill", "-USR1", "-u", str(os.getuid()), "-x", "kitty"])
 
 

@@ -1,18 +1,18 @@
 #!/bin/sh
 # Recopie l'apparence du shell pour le greeter : accent, fond des panneaux, fond d'écran, photo du compte, curseur, langue.
 # Appelé par Theme.qml à chaque changement ; ne fait rien tant que le greeter n'est pas installé
-# (dossier /etc/greetd/shell-fedora-niri/theme absent ou pas à nous).
+# (dossier /etc/greetd/shell-fedora-hyprland/theme absent ou pas à nous).
 #   greeter-sync.sh ACCENT SUR_ACCENT PANNEAU FOND [SESSION [CURSEUR TAILLE [LANGUE]]]
-# Sans argument : valeurs lues dans ~/.config/shell-fedora-niri (installation, essai).
+# Sans argument : valeurs lues dans ~/.config/shell-fedora-hyprland (installation, essai).
 # shortcut: sans argument, une palette prête ou des panneaux personnalisés ne sont pas lus ; le shell les recopie à son démarrage.
 set -eu
-dossier="${GREETER_THEME:-/etc/greetd/shell-fedora-niri/theme}"
+dossier="${GREETER_THEME:-/etc/greetd/shell-fedora-hyprland/theme}"
 [ -d "$dossier" ] && [ -w "$dossier" ] || exit 0
 
 if [ $# -ge 4 ]; then
     accent="$1"; surAccent="$2"; panneau="$3"; source="$4"; session="${5:-}"; curseur="${6:-}"; taille="${7:-24}"; langue="${8:-fr}"
 else
-    conf="${XDG_CONFIG_HOME:-$HOME/.config}/shell-fedora-niri"
+    conf="${XDG_CONFIG_HOME:-$HOME/.config}/shell-fedora-hyprland"
     lire() { python3 -c "import json,sys
 try: print(eval(sys.argv[2], {'c': json.load(open(sys.argv[1]))}) or '')
 except Exception: print('')" "$1" "$2"; }

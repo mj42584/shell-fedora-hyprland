@@ -112,7 +112,7 @@ PanelWindow {
     // (pendant le verrouillage, la place reste réservée : les fenêtres ne bougent pas sous le voile)
     exclusiveZone: cache || !demarre ? 0 : Math.max(0, 2 * Theme.ecartHaut + Theme.hauteurPastille + Config.anneau - Config.gaps)
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.namespace: "shell-fedora-niri-haut"
+    WlrLayershell.namespace: "shell-fedora-hyprland-haut"
     // Ouvert au survol, le panneau ne prend pas le clavier à la fenêtre (il le prend au premier clic)
     WlrLayershell.keyboardFocus: !panneauIci ? WlrKeyboardFocus.None : Etat.parSurvol ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
 
