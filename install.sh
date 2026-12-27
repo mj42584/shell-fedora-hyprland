@@ -56,8 +56,18 @@ for c in qs matugen swayidle swaylock gammastep brightnessctl cliphist wtype gri
   command -v "$c" >/dev/null || note "attention : $c introuvable après dnf (paquet absent des dépôts ?)"
 done
 
-# Ouvrir un dossier ou une capture demande un gestionnaire de fichiers : Nautilus (et les clés USB par gvfs) s'il n'y en a aucun
-[ -n "$(gio mime inode/directory 2>/dev/null | grep '\.desktop')" ] || sudo dnf install -y nautilus gvfs
+# Ouvrir un dossier ou une capture : Nautilus (et les clés USB par gvfs) et Loupe, si rien d'autre n'est là pour ça.
+# kitty-open se déclare pour les dossiers et les images, et passerait devant eux : il ne compte pas
+ouvrir_avec() { # .desktop, paquets, types
+  local appli=$1 paquets=$2 t; shift 2
+  t=$(gio mime "$1" 2>/dev/null) || true
+  case ${t%%$'\n'*} in *kitty-open.desktop) ;; *.desktop) return 0 ;; esac
+  # shellcheck disable=SC2086 # plusieurs paquets
+  sudo dnf install -y $paquets || return 0
+  for t; do gio mime "$t" "$appli" >/dev/null || true; done
+}
+ouvrir_avec org.gnome.Nautilus.desktop "nautilus gvfs" inode/directory
+ouvrir_avec org.gnome.Loupe.desktop loupe image/png image/jpeg image/webp
 xdg-user-dirs-update || true   # Images, Vidéos… : les captures y vont
 
 etape "2. Shell"
@@ -90,6 +100,8 @@ if change:
         json.dump(c, f, ensure_ascii=False, indent=4)
     os.replace(sys.argv[1] + ".tmp", sys.argv[1])
 EOF
+# Pareil pour le dock, où Ptyxis était épinglé d'office
+if ! command -v ptyxis >/dev/null; then sed -i 's/"org\.gnome\.Ptyxis"/"kitty"/' "$HOME/.local/state/shell-fedora-niri/dock.json" 2>/dev/null || true; fi
 
 etape "3. Couleurs (matugen) et fond d'écran"
 MATU="$HOME/.config/matugen/config.toml"
