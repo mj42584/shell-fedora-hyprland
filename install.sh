@@ -14,7 +14,8 @@
 #   5. Hyprland : sans config, copie celle du dépôt (hyprland/hyprland.lua) ; ajoute à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant) require("shell-fedora-niri"),
 #      puis le lancement du shell et ses raccourcis (hyprland/demarrage.lua) si la config ne lance pas déjà le shell ;
 #   6. compile le plugin de la vue d'ensemble pour ce Hyprland (outils/vue-ensemble.sh) ;
-#   7. propose de lancer Hyprland depuis une console texte, ou lance le shell si Hyprland tourne déjà.
+#   7. installe l'écran de connexion du shell (greeter/installer.sh), si le PC n'en a pas ;
+#   8. propose de lancer Hyprland depuis une console texte, ou lance le shell si Hyprland tourne déjà.
 # Il ne supprime rien : l'ancien shell (waybar, mako…) se retire à la main, le script dit quoi.
 set -euo pipefail
 
@@ -273,8 +274,15 @@ etape "Vue d'ensemble (Super+O)"
 sudo dnf install -y "hyprland-devel-$(rpm -q --qf '%{version}-%{release}' hyprland)" gcc-c++ make git-core || note "attention : hyprland-devel introuvable pour ce Hyprland"
 "$DEPOT/outils/vue-ensemble.sh" --compiler || true
 
+etape "Écran de connexion"
+# Un autre déjà là (GDM, SDDM…) : seulement signalé. Relancé : met à jour celui du shell. Un échec ici n'arrête rien
+if [ -d /etc/greetd/shell-fedora-niri ] || [ ! -e /etc/systemd/system/display-manager.service ]; then
+  "$CIBLE/greeter/installer.sh" || note "attention : écran de connexion pas installé ; pour réessayer : $CIBLE/greeter/installer.sh"
+else
+  note "Un écran de connexion existe déjà. Pour prendre celui du shell : $CIBLE/greeter/installer.sh"
+fi
+
 etape "Fini"
-[ -d /etc/greetd/shell-fedora-niri ] || note "Facultatif, l'écran de connexion du shell : $CIBLE/greeter/installer.sh"
 [ -n "$(gio mime x-scheme-handler/http 2>/dev/null | grep '\.desktop')" ] || note "Aucun navigateur trouvé, par exemple : sudo dnf install firefox"
 note "Facultatif, l'ancien shell : sudo dnf remove waybar mako swaync swayosd rofi mate-polkit"
 note "fuzzel n'est plus utile pour cliphist : Super+V ouvre le presse-papiers du shell"

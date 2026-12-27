@@ -52,7 +52,7 @@ The script installs the packages, sets up matugen and Papirus, and adds the shel
 to `~/.config/hypr/hyprland.lua` (with a backup). Shortcuts already set on the same keys are replaced.
 Without any Hyprland config yet, it first copies [`hyprland/hyprland.lua`](hyprland/hyprland.lua): scrolling columns, Niri-like shortcuts, US keyboard (change it in the shell settings, Language). An existing config is never replaced.
 It also installs what a bare Fedora lacks: Wi-Fi and Bluetooth support, sound, kitty, a file manager if there is none, and the network, Bluetooth and sound settings apps.
-The login screen is separate: run `greeter/installer.sh` afterwards.
+It sets up the login screen too, unless you already have one (GDM, SDDM…): then run `greeter/installer.sh` to switch.
 It deletes nothing and lists the lines of your old setup (waybar, mako…) to remove.
 From a text console, it then offers to start Hyprland with the shell; from another desktop, log out and pick Hyprland. Manual setup: [`docs/hyprland.md`](docs/hyprland.md).
 
