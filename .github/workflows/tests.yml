@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tests des outils
         run: |
-          for t in maj favoris dossiers-accent kitty apparence raccourcis defauts traduire; do echo "$t"; python3 -I "outils/$t.py" --test; done
+          for t in maj favoris dossiers-accent kitty apparence raccourcis defauts claviers traduire; do echo "$t"; python3 -I "outils/$t.py" --test; done
           sh outils/garder.sh --test
           sh outils/coller.sh --test
           sh outils/gardien.sh --test

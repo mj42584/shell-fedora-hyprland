@@ -17,7 +17,7 @@ Source {
         { id: "reseau", titre: Langue.tr("Réseau"), mots: ["wifi", "ethernet", "internet", "oublier", "masque"], symbole: "wifi" },
         { id: "verrou", titre: Langue.tr("Verrouillage et veille"), mots: ["inactivite"], symbole: "cadenas" },
         { id: "connexion", titre: Langue.tr("Écran de connexion"), mots: ["session", "photo", "greeter"], symbole: "utilisateur" },
-        { id: "langue", titre: Langue.tr("Langue"), mots: ["language", "traduction", "francais", "anglais", "english"], symbole: "preferences-desktop-locale" },
+        { id: "langue", titre: Langue.tr("Langue"), mots: ["language", "traduction", "francais", "anglais", "english", "clavier", "keyboard", "disposition", "azerty", "qwerty"], symbole: "preferences-desktop-locale" },
         { id: "defauts", titre: Langue.tr("Logiciels par défaut"), mots: ["applications", "navigateur", "courriel", "terminal", "ouvrir avec"], symbole: "preferences-desktop-default-applications" },
         { id: "raccourcis", titre: Langue.tr("Raccourcis"), mots: ["clavier", "touches"], symbole: "input-keyboard" },
         { id: "maj", titre: Langue.tr("Mises à jour"), mots: ["update"], symbole: "software-update-available" }

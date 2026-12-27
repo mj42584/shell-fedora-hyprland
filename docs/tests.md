@@ -181,6 +181,7 @@ Après un `git pull`, relancer `install.sh` une fois (zenity, entrée du lanceur
 - [ ] Après un redémarrage de la session, tous ces réglages sont gardés.
 
 - [ ] Page Langue : « Celle du système » au départ, le shell en français. English : tout change tout de suite (paramètres, pastille, calendrier, lanceur, `Super+V`) ; retour au français de même.
+- [ ] Page Langue, Clavier : la liste défile et s'ouvre sur le choix du moment ; une autre disposition vaut tout de suite, sa variante aussi, encore après `hyprctl reload` et une reconnexion. « Celui de hyprland.lua » remet l'ancien.
 - [ ] En anglais : une capture d'écran (notification et nom du fichier « Screenshot from … »), un émoji cherché en anglais, puis l'écran de connexion (après avoir relancé `greeter/installer.sh` une fois).
 
 ## 11. Écran de connexion

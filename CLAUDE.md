@@ -244,6 +244,8 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
       Un raccourci de `hyprland.lua` suit ces choix en lançant `~/.local/bin/shell-defaut lancer terminal` (ou `web`, `fichiers`…), sans passer par qs : il marche shell planté.
     - **Langue** (`PageLangue.qml`) : celle du système par défaut, ou une des traductions (`langue` dans `config.json`) ; changée tout de suite, sans relancer.
       Les dates, le calendrier, les noms des émojis et l'écran de connexion suivent. Seule l'interface du shell change : les applis gardent la langue du système.
+      **Clavier** : disposition et variante (`outils/claviers.py`, noms traduits par xkeyboard-config) ; `clavier` dans `config.json`, « fr » ou « fr:oss »,
+      par `hyprctl eval` dans `services/Hypr.qml`, sans toucher à `hyprland.lua`. Vide = celui de `hyprland.lua`. L'écran de connexion garde celui du système (`localectl`).
     - **Raccourcis** (`PageRaccourcis.qml`) : les touches sont lues dans `hyprland.lua` et les fichiers qu'il charge (`outils/raccourcis.py`, `hyprctl binds` ne disant pas
       ce que lance un raccourci Lua) ; « Actualiser » fait `hyprctl reload` puis relit. Une action sans raccourci lisible affiche « Introuvable ».
 19. **Sélecteur de tâches** (`Alt+Tab`, comme GNOME ; `modules/alttab/Selecteur.qml`) : panneau centré sur l'écran actif, une case de 112 px par appli (icône 64, anneau accent

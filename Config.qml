@@ -13,6 +13,8 @@ Singleton {
 
     // Langue du shell, un fichier de traductions/ ("fr", "en"…) ; "" = celle du système
     property alias langue: json.langue
+    // Disposition du clavier et sa variante, « fr » ou « fr:oss » ; "" = celle de hyprland.lua, on n'y touche pas
+    property alias clavier: json.clavier
     // "sombre", "mixte" ou "clair"
     property alias theme: json.theme
     // Couleurs personnalisées (`palette` vide) ; panneau : leur teinte, "" = celle d'origine.
@@ -139,6 +141,7 @@ Singleton {
         JsonAdapter {
             id: json
             property string langue: ""
+            property string clavier: ""
             property string theme: "sombre"
             property string accent: "#BB4F4F"
             property string panneau: ""
