@@ -50,6 +50,7 @@ git clone https://github.com/mj42584/shell-fedora-hyprland ~/.config/quickshell/
 
 The script installs the packages, sets up matugen and Papirus, and adds the shell, its startup and its shortcuts
 to `~/.config/hypr/hyprland.lua` (with a backup). Shortcuts already set on the same keys are replaced.
+Without any Hyprland config yet, it first copies [`hyprland/hyprland.lua`](hyprland/hyprland.lua): scrolling columns, Niri-like shortcuts, US keyboard (change it in the shell settings, Language). An existing config is never replaced.
 It deletes nothing and lists the lines of your old setup (waybar, mako…) to remove.
 Then log out and back in. Manual setup: [`docs/hyprland.md`](docs/hyprland.md).
 

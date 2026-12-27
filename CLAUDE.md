@@ -301,7 +301,7 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
 - Pas traduits : les commandes dans un terminal, `install.sh`, les commentaires.
 
 ## Code
-- Installation : `install.sh` (Hyprland s'il manque, par le COPR `lionheartp/Hyprland`, paquets, matugen, Papirus, `require`, lancement et raccourcis dans `hyprland.lua`). Checklist de test sur le PC : `docs/tests.md`. Tests des outils (`--test`) : `.github/workflows/tests.yml`.
+- Installation : `install.sh` (Hyprland s'il manque, par le COPR `lionheartp/Hyprland`, paquets, matugen, Papirus, config Hyprland `hyprland/hyprland.lua` s'il n'y en a aucune, `require`, lancement et raccourcis dans `hyprland.lua`). Checklist de test sur le PC : `docs/tests.md`. Tests des outils (`--test`) : `.github/workflows/tests.yml`.
 - Imports `qs.*` ; services en singletons dans `services/` ; composants partagés dans `composants/`.
 - Une surface par écran pour le haut (`modules/barre/Haut.qml`) : la pastille et ce qu'elle ouvre, avec un masque de saisie.
 - `outils/gardien.sh` lance le shell depuis `hyprland.lua`, le relance s'il s'arrête sans qu'on l'ait demandé, et après trois arrêts courts verrouille à sa place

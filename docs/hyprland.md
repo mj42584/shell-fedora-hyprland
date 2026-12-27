@@ -19,6 +19,11 @@ Cible : **Hyprland 0.55 ou plus, config en Lua** (dispatchers `hl.dsp.…`). L'a
 
 ## À mettre dans `hyprland.lua`
 
+Sans aucune config, `install.sh` copie d'abord celle du dépôt, [`hyprland/hyprland.lua`](../hyprland/hyprland.lua) : colonnes défilantes, gestes,
+raccourcis comme sous niri, clavier `us` (à changer dans les paramètres du shell, page Langue). Une config existante n'est jamais remplacée ;
+pour prendre quand même celle du dépôt : déplacer `~/.config/hypr/hyprland.lua` ailleurs, puis relancer `install.sh`.
+Les réglages propres à un PC (écrans) vont dans `~/.config/hypr/monitors.lua`, chargé s'il existe.
+
 `install.sh` ajoute à la fin, avec une sauvegarde `.bak` avant :
 
 - `require("shell-fedora-niri")` (lien `~/.config/hypr/shell-fedora-niri.lua` vers le dépôt) ;
@@ -56,7 +61,16 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "default
 ```
 
 Vue d'ensemble (Super+O) : plugin [hyprland-scroll-overview](https://github.com/yayuuu/hyprland-scroll-overview),
-installé par `hyprpm` (paquets `hyprland-devel cmake meson gcc-c++`), chargé au démarrage par `hl.exec_cmd("hyprpm reload; hyprctl reload")`.
+installé par `hyprpm`, chargé au démarrage par `hl.exec_cmd("hyprpm reload; hyprctl reload")`. Facultatif : sans lui, la config se charge sans erreur et `Super+O` ne fait rien.
+Pour l'installer, depuis une session Hyprland :
+
+```bash
+sudo dnf install hyprland-devel cmake meson gcc-c++
+hyprpm add https://github.com/yayuuu/hyprland-scroll-overview
+hyprpm update
+hyprpm enable scrolloverview
+```
+
 Ses options ne se posent qu'une fois le plugin chargé, sinon Hyprland affiche au démarrage « unknown config key 'plugin.scrolloverview…' » :
 
 ```lua

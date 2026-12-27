@@ -11,7 +11,7 @@
 #   4. prépare Papirus pour les dossiers à la couleur d'accent (copie perso, sans sudo) ;
 #      ajoute les couleurs du shell à la fin de ~/.config/kitty/kitty.conf s'il existe (sauvegarde .bak avant) ;
 #      met « Paramètres du shell » et « Mises à jour du shell » dans le lanceur, et la commande shell-maj ;
-#   5. Hyprland : ajoute à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant) require("shell-fedora-niri"),
+#   5. Hyprland : sans config, copie celle du dépôt (hyprland/hyprland.lua) ; ajoute à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant) require("shell-fedora-niri"),
 #      puis le lancement du shell et ses raccourcis (hyprland/demarrage.lua) si la config ne lance pas déjà le shell.
 # Il ne supprime rien : l'ancien shell (waybar, mako…) se retire à la main, le script dit quoi.
 set -euo pipefail
@@ -43,7 +43,7 @@ sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkMa
   matugen swayidle swaylock gammastep hyprpolkitagent qt6-qtimageformats \
   wl-clipboard qrencode cliphist wtype grim slurp xdg-user-dirs unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts \
   wf-recorder libnotify tesseract tesseract-langpack-fra pulseaudio-utils \
-  python3 git-core dnf5-plugins zenity qalculate
+  python3 git-core dnf5-plugins zenity qalculate jq
 for c in qs matugen swayidle swaylock gammastep brightnessctl cliphist wtype grim wf-recorder wl-copy notify-send qrencode tesseract pactl qalc; do
   command -v "$c" >/dev/null || note "attention : $c introuvable après dnf (paquet absent des dépôts ?)"
 done
@@ -126,11 +126,11 @@ lanceur maj "Mises à jour du shell" "Mettre à jour le shell, Hyprland, Quicksh
 note "lanceur : « Paramètres du shell » et « Mises à jour du shell » ; terminal : shell-maj"
 
 etape "5. Hyprland"
-# Jamais ouvert : sa config d'exemple, celle qu'il écrit à son premier démarrage
-if [ ! -e "$HYPR" ] && [ ! -e "$(dirname "$HYPR")/hyprland.conf" ] && [ -f /usr/share/hypr/hyprland.lua ]; then
+# Pas encore de config : celle du dépôt. Une config existante n'est jamais remplacée
+if [ ! -e "$HYPR" ] && [ ! -e "$(dirname "$HYPR")/hyprland.conf" ]; then
   mkdir -p "$(dirname "$HYPR")"
-  cp /usr/share/hypr/hyprland.lua "$HYPR"
-  note "$HYPR créé d'après l'exemple de Hyprland"
+  cp "$DEPOT/hyprland/hyprland.lua" "$HYPR"
+  note "$HYPR créé : colonnes défilantes, raccourcis comme sous niri (clavier : paramètres du shell, page Langue)"
 fi
 if [ -f "$HYPR" ]; then
   ln -sfn "$CIBLE/hyprland/shell-fedora-niri.lua" "$(dirname "$HYPR")/shell-fedora-niri.lua"
@@ -204,5 +204,6 @@ fi
 
 etape "Fini"
 note "Déconnecte-toi puis reconnecte-toi dans une session Hyprland (depuis une console texte : kmscon-launch-gui start-hyprland)"
+[ -d "/var/cache/hyprpm/${USER:-}" ] || note "Facultatif, la vue d'ensemble (Super+O) : un plugin à compiler, voir docs/hyprland.md"
 note "Facultatif, l'ancien shell : sudo dnf remove waybar mako swaync swayosd rofi mate-polkit"
 note "fuzzel n'est plus utile pour cliphist : Super+V ouvre le presse-papiers du shell"
