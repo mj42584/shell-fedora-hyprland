@@ -8,6 +8,7 @@ import qs
 // Serveur de notifications freedesktop.
 // - Normale : bulle de quelques secondes, puis rangée dans les non lues (point accent).
 // - Critique : bulle accent qui reste jusqu'à sa fermeture par l'appli ; sa croix la range dans la pastille (point allumé) ; passe outre « Ne pas déranger ».
+// - Batterie faible (20 %) : notification ordinaire, retirée au branchement du chargeur.
 // - Batterie critique : alerte interne, tant que le chargeur n'est pas branché.
 Singleton {
     id: root
@@ -50,10 +51,19 @@ Singleton {
 
     // Bulle de batterie rangée par sa croix ; elle revient à la prochaine alerte
     property bool batterieRangee: false
+    // Reconnaît la notification « Batterie faible », pour la retirer une fois le chargeur branché
+    readonly property string categorieBatterie: "x-shell-fedora.batterie"
     Connections {
         target: Energie
         function onCritiqueChanged() {
             root.batterieRangee = false;
+        }
+        function onFaibleChanged() {
+            if (Energie.faible)
+                Quickshell.execDetached(["notify-send", "-a", Langue.tr("Énergie"), "-i", "battery-low", "-c", root.categorieBatterie,
+                    Langue.tr("Batterie faible"), Langue.tr("Il reste %1 %. Pense à brancher le chargeur.", Energie.pourcent)]);
+            else
+                root.liste.filter(n => n.hints.category === root.categorieBatterie).forEach(n => n.dismiss());
         }
     }
 

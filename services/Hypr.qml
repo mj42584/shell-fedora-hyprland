@@ -127,6 +127,21 @@ Singleton {
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "cursor-size", taille]);
     }
 
+    // Clavier, sans écrire dans hyprland.lua. Seulement des lettres, chiffres, _ et - : la valeur part dans du Lua
+    readonly property string clavier: /^[\w-]+(:[\w-]+)?$/.test(Config.clavier) ? Config.clavier : ""
+    onClavierChanged: {
+        if (clavier)
+            appliquerClavier();
+        else
+            Quickshell.execDetached(["hyprctl", "reload"]);   // celui de hyprland.lua revient
+    }
+    function appliquerClavier() {
+        if (!clavier)
+            return;
+        const [disposition, variante = ""] = clavier.split(":");
+        Quickshell.execDetached(["hyprctl", "eval", 'hl.config({ input = { kb_layout = "' + disposition + '", kb_variant = "' + variante + '" } })']);
+    }
+
     Component.onCompleted: {
         appliquerAccent();
         Qt.callLater(appliquerCurseur);
@@ -140,6 +155,7 @@ Singleton {
             else if (ev.name === "configreloaded") {
                 root.appliquerAccent();
                 root.appliquerCurseur();
+                root.appliquerClavier();
             }
         }
     }

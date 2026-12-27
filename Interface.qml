@@ -48,6 +48,9 @@ Scope {
     PanneauGlyphes {}
     Selecteur {}
 
+    // Un singleton ne démarre qu'à son premier usage : sans ceci, ni vérification des mises à jour, ni « ipc call maj »
+    Component.onCompleted: Maj.demarre
+
     Verrou {}
     Extinction {}
     MotDePasseWifi {}

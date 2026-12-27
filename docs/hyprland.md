@@ -19,11 +19,16 @@ Cible : **Hyprland 0.55 ou plus, config en Lua** (dispatchers `hl.dsp.…`). L'a
 
 ## À mettre dans `hyprland.lua`
 
+Sans aucune config, `install.sh` copie d'abord celle du dépôt, [`hyprland/hyprland.lua`](../hyprland/hyprland.lua) : colonnes défilantes, gestes,
+raccourcis comme sous niri, clavier `us` (à changer dans les paramètres du shell, page Langue). Une config existante n'est jamais remplacée ;
+pour prendre quand même celle du dépôt : déplacer `~/.config/hypr/hyprland.lua` ailleurs, puis relancer `install.sh`.
+Les réglages propres à un PC (écrans) vont dans `~/.config/hypr/monitors.lua`, chargé s'il existe.
+
 `install.sh` ajoute à la fin, avec une sauvegarde `.bak` avant :
 
 - `require("shell-fedora-niri")` (lien `~/.config/hypr/shell-fedora-niri.lua` vers le dépôt) ;
 - le contenu de [`hyprland/demarrage.lua`](../hyprland/demarrage.lua), si aucun `.lua` de `~/.config/hypr` ne lance déjà le shell :
-  lancement du shell, presse-papiers, agent polkit et raccourcis. Il remplace les raccourcis déjà posés
+  lancement du shell (par `outils/gardien.sh`, qui le relance s'il plante et verrouille à sa place s'il ne repart plus), presse-papiers, agent polkit et raccourcis. Il remplace les raccourcis déjà posés
   sur ces touches (`Super+D`, `Super+V`, `Super+Z`, `Super+L`, `Alt+Tab`, `Alt+²`, `Impr. écran`, luminosité, touches média). À la main : copier ce fichier à la fin de `hyprland.lua`.
 
 Le verrouillage, l'extinction de l'écran et la veille automatiques sont dans le shell (il lance `swayidle`) et se règlent dans ses paramètres :
@@ -56,7 +61,10 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "default
 ```
 
 Vue d'ensemble (Super+O) : plugin [hyprland-scroll-overview](https://github.com/yayuuu/hyprland-scroll-overview),
-installé par `hyprpm` (paquets `hyprland-devel cmake meson gcc-c++`), chargé au démarrage par `hl.exec_cmd("hyprpm reload; hyprctl reload")`.
+compilé par `install.sh` et chargé au démarrage (`outils/vue-ensemble.sh`, lancé par `shell-fedora-niri.lua`). Après une mise à jour de Hyprland,
+il est recompilé tout seul à la connexion suivante (une minute ou deux ; `hyprland-devel` doit suivre la version de Hyprland).
+S'il ne peut pas l'être, un message le dit, `Super+O` ne fait rien et le reste marche ; le détail est dans `~/.local/share/shell-fedora-niri/vue-ensemble/compilation.log`,
+et `outils/vue-ensemble.sh --compiler` réessaie. Déjà installé par `hyprpm` : le script n'y touche pas.
 Ses options ne se posent qu'une fois le plugin chargé, sinon Hyprland affiche au démarrage « unknown config key 'plugin.scrolloverview…' » :
 
 ```lua
@@ -70,13 +78,12 @@ if pluginCharge("scrolloverview") then
     hl.config({ plugin = { scrolloverview = { --[[ … ]] } } })
 end
 ```
-Après chaque mise à jour de Hyprland : `hyprpm update`, sinon il ne se charge plus (« Mises à jour du shell » le propose).
+Installé par `hyprpm` : après chaque mise à jour de Hyprland, `hyprpm update`, sinon il ne se charge plus (« Mises à jour du shell » le propose).
 Le shell ajoute le coin actif en haut à gauche (`modules/coin/Coin.qml`) : la souris dans le coin ouvre ou ferme la vue.
 
 ## Liens « Paramètres … »
 
-Ils lancent les commandes de `~/.config/shell-fedora-niri/config.json` (gnome-control-center par défaut).
-Sans GNOME : `nm-connection-editor`, `blueman-manager`, `pavucontrol` ; une commande vide (`[]`) masque le lien.
+Ils lancent les commandes de `~/.config/shell-fedora-niri/config.json` (`nm-connection-editor`, `blueman-manager` et `pavucontrol` par défaut, installés par `install.sh`) ; une commande vide (`[]`) masque le lien.
 Le bouton batterie ouvre la page Énergie du shell (modes d'alimentation).
 
 ## Facultatif

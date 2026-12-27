@@ -34,12 +34,14 @@ and colors pulled from your wallpaper.
 - **Clipboard history and emoji picker** (`Super+V`), **screenshot and screen recording** (`Print`).
 - **Auto-hiding dock**, **MPRIS media player**, **lock screen**, matching **greetd login screen**.
 - **Shell settings**: one window for the wallpaper, colors, pill, dock, launcher, notifications, lock, login screen, language and updates.
+- **Built to stay up**: the shell restarts after a crash, and a fallback screen lock takes over if it can't.
 - **Update assistant**: locks Hyprland, Quickshell, matugen and Papirus in dnf, updates them one by one, tests the shell and rolls back what breaks it.
 - Material You colors from the wallpaper (matugen), dark / mixed / light themes, multi-monitor, full keyboard navigation.
 
 ## Installation
 
 Fedora with Hyprland 0.55 or newer (Lua config) and Quickshell 0.3 or newer.
+If Hyprland is missing, the script installs it with kitty from a third-party COPR, `lionheartp/Hyprland`, after asking you.
 
 ```bash
 git clone https://github.com/mj42584/shell-fedora-hyprland ~/.config/quickshell/shell-fedora-niri
@@ -48,8 +50,11 @@ git clone https://github.com/mj42584/shell-fedora-hyprland ~/.config/quickshell/
 
 The script installs the packages, sets up matugen and Papirus, and adds the shell, its startup and its shortcuts
 to `~/.config/hypr/hyprland.lua` (with a backup). Shortcuts already set on the same keys are replaced.
+Without any Hyprland config yet, it first copies [`hyprland/hyprland.lua`](hyprland/hyprland.lua): scrolling columns, Niri-like shortcuts, US keyboard (change it in the shell settings, Language). An existing config is never replaced.
+It also installs what a bare Fedora lacks: Wi-Fi and Bluetooth support, sound, kitty, a file manager if there is none, and the network, Bluetooth and sound settings apps.
+It sets up the login screen too, unless you already have one (GDM, SDDM…): then run `greeter/installer.sh` to switch.
 It deletes nothing and lists the lines of your old setup (waybar, mako…) to remove.
-Then log out and back in. Manual setup: [`docs/hyprland.md`](docs/hyprland.md).
+From a text console, it then offers to start Hyprland with the shell; from another desktop, log out and pick Hyprland. Manual setup: [`docs/hyprland.md`](docs/hyprland.md).
 
 > The folder and config still use the project's old name, `shell-fedora-niri`.
 
@@ -59,8 +64,8 @@ The shell is meant for Hyprland's **scrolling layout**, like Niri: windows line 
 on an endless strip, and you scroll from one to the next instead of watching them shrink.
 Workspaces stack **vertically**, always with an empty one at the bottom.
 
-- Three-finger swipe sideways: scroll through the workspace. Up or down: switch workspace.
-- Overview (`Super+O` or the top-left hot corner) with the hyprland-scroll-overview plugin.
+- Three-finger swipe sideways: scroll through the workspace. Up or down: switch workspace (or `Super+↑` / `Super+↓`).
+- Overview (`Super+O` or the top-left hot corner) with the hyprland-scroll-overview plugin, built by the install script and rebuilt when Hyprland changes.
 
 The config (`layout = "scrolling"`, gestures, vertical animation, plugin) is in [`docs/hyprland.md`](docs/hyprland.md).
 

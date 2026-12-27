@@ -6,7 +6,7 @@ do
     hl.on("hyprland.start", function()
         hl.exec_cmd("systemctl --user reset-failed")   -- efface les échecs de la session d'avant (alerte « Failed units » à la reconnexion)
         hl.exec_cmd("systemctl --user start hyprpolkitagent")   -- mot de passe administrateur (polkit)
-        hl.exec_cmd(shell)
+        hl.exec_cmd("~/.config/quickshell/shell-fedora-niri/outils/gardien.sh")   -- lance le shell, et le relance s'il plante
         hl.exec_cmd("wl-paste --type text --watch cliphist store")
         hl.exec_cmd("wl-paste --type image --watch cliphist store")
     end)

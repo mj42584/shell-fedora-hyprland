@@ -134,6 +134,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
      et un point accent apparaît dans la pastille. Les non lues sont gardées et listées dans sa page Notifications.
    - Quatre bulles normales au plus, les plus anciennes vont dans la pastille. Une notification passagère (`transient`) n'est pas gardée après sa bulle.
    - **Croix toujours visible** (28 px) sur chaque bulle et chaque carte : elle efface la notification. « Tout effacer » vide la liste (sauf les urgentes).
+   - **Batterie faible** (20 %) : notification normale, retirée au branchement du chargeur.
    - **Urgente** (ex. batterie 5 %) : bulle sur fond accent en haut à droite, qui **reste tant que le problème n'est pas réglé**
      (jusqu'au branchement du chargeur). Sa croix la range dans la pastille, le point reste allumé ; action « Activer l'économie d'énergie ».
 8. **Témoins de confidentialité** (comme GNOME) : icône orange (micro, caméra ou partage d'écran) entre l'heure et le point de notification.
@@ -203,7 +204,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     essai sans rien installer : `outils/essai-greeter.sh` (fenêtre + faux greetd, mot de passe `test`).
     Secours : si Quickshell plante ou sur Ctrl+Alt+Retour arrière, `lancer.sh` repasse sur tuigreet ; si le script ne démarre pas, la commande de greetd passe à tuigreet.
     SELinux : greetd (`xdm_t`) lit `/etc/greetd` mais ne peut pas y exécuter : les scripts vont dans `/usr/local/bin/shell-fedora-niri-greeter*` (`bin_t`).
-16. **Vue d'ensemble** : celle de Hyprland (plugin hyprland-scroll-overview, `Super+O`), ouverte aussi par le coin actif en haut à gauche (`modules/coin/Coin.qml`).
+16. **Vue d'ensemble** : celle de Hyprland (plugin hyprland-scroll-overview, `Super+O` ; compilé et chargé par `outils/vue-ensemble.sh`, à une version fixée dans le script), ouverte aussi par le coin actif en haut à gauche (`modules/coin/Coin.qml`).
 
 17. **Assistant de mise à jour** (planche « L'assistant de mise à jour » de la nouvelle maquette ; service `Maj`, `modules/parametres/PageMaj.qml`, `outils/maj.py`) :
     la page « Mises à jour » des paramètres du shell (« Mises à jour du shell » dans le lanceur, `ipc call maj ouvrir`), **seulement pour le shell et ses briques** : Hyprland, Quickshell, matugen, Papirus.
@@ -243,6 +244,8 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
       Un raccourci de `hyprland.lua` suit ces choix en lançant `~/.local/bin/shell-defaut lancer terminal` (ou `web`, `fichiers`…), sans passer par qs : il marche shell planté.
     - **Langue** (`PageLangue.qml`) : celle du système par défaut, ou une des traductions (`langue` dans `config.json`) ; changée tout de suite, sans relancer.
       Les dates, le calendrier, les noms des émojis et l'écran de connexion suivent. Seule l'interface du shell change : les applis gardent la langue du système.
+      **Clavier** : disposition et variante (`outils/claviers.py`, noms traduits par xkeyboard-config) ; `clavier` dans `config.json`, « fr » ou « fr:oss »,
+      par `hyprctl eval` dans `services/Hypr.qml`, sans toucher à `hyprland.lua`. Vide = celui de `hyprland.lua`. L'écran de connexion garde celui du système (`localectl`).
     - **Raccourcis** (`PageRaccourcis.qml`) : les touches sont lues dans `hyprland.lua` et les fichiers qu'il charge (`outils/raccourcis.py`, `hyprctl binds` ne disant pas
       ce que lance un raccourci Lua) ; « Actualiser » fait `hyprctl reload` puis relit. Une action sans raccourci lisible affiche « Introuvable ».
 19. **Sélecteur de tâches** (`Alt+Tab`, comme GNOME ; `modules/alttab/Selecteur.qml`) : panneau centré sur l'écran actif, une case de 112 px par appli (icône 64, anneau accent
@@ -298,10 +301,13 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
 - Pas traduits : les commandes dans un terminal, `install.sh`, les commentaires.
 
 ## Code
-- Installation : `install.sh` (paquets, matugen, Papirus, `require`, lancement et raccourcis dans `hyprland.lua`). Checklist de test sur le PC : `docs/tests.md`. Tests des outils (`--test`) : `.github/workflows/tests.yml`.
+- Installation : `install.sh` (Hyprland s'il manque, par le COPR `lionheartp/Hyprland`, paquets, matugen, Papirus, config Hyprland `hyprland/hyprland.lua` s'il n'y en a aucune, `require`, lancement et raccourcis dans `hyprland.lua`, vue d'ensemble, écran de connexion s'il n'y en a pas d'autre). Checklist de test sur le PC : `docs/tests.md`. Tests des outils (`--test`) : `.github/workflows/tests.yml`.
 - Imports `qs.*` ; services en singletons dans `services/` ; composants partagés dans `composants/`.
 - Une surface par écran pour le haut (`modules/barre/Haut.qml`) : la pastille et ce qu'elle ouvre, avec un masque de saisie.
+- `outils/gardien.sh` lance le shell depuis `hyprland.lua`, le relance s'il s'arrête sans qu'on l'ait demandé, et après trois arrêts courts verrouille à sa place
+  (`swayidle` + `swaylock`, mêmes délais). Sortie normale ou SIGTERM = arrêt voulu. Un script qui arrête le shell doit arrêter le gardien d'abord (`arreter_gardien` dans `outils/maj.py`).
 - Commandes externes (paramètres, éclairage nocturne, terminal, dossier des fonds) réglables dans `config.json`.
+  Tout programme appelé par défaut doit être installé par `install.sh` : `kitty`, `nm-connection-editor`, `blueman-manager`, `pavucontrol` (les Paramètres de GNOME ne sont pas là sur une Fedora neuve).
 - Ne pas arrêter le shell avec `qs kill` dans un script : la 0.2 peut rester bloquée en quittant et la 0.3 ne voit pas un shell lancé en 0.2 (voir `arreter_shell` dans `outils/maj.py`).
 - Un `component` en ligne ajouté à un fichier existant casse le rechargement à chaud de Quickshell (« is not a type », toute l’interface disparaît) alors qu’un démarrage à neuf marche : préférer un fichier à part, et essayer aussi le rechargement (`git pull` avec le shell ouvert).
 - Commandes IPC : `qs -c shell-fedora-niri ipc show`.

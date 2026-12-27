@@ -379,7 +379,8 @@ PanelWindow {
             r.push({ sep: true });
             if (a.entree)
                 r.push({ texte: a.epingle ? Langue.tr("Retirer du dock") : Langue.tr("Épingler au dock"), faire: () => Dock.basculerEpingle(a.id) });
-            r.push({ texte: Langue.tr("Infos de l’application"), faire: () => Dock.infos(a) });
+            if (DesktopEntries.byId("org.gnome.Software"))
+                r.push({ texte: Langue.tr("Infos de l’application"), faire: () => Dock.infos(a) });
             if (n) {
                 r.push({ sep: true });
                 r.push({ texte: n > 1 ? Langue.tr("Quitter (%1 fenêtres)", n) : Langue.tr("Quitter"), faire: () => Dock.quitter(a) });

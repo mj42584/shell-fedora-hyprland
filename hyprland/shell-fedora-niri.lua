@@ -61,7 +61,13 @@ hl.on("workspace.active", function(espace)
         hl.dispatch(hl.dsp.focus({ window = "address:" .. derniere.address }))
     end
 end)
--- S'il est installé (après l'installation : hyprctl reload, ou se reconnecter)
+
+-- Vue d'ensemble (Super+O, coin actif) : le plugin, recompilé quand Hyprland change
+hl.on("hyprland.start", function()
+    hl.exec_cmd([[sh -c 'exec "$(dirname "$(readlink -f ~/.config/hypr/shell-fedora-niri.lua)")/../outils/vue-ensemble.sh"']])
+end)
+
+-- Mochi, s'il est installé (après l'installation : hyprctl reload, ou se reconnecter)
 local mochi = io.open(os.getenv("HOME") .. "/.local/bin/mochi")
 if mochi then
     mochi:close()

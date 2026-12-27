@@ -23,6 +23,7 @@ if [ "${1:-}" = "--retour" ]; then
     exit 0
 fi
 
+command -v greetd >/dev/null && command -v tuigreet >/dev/null || sudo dnf install -y greetd tuigreet
 for c in qs Hyprland hyprctl greetd tuigreet; do
     command -v "$c" >/dev/null || { echo "$c introuvable : installer d'abord le paquet."; exit 1; }
 done
@@ -55,6 +56,13 @@ commande="/bin/sh -c '/usr/local/bin/shell-fedora-niri-greeter || exec tuigreet 
 sudo sed -i "/^\[default_session\]/,/^\[/ s#^command = .*#command = \"$commande\"#" "$conf"
 echo "branché (ancienne config : $conf.tuigreet)."
 grep '^command' "$conf"
+# Aucun écran de connexion jusqu'ici (Fedora minimale) : greetd au prochain démarrage. Un autre (GDM, SDDM…) reste en place
+if [ ! -e /etc/systemd/system/display-manager.service ]; then
+    sudo systemctl enable greetd
+    sudo systemctl set-default graphical.target
+elif ! systemctl -q is-enabled greetd; then
+    echo "Un autre écran de connexion est actif. Pour prendre celui-ci : sudo systemctl enable --force greetd"
+fi
 echo
 echo "Fait. L'écran de connexion change à la prochaine déconnexion ou au prochain démarrage."
 echo "Secours : Ctrl+Alt+Retour arrière (retour à tuigreet), ou $cible/installer.sh --retour depuis une console (Ctrl+Alt+F2)."

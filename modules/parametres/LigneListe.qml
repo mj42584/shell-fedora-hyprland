@@ -9,6 +9,7 @@ LigneBloc {
     property string cle
     property var choix: []
     property var valeur: Config[cle]
+    property int largeur: 220   // de la liste ouverte
     signal choisi(var id)
 
     T.ComboBox {
@@ -55,9 +56,10 @@ LigneBloc {
         popup: T.Popup {
             x: liste.width - width
             y: liste.height + 4
-            width: 220
-            height: entrees.contentHeight + 12
+            width: root.largeur
+            height: Math.min(entrees.contentHeight, 340) + 12
             padding: 6
+            margins: 8   // reste dans la fenêtre
             enter: Transition {
                 Anim {
                     property: "opacity"
@@ -84,13 +86,15 @@ LigneBloc {
                 model: liste.delegateModel
                 currentIndex: liste.highlightedIndex
                 highlightMoveDuration: 0
+                boundsBehavior: Flickable.StopAtBounds
+                T.ScrollBar.vertical: BarreDefilement {}
             }
         }
         delegate: T.ItemDelegate {
             id: entree
             required property var modelData
             required property int index
-            width: 208
+            width: root.largeur - 12
             height: 34
             hoverEnabled: true
             highlighted: liste.highlightedIndex === index

@@ -13,6 +13,8 @@ Singleton {
 
     // Langue du shell, un fichier de traductions/ ("fr", "en"…) ; "" = celle du système
     property alias langue: json.langue
+    // Disposition du clavier et sa variante, « fr » ou « fr:oss » ; "" = celle de hyprland.lua, on n'y touche pas
+    property alias clavier: json.clavier
     // "sombre", "mixte" ou "clair"
     property alias theme: json.theme
     // Couleurs personnalisées (`palette` vide) ; panneau : leur teinte, "" = celle d'origine.
@@ -32,7 +34,6 @@ Singleton {
     // Lancée avec le chemin de l'image à chaque changement de fond ; [] pour ne pas recolorer
     property alias commandeCouleurs: json.commandeCouleurs
     // Commandes externes (applis de paramètres, éclairage nocturne)
-    property alias commandeParametres: json.commandeParametres
     property alias commandeParametresWifi: json.commandeParametresWifi
     property alias commandeParametresBluetooth: json.commandeParametresBluetooth
     property alias commandeParametresSon: json.commandeParametresSon
@@ -139,6 +140,7 @@ Singleton {
         JsonAdapter {
             id: json
             property string langue: ""
+            property string clavier: ""
             property string theme: "sombre"
             property string accent: "#BB4F4F"
             property string panneau: ""
@@ -151,13 +153,12 @@ Singleton {
             property string dossierFonds: "~/Pictures/Wallpapers"
             // matugen 4 refuse de choisir seul entre plusieurs couleurs sans terminal : on prend la dominante, comme avant
             property list<string> commandeCouleurs: ["matugen", "image", "--source-color-index", "0"]
-            property list<string> commandeParametres: ["gnome-control-center"]
-            property list<string> commandeParametresWifi: ["gnome-control-center", "wifi"]
-            property list<string> commandeParametresBluetooth: ["gnome-control-center", "bluetooth"]
-            property list<string> commandeParametresSon: ["gnome-control-center", "sound"]
-            property list<string> commandeParametresEnergie: ["gnome-control-center", "power"]
+            property list<string> commandeParametresWifi: ["nm-connection-editor"]
+            property list<string> commandeParametresBluetooth: ["blueman-manager"]
+            property list<string> commandeParametresSon: ["pavucontrol"]
+            property list<string> commandeParametresEnergie: []
             property list<string> commandeEclairageNocturne: ["gammastep", "-O", "4000"]
-            property list<string> terminal: ["ptyxis", "--"]
+            property list<string> terminal: ["kitty", "--"]
             property bool couleursAuto: true
             property string palette: ""
             property bool pleinEcran: false
