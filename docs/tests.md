@@ -7,7 +7,7 @@ Le shell se recharge tout seul quand un fichier `.qml` change.
 **Sécurité verrouillage.** Si le shell plante pendant que l'écran est verrouillé, Hyprland garde l'écran noir
 (c'est voulu). `outils/gardien.sh` le relance et il reprend le verrou tout seul (`allow_session_lock_restore`) ; après trois échecs, `swaylock` prend sa place.
 - [ ] Tuer le shell (`pkill -KILL -x qs`, ou `quickshell`) : il revient en quelques secondes, les applis restent ouvertes.
-- [ ] Le tuer trois fois de suite, dès qu'il revient : message de Hyprland, puis `loginctl lock-session` affiche l'écran uni de `swaylock`, que le mot de passe ouvre. `outils/gardien.sh` relance ensuite le shell.
+- [ ] Le tuer trois fois de suite, dès qu'il revient : message de Hyprland, puis `loginctl lock-session` affiche l'écran uni de `swaylock` et son anneau, que le mot de passe ouvre. `outils/gardien.sh` relance ensuite le shell.
 
 Si rien ne revient : passer sur un TTY (Ctrl+Alt+F3), puis :
 `WAYLAND_DISPLAY=wayland-1 HYPRLAND_INSTANCE_SIGNATURE=$(ls -t $XDG_RUNTIME_DIR/hypr | head -1) qs -c shell-fedora-niri -d`,

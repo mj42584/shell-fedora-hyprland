@@ -9,7 +9,8 @@ soi=$(cd "$(dirname "$0")" && pwd)/${0##*/}
 verrouiller() {
     # Le shell est revenu entre-temps : il verrouille lui-même
     timeout 5 qs "$GARDIEN_OPTION" "$GARDIEN_CONFIG" ipc call verrou etat >/dev/null 2>&1 && return
-    swaylock -f -c 18232B
+    # L’anneau toujours affiché : sans lui, rien ne dit qu’on attend un mot de passe
+    swaylock -f -c 18232B --indicator-idle-visible
 }
 
 if [ "$1" = --verrouiller ]; then
@@ -49,7 +50,7 @@ FIN
     attendre fini "1 0" "qs -c x;"                         # déconnexion
     idle="swayidle -w lock 'gardien.sh' --verrouiller timeout 420 '$soi' --verrouiller;"
     attendre false "1 137 255" "qs -c x;qs -c x;qs -c x;$idle"
-    attendre true "1 1 1" "qs -c x;qs -c x;qs -c x;swaylock -f -c 18232B;$idle"   # planté écran verrouillé
+    attendre true "1 1 1" "qs -c x;qs -c x;qs -c x;swaylock -f -c 18232B --indicator-idle-visible;$idle"   # planté écran verrouillé
     rm -r "$t"
     echo ok
     exit
