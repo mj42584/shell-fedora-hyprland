@@ -5,7 +5,7 @@
 #   ~/.config/quickshell/shell-fedora-niri/install.sh
 #
 # Ce que fait le script (chaque étape peut être relancée sans risque) :
-#   1. installe les paquets avec dnf (demande sudo) ;
+#   1. installe Hyprland et kitty s'il n'y a pas Hyprland (dépôt COPR lionheartp/Hyprland), puis les paquets avec dnf (demande sudo) ;
 #   2. met le shell dans ~/.config/quickshell/shell-fedora-niri (lien vers ce dossier s'il est ailleurs) ;
 #   3. branche matugen, crée le dossier des fonds d'écran avec la lune s'il manque ;
 #   4. prépare Papirus pour les dossiers à la couleur d'accent (copie perso, sans sudo) ;
@@ -28,12 +28,12 @@ note()  { printf '   %s\n' "$*"; }
 
 command -v dnf >/dev/null || { echo "dnf introuvable : ce script est fait pour Fedora."; exit 1; }
 
-# Sans Hyprland, rien ne lancerait le shell. Pas installé d'office : il vient d'un dépôt tiers, à chacun de choisir le sien.
+# Pas dans les dépôts de Fedora : un dépôt COPR (tiers), dnf demande confirmation. Déjà installé, d'où qu'il vienne : on n'y touche pas.
 if ! command -v Hyprland >/dev/null; then
-  echo "Hyprland n'est pas installé, et le shell en a besoin. Par exemple, avec le dépôt COPR (tiers) essayé avec ce shell :"
-  echo "  sudo dnf copr enable lionheartp/Hyprland && sudo dnf install hyprland kitty"
-  echo "Puis relance ce script."
-  exit 1
+  etape "Hyprland"
+  sudo dnf install -y dnf5-plugins
+  sudo dnf copr enable lionheartp/Hyprland
+  sudo dnf install -y hyprland kitty
 fi
 
 etape "1. Paquets"
@@ -203,6 +203,6 @@ else
 fi
 
 etape "Fini"
-note "Déconnecte-toi puis reconnecte-toi dans une session Hyprland (depuis une console texte : start-hyprland)"
+note "Déconnecte-toi puis reconnecte-toi dans une session Hyprland (depuis une console texte : kmscon-launch-gui start-hyprland)"
 note "Facultatif, l'ancien shell : sudo dnf remove waybar mako swaync swayosd rofi mate-polkit"
 note "fuzzel n'est plus utile pour cliphist : Super+V ouvre le presse-papiers du shell"
