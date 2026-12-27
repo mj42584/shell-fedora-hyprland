@@ -64,7 +64,7 @@ Item {
                 spacing: Theme.espace.xs
                 Texte {
                     width: parent.width
-                    text: (root.lecteur?.identity ?? "") + "  ·  " + (root.lecteur?.isPlaying ? "Lecture en cours" : "En pause")
+                    text: (root.lecteur?.identity ?? "") + "  ·  " + (root.lecteur?.isPlaying ? Langue.tr("Lecture en cours") : Langue.tr("En pause"))
                     font.pixelSize: Theme.taille.secondaire
                     color: Theme.texteDiscret
                 }
@@ -151,7 +151,7 @@ Item {
                 icone: "media-skip-backward"
                 enabled: !!root.lecteur && root.lecteur.canGoPrevious
                 opacity: enabled ? 1 : 0.35
-                Accessible.name: "Morceau précédent"
+                Accessible.name: Langue.tr("Morceau précédent")
                 onClicked: Media.precedent()
             }
             Bouton {
@@ -161,7 +161,7 @@ Item {
                 fond: Theme.accent
                 fondSurvol: Qt.rgba(1, 1, 1, 0.12)
                 enabled: !!root.lecteur && root.lecteur.canTogglePlaying
-                Accessible.name: root.lecteur?.isPlaying ? "Mettre en pause" : "Lire"
+                Accessible.name: root.lecteur?.isPlaying ? Langue.tr("Mettre en pause") : Langue.tr("Lire")
                 onClicked: Media.basculer()
                 contentItem: Item {
                     Icone {
@@ -181,7 +181,7 @@ Item {
                 icone: "media-skip-forward"
                 enabled: !!root.lecteur && root.lecteur.canGoNext
                 opacity: enabled ? 1 : 0.35
-                Accessible.name: "Morceau suivant"
+                Accessible.name: Langue.tr("Morceau suivant")
                 onClicked: Media.suivant()
             }
         }
@@ -206,7 +206,7 @@ Item {
                 width: parent.width - 16 - sortie.width - 2 * Theme.espace.m
                 value: root.lecteur?.volume ?? 0
                 onMoved: if (root.lecteur?.canControl) root.lecteur.volume = value
-                Accessible.name: "Volume du lecteur"
+                Accessible.name: Langue.tr("Volume du lecteur")
             }
             Bouton {
                 id: sortie
@@ -214,7 +214,7 @@ Item {
                 leftPadding: Theme.espace.m
                 rightPadding: Theme.espace.s
                 fond: Theme.bouton
-                Accessible.name: "Sortie son : " + (Audio.sortie ? Audio.nomNoeud(Audio.sortie) : "aucune")
+                Accessible.name: Langue.tr("Sortie son : %1", Audio.sortie ? Audio.nomNoeud(Audio.sortie) : Langue.tr("aucune"))
                 onClicked: {
                     Etat.panneau = "centre";
                     Etat.page = "son";
@@ -224,7 +224,7 @@ Item {
                     Texte {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, 160)
-                        text: Audio.sortie ? Audio.nomNoeud(Audio.sortie) : "Sortie son"
+                        text: Audio.sortie ? Audio.nomNoeud(Audio.sortie) : Langue.tr("Sortie son")
                         font.pixelSize: Theme.taille.secondaire
                         elide: Text.ElideRight
                     }

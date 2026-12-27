@@ -58,6 +58,28 @@ def lancer(*cmd, delai=600, **options):
         return 127, str(e)
 
 
+def textes():
+    """Traductions de la langue du shell (SHELL_LANGUE, donnée par services/Maj.qml) ; sans elle, dans un terminal : le français."""
+    langue, tout = os.environ.get("SHELL_LANGUE", "fr"), {}
+    if langue.split("_")[0] == "fr":
+        return tout
+    for code in ("en", langue.split("_")[0], langue):
+        try:
+            with open(os.path.join(DEPOT, "traductions", os.path.basename(code) + ".json"), encoding="utf-8") as f:
+                tout.update({cle: t for cle, t in json.load(f).items() if t})
+        except (OSError, ValueError, AttributeError):
+            pass
+    return tout
+
+
+TEXTES = textes()
+
+
+def tr(texte, *valeurs):
+    """Comme Langue.tr dans le shell : %1, %2… sont remplacés par les valeurs."""
+    return re.sub(r"%(\d)", lambda m: str(valeurs[int(m[1]) - 1]) if 0 < int(m[1]) <= len(valeurs) else m[0], TEXTES.get(texte, texte))
+
+
 def git(*args, **options):
     return lancer("git", "-C", DEPOT, *args, **options)
 
@@ -100,7 +122,7 @@ done
 
     def __call__(self, ordre, *args):
         if self.refuse:  # ne pas redemander pour chaque brique
-            raise Erreur("Mot de passe administrateur refusé ou annulé.")
+            raise Erreur(tr("Mot de passe administrateur refusé ou annulé."))
         if any(re.search(r"\s", a) for a in args):
             return 1, "nom avec une espace : " + " ".join(args)
         if not self.processus:
@@ -119,7 +141,7 @@ done
             pass
         self.processus = None
         self.refuse = True
-        raise Erreur("Mot de passe administrateur refusé ou annulé.")
+        raise Erreur(tr("Mot de passe administrateur refusé ou annulé."))
 
 
 racine = Racine()
@@ -201,25 +223,25 @@ def verifier(etat, reseau=True):
     erreurs = []
     if reseau:
         if git("remote")[1] and git("fetch", "--quiet", delai=60)[0]:
-            erreurs.append("GitHub injoignable")
+            erreurs.append(tr("GitHub injoignable"))
     briques, echecs = [], etat.get("echecs", {})
     ici, dispo, n = etat_shell()
     briques.append({"id": "shell", "nom": "Shell", "installe": ici, "dispo": dispo, "avis": juger({"teste": ["*"]}, dispo, echecs.get("shell")),
-                    "dit": "%d changement%s. Il sera relancé complètement." % (n, "s" if n > 1 else "")})
+                    "dit": tr("%1 changements. Il sera relancé complètement.", n) if n > 1 else tr("1 changement. Il sera relancé complètement.")})
     noms = {b: p for b in FICHIERS if (p := paquet(b))}
     nouvelles = {}
     if noms:
         code, sortie = lancer("dnf", "-q", *(["--refresh"] if reseau else []), "repoquery", "--upgrades", "--latest-limit=1", SANS_VERROU,
                               "--qf", "%{name} %{version}-%{release}\n", *noms.values())
         if code:
-            erreurs.append("dépôts de Fedora injoignables")
+            erreurs.append(tr("dépôts de Fedora injoignables"))
         nouvelles = dict(l.split() for l in sortie.splitlines() if len(l.split()) == 2 and l.split()[0] in noms.values())
     for b, regle in regles().items():
         if b not in noms:
             continue
         dispo = nouvelles.get(noms[b], "")
-        briques.append({"id": b, "nom": regle["nom"], "paquet": noms[b], "installe": courte(version(noms[b])), "dispo": courte(dispo),
-                        "avis": juger(regle, courte(dispo), echecs.get(b)), "dit": "A échoué aux tests ici." if dispo and echecs.get(b) == courte(dispo) else regle["dit"]})
+        briques.append({"id": b, "nom": tr(regle["nom"]), "paquet": noms[b], "installe": courte(version(noms[b])), "dispo": courte(dispo),
+                        "avis": juger(regle, courte(dispo), echecs.get(b)), "dit": tr("A échoué aux tests ici.") if dispo and echecs.get(b) == courte(dispo) else tr(regle["dit"])})
     bloques = noms_bloques()
     avant = {b["id"]: b["dispo"] for b in etat.get("briques", [])}
     etat.update(briques=briques, bloque=bool(noms) and set(noms.values()) <= bloques, erreur=", ".join(erreurs),
@@ -259,7 +281,7 @@ def remplaces(nom):
             with open(os.path.join(dossier, "transaction.json")) as f:
                 rpms = json.load(f)["rpms"]
         except (OSError, ValueError, KeyError):
-            raise Erreur("dnf ne peut pas mettre %s à jour : %s" % (nom, sortie[-300:] if code else "rien à faire"))
+            raise Erreur(tr("dnf ne peut pas mettre %1 à jour : %2", nom, sortie[-300:] if code else tr("rien à faire")))
         # Sans l'époque (« 1: ») : le nom du fichier ne la porte pas
         return [re.sub(r"-\d+:", "-", p["nevra"]) for p in rpms if p["action"] in ("Replaced", "Remove", "Obsoleted")]
 
@@ -272,7 +294,7 @@ def env_session():
     if not env.get("WAYLAND_DISPLAY"):
         prises = sorted(p for p in glob.glob(dossier + "/wayland-*") if not p.endswith(".lock"))
         if not prises:
-            raise Erreur("Aucune session graphique ouverte.")
+            raise Erreur(tr("Aucune session graphique ouverte."))
         env["WAYLAND_DISPLAY"] = os.path.basename(prises[0])
     if not env.get("HYPRLAND_INSTANCE_SIGNATURE"):
         sessions = sorted(glob.glob(dossier + "/hypr/*"), key=os.path.getmtime)
@@ -403,7 +425,7 @@ def tester_hyprland():
     return lancer("Hyprland", "--verify-config", delai=30)[0] == 0
 
 
-TESTS = {"shell": ("Interface du shell", tester_shell), "matugen": ("Couleurs", tester_couleurs), "hyprland": ("Config de Hyprland", tester_hyprland)}
+TESTS = {"shell": (tr("Interface du shell"), tester_shell), "matugen": (tr("Couleurs"), tester_couleurs), "hyprland": (tr("Config de Hyprland"), tester_hyprland)}
 TEST_DE = {"shell": "shell", "quickshell": "shell", "matugen": "matugen", "hyprland": "hyprland"}
 
 
@@ -414,9 +436,9 @@ class Course:
         self.etat, self.forcer, self.rate = etat, forcer, set()
         self.par_id = {b["id"]: b for b in briques}
         self.point = {"id": int(time.time()), "dit": "", "commit": "", "paquets": {}}
-        etapes = [{"id": "point", "nom": "Point de retour", "dit": "Versions actuelles gardées de côté"}]
+        etapes = [{"id": "point", "nom": tr("Point de retour"), "dit": tr("Versions actuelles gardées de côté")}]
         etapes += [{"id": b["id"], "nom": f"{b['nom']} {b['dispo']}", "dit": f"{b['installe']} → {b['dispo']}"} for b in briques]
-        etapes += [{"id": "tests", "nom": "Tester le shell", "dit": ", ".join(t[0] for t in TESTS.values())}]
+        etapes += [{"id": "tests", "nom": tr("Tester le shell"), "dit": ", ".join(t[0] for t in TESTS.values())}]
         etat["course"] = {"etapes": [{**e, "etat": "attente"} for e in etapes], "tests": [], "fini": False, "forcer": forcer, "erreur": ""}
 
     def pas(self, ident, etat, dit=None):
@@ -435,7 +457,7 @@ class Course:
         self.essais = {i: t for i, t in TESTS.items() if i == "shell" or t[1]()}
         if "shell" in self.par_id:
             if git("status", "--porcelain", "--untracked-files=no")[1]:
-                self.refuser("shell", "Fichiers du shell modifiés à la main : enregistre-les dans Git d’abord.")
+                self.refuser("shell", tr("Fichiers du shell modifiés à la main : enregistre-les dans Git d’abord."))
             else:
                 self.point["commit"] = git("rev-parse", "HEAD")[1]
         for ident, b in list(self.par_id.items()):
@@ -448,13 +470,13 @@ class Course:
                 continue
             perdus = [p for p in anciens if not telecharger_ancien(p)]
             if perdus and not self.forcer:
-                self.refuser(ident, "Pas installé : ancienne version introuvable, le retour en arrière serait impossible.")
+                self.refuser(ident, tr("Pas installé : ancienne version introuvable, le retour en arrière serait impossible."))
                 continue
             self.point["paquets"][ident] = [p for p in anciens if p not in perdus]
         if not self.par_id:
             self.pas("point", "fait")
             return
-        self.point["dit"] = "Avant " + ", ".join(f"{b['nom']} {b['dispo']}" for b in self.par_id.values())
+        self.point["dit"] = tr("Avant %1", ", ".join(f"{b['nom']} {b['dispo']}" for b in self.par_id.values()))
         points = [self.point] + self.etat.get("points", [])
         self.etat["points"] = points[:MAX_POINTS]
         gardes = {p + ".rpm" for pt in self.etat["points"] for l in pt["paquets"].values() for p in l}
@@ -480,12 +502,12 @@ class Course:
                 self.refuser(ident, str(e))
                 return False
             if code == 0 and courte(version(b["paquet"])) != b["dispo"]:
-                code, sortie = 1, "dnf ne l’a pas installé"
+                code, sortie = 1, tr("dnf ne l’a pas installé")
             if code == 0 and self.etat["bloque"]:
                 racine("bloquer", b["paquet"])  # le verrou suit la nouvelle version
         if code:
             print(sortie, file=sys.stderr)
-            self.refuser(ident, "Installation impossible : " + sortie.strip().split("\n")[-1][:160])
+            self.refuser(ident, tr("Installation impossible : %1", sortie.strip().split("\n")[-1][:160]))
             return False
         if ident == "papirus":
             refaire_papirus()
@@ -496,7 +518,7 @@ class Course:
         b = self.par_id.pop(ident)
         self.etat.setdefault("echecs", {})[ident] = b["dispo"]
         ok = revenir(self.etat, {"commit": self.point["commit"] if ident == "shell" else "", "paquets": {ident: self.point["paquets"].get(ident, [])}})
-        self.pas(ident, "retire", f"{b['dispo']} échoue aux tests. " + (f"Remis en {b['installe']}." if ok else "Le retour a échoué : « shell-maj retour »."))
+        self.pas(ident, "retire", tr("%1 échoue aux tests. Remis en %2.", b["dispo"], b["installe"]) if ok else tr("%1 échoue aux tests. Le retour a échoué : « shell-maj retour ».", b["dispo"]))
 
     def executer(self):
         self.preparer()
@@ -516,7 +538,7 @@ class Course:
                     self.etat.setdefault("echecs", {})[i] = b["dispo"]
                 else:
                     self.etat.get("echecs", {}).pop(i, None)
-                self.pas(i, "echec" if i in self.rate else "fait", "Installé, mais son test échoue." if i in self.rate else self.fait(i, b))
+                self.pas(i, "echec" if i in self.rate else "fait", tr("Installé, mais son test échoue.") if i in self.rate else self.fait(i, b))
         if not self.par_id:
             self.etat["points"] = [p for p in self.etat.get("points", []) if p is not self.point]  # rien n'a changé
         self.pas("tests", "encours")
@@ -526,8 +548,8 @@ class Course:
         self.pas("tests", "fait" if all(t["ok"] for t in self.etat["course"]["tests"]) else "echec")
 
     def fait(self, ident, b):
-        return {"shell": "À jour, relancé complètement", "papirus": "Installé, ta copie est refaite", "matugen": "Couleurs vérifiées sur ton fond d’écran",
-                "hyprland": "Config vérifiée. Actif à la prochaine connexion.", "quickshell": "Installé, shell relancé"}[ident]
+        return {"shell": tr("À jour, relancé complètement"), "papirus": tr("Installé, ta copie est refaite"), "matugen": tr("Couleurs vérifiées sur ton fond d’écran"),
+                "hyprland": tr("Config vérifiée. Actif à la prochaine connexion."), "quickshell": tr("Installé, shell relancé")}[ident]
 
 
 def refaire_papirus():
@@ -572,10 +594,10 @@ def cmd_installer(etat, args):
     dispo = [b for b in etat["briques"] if b["dispo"]]
     inconnus = set(choix) - {b["id"] for b in dispo}
     if inconnus:
-        raise Erreur("Pas de mise à jour pour : " + ", ".join(sorted(inconnus)))
+        raise Erreur(tr("Pas de mise à jour pour : %1", ", ".join(sorted(inconnus))))
     briques = [b for b in dispo if (b["id"] in choix if choix else forcer or b["avis"] == "teste")]
     if not briques:
-        raise Erreur("Rien à installer.")
+        raise Erreur(tr("Rien à installer."))
     briques.sort(key=lambda b: ORDRE.index(b["id"]))
     course = Course(etat, briques, forcer)
     ecrire_etat(etat)
@@ -607,21 +629,21 @@ def ouvrir_secours():
     try:
         subprocess.Popen((terminal or ["ptyxis", "--"]) + [sys.executable, os.path.realpath(__file__), "secours"], start_new_session=True)
     except OSError:
-        print("Le shell ne démarre plus. Pour revenir en arrière : Ctrl+Alt+F3, puis « shell-maj retour ».", file=sys.stderr)
+        print(tr("Le shell ne démarre plus. Pour revenir en arrière : Ctrl+Alt+F3, puis « shell-maj retour »."), file=sys.stderr)
 
 
 def cmd_retour(etat, args):
     points = etat.get("points", [])
     i = next((i for i, p in enumerate(points) if str(p["id"]) == args[0]), None) if args else 0
     if i is None or i >= len(points):
-        raise Erreur("Aucun point de retour.")
+        raise Erreur(tr("Aucun point de retour."))
     # Du plus ancien au plus récent : pour chaque paquet, la version du plus ancien point l'emporte
     paquets = {}
     for p in reversed(points[:i + 1]):
         for ident, liste in p["paquets"].items():
             paquets.setdefault(ident, []).extend(liste)
     commit = next((p["commit"] for p in reversed(points[:i + 1]) if p["commit"]), "")
-    etat["course"] = {"etapes": [{"id": "retour", "nom": "Revenir en arrière", "dit": points[i]["dit"], "etat": "encours"}], "tests": [], "fini": False, "forcer": False, "erreur": "", "retour": True}
+    etat["course"] = {"etapes": [{"id": "retour", "nom": tr("Revenir en arrière"), "dit": points[i]["dit"], "etat": "encours"}], "tests": [], "fini": False, "forcer": False, "erreur": "", "retour": True}
     ecrire_etat(etat)
     try:
         ok = revenir(etat, {"commit": commit, "paquets": paquets})
@@ -647,7 +669,7 @@ def cmd_bloquer(etat, bloquer):
     etat["bloque"] = set(noms) <= noms_bloques()
     ecrire_etat(etat)
     if code or etat["bloque"] != bloquer:
-        raise Erreur("dnf versionlock a échoué (paquet dnf5-plugins absent ?) : " + sortie[-200:])
+        raise Erreur(tr("dnf versionlock a échoué (paquet dnf5-plugins absent ?) : %1", sortie[-200:]))
     print(", ".join(noms), "bloqués." if bloquer else "débloqués.")
     return 0
 
@@ -775,10 +797,10 @@ def main():
             if commande == "installer":
                 return cmd_installer(etat, args)
             if commande == "secours":
-                print("Le shell ne démarre plus depuis la mise à jour.")
-                if input("Revenir à la version d’avant ? [O/n] ").strip().lower() in ("", "o", "oui"):
+                print(tr("Le shell ne démarre plus depuis la mise à jour."))
+                if input(tr("Revenir à la version d’avant ? [O/n] ")).strip().lower() in ("", "o", "oui", "y", "yes"):
                     code = cmd_retour(etat, [])
-                    input("Entrée pour fermer.")
+                    input(tr("Entrée pour fermer."))
                     return code
                 return 0
             if commande == "retour":

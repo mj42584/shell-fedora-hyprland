@@ -103,14 +103,18 @@ lanceur() { # fichier, nom, commentaire, mots-clés, icône, appel IPC
 [Desktop Entry]
 Type=Application
 Name=$2
+Name[en]=$7
 Comment=$3
+Comment[en]=$8
 Keywords=$4
 Icon=$5
 Exec=$QS ipc call $6
 EOF
 }
-lanceur parametres "Paramètres du shell" "Fond d'écran, couleurs, pastille, dock, lanceur, notifications, verrouillage" "settings;wallpaper;theme;" org.gnome.Settings "parametres ouvrir"
-lanceur maj "Mises à jour du shell" "Mettre à jour le shell, Hyprland, Quickshell, matugen et Papirus sans rien casser" "update;maj;hyprland;quickshell;versionlock;" system-software-update "maj ouvrir"
+lanceur parametres "Paramètres du shell" "Fond d'écran, couleurs, pastille, dock, lanceur, notifications, verrouillage" "settings;wallpaper;theme;" org.gnome.Settings "parametres ouvrir" \
+  "Shell settings" "Wallpaper, colors, pill, dock, launcher, notifications, lock screen"
+lanceur maj "Mises à jour du shell" "Mettre à jour le shell, Hyprland, Quickshell, matugen et Papirus sans rien casser" "update;maj;hyprland;quickshell;versionlock;" system-software-update "maj ouvrir" \
+  "Shell updates" "Update the shell, Hyprland, Quickshell, matugen and Papirus without breaking anything"
 note "lanceur : « Paramètres du shell » et « Mises à jour du shell » ; terminal : shell-maj"
 
 etape "5. Hyprland"

@@ -180,6 +180,9 @@ Après un `git pull`, relancer `install.sh` une fois (zenity, entrée du lanceur
 - [ ] Raccourcis : les touches affichées sont celles de `hyprland.lua`. En changer une, « Actualiser » : la page et le raccourci suivent.
 - [ ] Après un redémarrage de la session, tous ces réglages sont gardés.
 
+- [ ] Page Langue : « Celle du système » au départ, le shell en français. English : tout change tout de suite (paramètres, pastille, calendrier, lanceur, `Super+V`) ; retour au français de même.
+- [ ] En anglais : une capture d'écran (notification et nom du fichier « Screenshot from … »), un émoji cherché en anglais, puis l'écran de connexion (après avoir relancé `greeter/installer.sh` une fois).
+
 ## 11. Écran de connexion
 D'abord sans rien installer : `outils/essai-greeter.sh` (mot de passe `test`), puis `greeter/installer.sh`.
 - [ ] La carte en haut au centre : session, date et heure, ⏻, photo, nom, mot de passe ; les deux menus s'ouvrent.

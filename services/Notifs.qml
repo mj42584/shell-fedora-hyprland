@@ -60,8 +60,8 @@ Singleton {
         }
         function onFaibleChanged() {
             if (Energie.faible)
-                Quickshell.execDetached(["notify-send", "-a", "Énergie", "-i", "battery-low", "-c", root.categorieBatterie,
-                    "Batterie faible", "Il reste " + Energie.pourcent + " %. Pense à brancher le chargeur."]);
+                Quickshell.execDetached(["notify-send", "-a", Langue.tr("Énergie"), "-i", "battery-low", "-c", root.categorieBatterie,
+                    Langue.tr("Batterie faible"), Langue.tr("Il reste %1 %. Pense à brancher le chargeur.", Energie.pourcent)]);
             else
                 root.liste.filter(n => n.hints.category === root.categorieBatterie).forEach(n => n.dismiss());
         }
@@ -98,13 +98,13 @@ Singleton {
             return "";
         const min = Math.floor((Date.now() - t) / 60000);
         if (min < 1)
-            return "maintenant";
+            return Langue.tr("maintenant");
         if (min < 60)
-            return "il y a " + min + " min";
+            return Langue.tr("il y a %1 min", min);
         const h = Math.floor(min / 60);
         if (h < 24)
-            return "il y a " + h + " h";
-        return Qt.formatDate(new Date(t), "d MMM");
+            return Langue.tr("il y a %1 h", h);
+        return Langue.date(new Date(t), Langue.tr("d MMM"));
     }
 
     NotificationServer {

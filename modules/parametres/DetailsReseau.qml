@@ -24,8 +24,8 @@ Column {
             if (i > 0 && valeur !== "" && !valeur.startsWith("fe80:"))
                 v[l.slice(0, i).replace(/\[\d+\]$/, "")]?.push(valeur);
         }
-        return [["Adresse IP", v["IP4.ADDRESS"]], ["Adresse IPv6", v["IP6.ADDRESS"]], ["Passerelle", v["IP4.GATEWAY"]],
-            ["DNS", v["IP4.DNS"].concat(v["IP6.DNS"])], ["Adresse MAC", v["GENERAL.HWADDR"]]]
+        return [[Langue.tr("Adresse IP"), v["IP4.ADDRESS"]], [Langue.tr("Adresse IPv6"), v["IP6.ADDRESS"]], [Langue.tr("Passerelle"), v["IP4.GATEWAY"]],
+            ["DNS", v["IP4.DNS"].concat(v["IP6.DNS"])], [Langue.tr("Adresse MAC"), v["GENERAL.HWADDR"]]]
             .filter(l => l[1].length > 0).map(l => ({ nom: l[0], valeur: l[1].join("\n") }));
     }
 
@@ -84,7 +84,7 @@ Column {
                 implicitHeight: 28
                 fond: "transparent"
                 icone: root.copiee === ligne.modelData.nom ? "coche" : "copier"
-                Accessible.name: "Copier : " + ligne.modelData.nom
+                Accessible.name: Langue.tr("Copier : %1", ligne.modelData.nom)
                 onClicked: {
                     Quickshell.execDetached(["wl-copy", "--", ligne.modelData.valeur]);
                     root.copiee = ligne.modelData.nom;

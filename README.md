@@ -33,7 +33,7 @@ and colors pulled from your wallpaper.
 - **Task switcher** (`Alt+Tab`): apps in most recent order, with their windows below, like GNOME.
 - **Clipboard history and emoji picker** (`Super+V`), **screenshot and screen recording** (`Print`).
 - **Auto-hiding dock**, **MPRIS media player**, **lock screen**, matching **greetd login screen**.
-- **Shell settings**: one window for the wallpaper, colors, pill, dock, launcher, notifications, lock, login screen and updates.
+- **Shell settings**: one window for the wallpaper, colors, pill, dock, launcher, notifications, lock, login screen, language and updates.
 - **Built to stay up**: the shell restarts after a crash, and a fallback screen lock takes over if it can't.
 - **Update assistant**: locks Hyprland, Quickshell, matugen and Papirus in dnf, updates them one by one, tests the shell and rolls back what breaks it.
 - Material You colors from the wallpaper (matugen), dark / mixed / light themes, multi-monitor, full keyboard navigation.
@@ -70,9 +70,15 @@ The config (`layout = "scrolling"`, gestures, vertical animation, plugin) is in 
 `~/.config/shell-fedora-niri/config.json`: theme, accent color, wallpaper folder, external commands.
 IPC commands: `qs -c shell-fedora-niri ipc show`.
 
+## Languages
+
+French and English. The shell follows the system language, or pick one in Shell settings › Language.
+To add yours: `python3 outils/traduire.py de` creates `traductions/de.json` (French text → your text; `en.json` shows the English).
+Fill it in, choose it in the settings, and the shell updates each time you save. Texts left empty show in English.
+
 ## Learn more
 
-The interface and the docs are in French.
+The docs are in French.
 
 - [`CLAUDE.md`](CLAUDE.md): the full spec.
 - [`docs/tests.md`](docs/tests.md): the test checklist.

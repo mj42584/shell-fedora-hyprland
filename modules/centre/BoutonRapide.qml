@@ -101,7 +101,7 @@ Item {
         focusPolicy: Qt.TabFocus
         onClicked: root.ouvrirMenu()
         Keys.onReturnPressed: clicked()
-        Accessible.name: "Ouvrir " + root.titre
+        Accessible.name: Langue.tr("Ouvrir %1", root.titre)
 
         background: Rectangle {
             topRightRadius: height / 2

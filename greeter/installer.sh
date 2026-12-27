@@ -29,7 +29,7 @@ done
 
 echo "== Fichiers du greeter dans $cible"
 sudo install -d -m 755 "$cible" "$cible/composants" "$cible/services"
-sudo install -m 644 "$depot/greeter/shell.qml" "$depot/greeter/Ecran.qml" "$depot/greeter/Theme.qml" "$depot/greeter/hyprland.lua" "$cible/"
+sudo install -m 644 "$depot/greeter/shell.qml" "$depot/greeter/Ecran.qml" "$depot/greeter/Theme.qml" "$depot/greeter/Langue.qml" "$depot/greeter/hyprland.lua" "$cible/"
 sudo install -m 755 "$depot/greeter/installer.sh" "$cible/"
 # Les scripts lancés par greetd vont dans /usr/local/bin (type SELinux bin_t) :
 # greetd (domaine xdm_t) peut lire /etc/greetd mais pas y exécuter quoi que ce soit.

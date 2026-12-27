@@ -18,13 +18,13 @@ Scope {
 
     readonly property bool ouvert: Etat.captureOuverte
     readonly property var modes: [
-        { icone: "edit-select-all", titre: "Zone" },
-        { icone: "video-display", titre: "Écran" },
-        { icone: "focus-windows", titre: "Fenêtre" }
+        { icone: "edit-select-all", titre: Langue.tr("Zone") },
+        { icone: "video-display", titre: Langue.tr("Écran") },
+        { icone: "focus-windows", titre: Langue.tr("Fenêtre") }
     ]
     readonly property var types: [
-        { id: "image", icone: "camera-photo", titre: "Image" },
-        { id: "video", icone: "camera-video", titre: "Vidéo" }
+        { id: "image", icone: "camera-photo", titre: Langue.tr("Image") },
+        { id: "video", icone: "camera-video", titre: Langue.tr("Vidéo") }
     ]
     property int mode: 0
     property string type: "image"
@@ -106,6 +106,22 @@ Scope {
         return ["-g", Math.round(ecran.x + z.x) + "," + Math.round(ecran.y + z.y) + " " + Math.round(z.width) + "x" + Math.round(z.height)];
     }
 
+    // Textes des notifications et noms des fichiers, pour capture.sh, enregistrer.sh et la copie de texte
+    readonly property var textes: ({
+        T_APPLI: Langue.tr("Capture d’écran"),
+        T_OUVRIR: Langue.tr("Ouvrir"),
+        T_COPIE: Langue.tr("Texte copié"),
+        T_COLLER: Langue.tr("Collez-le où vous voulez"),
+        T_AUCUN: Langue.tr("Aucun texte trouvé"),
+        T_ESSAYER: Langue.tr("Essayez une zone plus grande"),
+        T_IMAGE: Langue.tr("Capture d’écran effectuée"),
+        T_IMAGE_DOSSIER: Langue.tr("Copiée dans le presse-papiers et enregistrée dans"),
+        T_IMAGE_NOM: Langue.tr("Capture d’écran du"),
+        T_VIDEO: Langue.tr("Enregistrement d’écran effectué"),
+        T_VIDEO_DOSSIER: Langue.tr("Enregistré dans"),
+        T_VIDEO_NOM: Langue.tr("Enregistrement d’écran du")
+    })
+
     // L'outil et le voile doivent avoir disparu avant la capture
     Timer {
         id: declencher
@@ -115,8 +131,8 @@ Scope {
                 capture.command = ["sh", "-c",
                     't=$(grim "$@" - | tesseract stdin stdout -l fra+eng 2>/dev/null); '
                     + 'if [ -n "$(printf %s "$t" | tr -d "[:space:]")" ]; then printf %s "$t" | wl-copy '
-                    + '&& notify-send -a "Capture d’écran" -i edit-copy "Texte copié" "Collez-le où vous voulez"; '
-                    + 'else notify-send -a "Capture d’écran" -i dialog-information "Aucun texte trouvé" "Essayez une zone plus grande"; false; fi',
+                    + '&& notify-send -a "$T_APPLI" -i edit-copy "$T_COPIE" "$T_COLLER"; '
+                    + 'else notify-send -a "$T_APPLI" -i dialog-information "$T_AUCUN" "$T_ESSAYER"; false; fi',
                     "sh"].concat(root.cible());
                 capture.running = true;
             } else if (root.type === "video") {
@@ -136,17 +152,18 @@ Scope {
 
     function echec(titre, dit, code) {
         console.warn("capture : " + titre + " (code " + code + ")");
-        Quickshell.execDetached(["notify-send", "-a", "Capture d’écran", "-i", "dialog-error", titre, dit]);
+        Quickshell.execDetached(["notify-send", "-a", Langue.tr("Capture d’écran"), "-i", "dialog-error", titre, dit]);
     }
 
     // Capture d'image ou de texte ; un éclair blanc sur la zone quand elle a réussi (comme GNOME)
     Process {
         id: capture
+        environment: root.textes
         onExited: code => {
             if (code === 0)
                 eclair.lancer();
             else if (!root.ocr) // la copie de texte prévient elle-même
-                root.echec("La capture a échoué", "Aucune image n’a été enregistrée.", code);
+                root.echec(Langue.tr("La capture a échoué"), Langue.tr("Aucune image n’a été enregistrée."), code);
         }
     }
 
@@ -165,6 +182,7 @@ Scope {
     // ---- Enregistrement vidéo ----
     Process {
         id: enregistreur
+        environment: root.textes
         property int secondes: 0
         onRunningChanged: {
             if (running)
@@ -175,7 +193,7 @@ Scope {
         // La notification (clic = ouvrir) vient du script
         onExited: code => {
             if (code !== 0)
-                root.echec("L’enregistrement a échoué", "La vidéo est absente ou incomplète.", code);
+                root.echec(Langue.tr("L’enregistrement a échoué"), Langue.tr("La vidéo est absente ou incomplète."), code);
         }
     }
     Timer {
@@ -239,7 +257,7 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     icone: "media-playback-stop"
                     fond: Theme.accent
-                    Accessible.name: "Arrêter l’enregistrement"
+                    Accessible.name: Langue.tr("Arrêter l’enregistrement")
                     onClicked: enregistreur.running = false
                 }
             }
@@ -487,8 +505,8 @@ Scope {
                 root.pipette = false;
                 Quickshell.execDetached(["sh", "-c",
                     'c=$(grim -g "$1" -t ppm - | tail -c 3 | od -An -tx1 | tr -d " \\n") && [ -n "$c" ] '
-                    + '&& printf "#%s" "$c" | wl-copy && notify-send -a "Capture d’écran" -i color-select "Couleur copiée" "#$c"',
-                    "sh", x + "," + y + " 1x1"]);
+                    + '&& printf "#%s" "$c" | wl-copy && notify-send -a "$2" -i color-select "$3" "#$c"',
+                    "sh", x + "," + y + " 1x1", Langue.tr("Capture d’écran"), Langue.tr("Couleur copiée")]);
             }
         }
         Rectangle {
@@ -505,7 +523,7 @@ Scope {
             Texte {
                 id: aide
                 anchors.centerIn: parent
-                text: "Cliquez sur un pixel pour copier sa couleur · Échap pour annuler"
+                text: Langue.tr("Cliquez sur un pixel pour copier sa couleur · Échap pour annuler")
             }
         }
 
@@ -543,34 +561,34 @@ Scope {
                     visible: root.type === "image"
                     icone: "tool-text"
                     enabled: root.mode !== 2
-                    Accessible.name: "Copier le texte"
+                    Accessible.name: Langue.tr("Copier le texte")
                     onClicked: root.capturer(true)
                 }
                 Outil {
                     visible: root.type === "image"
                     icone: "color-select"
-                    Accessible.name: "Pipette"
+                    Accessible.name: Langue.tr("Pipette")
                     onClicked: root.prendrePipette()
                 }
                 Outil {
                     visible: root.type === "image"
                     icone: "souris"
                     coche: root.pointeur
-                    Accessible.name: "Afficher le pointeur"
+                    Accessible.name: Langue.tr("Afficher le pointeur")
                     onClicked: root.pointeur = !root.pointeur
                 }
                 Outil {
                     visible: root.type === "video"
                     icone: "micro"
                     coche: root.micro
-                    Accessible.name: "Enregistrer le micro"
+                    Accessible.name: Langue.tr("Enregistrer le micro")
                     onClicked: root.micro = !root.micro
                 }
                 Outil {
                     visible: root.type === "video"
                     icone: "haut-parleurs"
                     coche: root.sonSysteme
-                    Accessible.name: "Enregistrer le son du PC"
+                    Accessible.name: Langue.tr("Enregistrer le son du PC")
                     onClicked: root.sonSysteme = !root.sonSysteme
                 }
                 Separateur {}
@@ -593,7 +611,7 @@ Scope {
                         Texte {
                             id: texteDeclencheur
                             anchors.verticalCenter: parent.verticalCenter
-                            text: root.type === "video" ? "Démarrer" : "Capturer"
+                            text: root.type === "video" ? Langue.tr("Démarrer") : Langue.tr("Capturer")
                             font.weight: Theme.poidsFort
                             color: Theme.surAccent
                         }
@@ -601,7 +619,7 @@ Scope {
                 }
                 Outil {
                     icone: "fermer"
-                    Accessible.name: "Fermer"
+                    Accessible.name: Langue.tr("Fermer")
                     onClicked: root.fermer()
                 }
             }

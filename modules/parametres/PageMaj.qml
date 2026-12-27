@@ -45,9 +45,6 @@ Item {
         demande = false;
         Maj.installer(choix.map(b => b.id), mode === "tout");
     }
-    function pluriel(n, mot) {
-        return n + " " + mot + (n > 1 ? "s" : "");
-    }
 
     readonly property string cleDispo: Maj.dispo.map(b => b.id + b.dispo + b.avis).join()
     onCleDispoChanged: choisirMode(mode || "sur")
@@ -66,12 +63,12 @@ Item {
 
     readonly property string verifie: {
         if (Maj.verification)
-            return "Vérification…";
+            return Langue.tr("Vérification…");
         const t = Maj.etat.verifie;
         if (!t)
-            return "Jamais vérifié";
+            return Langue.tr("Jamais vérifié");
         const min = Math.floor((maintenant / 1000 - t) / 60);
-        return min < 1 ? "Vérifié à l’instant" : min < 60 ? "Vérifié il y a " + min + " min" : min < 1440 ? "Vérifié il y a " + Math.floor(min / 60) + " h" : "Vérifié le " + Horloge.fr.toString(new Date(t * 1000), "d MMMM");
+        return min < 1 ? Langue.tr("Vérifié à l’instant") : min < 60 ? Langue.tr("Vérifié il y a %1 min", min) : min < 1440 ? Langue.tr("Vérifié il y a %1 h", Math.floor(min / 60)) : Langue.tr("Vérifié le %1", Langue.date(new Date(t * 1000), Langue.tr("d MMMM")));
     }
 
     readonly property bool testsOk: course?.tests?.every(t => t.ok) ?? true
@@ -83,29 +80,29 @@ Item {
 
     readonly property string titreEtat: {
         if (enCours)
-            return course.retour ? "Retour en arrière" : "Mise à jour en cours";
+            return course.retour ? Langue.tr("Retour en arrière") : Langue.tr("Mise à jour en cours");
         if (resultat) {
             if (course.erreur)
-                return "Mise à jour arrêtée";
+                return Langue.tr("Mise à jour arrêtée");
             if (course.retour)
-                return ratee ? "Le retour a échoué" : "Versions d’avant remises";
+                return ratee ? Langue.tr("Le retour a échoué") : Langue.tr("Versions d’avant remises");
             if (!testsOk)
-                return "Un test échoue";
+                return Langue.tr("Un test échoue");
             if (retiree)
-                return "Le shell marche, une brique a été remise comme avant";
-            return installees === 0 ? "Rien n’a été installé" : ratee ? "Mis à jour en partie, le shell marche" : "Mis à jour, le shell marche";
+                return Langue.tr("Le shell marche, une brique a été remise comme avant");
+            return installees === 0 ? Langue.tr("Rien n’a été installé") : ratee ? Langue.tr("Mis à jour en partie, le shell marche") : Langue.tr("Mis à jour, le shell marche");
         }
-        return Maj.dispo.length > 0 ? (Maj.dispo.length > 1 ? Maj.dispo.length + " mises" : "Une mise") + " à jour pour ton shell" : Maj.etat.verifie ? "Ton shell est à jour" : "Mises à jour du shell";
+        return Maj.dispo.length > 1 ? Langue.tr("%1 mises à jour pour ton shell", Maj.dispo.length) : Maj.dispo.length === 1 ? Langue.tr("Une mise à jour pour ton shell") : Maj.etat.verifie ? Langue.tr("Ton shell est à jour") : Langue.tr("Mises à jour du shell");
     }
     readonly property string sousTitreEtat: {
         if (enCours)
-            return "La pastille disparaît quelques secondes quand le shell redémarre. L’assistant continue sans elle.";
+            return Langue.tr("La pastille disparaît quelques secondes quand le shell redémarre. L’assistant continue sans elle.");
         if (resultat) {
             if (course.erreur)
                 return course.erreur;
             if (!testsOk && !course.retour)
-                return "Reviens en arrière, ou garde tout et corrige le shell toi-même.";
-            return installees > 0 ? pluriel(installees, "brique") + " à jour. Tu peux encore revenir en arrière." : "";
+                return Langue.tr("Reviens en arrière, ou garde tout et corrige le shell toi-même.");
+            return installees > 1 ? Langue.tr("%1 briques à jour. Tu peux encore revenir en arrière.", installees) : installees === 1 ? Langue.tr("1 brique à jour. Tu peux encore revenir en arrière.") : "";
         }
         return [Maj.resume(Maj.dispo), Maj.etat.erreur, verifie].filter(x => x).map(x => x[0].toUpperCase() + x.slice(1)).join(". ") + ".";
     }
@@ -146,7 +143,7 @@ Item {
                 BoutonPilule {
                     visible: page.accueil
                     enabled: !Maj.verification
-                    texte: "Vérifier maintenant"
+                    texte: Langue.tr("Vérifier maintenant")
                     onClicked: Maj.verifier()
                 }
             }
@@ -176,9 +173,9 @@ Item {
                     LigneBloc {
                         premiere: true
                         gras: true
-                        titre: "Bloquer les briques du shell dans dnf"
-                        sousTitre: Maj.etat.bloque ? "« sudo dnf upgrade » ne touche plus à Hyprland, Quickshell, matugen et Papirus. L’assistant peut toujours les mettre à jour."
-                            : "« sudo dnf upgrade » peut mettre à jour Hyprland, Quickshell, matugen et Papirus sans prévenir."
+                        titre: Langue.tr("Bloquer les briques du shell dans dnf")
+                        sousTitre: Maj.etat.bloque ? Langue.tr("« sudo dnf upgrade » ne touche plus à Hyprland, Quickshell, matugen et Papirus. L’assistant peut toujours les mettre à jour.")
+                            : Langue.tr("« sudo dnf upgrade » peut mettre à jour Hyprland, Quickshell, matugen et Papirus sans prévenir.")
                         gauche: Icone {
                             nom: Maj.etat.bloque ? "cadenas" : "cadenas-ouvert"
                         }
@@ -187,7 +184,7 @@ Item {
                             enabled: !Maj.blocage
                             opacity: enabled ? 1 : 0.5
                             checked: Maj.etat.bloque ?? false
-                            Accessible.name: "Bloquer les briques du shell dans dnf"
+                            Accessible.name: Langue.tr("Bloquer les briques du shell dans dnf")
                             // Le clic casse la liaison : on la remet, l'interrupteur ne suit que ce que dnf a vraiment fait
                             onToggled: {
                                 Maj.bloquer(checked);
@@ -203,9 +200,9 @@ Item {
                     spacing: Theme.espace.m
                     Repeater {
                         model: [
-                            { id: "sur", nom: "Sûr", dit: "Seulement ce qui a été testé avec ton shell." },
-                            { id: "assiste", nom: "Assisté", dit: "Aussi le reste, brique par brique. Ce qui échoue aux tests est retiré tout seul." },
-                            { id: "tout", nom: "Tout forcer", dit: "Tout installer, même ce qui casse le shell. Rien n’est retiré sans toi." }
+                            { id: "sur", nom: Langue.tr("Sûr"), dit: Langue.tr("Seulement ce qui a été testé avec ton shell.") },
+                            { id: "assiste", nom: Langue.tr("Assisté"), dit: Langue.tr("Aussi le reste, brique par brique. Ce qui échoue aux tests est retiré tout seul.") },
+                            { id: "tout", nom: Langue.tr("Tout forcer"), dit: Langue.tr("Tout installer, même ce qui casse le shell. Rien n’est retiré sans toi.") }
                         ]
                         Bouton {
                             id: carte
@@ -292,7 +289,7 @@ Item {
                                 Texte {
                                     id: avis
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: ({ teste: "Testé", inconnu: "Pas encore testé", casse: "Casse le shell" })[brique.modelData.avis]
+                                    text: ({ teste: Langue.tr("Testé"), inconnu: Langue.tr("Pas encore testé"), casse: Langue.tr("Casse le shell") })[brique.modelData.avis]
                                     font.pixelSize: Theme.taille.secondaire
                                     font.weight: Theme.poidsFort
                                     color: brique.teinte
@@ -309,10 +306,10 @@ Item {
                         visible: Maj.etat.recompiler ?? false
                         height: visible ? implicitHeight : 0
                         gras: true
-                        titre: "Vue d’ensemble à recompiler"
-                        sousTitre: "Hyprland a changé de version. Super+O et le coin actif ne marchent plus sans ça."
+                        titre: Langue.tr("Vue d’ensemble à recompiler")
+                        sousTitre: Langue.tr("Hyprland a changé de version. Super+O et le coin actif ne marchent plus sans ça.")
                         BoutonPilule {
-                            texte: "Recompiler…"
+                            texte: Langue.tr("Recompiler…")
                             onClicked: Maj.recompilerVue()
                         }
                     }
@@ -326,7 +323,7 @@ Item {
                             titre: modelData.nom
                             precision: modelData.installe
                             Texte {
-                                text: "À jour"
+                                text: Langue.tr("À jour")
                                 font.pixelSize: Theme.taille.secondaire
                                 color: Theme.texteSecondaire
                             }
@@ -334,8 +331,8 @@ Item {
                     }
                     LigneBloc {
                         premiere: Maj.dispo.length === Maj.briques.length && !(Maj.etat.recompiler ?? false)
-                        titre: "Les autres briques suivent Fedora"
-                        sousTitre: "Qt, cliphist, grim, wf-recorder, tesseract, PipeWire, NetworkManager… : le shell ne fait que les utiliser."
+                        titre: Langue.tr("Les autres briques suivent Fedora")
+                        sousTitre: Langue.tr("Qt, cliphist, grim, wf-recorder, tesseract, PipeWire, NetworkManager… : le shell ne fait que les utiliser.")
                     }
                 }
 
@@ -344,23 +341,23 @@ Item {
                     width: parent.width
                     spacing: 10
                     Texte {
-                        text: "Alertes"
+                        text: Langue.tr("Alertes")
                         font.weight: Theme.poidsFort
                     }
                     Bloc {
                         LigneBloc {
                             premiere: true
-                            titre: "Chercher les mises à jour"
+                            titre: Langue.tr("Chercher les mises à jour")
                             Segments {
-                                choix: [{ id: "jour", nom: "Chaque jour" }, { id: "semaine", nom: "Chaque semaine" }, { id: "jamais", nom: "Jamais" }]
+                                choix: [{ id: "jour", nom: Langue.tr("Chaque jour") }, { id: "semaine", nom: Langue.tr("Chaque semaine") }, { id: "jamais", nom: Langue.tr("Jamais") }]
                                 valeur: Config.majVerifier
                                 onChoisi: id => Config.majVerifier = id
                             }
                         }
                         LigneBloc {
-                            titre: "Me prévenir"
+                            titre: Langue.tr("Me prévenir")
                             Segments {
-                                choix: [{ id: "toutes", nom: "Toutes" }, { id: "testees", nom: "Testées seulement" }, { id: "jamais", nom: "Jamais" }]
+                                choix: [{ id: "toutes", nom: Langue.tr("Toutes") }, { id: "testees", nom: Langue.tr("Testées seulement") }, { id: "jamais", nom: Langue.tr("Jamais") }]
                                 valeur: Config.majAlerte
                                 onChoisi: id => Config.majAlerte = id
                             }
@@ -373,7 +370,7 @@ Item {
                     width: parent.width
                     spacing: 10
                     Texte {
-                        text: "Points de retour"
+                        text: Langue.tr("Points de retour")
                         font.weight: Theme.poidsFort
                     }
                     Bloc {
@@ -383,11 +380,11 @@ Item {
                                 required property var modelData
                                 required property int index
                                 premiere: index === 0
-                                titre: Horloge.fr.toString(new Date(modelData.id * 1000), "d MMMM, hh:mm")
+                                titre: Langue.date(new Date(modelData.id * 1000), Langue.tr("d MMMM, hh:mm"))
                                 sousTitre: modelData.dit
                                 BoutonPilule {
-                                    texte: "Revenir"
-                                    Accessible.name: "Revenir au " + parent.parent.titre
+                                    texte: Langue.tr("Revenir")
+                                    Accessible.name: Langue.tr("Revenir au %1", parent.parent.titre)
                                     onClicked: Maj.revenir(modelData.id)
                                 }
                             }
@@ -449,7 +446,7 @@ Item {
                                 }
                             }
                             Texte {
-                                text: ({ attente: "", encours: "En cours", fait: page.enCours || page.course.retour ? "Fait" : "Installé", retire: "Remis comme avant", echec: "Échec" })[etape.e]
+                                text: ({ attente: "", encours: Langue.tr("En cours"), fait: page.enCours || page.course.retour ? Langue.tr("Fait") : Langue.tr("Installé"), retire: Langue.tr("Remis comme avant"), echec: Langue.tr("Échec") })[etape.e]
                                 font.pixelSize: Theme.taille.secondaire
                                 font.weight: Theme.poidsFort
                                 color: etape.souci ? Theme.temoin : Theme.texteSecondaire
@@ -463,7 +460,7 @@ Item {
                     width: parent.width
                     spacing: 10
                     Texte {
-                        text: "Tests du shell"
+                        text: Langue.tr("Tests du shell")
                         font.weight: Theme.poidsFort
                     }
                     Bloc {
@@ -509,10 +506,10 @@ Item {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.taille.secondaire
                 color: Theme.texteSecondaire
-                text: page.enCours ? "N’éteins pas le PC."
-                    : page.resultat ? (page.peutRevenir ? "Les versions d’avant sont gardées de côté." : "")
-                    : page.choix.length === 0 ? "Coche au moins une brique."
-                    : page.mode === "tout" ? "Rien ne sera retiré, même si un test échoue." : "Un point de retour est créé avant. Ce qui échoue aux tests est retiré."
+                text: page.enCours ? Langue.tr("N’éteins pas le PC.")
+                    : page.resultat ? (page.peutRevenir ? Langue.tr("Les versions d’avant sont gardées de côté.") : "")
+                    : page.choix.length === 0 ? Langue.tr("Coche au moins une brique.")
+                    : page.mode === "tout" ? Langue.tr("Rien ne sera retiré, même si un test échoue.") : Langue.tr("Un point de retour est créé avant. Ce qui échoue aux tests est retiré.")
             }
             Row {
                 id: boutonsPied
@@ -524,20 +521,20 @@ Item {
                     visible: page.accueil
                     enabled: page.choix.length > 0 && !Maj.verification
                     principal: true
-                    texte: page.mode === "tout" ? "Tout forcer…" : page.choix.length > 1 ? "Installer " + page.choix.length + " mises à jour" : "Installer"
+                    texte: page.mode === "tout" ? Langue.tr("Tout forcer…") : page.choix.length > 1 ? Langue.tr("Installer %1 mises à jour", page.choix.length) : Langue.tr("Installer")
                     onClicked: page.installer()
                 }
                 // Le bouton conseillé est à l'accent : revenir si un test échoue, sinon terminer
                 BoutonPilule {
                     visible: page.peutRevenir
                     principal: !page.testsOk
-                    texte: "Revenir en arrière"
+                    texte: Langue.tr("Revenir en arrière")
                     onClicked: Maj.revenir("")
                 }
                 BoutonPilule {
                     visible: page.resultat
                     principal: !(page.peutRevenir && !page.testsOk)
-                    texte: principal ? "Terminé" : "Garder quand même"
+                    texte: principal ? Langue.tr("Terminé") : Langue.tr("Garder quand même")
                     onClicked: Maj.terminer()
                 }
             }
@@ -563,7 +560,7 @@ Item {
                     spacing: Theme.espace.m
                     readonly property real utile: width - 2 * padding
                     Texte {
-                        text: "Installer malgré le risque ?"
+                        text: Langue.tr("Installer malgré le risque ?")
                         font.pixelSize: Theme.taille.dialogue
                         font.weight: Theme.poidsFort
                     }
@@ -572,19 +569,19 @@ Item {
                         wrapMode: Text.Wrap
                         lineHeight: 1.2
                         color: Theme.texteSecondaire
-                        text: "Le shell peut ne plus marcher : pastille, lanceur ou verrouillage. Un point de retour est créé avant.\n\nSi l’écran reste vide : Ctrl+Alt+F3, puis la commande « shell-maj retour »."
+                        text: Langue.tr("Le shell peut ne plus marcher : pastille, lanceur ou verrouillage. Un point de retour est créé avant.\n\nSi l’écran reste vide : Ctrl+Alt+F3, puis la commande « shell-maj retour ».")
                     }
                     Row {
                         spacing: Theme.espace.m
                         BoutonDialogue {
                             id: annuler
                             width: (parent.parent.utile - Theme.espace.m) / 2
-                            texte: "Annuler"
+                            texte: Langue.tr("Annuler")
                             onClicked: page.demande = false
                         }
                         BoutonDialogue {
                             width: (parent.parent.utile - Theme.espace.m) / 2
-                            texte: "Installer"
+                            texte: Langue.tr("Installer")
                             principal: true
                             onClicked: page.installer()
                         }

@@ -36,7 +36,7 @@ Scope {
                     Texte {
                         width: colonne.largeur
                         horizontalAlignment: Text.AlignHCenter
-                        text: root.masque ? "Réseau masqué" : "Authentification requise"
+                        text: root.masque ? Langue.tr("Réseau masqué") : Langue.tr("Authentification requise")
                         font.pixelSize: Theme.taille.dialogue
                         font.weight: Theme.poidsFort
                     }
@@ -44,8 +44,8 @@ Scope {
                         width: colonne.largeur
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
-                        text: root.masque ? "Tapez le nom exact du réseau. Laissez le mot de passe vide s’il n’en a pas."
-                            : "Mot de passe ou clé de chiffrement requis pour accéder au réseau sans fil « " + Reseau.ssidDemande + " »."
+                        text: root.masque ? Langue.tr("Tapez le nom exact du réseau. Laissez le mot de passe vide s’il n’en a pas.")
+                            : Langue.tr("Mot de passe ou clé de chiffrement requis pour accéder au réseau sans fil « %1 ».", Reseau.ssidDemande)
                         color: Theme.texteSecondaire
                     }
                     ChampMotDePasse {
@@ -55,7 +55,7 @@ Scope {
                         avecBouton: false
                         secret: false
                         occupe: Reseau.connexionEnCours
-                        champ.placeholderText: "Nom du réseau"
+                        champ.placeholderText: Langue.tr("Nom du réseau")
                         onValide: champ.champ.forceActiveFocus()
                     }
                     ChampMotDePasse {
@@ -63,7 +63,7 @@ Scope {
                         width: colonne.largeur
                         avecBouton: false
                         occupe: Reseau.connexionEnCours
-                        champ.placeholderText: "Mot de passe"
+                        champ.placeholderText: Langue.tr("Mot de passe")
                         onValide: {
                             if (occupe)
                                 return;
@@ -104,12 +104,12 @@ Scope {
                         topPadding: Theme.espace.s
                         BoutonDialogue {
                             width: (colonne.largeur - Theme.espace.m) / 2
-                            texte: "Annuler"
+                            texte: Langue.tr("Annuler")
                             onClicked: Reseau.annulerDemande()
                         }
                         BoutonDialogue {
                             width: (colonne.largeur - Theme.espace.m) / 2
-                            texte: Reseau.connexionEnCours ? "Connexion…" : "Se connecter"
+                            texte: Reseau.connexionEnCours ? Langue.tr("Connexion…") : Langue.tr("Se connecter")
                             principal: true
                             enabled: !Reseau.connexionEnCours
                             onClicked: champ.valide()

@@ -11,9 +11,9 @@ Scope {
 
     readonly property bool ouvert: Etat.extinction !== ""
     readonly property var choix: ({
-            redemarrer: { titre: "Redémarrer", phrase: "Le système va redémarrer", agir: () => Quickshell.execDetached(["systemctl", "reboot"]) },
-            deconnecter: { titre: "Se déconnecter", phrase: "La session va se fermer", agir: () => Compositeur.quitter() }
-        })[Etat.extinction] ?? { titre: "Éteindre", phrase: "Le système va s’éteindre", agir: () => Quickshell.execDetached(["systemctl", "poweroff"]) }
+            redemarrer: { titre: Langue.tr("Redémarrer"), phrase: root.restant > 1 ? Langue.tr("Le système va redémarrer automatiquement dans %1 secondes.", root.restant) : Langue.tr("Le système va redémarrer automatiquement dans une seconde."), agir: () => Quickshell.execDetached(["systemctl", "reboot"]) },
+            deconnecter: { titre: Langue.tr("Se déconnecter"), phrase: root.restant > 1 ? Langue.tr("La session va se fermer automatiquement dans %1 secondes.", root.restant) : Langue.tr("La session va se fermer automatiquement dans une seconde."), agir: () => Compositeur.quitter() }
+        })[Etat.extinction] ?? { titre: Langue.tr("Éteindre"), phrase: root.restant > 1 ? Langue.tr("Le système va s’éteindre automatiquement dans %1 secondes.", root.restant) : Langue.tr("Le système va s’éteindre automatiquement dans une seconde."), agir: () => Quickshell.execDetached(["systemctl", "poweroff"]) }
     property int restant: 60
 
     onOuvertChanged: if (ouvert) restant = 60
@@ -66,7 +66,7 @@ Scope {
                         width: parent.width - 2 * parent.padding
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
-                        text: root.choix.phrase + " automatiquement dans " + root.restant + (root.restant > 1 ? " secondes." : " seconde.")
+                        text: root.choix.phrase
                         color: Theme.texteSecondaire
                     }
                     Item {
@@ -77,7 +77,7 @@ Scope {
                         spacing: Theme.espace.m
                         BoutonDialogue {
                             width: (400 - 2 * Theme.espace.xl - Theme.espace.m) / 2
-                            texte: "Annuler"
+                            texte: Langue.tr("Annuler")
                             onClicked: Etat.extinction = ""
                         }
                         BoutonDialogue {

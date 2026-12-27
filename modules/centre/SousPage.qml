@@ -43,7 +43,7 @@ Item {
             BoutonRond {
                 anchors.verticalCenter: parent.verticalCenter
                 icone: "gauche"
-                Accessible.name: "Retour"
+                Accessible.name: Langue.tr("Retour")
                 onClicked: root.retour()
             }
             Texte {
@@ -108,7 +108,7 @@ Item {
                     fond: "transparent"
                     icone: "bas"
                     rotation: element.deplie ? 180 : 0
-                    Accessible.name: "Actions pour " + element.e.nom
+                    Accessible.name: Langue.tr("Actions pour %1", element.e.nom)
                     onClicked: element.basculer()
                 }
             }

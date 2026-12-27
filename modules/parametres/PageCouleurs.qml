@@ -9,9 +9,9 @@ Page {
     id: page
 
     readonly property var themes: [
-        { id: "sombre", nom: "Sombre" },
-        { id: "mixte", nom: "Mixte" },
-        { id: "clair", nom: "Clair" }
+        { id: "sombre", nom: Langue.tr("Sombre") },
+        { id: "mixte", nom: Langue.tr("Mixte") },
+        { id: "clair", nom: Langue.tr("Clair") }
     ]
     readonly property string source: Config.couleursAuto ? "fond" : Config.palette !== "" ? "palette" : "perso"
     // Dernière palette prête, reprise quand on y revient
@@ -126,44 +126,44 @@ Page {
     }
 
     Groupe {
-        titre: "Couleurs"
+        titre: Langue.tr("Couleurs")
         LigneBloc {
             premiere: true
-            titre: "Accent et panneaux"
+            titre: Langue.tr("Accent et panneaux")
             Segments {
-                choix: [{ id: "fond", nom: "Fond d’écran" }, { id: "palette", nom: "Palettes" }, { id: "perso", nom: "Personnalisées" }]
+                choix: [{ id: "fond", nom: Langue.tr("Fond d’écran") }, { id: "palette", nom: Langue.tr("Palettes") }, { id: "perso", nom: Langue.tr("Personnalisées") }]
                 valeur: page.source
                 onChoisi: id => page.choisirSource(id)
             }
         }
         LigneBloc {
             visible: page.source === "perso"
-            titre: "Accent"
+            titre: Langue.tr("Accent")
             Pastille {
                 color: Config.accent
             }
             BoutonPilule {
-                texte: "Changer…"
+                texte: Langue.tr("Changer…")
                 enabled: !dialogue.running
-                onClicked: dialogue.demander("Accent", "accent", Config.accent)
+                onClicked: dialogue.demander(Langue.tr("Accent"), "accent", Config.accent)
             }
         }
         LigneBloc {
             visible: page.source === "perso"
-            titre: "Teinte des panneaux"
-            sousTitre: "Assombrie ou éclaircie selon le thème"
+            titre: Langue.tr("Teinte des panneaux")
+            sousTitre: Langue.tr("Assombrie ou éclaircie selon le thème")
             BoutonPilule {
                 visible: Config.panneau !== ""
-                texte: "Par défaut"
+                texte: Langue.tr("Par défaut")
                 onClicked: Config.panneau = ""
             }
             Pastille {
                 color: Theme.panneau
             }
             BoutonPilule {
-                texte: "Changer…"
+                texte: Langue.tr("Changer…")
                 enabled: !dialogue.running
-                onClicked: dialogue.demander("Teinte des panneaux", "panneau", Config.panneau || Theme.panneau.toString())
+                onClicked: dialogue.demander(Langue.tr("Teinte des panneaux"), "panneau", Config.panneau || Theme.panneau.toString())
             }
         }
     }

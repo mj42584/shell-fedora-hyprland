@@ -20,9 +20,9 @@ Singleton {
     }
     function etatFilaire(d) {
         if (!d.connected)
-            return etat(d) || "Non connecté";
+            return etat(d) || Langue.tr("Non connecté");
         const v = d.linkSpeed;
-        return manque !== "" ? "Connecté · " + manque : v <= 0 ? "Connecté" : "Connecté · " + (v >= 1000 ? String(v / 1000).replace(".", ",") + " Gb/s" : v + " Mb/s");
+        return manque !== "" ? Langue.tr("Connecté · %1", manque) : v <= 0 ? Langue.tr("Connecté") : Langue.tr("Connecté · %1", v >= 1000 ? Langue.tr("%1 Gb/s", Langue.nombre(v / 1000)) : Langue.tr("%1 Mb/s", v));
     }
 
     // ---- Wi-Fi ----
@@ -47,10 +47,10 @@ Singleton {
         return "network-wireless-signal-" + ["weak", "ok", "good", "excellent"][palier(r)];
     }
     function etat(r) {
-        return r.state === ConnectionState.Connecting ? "Connexion…" : r.state === ConnectionState.Disconnecting ? "Déconnexion…" : r.connected ? "Connecté" : "";
+        return r.state === ConnectionState.Connecting ? Langue.tr("Connexion…") : r.state === ConnectionState.Disconnecting ? Langue.tr("Déconnexion…") : r.connected ? Langue.tr("Connecté") : "";
     }
     function etatWifi(r) {
-        return essai === r.name ? "Connexion…" : r.connected && !filaire && manque !== "" ? "Connecté · " + manque : etat(r) || (echec.ssid === r.name ? echec.texte : "");
+        return essai === r.name ? Langue.tr("Connexion…") : r.connected && !filaire && manque !== "" ? Langue.tr("Connecté · %1", manque) : etat(r) || (echec.ssid === r.name ? echec.texte : "");
     }
     function protege(r) {
         return r.security !== WifiSecurityType.Open && r.security !== WifiSecurityType.Owe;
@@ -103,7 +103,7 @@ Singleton {
     // ---- Accès à Internet (vérifié par NetworkManager) ----
     // Page à remplir avant d'avoir Internet (hôtel, gare)
     readonly property bool portail: Networking.connectivity === NetworkConnectivity.Portal
-    readonly property string manque: portail ? "page à ouvrir" : Networking.connectivity === NetworkConnectivity.Limited ? "sans Internet" : ""
+    readonly property string manque: portail ? Langue.tr("page à ouvrir") : Networking.connectivity === NetworkConnectivity.Limited ? Langue.tr("sans Internet") : ""
     onPortailChanged: if (portail) avisPortail.running = true
     function ouvrirPortail() {
         Etat.fermer();
@@ -112,8 +112,8 @@ Singleton {
     }
     Process {
         id: avisPortail
-        command: ["notify-send", "-a", "Réseau", "-i", "network-wireless", "-A", "default=Ouvrir", "-A", "ouvrir=Ouvrir la page",
-            "Connexion à terminer", "Ce réseau demande de passer par sa page avant de donner accès à Internet."]
+        command: ["notify-send", "-a", Langue.tr("Réseau"), "-i", "network-wireless", "-A", "default=" + Langue.tr("Ouvrir"), "-A", "ouvrir=" + Langue.tr("Ouvrir la page"),
+            Langue.tr("Connexion à terminer"), Langue.tr("Ce réseau demande de passer par sa page avant de donner accès à Internet.")]
         stdout: StdioCollector {
             onStreamFinished: if (text.trim() !== "" && root.portail) root.ouvrirPortail()
         }
@@ -167,7 +167,7 @@ Singleton {
         if (!r)
             erreurWifi = texteEchec(ConnectionFailReason.WifiNetworkLost);
         else if (r.security !== WifiSecurityType.Sae && motDePasse.length < 8)
-            erreurWifi = "Le mot de passe a au moins 8 caractères.";
+            erreurWifi = Langue.tr("Le mot de passe a au moins 8 caractères.");
         else
             essayer(r, motDePasse);
     }
@@ -199,9 +199,9 @@ Singleton {
         if (ssidDemande === ssid) {
             erreurWifi = texteEchec(raison);
         } else if (raison === ConnectionFailReason.NoSecrets && r && parMotDePasse(r)) {
-            demander(ssid, "Le mot de passe enregistré ne convient pas.");
+            demander(ssid, Langue.tr("Le mot de passe enregistré ne convient pas."));
         } else {
-            echec = { ssid: ssid, texte: raison === ConnectionFailReason.NoSecrets ? "Connexion impossible" : texteEchec(raison) };
+            echec = { ssid: ssid, texte: raison === ConnectionFailReason.NoSecrets ? Langue.tr("Connexion impossible") : texteEchec(raison) };
             if (nouveau)
                 r?.forget();
         }
@@ -209,13 +209,13 @@ Singleton {
     function texteEchec(raison) {
         switch (raison) {
         case ConnectionFailReason.NoSecrets:
-            return "Mot de passe incorrect. Veuillez réessayer.";
+            return Langue.tr("Mot de passe incorrect. Veuillez réessayer.");
         case ConnectionFailReason.WifiAuthTimeout:
-            return "Le réseau ne répond pas.";
+            return Langue.tr("Le réseau ne répond pas.");
         case ConnectionFailReason.WifiNetworkLost:
-            return "Réseau introuvable.";
+            return Langue.tr("Réseau introuvable.");
         }
-        return "Connexion impossible.";
+        return Langue.tr("Connexion impossible.");
     }
     // Annuler une connexion en cours : on revient au réseau d'avant
     function annuler(r) {
@@ -247,7 +247,7 @@ Singleton {
             if (ssidDemande === ssid && motDePasse !== "")
                 connecterAvecMotDePasse(motDePasse);
         } else if (motDePasse !== "" && motDePasse.length < 8) {
-            erreurWifi = "Le mot de passe a au moins 8 caractères.";
+            erreurWifi = Langue.tr("Le mot de passe a au moins 8 caractères.");
         } else {
             masque.ssid = ssid;
             masque.motDePasse = motDePasse;
@@ -313,8 +313,8 @@ Singleton {
             const [motDePasse, qr] = sortiePartage.text.split("\n");
             root.partageMotDePasse = motDePasse;
             root.partageQr = qr ?? "";
-            root.partageTexte = code !== 0 ? "Impossible de lire ce réseau." : partage.protege && motDePasse === "" ? "Le mot de passe de ce réseau n’est pas enregistré."
-                : root.partageQr !== "" ? "Scannez le code avec un téléphone pour rejoindre ce réseau." : "Installez le paquet qrencode pour afficher aussi un QR code.";
+            root.partageTexte = code !== 0 ? Langue.tr("Impossible de lire ce réseau.") : partage.protege && motDePasse === "" ? Langue.tr("Le mot de passe de ce réseau n’est pas enregistré.")
+                : root.partageQr !== "" ? Langue.tr("Scannez le code avec un téléphone pour rejoindre ce réseau.") : Langue.tr("Installez le paquet qrencode pour afficher aussi un QR code.");
             root.partageOuvert = true;
         }
     }

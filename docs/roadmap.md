@@ -8,7 +8,7 @@ Point de départ : comparaison du 27 déc. 2026 avec Noctalia 5.8.0, DMS 2.3 bê
 - [x] Relance automatique du shell après un plantage (`outils/gardien.sh`, et non un service systemd : les applis ouvertes par le shell gardent leur environnement et lui survivent)
 - [x] Verrouillage de secours quand le shell est mort (`swaylock`, lancé par `outils/gardien.sh`)
 - [x] Alerte de batterie à 20 %
-- [ ] Shell en anglais (PR 77)
+- [x] Shell en anglais (PR 77)
 
 ## 0.3 : les vrais trous
 - [ ] Bluetooth complet : recherche, appairage, oubli

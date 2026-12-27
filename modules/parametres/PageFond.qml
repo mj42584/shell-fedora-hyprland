@@ -75,7 +75,7 @@ Page {
             }
             Texte {
                 width: parent.width
-                text: Config.connexionSuit ? "Aussi au verrouillage et à la connexion." : "Aussi au verrouillage."
+                text: Config.connexionSuit ? Langue.tr("Aussi au verrouillage et à la connexion.") : Langue.tr("Aussi au verrouillage.")
                 color: Theme.texteSecondaire
             }
             Item {
@@ -83,9 +83,9 @@ Page {
                 height: 4
             }
             BoutonPilule {
-                texte: "Choisir une image…"
+                texte: Langue.tr("Choisir une image…")
                 enabled: !choixImage.running
-                onClicked: choixImage.demander("Fond d’écran", choixImage.images.concat(["--filename=" + Fonds.dossier + "/"]))
+                onClicked: choixImage.demander(Langue.tr("Fond d’écran"), choixImage.images.concat(["--filename=" + Fonds.dossier + "/"]))
             }
         }
     }
@@ -148,12 +148,12 @@ Page {
     Bloc {
         LigneBloc {
             premiere: true
-            titre: "Dossier des images"
-            sousTitre: Config.dossierFonds + (Fonds.images.length === 0 ? " : aucune image trouvée" : "")
+            titre: Langue.tr("Dossier des images")
+            sousTitre: Fonds.images.length === 0 ? Langue.tr("%1 : aucune image trouvée", Config.dossierFonds) : Config.dossierFonds
             BoutonPilule {
-                texte: "Changer…"
+                texte: Langue.tr("Changer…")
                 enabled: !choixDossier.running
-                onClicked: choixDossier.demander("Dossier des images", ["--directory", "--filename=" + Fonds.dossier + "/"])
+                onClicked: choixDossier.demander(Langue.tr("Dossier des images"), ["--directory", "--filename=" + Fonds.dossier + "/"])
             }
         }
     }

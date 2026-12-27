@@ -38,7 +38,7 @@ Rectangle {
         echoMode: root.revele || !root.secret ? TextInput.Normal : TextInput.Password
         passwordCharacter: "●"
         color: Theme.texte
-        placeholderText: "Mot de passe"
+        placeholderText: Langue.tr("Mot de passe")
         placeholderTextColor: Theme.texteDiscret
         selectionColor: Theme.accent
         selectedTextColor: Theme.surAccent
@@ -70,14 +70,14 @@ Rectangle {
             nom: "majuscules"
             couleur: Theme.temoin
             Accessible.role: Accessible.Indicator
-            Accessible.name: "Verrouillage majuscules activé"
+            Accessible.name: Langue.tr("Verrouillage majuscules activé")
         }
         BoutonRond {
             visible: root.secret
             anchors.verticalCenter: parent.verticalCenter
             fond: "transparent"
             icone: root.revele ? "oeil-barre" : "oeil"
-            Accessible.name: root.revele ? "Masquer le mot de passe" : "Afficher le mot de passe"
+            Accessible.name: root.revele ? Langue.tr("Masquer le mot de passe") : Langue.tr("Afficher le mot de passe")
             onClicked: {
                 root.revele = !root.revele;
                 champ.forceActiveFocus();
@@ -92,7 +92,7 @@ Rectangle {
             fondSurvol: Qt.rgba(1, 1, 1, 0.1)
             couleur: Theme.surAccent
             icone: "fleche"
-            Accessible.name: "Se connecter"
+            Accessible.name: Langue.tr("Se connecter")
             onClicked: root.valide()
         }
     }

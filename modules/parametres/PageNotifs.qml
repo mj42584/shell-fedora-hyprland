@@ -6,21 +6,21 @@ Page {
         LigneBascule {
             premiere: true
             cle: "nePasDeranger"
-            titre: "Ne pas déranger"
-            sousTitre: "Les urgentes passent quand même"
+            titre: Langue.tr("Ne pas déranger")
+            sousTitre: Langue.tr("Les urgentes passent quand même")
         }
         LigneReglette {
             cle: "dureeBulles"
-            titre: "Durée d’affichage"
-            sousTitre: "Une urgente reste jusqu’à sa fermeture"
+            titre: Langue.tr("Durée d’affichage")
+            sousTitre: Langue.tr("Une urgente reste jusqu’à sa fermeture")
             min: 2
             max: 15
             unite: "s"
         }
         LigneSegments {
             cle: "positionBulles"
-            titre: "Position"
-            choix: [{ id: "pastille", nom: "Sous la pastille" }, { id: "droite", nom: "À droite" }]
+            titre: Langue.tr("Position")
+            choix: [{ id: "pastille", nom: Langue.tr("Sous la pastille") }, { id: "droite", nom: Langue.tr("À droite") }]
         }
     }
 }

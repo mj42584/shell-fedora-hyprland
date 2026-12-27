@@ -64,8 +64,8 @@ Item {
         focus: true
         echoMode: TextInput.Password
         readOnly: root.verrou.verification || root.enErreur || root.verrou.reussi
-        Accessible.name: "Mot de passe"
-        Accessible.description: root.verrou.panne ? root.verrou.erreur : (root.enErreur ? "Mot de passe incorrect" : "Session verrouillée")
+        Accessible.name: Langue.tr("Mot de passe")
+        Accessible.description: root.verrou.panne ? root.verrou.erreur : (root.enErreur ? Langue.tr("Mot de passe incorrect") : Langue.tr("Session verrouillée"))
         onTextChanged: if (text !== "") root.reveil()
         onAccepted: root.valider()
         Keys.onPressed: event => {
@@ -247,7 +247,7 @@ Item {
                 radius: height / 2
                 color: Theme.temoinFond
                 Accessible.role: Accessible.Indicator
-                Accessible.name: "Verrouillage majuscules activé"
+                Accessible.name: Langue.tr("Verrouillage majuscules activé")
                 readonly property bool montre: pastille.place > 0 && pastille.largeurAnim >= pastille.largeur - 1
                 opacity: montre ? 1 : 0
                 FonduSaisie on opacity {}
@@ -329,7 +329,7 @@ Item {
                         AnimCouleur {}
                     }
                     Accessible.role: Accessible.Button
-                    Accessible.name: root.revele ? "Masquer le mot de passe" : "Afficher le mot de passe"
+                    Accessible.name: root.revele ? Langue.tr("Masquer le mot de passe") : Langue.tr("Afficher le mot de passe")
                     Icone {
                         anchors.centerIn: parent
                         nom: root.revele ? "oeil-barre" : "oeil"

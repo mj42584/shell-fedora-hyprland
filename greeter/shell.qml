@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Greetd
+import qs
 
 // Greeter de shell-fedora-niri : l'écran de connexion, dans le style de la pastille ouverte.
 // Lancé par greetd dans un Hyprland minimal (greeter/hyprland.lua, greeter/lancer.sh).
@@ -150,7 +151,7 @@ ShellRoot {
                 // Une seule invite attendue : le mot de passe. Une seconde (OTP, changement de mot de passe)
                 // n'est pas gérée ici : on l'affiche et on annule.
                 if (racine.motDePasse === "") {
-                    racine.echec(message || "Étape d’authentification non prise en charge", true);
+                    racine.echec(message || Langue.tr("Étape d’authentification non prise en charge"), true);
                     return;
                 }
                 Greetd.respond(racine.motDePasse);
@@ -158,10 +159,10 @@ ShellRoot {
             }
         }
         function onAuthFailure(message) {
-            racine.echec("Mot de passe incorrect", false);
+            racine.echec(Langue.tr("Mot de passe incorrect"), false);
         }
         function onError(message) {
-            racine.echec("Connexion impossible (" + message + ")", true);
+            racine.echec(Langue.tr("Connexion impossible (%1)", message), true);
         }
         function onReadyToLaunch() {
             racine.enregistrer();

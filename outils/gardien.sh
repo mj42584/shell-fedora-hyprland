@@ -80,7 +80,11 @@ while [ "$arrets" -lt 3 ]; do
 done
 
 # ---- Secours ----
-hyprctl notify 3 20000 0 "Le shell ne démarre plus. Verrouillage de secours actif. Pour réparer : shell-maj retour" >/dev/null
+case $LANG in
+    fr*) texte="Le shell ne démarre plus. Verrouillage de secours actif. Pour réparer : shell-maj retour" ;;
+    *) texte="The shell no longer starts. Fallback screen lock is on. To repair it: shell-maj retour" ;;
+esac
+hyprctl notify 3 20000 0 "$texte" >/dev/null
 hyprctl locked | grep -q true && verrouiller
 # Les réglages du shell : minutes avant le verrouillage (0 = jamais), verrouiller avant la veille
 # shellcheck disable=SC2046  # deux nombres, à séparer

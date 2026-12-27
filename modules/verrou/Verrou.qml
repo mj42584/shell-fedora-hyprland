@@ -97,12 +97,12 @@ Scope {
                 Etat.retourVerrou = true;
                 ouverture.start();
             } else {
-                root.erreur = "Mot de passe incorrect. Veuillez réessayer.";
+                root.erreur = Langue.tr("Mot de passe incorrect. Veuillez réessayer.");
             }
             root.motDePasse = "";
         }
         onError: e => {
-            root.erreur = "Authentification impossible (" + PamError.toString(e) + ")";
+            root.erreur = Langue.tr("Authentification impossible (%1)", PamError.toString(e));
             root.panne = true;
             root.motDePasse = "";
         }
