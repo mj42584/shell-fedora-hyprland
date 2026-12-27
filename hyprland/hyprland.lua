@@ -19,14 +19,6 @@ if qt6ct then
     hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 end
 
----------------- Démarrage ----------------
-hl.on("hyprland.start", function()
-    -- Plugins hyprpm (vue d'ensemble scrolloverview) ; après une mise à jour de Hyprland : hyprpm update
-    -- sans -n : pas de « Loaded plugins » à l'écran, les erreurs s'affichent quand même ;
-    -- puis relecture de la config pour appliquer les options du plugin, maintenant qu'il est chargé (voir plus bas)
-    hl.exec_cmd("[ ! -d /var/cache/hyprpm/$USER ] || { hyprpm reload; hyprctl reload; }")
-end)
-
 ---------------- Apparence et disposition ----------------
 hl.config({
     general = {
@@ -241,7 +233,7 @@ hl.window_rule({
 })
 
 ---------------- Vue d'ensemble (plugin hyprland-scroll-overview, comme Super+O de niri) ----------------
--- Les options ne sont posées qu'une fois le plugin chargé (par hyprpm, au démarrage) : sinon la première lecture
+-- Les options ne sont posées qu'une fois le plugin chargé (par le shell, au démarrage : outils/vue-ensemble.sh) : sinon la première lecture
 -- de la config affiche « unknown config key 'plugin.scrolloverview…' » dans la barre d'erreurs
 local function pluginCharge(nom)
     for _, p in ipairs(hl.get_loaded_plugins() or {}) do

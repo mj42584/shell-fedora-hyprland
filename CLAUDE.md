@@ -204,7 +204,7 @@ Trois thèmes. Le bouton « Style sombre » des réglages rapides passe de Sombr
     essai sans rien installer : `outils/essai-greeter.sh` (fenêtre + faux greetd, mot de passe `test`).
     Secours : si Quickshell plante ou sur Ctrl+Alt+Retour arrière, `lancer.sh` repasse sur tuigreet ; si le script ne démarre pas, la commande de greetd passe à tuigreet.
     SELinux : greetd (`xdm_t`) lit `/etc/greetd` mais ne peut pas y exécuter : les scripts vont dans `/usr/local/bin/shell-fedora-niri-greeter*` (`bin_t`).
-16. **Vue d'ensemble** : celle de Hyprland (plugin hyprland-scroll-overview, `Super+O`), ouverte aussi par le coin actif en haut à gauche (`modules/coin/Coin.qml`).
+16. **Vue d'ensemble** : celle de Hyprland (plugin hyprland-scroll-overview, `Super+O` ; compilé et chargé par `outils/vue-ensemble.sh`, à une version fixée dans le script), ouverte aussi par le coin actif en haut à gauche (`modules/coin/Coin.qml`).
 
 17. **Assistant de mise à jour** (planche « L'assistant de mise à jour » de la nouvelle maquette ; service `Maj`, `modules/parametres/PageMaj.qml`, `outils/maj.py`) :
     la page « Mises à jour » des paramètres du shell (« Mises à jour du shell » dans le lanceur, `ipc call maj ouvrir`), **seulement pour le shell et ses briques** : Hyprland, Quickshell, matugen, Papirus.

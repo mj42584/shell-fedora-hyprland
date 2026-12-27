@@ -61,16 +61,10 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "default
 ```
 
 Vue d'ensemble (Super+O) : plugin [hyprland-scroll-overview](https://github.com/yayuuu/hyprland-scroll-overview),
-installé par `hyprpm`, chargé au démarrage par `hl.exec_cmd("hyprpm reload; hyprctl reload")`. Facultatif : sans lui, la config se charge sans erreur et `Super+O` ne fait rien.
-Pour l'installer, depuis une session Hyprland :
-
-```bash
-sudo dnf install hyprland-devel cmake meson gcc-c++
-hyprpm add https://github.com/yayuuu/hyprland-scroll-overview
-hyprpm update
-hyprpm enable scrolloverview
-```
-
+compilé par `install.sh` et chargé au démarrage (`outils/vue-ensemble.sh`, lancé par `shell-fedora-niri.lua`). Après une mise à jour de Hyprland,
+il est recompilé tout seul à la connexion suivante (une minute ou deux ; `hyprland-devel` doit suivre la version de Hyprland).
+S'il ne peut pas l'être, un message le dit, `Super+O` ne fait rien et le reste marche ; le détail est dans `~/.local/share/shell-fedora-niri/vue-ensemble/compilation.log`,
+et `outils/vue-ensemble.sh --compiler` réessaie. Déjà installé par `hyprpm` : le script n'y touche pas.
 Ses options ne se posent qu'une fois le plugin chargé, sinon Hyprland affiche au démarrage « unknown config key 'plugin.scrolloverview…' » :
 
 ```lua
@@ -84,7 +78,7 @@ if pluginCharge("scrolloverview") then
     hl.config({ plugin = { scrolloverview = { --[[ … ]] } } })
 end
 ```
-Après chaque mise à jour de Hyprland : `hyprpm update`, sinon il ne se charge plus (« Mises à jour du shell » le propose).
+Installé par `hyprpm` : après chaque mise à jour de Hyprland, `hyprpm update`, sinon il ne se charge plus (« Mises à jour du shell » le propose).
 Le shell ajoute le coin actif en haut à gauche (`modules/coin/Coin.qml`) : la souris dans le coin ouvre ou ferme la vue.
 
 ## Liens « Paramètres … »

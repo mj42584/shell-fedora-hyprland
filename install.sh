@@ -12,7 +12,8 @@
 #      ajoute les couleurs du shell à la fin de ~/.config/kitty/kitty.conf s'il existe (sauvegarde .bak avant) ;
 #      met « Paramètres du shell » et « Mises à jour du shell » dans le lanceur, et la commande shell-maj ;
 #   5. Hyprland : sans config, copie celle du dépôt (hyprland/hyprland.lua) ; ajoute à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant) require("shell-fedora-niri"),
-#      puis le lancement du shell et ses raccourcis (hyprland/demarrage.lua) si la config ne lance pas déjà le shell.
+#      puis le lancement du shell et ses raccourcis (hyprland/demarrage.lua) si la config ne lance pas déjà le shell ;
+#   6. compile le plugin de la vue d'ensemble pour ce Hyprland (outils/vue-ensemble.sh).
 # Il ne supprime rien : l'ancien shell (waybar, mako…) se retire à la main, le script dit quoi.
 set -euo pipefail
 
@@ -202,8 +203,12 @@ else
   note "$HYPR introuvable : voir docs/hyprland.md"
 fi
 
+etape "Vue d'ensemble (Super+O)"
+# La version exacte de Hyprland : sinon dnf le mettrait à jour pour suivre ses en-têtes. Un échec ici n'arrête rien
+sudo dnf install -y "hyprland-devel-$(rpm -q --qf '%{version}-%{release}' hyprland)" gcc-c++ make git-core || note "attention : hyprland-devel introuvable pour ce Hyprland"
+"$DEPOT/outils/vue-ensemble.sh" --compiler || true
+
 etape "Fini"
 note "Déconnecte-toi puis reconnecte-toi dans une session Hyprland (depuis une console texte : kmscon-launch-gui start-hyprland)"
-[ -d "/var/cache/hyprpm/${USER:-}" ] || note "Facultatif, la vue d'ensemble (Super+O) : un plugin à compiler, voir docs/hyprland.md"
 note "Facultatif, l'ancien shell : sudo dnf remove waybar mako swaync swayosd rofi mate-polkit"
 note "fuzzel n'est plus utile pour cliphist : Super+V ouvre le presse-papiers du shell"

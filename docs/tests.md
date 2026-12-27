@@ -156,7 +156,8 @@ Après un `git pull`, relancer `install.sh` une fois (commande `shell-maj`, entr
       (un message « Problem: … hyprutils » est normal). Mot de passe annulé : l'interrupteur revient.
 - [ ] Mode Sûr avec une mise à jour du shell : la pastille disparaît une ou deux secondes, la fenêtre revient seule et finit sur « Mis à jour, le shell marche ».
 - [ ] « Revenir en arrière » : la version d'avant revient (`shell-maj` pour vérifier).
-- [ ] Mise à jour de Hyprland : après la reconnexion, « Vue d'ensemble à recompiler » s'affiche ; son bouton ouvre un terminal, et `Super+O` remarche.
+- [ ] Vue d'ensemble : `Super+O` et le coin actif marchent après `install.sh`, puis après une mise à jour de Hyprland (message « compilation… » à la connexion).
+- [ ] Avec `hyprpm`, mise à jour de Hyprland : après la reconnexion, « Vue d'ensemble à recompiler » s'affiche ; son bouton ouvre un terminal, et `Super+O` remarche.
 - [ ] Fermer la session n'est pas nécessaire pour les autres briques.
 
 ## 10. Paramètres du shell
