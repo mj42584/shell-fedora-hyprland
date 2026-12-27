@@ -155,7 +155,8 @@ local dirs = {
 for _, d in ipairs(dirs) do
     local fleche, lettre, direction, col = d[1], d[2], d[3], d[4]
     for _, k in ipairs({ fleche, lettre }) do
-        hl.bind(key(k), hl.dsp.focus({ direction = direction }))
+        -- Super + ↑ ↓ : changer d'espace, plus bas ; K et J passent d'une fenêtre à l'autre dans la colonne
+        if col or k == lettre then hl.bind(key(k), hl.dsp.focus({ direction = direction })) end
         if col then
             hl.bind(key("CTRL + " .. k), hl.dsp.layout("swapcol " .. col))           -- move-column-left/right
         else
@@ -191,16 +192,34 @@ for i = 1, 9 do
     hl.bind(key(code),              hl.dsp.focus({ workspace = i }))
     hl.bind(key("CTRL + " .. code), hl.dsp.window.move({ workspace = i }))
 end
+-- L'espace suivant (1) ou précédent (-1) de l'écran, sans boucler. Après le dernier, un espace vide, un seul (comme le geste)
+local function espace(sens)
+    return function()
+        local ici = hl.get_active_workspace()
+        if not ici or ici.special then return end
+        local cible, pris = nil, {}
+        for _, e in ipairs(hl.get_workspaces()) do
+            pris[e.id] = true
+            if e.id > 0 and e.monitor and e.monitor.name == ici.monitor.name and (e.id - ici.id) * sens > 0
+                and (not cible or (cible - e.id) * sens > 0) then cible = e.id end
+        end
+        if not cible and sens > 0 and not ici.is_empty then
+            cible = ici.id + 1
+            while pris[cible] do cible = cible + 1 end
+        end
+        if cible then D(hl.dsp.focus({ workspace = cible })) end
+    end
+end
+for _, k in ipairs({ { "down", "up" }, { "Page_Down", "Page_Up" }, { "U", "I" } }) do
+    hl.bind(key(k[1]), espace(1))
+    hl.bind(key(k[2]), espace(-1))
+end
 for _, k in ipairs({ { "Page_Down", "Page_Up" }, { "U", "I" } }) do
-    hl.bind(key(k[1]),            hl.dsp.focus({ workspace = "e+1" }))       -- focus-workspace-down
-    hl.bind(key(k[2]),            hl.dsp.focus({ workspace = "e-1" }))
     hl.bind(key("CTRL + " .. k[1]), hl.dsp.window.move({ workspace = "e+1" })) -- move-column-to-workspace-down
     hl.bind(key("CTRL + " .. k[2]), hl.dsp.window.move({ workspace = "e-1" }))
 end
 
--- Molette (Super + molette : espaces ; Super + Maj + molette ou molette horizontale : colonnes)
-hl.bind(key("mouse_down"),               hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(key("mouse_up"),                 hl.dsp.focus({ workspace = "e-1" }))
+-- Molette (Super + Ctrl + molette : envoyer la fenêtre dans l'espace voisin ; Super + Maj + molette ou molette horizontale : colonnes)
 hl.bind(key("CTRL + mouse_down"),        hl.dsp.window.move({ workspace = "e+1" }))
 hl.bind(key("CTRL + mouse_up"),          hl.dsp.window.move({ workspace = "e-1" }))
 hl.bind(key("SHIFT + mouse_down"),       hl.dsp.focus({ direction = "right" }))

@@ -64,7 +64,7 @@ The shell is meant for Hyprland's **scrolling layout**, like Niri: windows line 
 on an endless strip, and you scroll from one to the next instead of watching them shrink.
 Workspaces stack **vertically**, always with an empty one at the bottom.
 
-- Three-finger swipe sideways: scroll through the workspace. Up or down: switch workspace.
+- Three-finger swipe sideways: scroll through the workspace. Up or down: switch workspace (or `Super+↑` / `Super+↓`).
 - Overview (`Super+O` or the top-left hot corner) with the hyprland-scroll-overview plugin, built by the install script and rebuilt when Hyprland changes.
 
 The config (`layout = "scrolling"`, gestures, vertical animation, plugin) is in [`docs/hyprland.md`](docs/hyprland.md).
