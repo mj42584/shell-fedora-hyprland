@@ -307,6 +307,7 @@ Durées dans `Theme.qml`, animations dans `composants/`. **Aucune durée ni cour
 - `outils/gardien.sh` lance le shell depuis `hyprland.lua`, le relance s'il s'arrête sans qu'on l'ait demandé, et après trois arrêts courts verrouille à sa place
   (`swayidle` + `swaylock`, mêmes délais). Sortie normale ou SIGTERM = arrêt voulu. Un script qui arrête le shell doit arrêter le gardien d'abord (`arreter_gardien` dans `outils/maj.py`).
 - Commandes externes (paramètres, éclairage nocturne, terminal, dossier des fonds) réglables dans `config.json`.
+  Tout programme appelé par défaut doit être installé par `install.sh` : `kitty`, `nm-connection-editor`, `blueman-manager`, `pavucontrol` (les Paramètres de GNOME ne sont pas là sur une Fedora neuve).
 - Ne pas arrêter le shell avec `qs kill` dans un script : la 0.2 peut rester bloquée en quittant et la 0.3 ne voit pas un shell lancé en 0.2 (voir `arreter_shell` dans `outils/maj.py`).
 - Un `component` en ligne ajouté à un fichier existant casse le rechargement à chaud de Quickshell (« is not a type », toute l’interface disparaît) alors qu’un démarrage à neuf marche : préférer un fichier à part, et essayer aussi le rechargement (`git pull` avec le shell ouvert).
 - Commandes IPC : `qs -c shell-fedora-niri ipc show`.

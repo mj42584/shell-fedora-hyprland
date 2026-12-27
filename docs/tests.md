@@ -132,7 +132,7 @@ revenir sur la session (Ctrl+Alt+F2 en général) et taper le mot de passe.
 
 ## 8. Dock
 - [ ] Au démarrage, pas de dock : la souris tout en bas, au centre, le fait monter ; il repart 400 ms après qu'elle l'a quitté.
-- [ ] Firefox, Fichiers et Terminal (Ptyxis) sont épinglés ; une appli ouverte non épinglée s'ajoute après un trait ; le bouton à neuf points ouvre le lanceur.
+- [ ] Firefox, Fichiers et kitty sont épinglés ; une appli ouverte non épinglée s'ajoute après un trait ; le bouton à neuf points ouvre le lanceur.
 - [ ] Points sous les applis ouvertes (un par fenêtre, 3 au plus), pilule accent sous l'appli active ; l'icône pulse entre le clic et l'ouverture.
 - [ ] Clic sur une appli ouverte : sa fenêtre prend le focus, même sur un autre espace ; second clic : fenêtre suivante. Clic du milieu : nouvelle fenêtre.
 - [ ] Clic droit : liste des fenêtres, actions (Firefox : « Nouvelle fenêtre de navigation privée »), Épingler / Retirer du dock, Quitter ; Échap ou un clic à côté ferme le menu.

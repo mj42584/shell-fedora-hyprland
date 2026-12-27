@@ -135,7 +135,7 @@ Singleton {
         JsonAdapter {
             id: etat
             // Celles qui ne sont pas installées ne s'affichent pas
-            property var epingles: ["firefox", "org.gnome.Nautilus", "org.gnome.Ptyxis"]
+            property var epingles: ["firefox", "org.gnome.Nautilus", "kitty"]
             // Lancements par appli, du lanceur et du dock
             property var usages: ({})
         }

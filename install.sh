@@ -9,7 +9,7 @@
 #   2. met le shell dans ~/.config/quickshell/shell-fedora-niri (lien vers ce dossier s'il est ailleurs) ;
 #   3. branche matugen, crée le dossier des fonds d'écran avec la lune s'il manque ;
 #   4. prépare Papirus pour les dossiers à la couleur d'accent (copie perso, sans sudo) ;
-#      ajoute les couleurs du shell à la fin de ~/.config/kitty/kitty.conf s'il existe (sauvegarde .bak avant) ;
+#      ajoute les couleurs du shell à la fin de ~/.config/kitty/kitty.conf (sauvegarde .bak avant), ou le crée s'il manque ;
 #      met « Paramètres du shell » et « Mises à jour du shell » dans le lanceur, et la commande shell-maj ;
 #   5. Hyprland : sans config, copie celle du dépôt (hyprland/hyprland.lua) ; ajoute à la fin de ~/.config/hypr/hyprland.lua (sauvegarde .bak avant) require("shell-fedora-niri"),
 #      puis le lancement du shell et ses raccourcis (hyprland/demarrage.lua) si la config ne lance pas déjà le shell ;
@@ -38,8 +38,14 @@ if ! command -v Hyprland >/dev/null; then
 fi
 
 etape "1. Paquets"
-sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkManager NetworkManager-tui NetworkManager-config-connectivity-fedora bluez upower \
-  power-profiles-daemon brightnessctl polkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
+# Modes d'alimentation : tuned-ppd rend le même service sur certaines Fedora, et refuse power-profiles-daemon (dnf n'installerait rien)
+PPD=power-profiles-daemon
+if rpm -q --whatprovides ppd-service >/dev/null 2>&1; then PPD=; fi
+# shellcheck disable=SC2086 # $PPD vide = rien
+sudo dnf install -y --skip-unavailable quickshell kitty pipewire pipewire-pulseaudio pipewire-alsa wireplumber \
+  NetworkManager NetworkManager-wifi NetworkManager-bluetooth NetworkManager-tui NetworkManager-config-connectivity-fedora bluez upower \
+  nm-connection-editor blueman pavucontrol gnome-keyring gnome-keyring-pam xdg-utils qt6-qtwayland \
+  $PPD brightnessctl polkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
   adwaita-sans-fonts adwaita-mono-fonts papirus-icon-theme adwaita-icon-theme \
   matugen swayidle swaylock gammastep hyprpolkitagent qt6-qtimageformats \
   wl-clipboard qrencode cliphist wtype grim slurp xdg-user-dirs unicode-emoji cldr-emoji-annotation google-noto-color-emoji-fonts \
@@ -48,6 +54,10 @@ sudo dnf install -y --skip-unavailable quickshell pipewire wireplumber NetworkMa
 for c in qs matugen swayidle swaylock gammastep brightnessctl cliphist wtype grim wf-recorder wl-copy notify-send qrencode tesseract pactl qalc; do
   command -v "$c" >/dev/null || note "attention : $c introuvable après dnf (paquet absent des dépôts ?)"
 done
+
+# Ouvrir un dossier ou une capture demande un gestionnaire de fichiers : Nautilus (et les clés USB par gvfs) s'il n'y en a aucun
+[ -n "$(gio mime inode/directory 2>/dev/null | grep '\.desktop')" ] || sudo dnf install -y nautilus gvfs
+xdg-user-dirs-update || true   # Images, Vidéos… : les captures y vont
 
 etape "2. Shell"
 if [ "$DEPOT" != "$CIBLE" ]; then
@@ -59,6 +69,26 @@ if [ "$DEPOT" != "$CIBLE" ]; then
   note "lien $CIBLE -> $DEPOT"
 fi
 mkdir -p "$CONF"
+# Réglages enregistrés quand le shell appelait par défaut Ptyxis et les Paramètres de GNOME : remplacés si ces programmes n'existent pas ici
+python3 - "$CONF/config.json" <<'EOF'
+import json, os, shutil, sys
+try:
+    c = json.load(open(sys.argv[1]))
+except (OSError, ValueError):
+    sys.exit()   # pas encore de réglages : ceux de Config.qml
+change = False
+for cle, ancien, neuf in (("terminal", ["ptyxis", "--"], ["kitty", "--"]),
+                          ("commandeParametresWifi", ["gnome-control-center", "wifi"], ["nm-connection-editor"]),
+                          ("commandeParametresBluetooth", ["gnome-control-center", "bluetooth"], ["blueman-manager"]),
+                          ("commandeParametresSon", ["gnome-control-center", "sound"], ["pavucontrol"]),
+                          ("commandeParametresEnergie", ["gnome-control-center", "power"], [])):
+    if c.get(cle) == ancien and not shutil.which(ancien[0]):
+        c[cle], change = neuf, True
+if change:
+    with open(sys.argv[1] + ".tmp", "w") as f:
+        json.dump(c, f, ensure_ascii=False, indent=4)
+    os.replace(sys.argv[1] + ".tmp", sys.argv[1])
+EOF
 
 etape "3. Couleurs (matugen) et fond d'écran"
 MATU="$HOME/.config/matugen/config.toml"
@@ -97,6 +127,28 @@ done
 note "copie perso dans ~/.local/share/icons (refaite par l'assistant de mise à jour quand Papirus change)"
 
 KITTY="$HOME/.config/kitty/kitty.conf"
+if [ ! -e "$KITTY" ]; then
+  mkdir -p "$(dirname "$KITTY")"
+  cat > "$KITTY" <<'EOF'
+# Créé par install.sh, à modifier librement
+font_family              Adwaita Mono
+font_size                12
+window_padding_width     16
+hide_window_decorations  yes
+confirm_os_window_close  0
+cursor_shape             beam
+cursor_blink_interval    0.5
+tab_bar_edge             bottom
+tab_bar_margin_width     12
+tab_bar_margin_height    4 12
+enable_audio_bell        no
+scrollback_lines         10000
+
+# Couleurs et onglets du shell, à garder en dernier
+include shell-fedora-niri.conf
+EOF
+  note "$KITTY créé"
+fi
 if [ -f "$KITTY" ] && ! grep -q '^include shell-fedora-niri.conf' "$KITTY"; then
   cp "$KITTY" "$KITTY.bak.$(date +%Y%m%d-%H%M%S)"
   printf '\n# Couleurs et onglets du shell (ajouté par install.sh), à garder en dernier\ninclude shell-fedora-niri.conf\n' >> "$KITTY"
@@ -210,5 +262,7 @@ sudo dnf install -y "hyprland-devel-$(rpm -q --qf '%{version}-%{release}' hyprla
 
 etape "Fini"
 note "Déconnecte-toi puis reconnecte-toi dans une session Hyprland (depuis une console texte : kmscon-launch-gui start-hyprland)"
+[ -d /etc/greetd/shell-fedora-niri ] || note "Facultatif, l'écran de connexion du shell : $CIBLE/greeter/installer.sh"
+[ -n "$(gio mime x-scheme-handler/http 2>/dev/null | grep '\.desktop')" ] || note "Aucun navigateur trouvé, par exemple : sudo dnf install firefox"
 note "Facultatif, l'ancien shell : sudo dnf remove waybar mako swaync swayosd rofi mate-polkit"
 note "fuzzel n'est plus utile pour cliphist : Super+V ouvre le presse-papiers du shell"

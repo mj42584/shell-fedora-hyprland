@@ -627,7 +627,7 @@ def ouvrir_secours():
     except (OSError, ValueError):
         terminal = None
     try:
-        subprocess.Popen((terminal or ["ptyxis", "--"]) + [sys.executable, os.path.realpath(__file__), "secours"], start_new_session=True)
+        subprocess.Popen((terminal or ["kitty", "--"]) + [sys.executable, os.path.realpath(__file__), "secours"], start_new_session=True)
     except OSError:
         print(tr("Le shell ne démarre plus. Pour revenir en arrière : Ctrl+Alt+F3, puis « shell-maj retour »."), file=sys.stderr)
 

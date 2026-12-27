@@ -83,8 +83,7 @@ Le shell ajoute le coin actif en haut à gauche (`modules/coin/Coin.qml`) : la s
 
 ## Liens « Paramètres … »
 
-Ils lancent les commandes de `~/.config/shell-fedora-niri/config.json` (gnome-control-center par défaut).
-Sans GNOME : `nm-connection-editor`, `blueman-manager`, `pavucontrol` ; une commande vide (`[]`) masque le lien.
+Ils lancent les commandes de `~/.config/shell-fedora-niri/config.json` (`nm-connection-editor`, `blueman-manager` et `pavucontrol` par défaut, installés par `install.sh`) ; une commande vide (`[]`) masque le lien.
 Le bouton batterie ouvre la page Énergie du shell (modes d'alimentation).
 
 ## Facultatif
